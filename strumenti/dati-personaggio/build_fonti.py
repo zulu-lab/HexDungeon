@@ -5,17 +5,18 @@ FONTI = {
     "fonti": [
         {"id": "pf1-core", "titolo": "Pathfinder Roleplaying Game Core Rulebook",
          "section15": "Pathfinder Roleplaying Game Core Rulebook. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn, based on material by Jonathan Tweet, Monte Cook, and Skip Williams.",
-         "letturaDa": "d20pfsrd.com", "dataLettura": "2026-12-17"},
+         "letturaDa": ["d20pfsrd.com", "legacy.aonprd.com (PRD ufficiale Paizo)"], "dataLettura": "2026-12-17"},
     ],
     "esclusi": [
+        "Talenti e opzioni di altri manuali Paizo (per esempio Following Step, Extra Ki, sottodomini, scuole elementali): entrano nei blocchi successivi",
         "Contenuti di terze parti presenti su d20pfsrd",
         "Product Identity di Paizo: divinità, luoghi, organizzazioni e personaggi di Golarion",
         "Contenuti di altri manuali Paizo mostrati sulle pagine delle classi base (capstone alternativi, scoperte arcane, addestramento avanzato nelle armi, indulgenze extra): entrano nei blocchi successivi",
     ],
     "blocchi": [
         {"n": 1, "contenuto": "Regole di creazione, 26 abilità, 7 razze base, 11 classi base (livelli 1-20), kit iniziali", "stato": "fatto"},
-        {"n": 2, "contenuto": "Opzioni delle classi base: domini, scuole arcane, stirpi, poteri d'ira, talenti del ladro, compagni animali e famigli", "stato": "da fare"},
-        {"n": 3, "contenuto": "Talenti del Core Rulebook", "stato": "da fare"},
+        {"n": 2, "contenuto": "Opzioni delle classi base: domini, scuole arcane, stirpi, poteri d'ira, talenti del ladro, compagni animali e famigli", "stato": "fatto"},
+        {"n": 3, "contenuto": "Talenti del Core Rulebook", "stato": "fatto"},
         {"n": 4, "contenuto": "Equipaggiamento completo del Core Rulebook", "stato": "da fare"},
         {"n": 5, "contenuto": "Advanced Player's Guide: alchimista, cavaliere, inquisitore, oracolo, evocatore, strega; archetipi, talenti, tratti", "stato": "da fare"},
         {"n": 6, "contenuto": "Advanced Race Guide: altre razze, tratti alternativi, opzioni della classe preferita", "stato": "da fare"},

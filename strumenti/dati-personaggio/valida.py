@@ -1,7 +1,7 @@
 """Controlli sui dati del blocco 1. Esce con codice 1 se trova errori."""
 import json, os, sys
 
-D = os.path.join(os.path.dirname(__file__), "dati")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "dati", "personaggio")
 carica = lambda f: json.load(open(os.path.join(D, f), encoding="utf-8"))
 errori = []
 
@@ -130,9 +130,126 @@ for k in kit:
             controlla(pezzo in ("armatura-di-pelle", "armatura-di-cuoio", "scudo-leggero-di-legno",
                                 "scudo-pesante-di-legno", None), f"kit druido: {pezzo} contiene metallo")
 
+# ---------------------------------------------------------------- blocco 3: talenti
+talenti = carica("talenti.json")
+id_talenti = {t["id"] for t in talenti}
+controlla(len(id_talenti) == len(talenti), "talenti: id duplicati")
+SCUOLE_ID = {"abiurazione", "evocazione", "divinazione", "ammaliamento", "invocazione", "illusione", "necromanzia", "trasmutazione"}
+
+
+def rif_talento(r, dove):
+    base, _, scelta = r.partition(":")
+    controlla(base in id_talenti, f"{dove}: talento {base} inesistente")
+    if scelta and base == "abilita-focalizzata":
+        controlla(scelta in id_abilita, f"{dove}: abilità {scelta} inesistente")
+    if scelta and base.startswith("incantesimi-focalizzati"):
+        controlla(scelta in SCUOLE_ID, f"{dove}: scuola {scelta} inesistente")
+
+
+for t in talenti:
+    controlla(t.get("fonte") in id_fonti and set(t["nome"]) == {"en", "it"}, f"talento {t['id']}: fonte o nome")
+    pr = t["prerequisiti"]
+    for r in pr.get("talenti", []) + pr.get("talentiUnoTra", []):
+        rif_talento(r, f"talento {t['id']}")
+    for a in pr.get("gradi", {}):
+        controlla(a in id_abilita, f"talento {t['id']}: abilità {a} inesistente")
+    for e in t.get("effetti", []):
+        if e["tipo"] == "modificatore" and e["a"] in {a["id"].split("-")[0] for a in abilita} - {"conoscenze"}:
+            controlla(e["a"] in id_abilita, f"talento {t['id']}: abilità {e['a']} inesistente")
+
+# niente cicli nei prerequisiti
+grafo = {t["id"]: [r.split(":")[0] for r in t["prerequisiti"].get("talenti", [])] for t in talenti}
+def ciclo(nodo, visti):
+    if nodo in visti:
+        return True
+    return any(ciclo(f, visti | {nodo}) for f in grafo.get(nodo, []))
+for t in grafo:
+    controlla(not ciclo(t, set()), f"talento {t}: prerequisiti circolari")
+tipi = {}
+for t in talenti:
+    for x in t["tipi"]:
+        tipi[x] = tipi.get(x, 0) + 1
+controlla(tipi.get("creazione-oggetti") == 8 and tipi.get("metamagia") == 9, f"talenti: conteggi per tipo {tipi}")
+
+# riferimenti a talenti da classi e razze
+for c in classi:
+    for p in c["privilegi"]:
+        v = p.get("valori", {})
+        if "talento" in v:
+            rif_talento(v["talento"], f"{c['id']}/{p['id']}")
+        for lista in v.get("lista", {}).values() if p["id"] == "talento-bonus" else []:
+            for r in lista:
+                rif_talento(r, f"{c['id']}/{p['id']}")
+        for stile in v.get("stili", {}).values():
+            for lista in stile.values():
+                for r in lista:
+                    rif_talento(r, f"{c['id']}/{p['id']}")
+for r in razze:
+    for tr in r["tratti"]:
+        for e in tr.get("effetti", []):
+            if e["tipo"] == "talento-bonus" and e["talento"] != "a-scelta":
+                rif_talento(e["talento"], f"razza {r['id']}")
+
+# ---------------------------------------------------------------- blocco 2: opzioni
+domini = carica("domini.json")
+controlla(len(domini["domini"]) == 33, f"domini attesi 33, trovati {len(domini['domini'])}")
+id_domini = {d["id"] for d in domini["domini"]}
+for d in domini["domini"]:
+    controlla(len(d["incantesimi"]) == 9, f"dominio {d['id']}: incantesimi non 9")
+    controlla(len(d["poteri"]) == 2, f"dominio {d['id']}: poteri non 2")
+    for p in d["poteri"]:
+        if "talento" in p:
+            rif_talento(p["talento"], f"dominio {d['id']}")
+    if isinstance(d.get("abilitaDiClasse"), list):
+        for a in d["abilitaDiClasse"]:
+            controlla(a in id_abilita, f"dominio {d['id']}: abilità {a}")
+controlla(set(domini["dominiDruido"]) <= id_domini, "domini del druido inesistenti")
+
+stirpi = carica("stirpi.json")
+controlla(len(stirpi) == 10, "stirpi attese 10")
+for s in stirpi:
+    controlla(len(s["incantesimi"]) == 9 and len(s["poteri"]) == 5 and len(s["talenti"]) == 8, f"stirpe {s['id']}: incompleta")
+    for r in s["talenti"]:
+        rif_talento(r, f"stirpe {s['id']}")
+    if s["abilitaDiClasse"] in {a for a in id_abilita} or "-" in s["abilitaDiClasse"]:
+        controlla(s["abilitaDiClasse"] in id_abilita, f"stirpe {s['id']}: abilità {s['abilitaDiClasse']}")
+
+scuole = carica("scuole-arcane.json")
+controlla({s["id"] for s in scuole} == SCUOLE_ID | {"universalista"}, "scuole arcane incomplete")
+
+poteri_ira = carica("poteri-ira.json")
+controlla(len(poteri_ira) == 28, f"poteri d'ira attesi 28, trovati {len(poteri_ira)}")
+id_ira = {p["id"] for p in poteri_ira}
+for p in poteri_ira:
+    if p.get("richiede") and " " not in p["richiede"]:
+        controlla(p["richiede"] in id_ira, f"potere d'ira {p['id']}: richiede {p['richiede']}")
+
+talenti_ladro = carica("talenti-ladro.json")
+controlla(sum(not t["avanzato"] for t in talenti_ladro) == 15 and sum(t["avanzato"] for t in talenti_ladro) == 8,
+          "talenti del ladro: attesi 15 normali e 8 avanzati")
+id_tl = {t["id"] for t in talenti_ladro}
+for t in talenti_ladro:
+    if t.get("talento") not in (None, "a-scelta", "combattimento-a-scelta"):
+        rif_talento(t["talento"], f"talento del ladro {t['id']}")
+    for r in t.get("richiede", {}).get("talenti", []):
+        controlla(r in id_tl, f"talento del ladro {t['id']}: richiede {r}")
+
+comp = carica("compagni-animali.json")
+controlla(len(comp["tabella"]) == 20, "tabella compagni incompleta")
+for chiave in ("dadiVita", "bab", "tempra", "riflessi", "volonta", "armaturaNaturale", "forDes"):
+    valori = [r[chiave] for r in comp["tabella"]]
+    controlla(valori == sorted(valori), f"tabella compagni: {chiave} non crescente")
+id_comp = {x["id"] for x in comp["compagni"]}
+controlla(len(comp["compagni"]) == 17, f"compagni attesi 17, trovati {len(comp['compagni'])}")
+controlla(set(comp["compagniRanger"]) <= id_comp, "compagni del ranger inesistenti")
+famigli = carica("famigli.json")
+controlla(len(famigli["famigli"]) == 11 and len(famigli["tabella"]) == 10, "famigli incompleti")
+
 if errori:
     print(f"{len(errori)} errori:")
     for e in errori:
         print(" -", e)
     sys.exit(1)
-print(f"Tutto ok: {len(abilita)} abilità, {len(razze)} razze, {len(classi)} classi, {len(equip)} oggetti, {len(kit)} kit")
+print(f"Tutto ok: {len(abilita)} abilità, {len(razze)} razze, {len(classi)} classi, {len(equip)} oggetti, {len(kit)} kit, "
+      f"{len(talenti)} talenti {tipi}, {len(domini['domini'])} domini, {len(stirpi)} stirpi, {len(scuole)} scuole, "
+      f"{len(poteri_ira)} poteri d'ira, {len(talenti_ladro)} talenti del ladro, {len(comp['compagni'])} compagni, {len(famigli['famigli'])} famigli")

@@ -78,10 +78,10 @@
         ]
       },
       {
-        "id": "robustezza",
+        "id": "tempra-nanica",
         "nome": {
           "en": "Hardy",
-          "it": "Robustezza"
+          "it": "Tempra nanica"
         },
         "categoria": "difesa",
         "testo": "+2 racial bonus on saves against poison, spells and spell-like abilities.",

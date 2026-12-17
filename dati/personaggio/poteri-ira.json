@@ -1,0 +1,264 @@
+[
+  {
+    "id": "furia-animale",
+    "nome": {
+      "en": "Animal Fury",
+      "it": "Furia animale"
+    },
+    "fonte": "pf1-core",
+    "testo": "Bite attack while raging: 1d4 (1d3 if Small) + half Str modifier."
+  },
+  {
+    "id": "mente-lucida",
+    "nome": {
+      "en": "Clear Mind",
+      "it": "Mente lucida"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per rage, reroll a failed Will save.",
+    "livelloMinimo": 8
+  },
+  {
+    "id": "ira-impavida",
+    "nome": {
+      "en": "Fearless Rage",
+      "it": "Ira impavida"
+    },
+    "fonte": "pf1-core",
+    "testo": "Immune to shaken and frightened while raging.",
+    "livelloMinimo": 12
+  },
+  {
+    "id": "posizione-di-guardia",
+    "nome": {
+      "en": "Guarded Stance",
+      "it": "Posizione di guardia"
+    },
+    "fonte": "pf1-core",
+    "testo": "+1 dodge AC against melee (+1 every 6 levels) for Con modifier rounds."
+  },
+  {
+    "id": "riduzione-del-danno-aumentata",
+    "nome": {
+      "en": "Increased Damage Reduction",
+      "it": "Riduzione del danno aumentata"
+    },
+    "fonte": "pf1-core",
+    "testo": "DR +1/- while raging; can be taken up to three times.",
+    "livelloMinimo": 8
+  },
+  {
+    "id": "tempra-interiore",
+    "nome": {
+      "en": "Internal Fortitude",
+      "it": "Tempra interiore"
+    },
+    "fonte": "pf1-core",
+    "testo": "Immune to sickened and nauseated while raging.",
+    "livelloMinimo": 8
+  },
+  {
+    "id": "sguardo-intimidatorio",
+    "nome": {
+      "en": "Intimidating Glare",
+      "it": "Sguardo intimidatorio"
+    },
+    "fonte": "pf1-core",
+    "testo": "Move action: Intimidate an adjacent foe; success leaves it shaken for 1d4 rounds or more."
+  },
+  {
+    "id": "respingere",
+    "nome": {
+      "en": "Knockback",
+      "it": "Respingere"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per round, a bull rush in place of a melee attack; success also deals Str modifier damage."
+  },
+  {
+    "id": "visione-crepuscolare",
+    "nome": {
+      "en": "Low-Light Vision",
+      "it": "Visione crepuscolare"
+    },
+    "fonte": "pf1-core",
+    "testo": "Low-light vision while raging."
+  },
+  {
+    "id": "colpo-possente",
+    "nome": {
+      "en": "Mighty Swing",
+      "it": "Colpo possente"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per rage, a critical threat confirms automatically.",
+    "livelloMinimo": 12
+  },
+  {
+    "id": "momento-di-lucidita",
+    "nome": {
+      "en": "Moment of Clarity",
+      "it": "Momento di lucidità"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per rage, swift action: no rage bonuses or penalties for 1 round."
+  },
+  {
+    "id": "visione-notturna",
+    "nome": {
+      "en": "Night Vision",
+      "it": "Visione notturna"
+    },
+    "fonte": "pf1-core",
+    "testo": "Darkvision 12 hexes while raging.",
+    "richiede": "visione-crepuscolare (potere o tratto razziale)"
+  },
+  {
+    "id": "nessuna-via-di-fuga",
+    "nome": {
+      "en": "No Escape",
+      "it": "Nessuna via di fuga"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per rage, when an adjacent foe withdraws, move up to double speed to stay adjacent."
+  },
+  {
+    "id": "colpo-potente",
+    "nome": {
+      "en": "Powerful Blow",
+      "it": "Colpo potente"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per rage, +1 damage on one hit (+1 every 4 levels)."
+  },
+  {
+    "id": "riflessi-rapidi",
+    "nome": {
+      "en": "Quick Reflexes",
+      "it": "Riflessi rapidi"
+    },
+    "fonte": "pf1-core",
+    "testo": "One extra attack of opportunity per round while raging."
+  },
+  {
+    "id": "scalatore-furioso",
+    "nome": {
+      "en": "Raging Climber",
+      "it": "Scalatore furioso"
+    },
+    "fonte": "pf1-core",
+    "testo": "Add barbarian level on Climb checks while raging."
+  },
+  {
+    "id": "saltatore-furioso",
+    "nome": {
+      "en": "Raging Leaper",
+      "it": "Saltatore furioso"
+    },
+    "fonte": "pf1-core",
+    "testo": "Add barbarian level on jump checks while raging."
+  },
+  {
+    "id": "nuotatore-furioso",
+    "nome": {
+      "en": "Raging Swimmer",
+      "it": "Nuotatore furioso"
+    },
+    "fonte": "pf1-core",
+    "testo": "Add barbarian level on Swim checks while raging."
+  },
+  {
+    "id": "vigore-rinnovato",
+    "nome": {
+      "en": "Renewed Vigor",
+      "it": "Vigore rinnovato"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per day while raging, heal 1d8 + Con modifier (+1d8 every 4 levels beyond 4th, max 5d8).",
+    "livelloMinimo": 4
+  },
+  {
+    "id": "schivata-rotolante",
+    "nome": {
+      "en": "Rolling Dodge",
+      "it": "Schivata rotolante"
+    },
+    "fonte": "pf1-core",
+    "testo": "+1 dodge AC against ranged attacks (+1 every 6 levels) for Con modifier rounds."
+  },
+  {
+    "id": "ira-ridestata",
+    "nome": {
+      "en": "Roused Anger",
+      "it": "Ira ridestata"
+    },
+    "fonte": "pf1-core",
+    "testo": "Can rage while fatigued; exhausted afterwards."
+  },
+  {
+    "id": "fiuto",
+    "nome": {
+      "en": "Scent",
+      "it": "Fiuto"
+    },
+    "fonte": "pf1-core",
+    "testo": "Scent while raging."
+  },
+  {
+    "id": "impeto-di-forza",
+    "nome": {
+      "en": "Strength Surge",
+      "it": "Impeto di forza"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per rage, add barbarian level to one Str check, combat maneuver check or CMD."
+  },
+  {
+    "id": "superstizione",
+    "nome": {
+      "en": "Superstition",
+      "it": "Superstizione"
+    },
+    "fonte": "pf1-core",
+    "testo": "+2 morale on saves against spells and supernatural abilities (+1 every 4 levels); cannot accept spells while raging."
+  },
+  {
+    "id": "precisione-a-sorpresa",
+    "nome": {
+      "en": "Surprise Accuracy",
+      "it": "Precisione a sorpresa"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per rage, +1 morale on one attack roll (+1 every 4 levels)."
+  },
+  {
+    "id": "piede-rapido",
+    "nome": {
+      "en": "Swift Foot",
+      "it": "Piede rapido"
+    },
+    "fonte": "pf1-core",
+    "testo": "+1 hex of speed while raging; can be taken up to three times."
+  },
+  {
+    "id": "ululato-terrificante",
+    "nome": {
+      "en": "Terrifying Howl",
+      "it": "Ululato terrificante"
+    },
+    "fonte": "pf1-core",
+    "testo": "Shaken foes within 6 hexes must save (Will DC 10 + half level + Str modifier) or be panicked for 1d4+1 rounds.",
+    "livelloMinimo": 8,
+    "richiede": "sguardo-intimidatorio"
+  },
+  {
+    "id": "colpo-inaspettato",
+    "nome": {
+      "en": "Unexpected Strike",
+      "it": "Colpo inaspettato"
+    },
+    "fonte": "pf1-core",
+    "testo": "Once per rage, an attack of opportunity against a foe that moves into a threatened hex.",
+    "livelloMinimo": 8
+  }
+]

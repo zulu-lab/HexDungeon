@@ -4,11 +4,15 @@
       "id": "pf1-core",
       "titolo": "Pathfinder Roleplaying Game Core Rulebook",
       "section15": "Pathfinder Roleplaying Game Core Rulebook. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn, based on material by Jonathan Tweet, Monte Cook, and Skip Williams.",
-      "letturaDa": "d20pfsrd.com",
+      "letturaDa": [
+        "d20pfsrd.com",
+        "legacy.aonprd.com (PRD ufficiale Paizo)"
+      ],
       "dataLettura": "2026-12-17"
     }
   ],
   "esclusi": [
+    "Talenti e opzioni di altri manuali Paizo (per esempio Following Step, Extra Ki, sottodomini, scuole elementali): entrano nei blocchi successivi",
     "Contenuti di terze parti presenti su d20pfsrd",
     "Product Identity di Paizo: divinità, luoghi, organizzazioni e personaggi di Golarion",
     "Contenuti di altri manuali Paizo mostrati sulle pagine delle classi base (capstone alternativi, scoperte arcane, addestramento avanzato nelle armi, indulgenze extra): entrano nei blocchi successivi"
@@ -22,12 +26,12 @@
     {
       "n": 2,
       "contenuto": "Opzioni delle classi base: domini, scuole arcane, stirpi, poteri d'ira, talenti del ladro, compagni animali e famigli",
-      "stato": "da fare"
+      "stato": "fatto"
     },
     {
       "n": 3,
       "contenuto": "Talenti del Core Rulebook",
-      "stato": "da fare"
+      "stato": "fatto"
     },
     {
       "n": 4,

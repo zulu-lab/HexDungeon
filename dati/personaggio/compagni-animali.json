@@ -1,0 +1,1208 @@
+{
+  "tabella": [
+    {
+      "livello": 1,
+      "dadiVita": 2,
+      "bab": 1,
+      "tempra": 3,
+      "riflessi": 3,
+      "volonta": 0,
+      "abilita": 2,
+      "talenti": 1,
+      "armaturaNaturale": 0,
+      "forDes": 0,
+      "trucchiBonus": 1,
+      "speciale": [
+        "legame",
+        "condividere-incantesimi"
+      ]
+    },
+    {
+      "livello": 2,
+      "dadiVita": 3,
+      "bab": 2,
+      "tempra": 3,
+      "riflessi": 3,
+      "volonta": 1,
+      "abilita": 3,
+      "talenti": 2,
+      "armaturaNaturale": 0,
+      "forDes": 0,
+      "trucchiBonus": 1,
+      "speciale": []
+    },
+    {
+      "livello": 3,
+      "dadiVita": 3,
+      "bab": 2,
+      "tempra": 3,
+      "riflessi": 3,
+      "volonta": 1,
+      "abilita": 3,
+      "talenti": 2,
+      "armaturaNaturale": 2,
+      "forDes": 1,
+      "trucchiBonus": 2,
+      "speciale": [
+        "eludere"
+      ]
+    },
+    {
+      "livello": 4,
+      "dadiVita": 4,
+      "bab": 3,
+      "tempra": 4,
+      "riflessi": 4,
+      "volonta": 1,
+      "abilita": 4,
+      "talenti": 2,
+      "armaturaNaturale": 2,
+      "forDes": 1,
+      "trucchiBonus": 2,
+      "speciale": [
+        "aumento-caratteristica"
+      ]
+    },
+    {
+      "livello": 5,
+      "dadiVita": 5,
+      "bab": 3,
+      "tempra": 4,
+      "riflessi": 4,
+      "volonta": 1,
+      "abilita": 5,
+      "talenti": 3,
+      "armaturaNaturale": 2,
+      "forDes": 1,
+      "trucchiBonus": 2,
+      "speciale": []
+    },
+    {
+      "livello": 6,
+      "dadiVita": 6,
+      "bab": 4,
+      "tempra": 5,
+      "riflessi": 5,
+      "volonta": 2,
+      "abilita": 6,
+      "talenti": 3,
+      "armaturaNaturale": 4,
+      "forDes": 2,
+      "trucchiBonus": 3,
+      "speciale": [
+        "devozione"
+      ]
+    },
+    {
+      "livello": 7,
+      "dadiVita": 6,
+      "bab": 4,
+      "tempra": 5,
+      "riflessi": 5,
+      "volonta": 2,
+      "abilita": 6,
+      "talenti": 3,
+      "armaturaNaturale": 4,
+      "forDes": 2,
+      "trucchiBonus": 3,
+      "speciale": []
+    },
+    {
+      "livello": 8,
+      "dadiVita": 7,
+      "bab": 5,
+      "tempra": 5,
+      "riflessi": 5,
+      "volonta": 2,
+      "abilita": 7,
+      "talenti": 4,
+      "armaturaNaturale": 4,
+      "forDes": 2,
+      "trucchiBonus": 3,
+      "speciale": []
+    },
+    {
+      "livello": 9,
+      "dadiVita": 8,
+      "bab": 6,
+      "tempra": 6,
+      "riflessi": 6,
+      "volonta": 2,
+      "abilita": 8,
+      "talenti": 4,
+      "armaturaNaturale": 6,
+      "forDes": 3,
+      "trucchiBonus": 4,
+      "speciale": [
+        "aumento-caratteristica",
+        "multiattacco"
+      ]
+    },
+    {
+      "livello": 10,
+      "dadiVita": 9,
+      "bab": 6,
+      "tempra": 6,
+      "riflessi": 6,
+      "volonta": 3,
+      "abilita": 9,
+      "talenti": 5,
+      "armaturaNaturale": 6,
+      "forDes": 3,
+      "trucchiBonus": 4,
+      "speciale": []
+    },
+    {
+      "livello": 11,
+      "dadiVita": 9,
+      "bab": 6,
+      "tempra": 6,
+      "riflessi": 6,
+      "volonta": 3,
+      "abilita": 9,
+      "talenti": 5,
+      "armaturaNaturale": 6,
+      "forDes": 3,
+      "trucchiBonus": 4,
+      "speciale": []
+    },
+    {
+      "livello": 12,
+      "dadiVita": 10,
+      "bab": 7,
+      "tempra": 7,
+      "riflessi": 7,
+      "volonta": 3,
+      "abilita": 10,
+      "talenti": 5,
+      "armaturaNaturale": 8,
+      "forDes": 4,
+      "trucchiBonus": 5,
+      "speciale": []
+    },
+    {
+      "livello": 13,
+      "dadiVita": 11,
+      "bab": 8,
+      "tempra": 7,
+      "riflessi": 7,
+      "volonta": 3,
+      "abilita": 11,
+      "talenti": 6,
+      "armaturaNaturale": 8,
+      "forDes": 4,
+      "trucchiBonus": 5,
+      "speciale": []
+    },
+    {
+      "livello": 14,
+      "dadiVita": 12,
+      "bab": 9,
+      "tempra": 8,
+      "riflessi": 8,
+      "volonta": 4,
+      "abilita": 12,
+      "talenti": 6,
+      "armaturaNaturale": 8,
+      "forDes": 4,
+      "trucchiBonus": 5,
+      "speciale": [
+        "aumento-caratteristica"
+      ]
+    },
+    {
+      "livello": 15,
+      "dadiVita": 12,
+      "bab": 9,
+      "tempra": 8,
+      "riflessi": 8,
+      "volonta": 4,
+      "abilita": 12,
+      "talenti": 6,
+      "armaturaNaturale": 10,
+      "forDes": 5,
+      "trucchiBonus": 6,
+      "speciale": [
+        "eludere-migliorato"
+      ]
+    },
+    {
+      "livello": 16,
+      "dadiVita": 13,
+      "bab": 9,
+      "tempra": 8,
+      "riflessi": 8,
+      "volonta": 4,
+      "abilita": 13,
+      "talenti": 7,
+      "armaturaNaturale": 10,
+      "forDes": 5,
+      "trucchiBonus": 6,
+      "speciale": []
+    },
+    {
+      "livello": 17,
+      "dadiVita": 14,
+      "bab": 10,
+      "tempra": 9,
+      "riflessi": 9,
+      "volonta": 4,
+      "abilita": 14,
+      "talenti": 7,
+      "armaturaNaturale": 10,
+      "forDes": 5,
+      "trucchiBonus": 6,
+      "speciale": []
+    },
+    {
+      "livello": 18,
+      "dadiVita": 15,
+      "bab": 11,
+      "tempra": 9,
+      "riflessi": 9,
+      "volonta": 5,
+      "abilita": 15,
+      "talenti": 8,
+      "armaturaNaturale": 12,
+      "forDes": 6,
+      "trucchiBonus": 7,
+      "speciale": []
+    },
+    {
+      "livello": 19,
+      "dadiVita": 15,
+      "bab": 11,
+      "tempra": 9,
+      "riflessi": 9,
+      "volonta": 5,
+      "abilita": 15,
+      "talenti": 8,
+      "armaturaNaturale": 12,
+      "forDes": 6,
+      "trucchiBonus": 7,
+      "speciale": []
+    },
+    {
+      "livello": 20,
+      "dadiVita": 16,
+      "bab": 12,
+      "tempra": 10,
+      "riflessi": 10,
+      "volonta": 5,
+      "abilita": 16,
+      "talenti": 8,
+      "armaturaNaturale": 12,
+      "forDes": 6,
+      "trucchiBonus": 7,
+      "speciale": [
+        "aumento-caratteristica"
+      ]
+    }
+  ],
+  "compagni": [
+    {
+      "id": "scimmia",
+      "nome": {
+        "en": "Ape",
+        "it": "Scimmia"
+      },
+      "fonte": "pf1-core",
+      "taglia": "media",
+      "velocita": {
+        "terra": 6,
+        "scalare": 6
+      },
+      "armaturaNaturale": 1,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d4"
+        },
+        {
+          "nome": "artiglio",
+          "danno": "1d4",
+          "numero": 2
+        }
+      ],
+      "caratteristiche": {
+        "for": 13,
+        "des": 17,
+        "cos": 10,
+        "int": 2,
+        "sag": 12,
+        "car": 7
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "grande",
+        "armaturaNaturale": 2,
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d6"
+          },
+          {
+            "nome": "artiglio",
+            "danno": "1d6",
+            "numero": 2
+          }
+        ],
+        "caratteristiche": {
+          "for": 8,
+          "des": -2,
+          "cos": 4
+        }
+      }
+    },
+    {
+      "id": "tasso",
+      "nome": {
+        "en": "Badger (Wolverine)",
+        "it": "Tasso (ghiottone)"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "terra": 6,
+        "scavare": 2,
+        "scalare": 2
+      },
+      "armaturaNaturale": 2,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d4"
+        },
+        {
+          "nome": "artiglio",
+          "danno": "1d3",
+          "numero": 2
+        }
+      ],
+      "caratteristiche": {
+        "for": 10,
+        "des": 17,
+        "cos": 15,
+        "int": 2,
+        "sag": 12,
+        "car": 10
+      },
+      "qualitaSpeciali": [
+        "ira 6 round al giorno",
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "media",
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d6"
+          },
+          {
+            "nome": "artiglio",
+            "danno": "1d4",
+            "numero": 2
+          }
+        ],
+        "caratteristiche": {
+          "for": 4,
+          "des": -2,
+          "cos": 2
+        }
+      }
+    },
+    {
+      "id": "orso",
+      "nome": {
+        "en": "Bear",
+        "it": "Orso"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "terra": 8
+      },
+      "armaturaNaturale": 2,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d4"
+        },
+        {
+          "nome": "artiglio",
+          "danno": "1d3",
+          "numero": 2
+        }
+      ],
+      "caratteristiche": {
+        "for": 15,
+        "des": 15,
+        "cos": 13,
+        "int": 2,
+        "sag": 12,
+        "car": 6
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "media",
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d6"
+          },
+          {
+            "nome": "artiglio",
+            "danno": "1d4",
+            "numero": 2
+          }
+        ],
+        "caratteristiche": {
+          "for": 4,
+          "des": -2,
+          "cos": 2
+        }
+      }
+    },
+    {
+      "id": "uccello",
+      "nome": {
+        "en": "Bird (eagle, hawk, owl)",
+        "it": "Uccello (aquila, falco, gufo)"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "terra": 2,
+        "volare": 16
+      },
+      "armaturaNaturale": 1,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d4"
+        },
+        {
+          "nome": "artiglio",
+          "danno": "1d4",
+          "numero": 2
+        }
+      ],
+      "caratteristiche": {
+        "for": 10,
+        "des": 15,
+        "cos": 12,
+        "int": 2,
+        "sag": 14,
+        "car": 6
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "caratteristiche": {
+          "for": 2,
+          "cos": 2
+        }
+      }
+    },
+    {
+      "id": "cinghiale",
+      "nome": {
+        "en": "Boar",
+        "it": "Cinghiale"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "terra": 8
+      },
+      "armaturaNaturale": 6,
+      "attacchi": [
+        {
+          "nome": "incornata",
+          "danno": "1d6"
+        }
+      ],
+      "caratteristiche": {
+        "for": 13,
+        "des": 12,
+        "cos": 15,
+        "int": 2,
+        "sag": 13,
+        "car": 4
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "media",
+        "attacchi": [
+          {
+            "nome": "incornata",
+            "danno": "1d8"
+          }
+        ],
+        "caratteristiche": {
+          "for": 4,
+          "des": -2,
+          "cos": 2
+        },
+        "qualitaSpeciali": [
+          "ferocia"
+        ]
+      }
+    },
+    {
+      "id": "cammello",
+      "nome": {
+        "en": "Camel",
+        "it": "Cammello"
+      },
+      "fonte": "pf1-core",
+      "taglia": "grande",
+      "velocita": {
+        "terra": 10
+      },
+      "armaturaNaturale": 1,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d4"
+        },
+        {
+          "nome": "sputo",
+          "danno": "nauseato 1d4 round",
+          "tipo": "contatto-a-distanza",
+          "gittata": 2
+        }
+      ],
+      "caratteristiche": {
+        "for": 18,
+        "des": 16,
+        "cos": 14,
+        "int": 2,
+        "sag": 11,
+        "car": 4
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "caratteristiche": {
+          "for": 2,
+          "cos": 2
+        }
+      }
+    },
+    {
+      "id": "grande-felino",
+      "nome": {
+        "en": "Big cat (lion, tiger)",
+        "it": "Grande felino (leone, tigre)"
+      },
+      "fonte": "pf1-core",
+      "taglia": "media",
+      "velocita": {
+        "terra": 8
+      },
+      "armaturaNaturale": 1,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d6"
+        },
+        {
+          "nome": "artiglio",
+          "danno": "1d4",
+          "numero": 2
+        }
+      ],
+      "caratteristiche": {
+        "for": 13,
+        "des": 17,
+        "cos": 13,
+        "int": 2,
+        "sag": 15,
+        "car": 10
+      },
+      "qualitaSpeciali": [
+        "sbranare 1d4",
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 7,
+        "taglia": "grande",
+        "armaturaNaturale": 2,
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d8"
+          },
+          {
+            "nome": "artiglio",
+            "danno": "1d6",
+            "numero": 2
+          }
+        ],
+        "caratteristiche": {
+          "for": 8,
+          "des": -2,
+          "cos": 4
+        },
+        "qualitaSpeciali": [
+          "afferrare",
+          "assalto",
+          "sbranare 1d6"
+        ]
+      }
+    },
+    {
+      "id": "piccolo-felino",
+      "nome": {
+        "en": "Small cat (cheetah, leopard)",
+        "it": "Piccolo felino (ghepardo, leopardo)"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "terra": 10
+      },
+      "armaturaNaturale": 1,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d4",
+          "speciale": "sbilanciare"
+        },
+        {
+          "nome": "artiglio",
+          "danno": "1d2",
+          "numero": 2
+        }
+      ],
+      "caratteristiche": {
+        "for": 12,
+        "des": 21,
+        "cos": 13,
+        "int": 2,
+        "sag": 12,
+        "car": 6
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "media",
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d6",
+            "speciale": "sbilanciare"
+          },
+          {
+            "nome": "artiglio",
+            "danno": "1d3",
+            "numero": 2
+          }
+        ],
+        "caratteristiche": {
+          "for": 4,
+          "des": -2,
+          "cos": 2
+        },
+        "qualitaSpeciali": [
+          "scatto"
+        ]
+      }
+    },
+    {
+      "id": "coccodrillo",
+      "nome": {
+        "en": "Crocodile (alligator)",
+        "it": "Coccodrillo (alligatore)"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "terra": 4,
+        "nuotare": 6
+      },
+      "armaturaNaturale": 4,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d6"
+        }
+      ],
+      "caratteristiche": {
+        "for": 15,
+        "des": 14,
+        "cos": 15,
+        "int": 1,
+        "sag": 12,
+        "car": 2
+      },
+      "qualitaSpeciali": [
+        "trattenere il respiro",
+        "visione-crepuscolare"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "media",
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d8"
+          },
+          {
+            "nome": "colpo-di-coda",
+            "danno": "1d12"
+          }
+        ],
+        "caratteristiche": {
+          "for": 4,
+          "des": -2,
+          "cos": 2
+        },
+        "qualitaSpeciali": [
+          "rotolamento-mortale",
+          "afferrare",
+          "scatto"
+        ]
+      }
+    },
+    {
+      "id": "dinosauro",
+      "nome": {
+        "en": "Dinosaur (deinonychus, velociraptor)",
+        "it": "Dinosauro (deinonico, velociraptor)"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "terra": 12
+      },
+      "armaturaNaturale": 1,
+      "attacchi": [
+        {
+          "nome": "artiglio-posteriore",
+          "danno": "1d6",
+          "numero": 2
+        },
+        {
+          "nome": "morso",
+          "danno": "1d4"
+        }
+      ],
+      "caratteristiche": {
+        "for": 11,
+        "des": 17,
+        "cos": 17,
+        "int": 2,
+        "sag": 12,
+        "car": 14
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 7,
+        "taglia": "media",
+        "armaturaNaturale": 2,
+        "attacchi": [
+          {
+            "nome": "artiglio-posteriore",
+            "danno": "1d8",
+            "numero": 2
+          },
+          {
+            "nome": "morso",
+            "danno": "1d6"
+          },
+          {
+            "nome": "artiglio",
+            "danno": "1d4",
+            "numero": 2
+          }
+        ],
+        "caratteristiche": {
+          "for": 4,
+          "des": -2,
+          "cos": 2
+        },
+        "qualitaSpeciali": [
+          "assalto"
+        ]
+      }
+    },
+    {
+      "id": "cane",
+      "nome": {
+        "en": "Dog",
+        "it": "Cane"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "terra": 8
+      },
+      "armaturaNaturale": 2,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d4"
+        }
+      ],
+      "caratteristiche": {
+        "for": 13,
+        "des": 17,
+        "cos": 15,
+        "int": 2,
+        "sag": 12,
+        "car": 6
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "media",
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d6"
+          }
+        ],
+        "caratteristiche": {
+          "for": 4,
+          "des": -2,
+          "cos": 2
+        }
+      }
+    },
+    {
+      "id": "cavallo",
+      "nome": {
+        "en": "Horse",
+        "it": "Cavallo"
+      },
+      "fonte": "pf1-core",
+      "taglia": "grande",
+      "velocita": {
+        "terra": 10
+      },
+      "armaturaNaturale": 4,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d4"
+        },
+        {
+          "nome": "zoccolo",
+          "danno": "1d6",
+          "numero": 2,
+          "secondario": true
+        }
+      ],
+      "caratteristiche": {
+        "for": 16,
+        "des": 13,
+        "cos": 15,
+        "int": 2,
+        "sag": 12,
+        "car": 6
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "caratteristiche": {
+          "for": 2,
+          "cos": 2
+        },
+        "qualitaSpeciali": [
+          "addestrato-al-combattimento"
+        ]
+      }
+    },
+    {
+      "id": "pony",
+      "nome": {
+        "en": "Pony",
+        "it": "Pony"
+      },
+      "fonte": "pf1-core",
+      "taglia": "media",
+      "velocita": {
+        "terra": 8
+      },
+      "armaturaNaturale": 2,
+      "attacchi": [
+        {
+          "nome": "zoccolo",
+          "danno": "1d3",
+          "numero": 2
+        }
+      ],
+      "caratteristiche": {
+        "for": 13,
+        "des": 13,
+        "cos": 12,
+        "int": 2,
+        "sag": 11,
+        "car": 4
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "caratteristiche": {
+          "for": 2,
+          "cos": 2
+        },
+        "qualitaSpeciali": [
+          "addestrato-al-combattimento"
+        ]
+      }
+    },
+    {
+      "id": "squalo",
+      "nome": {
+        "en": "Shark",
+        "it": "Squalo"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "nuotare": 12
+      },
+      "armaturaNaturale": 4,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d4"
+        }
+      ],
+      "caratteristiche": {
+        "for": 13,
+        "des": 15,
+        "cos": 15,
+        "int": 1,
+        "sag": 12,
+        "car": 2
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "media",
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d6"
+          }
+        ],
+        "caratteristiche": {
+          "for": 4,
+          "des": -2,
+          "cos": 2
+        },
+        "qualitaSpeciali": [
+          "percezione-cieca"
+        ]
+      }
+    },
+    {
+      "id": "serpente-costrittore",
+      "nome": {
+        "en": "Snake, constrictor",
+        "it": "Serpente costrittore"
+      },
+      "fonte": "pf1-core",
+      "taglia": "media",
+      "velocita": {
+        "terra": 4,
+        "scalare": 4,
+        "nuotare": 4
+      },
+      "armaturaNaturale": 2,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d3"
+        }
+      ],
+      "caratteristiche": {
+        "for": 15,
+        "des": 17,
+        "cos": 13,
+        "int": 1,
+        "sag": 12,
+        "car": 2
+      },
+      "qualitaSpeciali": [
+        "afferrare",
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "grande",
+        "armaturaNaturale": 1,
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d4"
+          }
+        ],
+        "caratteristiche": {
+          "for": 8,
+          "des": -2,
+          "cos": 4
+        },
+        "qualitaSpeciali": [
+          "stritolare 1d4"
+        ]
+      }
+    },
+    {
+      "id": "vipera",
+      "nome": {
+        "en": "Snake, viper",
+        "it": "Vipera"
+      },
+      "fonte": "pf1-core",
+      "taglia": "piccola",
+      "velocita": {
+        "terra": 4,
+        "scalare": 4,
+        "nuotare": 4
+      },
+      "armaturaNaturale": 2,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d3",
+          "speciale": "veleno"
+        }
+      ],
+      "caratteristiche": {
+        "for": 8,
+        "des": 17,
+        "cos": 11,
+        "int": 1,
+        "sag": 12,
+        "car": 2
+      },
+      "qualitaSpeciali": [
+        "veleno: 1 Cos per round per 6 round, CD basata sulla Costituzione",
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 4,
+        "taglia": "media",
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d4",
+            "speciale": "veleno"
+          }
+        ],
+        "caratteristiche": {
+          "for": 4,
+          "des": -2,
+          "cos": 2
+        }
+      }
+    },
+    {
+      "id": "lupo",
+      "nome": {
+        "en": "Wolf",
+        "it": "Lupo"
+      },
+      "fonte": "pf1-core",
+      "taglia": "media",
+      "velocita": {
+        "terra": 10
+      },
+      "armaturaNaturale": 2,
+      "attacchi": [
+        {
+          "nome": "morso",
+          "danno": "1d6",
+          "speciale": "sbilanciare"
+        }
+      ],
+      "caratteristiche": {
+        "for": 13,
+        "des": 15,
+        "cos": 15,
+        "int": 2,
+        "sag": 12,
+        "car": 6
+      },
+      "qualitaSpeciali": [
+        "visione-crepuscolare",
+        "fiuto"
+      ],
+      "avanzamento": {
+        "livello": 7,
+        "taglia": "grande",
+        "armaturaNaturale": 2,
+        "attacchi": [
+          {
+            "nome": "morso",
+            "danno": "1d8",
+            "speciale": "sbilanciare"
+          }
+        ],
+        "caratteristiche": {
+          "for": 8,
+          "des": -2,
+          "cos": 4
+        }
+      }
+    }
+  ],
+  "compagniRanger": [
+    "tasso",
+    "uccello",
+    "cammello",
+    "piccolo-felino",
+    "cane",
+    "cavallo",
+    "pony",
+    "serpente-costrittore",
+    "vipera",
+    "lupo"
+  ],
+  "nota": "Il ratto crudele, tra i compagni del ranger, ha le statistiche nel Bestiario: arriva con il database mostri"
+}
