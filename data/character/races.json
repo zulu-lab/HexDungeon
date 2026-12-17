@@ -1,0 +1,909 @@
+[
+  {
+    "id": "dwarf",
+    "name": {
+      "en": "Dwarf",
+      "it": "Nano"
+    },
+    "source": "pf1-core",
+    "abilityScores": {
+      "con": 2,
+      "wis": 2,
+      "cha": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "dwarf"
+    ],
+    "size": "medium",
+    "speed": 4,
+    "senses": {
+      "darkvision": 12
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "dwarven"
+      ],
+      "bonus": [
+        "giant",
+        "gnome",
+        "goblin",
+        "orc",
+        "terran",
+        "undercommon"
+      ]
+    },
+    "traits": [
+      {
+        "id": "slow-and-steady",
+        "name": {
+          "en": "Slow and Steady",
+          "it": "Lento e costante"
+        },
+        "category": "movement",
+        "text": "Base speed 4 hexes (20 ft), never reduced by armor or encumbrance.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "speed-not-reduced-by-armor-or-load"
+          }
+        ]
+      },
+      {
+        "id": "darkvision",
+        "name": {
+          "en": "Darkvision",
+          "it": "Scurovisione"
+        },
+        "category": "sense",
+        "text": "Sees in the dark up to 12 hexes (60 ft)."
+      },
+      {
+        "id": "defensive-training",
+        "name": {
+          "en": "Defensive Training",
+          "it": "Addestramento difensivo"
+        },
+        "category": "defense",
+        "text": "+4 dodge bonus to AC against monsters of the giant subtype.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "ac",
+            "value": 4,
+            "bonusType": "dodge",
+            "when": "vs-giant-subtype"
+          }
+        ]
+      },
+      {
+        "id": "hardy",
+        "name": {
+          "en": "Hardy",
+          "it": "Tempra nanica"
+        },
+        "category": "defense",
+        "text": "+2 racial bonus on saves against poison, spells and spell-like abilities.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "saving-throws",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "vs-poison-spells-spell-like-abilities"
+          }
+        ]
+      },
+      {
+        "id": "stability",
+        "name": {
+          "en": "Stability",
+          "it": "Stabilità"
+        },
+        "category": "defense",
+        "text": "+4 racial bonus to CMD against bull rush and trip while standing on the ground.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "cmd",
+            "value": 4,
+            "bonusType": "racial",
+            "when": "vs-bull-rush-or-trip-on-ground"
+          }
+        ]
+      },
+      {
+        "id": "greed",
+        "name": {
+          "en": "Greed",
+          "it": "Avidità"
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on Appraise checks for nonmagical goods with precious metals or gems.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "appraise",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "nonmagical-goods-with-precious-metals-or-gems"
+          }
+        ]
+      },
+      {
+        "id": "stonecunning",
+        "name": {
+          "en": "Stonecunning",
+          "it": "Esperto della pietra"
+        },
+        "category": "skill",
+        "text": "+2 bonus on Perception checks to notice unusual stonework; checks automatically within 2 hexes (10 ft).",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "perception",
+            "value": 2,
+            "bonusType": "none",
+            "when": "notice-unusual-stonework"
+          },
+          {
+            "type": "rule",
+            "id": "automatic-check-within-2-hexes"
+          }
+        ]
+      },
+      {
+        "id": "hatred",
+        "name": {
+          "en": "Hatred",
+          "it": "Odio"
+        },
+        "category": "attack",
+        "text": "+1 racial bonus on attack rolls against humanoids of the orc and goblinoid subtypes.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "attack",
+            "value": 1,
+            "bonusType": "racial",
+            "when": "vs-orc-or-goblinoid-subtype"
+          }
+        ]
+      },
+      {
+        "id": "weapon-familiarity",
+        "name": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "category": "weapons",
+        "text": "Proficient with battleaxes, heavy picks and warhammers; weapons with 'dwarven' in the name count as martial."
+      }
+    ],
+    "weaponFamiliarity": {
+      "proficiencies": [
+        "battleaxe",
+        "heavy-pick",
+        "warhammer"
+      ],
+      "asMartial": "dwarven"
+    }
+  },
+  {
+    "id": "elf",
+    "name": {
+      "en": "Elf",
+      "it": "Elfo"
+    },
+    "source": "pf1-core",
+    "abilityScores": {
+      "dex": 2,
+      "int": 2,
+      "con": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "elf"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {
+      "lowLightVision": true
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "elven"
+      ],
+      "bonus": [
+        "celestial",
+        "draconic",
+        "gnoll",
+        "gnome",
+        "goblin",
+        "orc",
+        "sylvan"
+      ]
+    },
+    "traits": [
+      {
+        "id": "low-light-vision",
+        "name": {
+          "en": "Low-Light Vision",
+          "it": "Visione crepuscolare"
+        },
+        "category": "sense",
+        "text": "Sees twice as far as a human in dim light."
+      },
+      {
+        "id": "elven-immunities",
+        "name": {
+          "en": "Elven Immunities",
+          "it": "Immunità elfiche"
+        },
+        "category": "defense",
+        "text": "Immune to magic sleep effects; +2 racial bonus on saves against enchantment spells and effects.",
+        "effects": [
+          {
+            "type": "immunity",
+            "to": "magical-sleep"
+          },
+          {
+            "type": "modifier",
+            "to": "saving-throws",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "vs-enchantment"
+          }
+        ]
+      },
+      {
+        "id": "keen-senses",
+        "name": {
+          "en": "Keen Senses",
+          "it": "Sensi acuti"
+        },
+        "category": "sense",
+        "text": "+2 racial bonus on Perception checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "perception",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "elven-magic",
+        "name": {
+          "en": "Elven Magic",
+          "it": "Magia elfica"
+        },
+        "category": "magic",
+        "text": "+2 racial bonus on caster level checks to overcome spell resistance and on Spellcraft checks to identify magic item properties.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "caster-level-check",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "overcome-spell-resistance"
+          },
+          {
+            "type": "modifier",
+            "to": "spellcraft",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "identify-magic-items"
+          }
+        ]
+      },
+      {
+        "id": "weapon-familiarity",
+        "name": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "category": "weapons",
+        "text": "Proficient with longbows, longswords, rapiers and shortbows (composite included); weapons with 'elven' in the name count as martial."
+      }
+    ],
+    "weaponFamiliarity": {
+      "proficiencies": [
+        "longbow",
+        "composite-longbow",
+        "longsword",
+        "rapier",
+        "shortbow",
+        "composite-shortbow"
+      ],
+      "asMartial": "elven"
+    }
+  },
+  {
+    "id": "gnome",
+    "name": {
+      "en": "Gnome",
+      "it": "Gnomo"
+    },
+    "source": "pf1-core",
+    "abilityScores": {
+      "con": 2,
+      "cha": 2,
+      "str": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "gnome"
+    ],
+    "size": "small",
+    "speed": 4,
+    "senses": {
+      "lowLightVision": true
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "gnome",
+        "sylvan"
+      ],
+      "bonus": [
+        "draconic",
+        "dwarven",
+        "elven",
+        "giant",
+        "goblin",
+        "orc"
+      ]
+    },
+    "traits": [
+      {
+        "id": "low-light-vision",
+        "name": {
+          "en": "Low-Light Vision",
+          "it": "Visione crepuscolare"
+        },
+        "category": "sense",
+        "text": "Sees twice as far as a human in dim light."
+      },
+      {
+        "id": "defensive-training",
+        "name": {
+          "en": "Defensive Training",
+          "it": "Addestramento difensivo"
+        },
+        "category": "defense",
+        "text": "+4 dodge bonus to AC against monsters of the giant subtype.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "ac",
+            "value": 4,
+            "bonusType": "dodge",
+            "when": "vs-giant-subtype"
+          }
+        ]
+      },
+      {
+        "id": "illusion-resistance",
+        "name": {
+          "en": "Illusion Resistance",
+          "it": "Resistenza alle illusioni"
+        },
+        "category": "defense",
+        "text": "+2 racial bonus on saves against illusion spells and effects.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "saving-throws",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "vs-illusions"
+          }
+        ]
+      },
+      {
+        "id": "keen-senses",
+        "name": {
+          "en": "Keen Senses",
+          "it": "Sensi acuti"
+        },
+        "category": "sense",
+        "text": "+2 racial bonus on Perception checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "perception",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "obsessive",
+        "name": {
+          "en": "Obsessive",
+          "it": "Ossessivo"
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on one Craft or Profession skill of your choice.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "chosen-craft-or-profession",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "gnome-magic",
+        "name": {
+          "en": "Gnome Magic",
+          "it": "Magia gnomesca"
+        },
+        "category": "magic",
+        "text": "+1 to the DC of illusion spells you cast. With Cha 11+, once per day each: dancing lights, ghost sound, prestidigitation, speak with animals (caster level = your level, DC 10 + spell level + Cha modifier).",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "dc-of-cast-illusions",
+            "value": 1,
+            "bonusType": "none"
+          },
+          {
+            "type": "spell-like-abilities",
+            "requirement": {
+              "cha": 11
+            },
+            "uses": "1/day each",
+            "spells": [
+              "dancing-lights",
+              "ghost-sound",
+              "prestidigitation",
+              "speak-with-animals"
+            ],
+            "casterLevel": "level",
+            "dc": "10 + spell level + chaMod"
+          }
+        ]
+      },
+      {
+        "id": "hatred",
+        "name": {
+          "en": "Hatred",
+          "it": "Odio"
+        },
+        "category": "attack",
+        "text": "+1 racial bonus on attack rolls against humanoids of the reptilian and goblinoid subtypes.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "attack",
+            "value": 1,
+            "bonusType": "racial",
+            "when": "vs-reptilian-or-goblinoid-subtype"
+          }
+        ]
+      },
+      {
+        "id": "weapon-familiarity",
+        "name": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "category": "weapons",
+        "text": "Weapons with 'gnome' in the name count as martial."
+      }
+    ],
+    "weaponFamiliarity": {
+      "proficiencies": [],
+      "asMartial": "gnome"
+    }
+  },
+  {
+    "id": "half-elf",
+    "name": {
+      "en": "Half-Elf",
+      "it": "Mezzelfo"
+    },
+    "source": "pf1-core",
+    "abilityScores": {
+      "choice": 2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "human",
+      "elf"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {
+      "lowLightVision": true
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "elven"
+      ],
+      "bonus": "any-except-secret"
+    },
+    "traits": [
+      {
+        "id": "low-light-vision",
+        "name": {
+          "en": "Low-Light Vision",
+          "it": "Visione crepuscolare"
+        },
+        "category": "sense",
+        "text": "Sees twice as far as a human in dim light."
+      },
+      {
+        "id": "adaptability",
+        "name": {
+          "en": "Adaptability",
+          "it": "Adattabilità"
+        },
+        "category": "feat",
+        "text": "Gains Skill Focus as a bonus feat at 1st level.",
+        "effects": [
+          {
+            "type": "bonus-feat",
+            "feat": "skill-focus",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "id": "elf-blood",
+        "name": {
+          "en": "Elf Blood",
+          "it": "Sangue elfico"
+        },
+        "category": "race",
+        "text": "Counts as both elf and human for any effect related to race."
+      },
+      {
+        "id": "elven-immunities",
+        "name": {
+          "en": "Elven Immunities",
+          "it": "Immunità elfiche"
+        },
+        "category": "defense",
+        "text": "Immune to magic sleep effects; +2 racial bonus on saves against enchantment spells and effects.",
+        "effects": [
+          {
+            "type": "immunity",
+            "to": "magical-sleep"
+          },
+          {
+            "type": "modifier",
+            "to": "saving-throws",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "vs-enchantment"
+          }
+        ]
+      },
+      {
+        "id": "keen-senses",
+        "name": {
+          "en": "Keen Senses",
+          "it": "Sensi acuti"
+        },
+        "category": "sense",
+        "text": "+2 racial bonus on Perception checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "perception",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "multitalented",
+        "name": {
+          "en": "Multitalented",
+          "it": "Multitalento"
+        },
+        "category": "class",
+        "text": "Chooses two favored classes at 1st level.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "two-favored-classes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "half-orc",
+    "name": {
+      "en": "Half-Orc",
+      "it": "Mezzorco"
+    },
+    "source": "pf1-core",
+    "abilityScores": {
+      "choice": 2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "human",
+      "orc"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {
+      "darkvision": 12
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "orc"
+      ],
+      "bonus": [
+        "abyssal",
+        "draconic",
+        "giant",
+        "gnoll",
+        "goblin"
+      ]
+    },
+    "traits": [
+      {
+        "id": "darkvision",
+        "name": {
+          "en": "Darkvision",
+          "it": "Scurovisione"
+        },
+        "category": "sense",
+        "text": "Sees in the dark up to 12 hexes (60 ft)."
+      },
+      {
+        "id": "intimidating",
+        "name": {
+          "en": "Intimidating",
+          "it": "Minaccioso"
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on Intimidate checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "intimidate",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "orc-ferocity",
+        "name": {
+          "en": "Orc Ferocity",
+          "it": "Ferocia orchesca"
+        },
+        "category": "defense",
+        "text": "Once per day, when brought below 0 hit points but not killed, fights on for one more round as if disabled; then falls unconscious and starts dying unless healed above 0.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "continues-one-round-below-zero",
+            "uses": "1/day"
+          }
+        ]
+      },
+      {
+        "id": "weapon-familiarity",
+        "name": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "category": "weapons",
+        "text": "Proficient with greataxes and falchions; weapons with 'orc' in the name count as martial."
+      },
+      {
+        "id": "orc-blood",
+        "name": {
+          "en": "Orc Blood",
+          "it": "Sangue orchesco"
+        },
+        "category": "race",
+        "text": "Counts as both human and orc for any effect related to race."
+      }
+    ],
+    "weaponFamiliarity": {
+      "proficiencies": [
+        "greataxe",
+        "falchion"
+      ],
+      "asMartial": "orc"
+    }
+  },
+  {
+    "id": "halfling",
+    "name": {
+      "en": "Halfling",
+      "it": "Halfling"
+    },
+    "source": "pf1-core",
+    "abilityScores": {
+      "dex": 2,
+      "cha": 2,
+      "str": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "halfling"
+    ],
+    "size": "small",
+    "speed": 4,
+    "senses": {},
+    "languages": {
+      "starting": [
+        "common",
+        "halfling"
+      ],
+      "bonus": [
+        "dwarven",
+        "elven",
+        "gnome",
+        "goblin"
+      ]
+    },
+    "traits": [
+      {
+        "id": "fearless",
+        "name": {
+          "en": "Fearless",
+          "it": "Impavido"
+        },
+        "category": "defense",
+        "text": "+2 racial bonus on saves against fear; stacks with Halfling Luck.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "saving-throws",
+            "value": 2,
+            "bonusType": "racial-stacking",
+            "when": "vs-fear"
+          }
+        ]
+      },
+      {
+        "id": "halfling-luck",
+        "name": {
+          "en": "Halfling Luck",
+          "it": "Fortuna halfling"
+        },
+        "category": "defense",
+        "text": "+1 racial bonus on all saving throws.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "saving-throws",
+            "value": 1,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "sure-footed",
+        "name": {
+          "en": "Sure-Footed",
+          "it": "Piede sicuro"
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on Acrobatics and Climb checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "acrobatics",
+            "value": 2,
+            "bonusType": "racial"
+          },
+          {
+            "type": "modifier",
+            "to": "climb",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "weapon-familiarity",
+        "name": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "category": "weapons",
+        "text": "Proficient with slings; weapons with 'halfling' in the name count as martial."
+      },
+      {
+        "id": "keen-senses",
+        "name": {
+          "en": "Keen Senses",
+          "it": "Sensi acuti"
+        },
+        "category": "sense",
+        "text": "+2 racial bonus on Perception checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "to": "perception",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      }
+    ],
+    "weaponFamiliarity": {
+      "proficiencies": [
+        "sling"
+      ],
+      "asMartial": "halfling"
+    }
+  },
+  {
+    "id": "human",
+    "name": {
+      "en": "Human",
+      "it": "Umano"
+    },
+    "source": "pf1-core",
+    "abilityScores": {
+      "choice": 2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "human"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {},
+    "languages": {
+      "starting": [
+        "common"
+      ],
+      "bonus": "any-except-secret"
+    },
+    "traits": [
+      {
+        "id": "bonus-feat",
+        "name": {
+          "en": "Bonus Feat",
+          "it": "Talento bonus"
+        },
+        "category": "feat",
+        "text": "Gains one extra feat at 1st level.",
+        "effects": [
+          {
+            "type": "bonus-feat",
+            "feat": "any",
+            "level": 1
+          }
+        ]
+      },
+      {
+        "id": "skilled",
+        "name": {
+          "en": "Skilled",
+          "it": "Abile"
+        },
+        "category": "skill",
+        "text": "Gains one extra skill rank at 1st level and at every new level.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "extra-skill-rank-per-level",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  }
+]

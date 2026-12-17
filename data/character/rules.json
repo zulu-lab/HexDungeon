@@ -1,0 +1,463 @@
+{
+  "version": 1,
+  "sources": [
+    "pf1-core"
+  ],
+  "unit": {
+    "distance": "hexes (1 = 5 feet = 1.5 m)",
+    "weight": "pounds",
+    "cost": "copper pieces (100 cp = 1 gp)"
+  },
+  "abilityScores": {
+    "list": [
+      {
+        "id": "str",
+        "name": {
+          "en": "Strength",
+          "it": "Forza"
+        }
+      },
+      {
+        "id": "dex",
+        "name": {
+          "en": "Dexterity",
+          "it": "Destrezza"
+        }
+      },
+      {
+        "id": "con",
+        "name": {
+          "en": "Constitution",
+          "it": "Costituzione"
+        }
+      },
+      {
+        "id": "int",
+        "name": {
+          "en": "Intelligence",
+          "it": "Intelligenza"
+        }
+      },
+      {
+        "id": "wis",
+        "name": {
+          "en": "Wisdom",
+          "it": "Saggezza"
+        }
+      },
+      {
+        "id": "cha",
+        "name": {
+          "en": "Charisma",
+          "it": "Carisma"
+        }
+      }
+    ],
+    "generation": {
+      "method": "point-buy",
+      "points": 20,
+      "minScore": 7,
+      "maxScore": 18,
+      "note": "Limits apply before racial modifiers",
+      "costs": {
+        "7": -4,
+        "8": -2,
+        "9": -1,
+        "10": 0,
+        "11": 1,
+        "12": 2,
+        "13": 3,
+        "14": 5,
+        "15": 7,
+        "16": 10,
+        "17": 13,
+        "18": 17
+      }
+    },
+    "modifier": "floor((score - 10) / 2)",
+    "increases": {
+      "levels": [
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "value": 1
+    }
+  },
+  "hitPoints": {
+    "firstLevel": "maximum of the hit die",
+    "laterLevels": "hitDie / 2 + 1",
+    "addConModifier": true,
+    "minimumPerLevel": 1
+  },
+  "favoredClass": {
+    "count": 1,
+    "bonusPerLevel": [
+      {
+        "id": "hp",
+        "value": 1
+      },
+      {
+        "id": "skill-rank",
+        "value": 1
+      }
+    ],
+    "note": "Each level in the favored class grants +1 hp or +1 skill rank"
+  },
+  "feats": {
+    "levels": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19
+    ]
+  },
+  "skills": {
+    "ranksPerLevel": "classRanks + intMod, minimum 1",
+    "maxRanks": "dadi vita totali",
+    "classSkillBonus": 3
+  },
+  "progressions": {
+    "bab": {
+      "full": "level",
+      "medium": "floor(level * 3 / 4)",
+      "poor": "floor(level / 2)"
+    },
+    "savingThrows": {
+      "good": "2 + floor(level / 2)",
+      "poor": "floor(level / 3)"
+    },
+    "iterativeAttacks": "one extra attack per 5 points of BAB beyond +5, each at a cumulative -5"
+  },
+  "alignments": [
+    {
+      "id": "lawful-good",
+      "name": {
+        "en": "Lawful Good",
+        "it": "Legale Buono"
+      }
+    },
+    {
+      "id": "neutral-good",
+      "name": {
+        "en": "Neutral Good",
+        "it": "Neutrale Buono"
+      }
+    },
+    {
+      "id": "chaotic-good",
+      "name": {
+        "en": "Chaotic Good",
+        "it": "Caotico Buono"
+      }
+    },
+    {
+      "id": "lawful-neutral",
+      "name": {
+        "en": "Lawful Neutral",
+        "it": "Legale Neutrale"
+      }
+    },
+    {
+      "id": "neutral",
+      "name": {
+        "en": "Neutral",
+        "it": "Neutrale"
+      }
+    },
+    {
+      "id": "chaotic-neutral",
+      "name": {
+        "en": "Chaotic Neutral",
+        "it": "Caotico Neutrale"
+      }
+    },
+    {
+      "id": "lawful-evil",
+      "name": {
+        "en": "Lawful Evil",
+        "it": "Legale Malvagio"
+      }
+    },
+    {
+      "id": "neutral-evil",
+      "name": {
+        "en": "Neutral Evil",
+        "it": "Neutrale Malvagio"
+      }
+    },
+    {
+      "id": "chaotic-evil",
+      "name": {
+        "en": "Chaotic Evil",
+        "it": "Caotico Malvagio"
+      }
+    }
+  ],
+  "sizes": {
+    "small": {
+      "ac": 1,
+      "attack": 1,
+      "cmbCmd": -1,
+      "fly": 2,
+      "stealth": 4,
+      "weaponAndArmorWeight": 0.5
+    },
+    "average": {
+      "ac": 0,
+      "attack": 0,
+      "cmbCmd": 0,
+      "fly": 0,
+      "stealth": 0,
+      "weaponAndArmorWeight": 1
+    }
+  },
+  "smallWeaponDamage": {
+    "1d2": "1",
+    "1d3": "1d2",
+    "1d4": "1d3",
+    "1d6": "1d4",
+    "1d8": "1d6",
+    "1d10": "1d8",
+    "1d12": "1d10",
+    "2d4": "1d6",
+    "2d6": "1d10",
+    "2d8": "2d6",
+    "2d10": "2d8"
+  },
+  "speedInMediumOrHeavyArmor": {
+    "6": 4,
+    "4": 3
+  },
+  "experience": {
+    "track": "medium",
+    "tracks": {
+      "slow": [
+        0,
+        3000,
+        7500,
+        14000,
+        23000,
+        35000,
+        53000,
+        77000,
+        115000,
+        160000,
+        235000,
+        330000,
+        475000,
+        665000,
+        955000,
+        1350000,
+        1900000,
+        2700000,
+        3850000,
+        5350000
+      ],
+      "average": [
+        0,
+        2000,
+        5000,
+        9000,
+        15000,
+        23000,
+        35000,
+        51000,
+        75000,
+        105000,
+        155000,
+        220000,
+        315000,
+        445000,
+        635000,
+        890000,
+        1300000,
+        1800000,
+        2550000,
+        3600000
+      ],
+      "fast": [
+        0,
+        1300,
+        3300,
+        6000,
+        10000,
+        15000,
+        23000,
+        34000,
+        50000,
+        71000,
+        105000,
+        145000,
+        210000,
+        295000,
+        425000,
+        600000,
+        850000,
+        1200000,
+        1700000,
+        2400000
+      ]
+    },
+    "note": "XP threshold to reach each level, 1st to 20th"
+  },
+  "languages": [
+    {
+      "id": "common",
+      "name": {
+        "en": "Common",
+        "it": "Comune"
+      }
+    },
+    {
+      "id": "abyssal",
+      "name": {
+        "en": "Abyssal",
+        "it": "Abissale"
+      }
+    },
+    {
+      "id": "aklo",
+      "name": {
+        "en": "Aklo",
+        "it": "Aklo"
+      }
+    },
+    {
+      "id": "aquan",
+      "name": {
+        "en": "Aquan",
+        "it": "Aquan"
+      }
+    },
+    {
+      "id": "auran",
+      "name": {
+        "en": "Auran",
+        "it": "Auran"
+      }
+    },
+    {
+      "id": "celestial",
+      "name": {
+        "en": "Celestial",
+        "it": "Celestiale"
+      }
+    },
+    {
+      "id": "draconic",
+      "name": {
+        "en": "Draconic",
+        "it": "Draconico"
+      }
+    },
+    {
+      "id": "druidic",
+      "name": {
+        "en": "Druidic",
+        "it": "Druidico"
+      },
+      "secret": true
+    },
+    {
+      "id": "dwarven",
+      "name": {
+        "en": "Dwarven",
+        "it": "Nanico"
+      }
+    },
+    {
+      "id": "elven",
+      "name": {
+        "en": "Elven",
+        "it": "Elfico"
+      }
+    },
+    {
+      "id": "giant",
+      "name": {
+        "en": "Giant",
+        "it": "Gigante"
+      }
+    },
+    {
+      "id": "gnoll",
+      "name": {
+        "en": "Gnoll",
+        "it": "Gnoll"
+      }
+    },
+    {
+      "id": "gnome",
+      "name": {
+        "en": "Gnome",
+        "it": "Gnomesco"
+      }
+    },
+    {
+      "id": "goblin",
+      "name": {
+        "en": "Goblin",
+        "it": "Goblin"
+      }
+    },
+    {
+      "id": "halfling",
+      "name": {
+        "en": "Halfling",
+        "it": "Halfling"
+      }
+    },
+    {
+      "id": "ignan",
+      "name": {
+        "en": "Ignan",
+        "it": "Ignan"
+      }
+    },
+    {
+      "id": "infernal",
+      "name": {
+        "en": "Infernal",
+        "it": "Infernale"
+      }
+    },
+    {
+      "id": "orc",
+      "name": {
+        "en": "Orc",
+        "it": "Orchesco"
+      }
+    },
+    {
+      "id": "sylvan",
+      "name": {
+        "en": "Sylvan",
+        "it": "Silvano"
+      }
+    },
+    {
+      "id": "terran",
+      "name": {
+        "en": "Terran",
+        "it": "Terran"
+      }
+    },
+    {
+      "id": "undercommon",
+      "name": {
+        "en": "Undercommon",
+        "it": "Sottocomune"
+      }
+    }
+  ],
+  "startingEquipment": "fixed kit per class; leftover gold stays with the hero"
+}

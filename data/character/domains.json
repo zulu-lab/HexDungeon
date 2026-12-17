@@ -1,0 +1,1952 @@
+{
+  "domains": [
+    {
+      "id": "air",
+      "name": {
+        "en": "Air",
+        "it": "Aria"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "lightning-arc",
+          "name": {
+            "en": "Lightning Arc",
+            "it": "Arco elettrico"
+          },
+          "level": 1,
+          "text": "Ranged touch within 6 hexes: 1d6 electricity + 1 per two cleric levels. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "electricity-resistance",
+          "name": {
+            "en": "Electricity Resistance",
+            "it": "Resistenza all'elettricità"
+          },
+          "level": 6,
+          "text": "Resist electricity 10, 20 at 12th level, immunity at 20th.",
+          "values": {
+            "6": 10,
+            "12": 20,
+            "20": "immunity"
+          }
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "obscuring-mist"
+        },
+        "2": {
+          "id": "wind-wall"
+        },
+        "3": {
+          "id": "gaseous-form"
+        },
+        "4": {
+          "id": "air-walk"
+        },
+        "5": {
+          "id": "control-winds"
+        },
+        "6": {
+          "id": "chain-lightning"
+        },
+        "7": {
+          "id": "elemental-body-iv",
+          "limit": "air only"
+        },
+        "8": {
+          "id": "whirlwind"
+        },
+        "9": {
+          "id": "elemental-swarm",
+          "limit": "air only"
+        }
+      }
+    },
+    {
+      "id": "animal",
+      "name": {
+        "en": "Animal",
+        "it": "Animale"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "speak-with-animals",
+          "name": {
+            "en": "Speak with Animals",
+            "it": "Parlare con gli animali"
+          },
+          "level": 1,
+          "text": "Speak with animals for 3 + cleric level rounds per day."
+        },
+        {
+          "id": "animal-companion",
+          "name": {
+            "en": "Animal Companion",
+            "it": "Compagno animale"
+          },
+          "level": 4,
+          "text": "Gain an animal companion (effective druid level = cleric level - 3)."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "calm-animals"
+        },
+        "2": {
+          "id": "hold-animal"
+        },
+        "3": {
+          "id": "dominate-animal"
+        },
+        "4": {
+          "id": "summon-natures-ally-iv",
+          "limit": "animals only"
+        },
+        "5": {
+          "id": "beast-shape-iii",
+          "limit": "animals only"
+        },
+        "6": {
+          "id": "antilife-shell"
+        },
+        "7": {
+          "id": "animal-shapes"
+        },
+        "8": {
+          "id": "summon-natures-ally-viii",
+          "limit": "animals only"
+        },
+        "9": {
+          "id": "shapechange"
+        }
+      },
+      "classSkills": [
+        "knowledge-nature"
+      ]
+    },
+    {
+      "id": "artifice",
+      "name": {
+        "en": "Artifice",
+        "it": "Artificio"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "artificers-touch",
+          "name": {
+            "en": "Artificer's Touch",
+            "it": "Tocco dell'artefice"
+          },
+          "level": 1,
+          "text": "Mending at will; a melee touch deals 1d6 + 1 per two levels to objects and constructs, ignoring hardness and DR up to cleric level. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "dancing-weapons",
+          "name": {
+            "en": "Dancing Weapons",
+            "it": "Armi danzanti"
+          },
+          "level": 8,
+          "text": "Give a weapon the dancing quality for 4 rounds; 1/day at 8th, +1 every 4 levels beyond 8th."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "animate-rope"
+        },
+        "2": {
+          "id": "wood-shape"
+        },
+        "3": {
+          "id": "stone-shape"
+        },
+        "4": {
+          "id": "minor-creation"
+        },
+        "5": {
+          "id": "fabricate"
+        },
+        "6": {
+          "id": "major-creation"
+        },
+        "7": {
+          "id": "wall-of-iron"
+        },
+        "8": {
+          "id": "statue"
+        },
+        "9": {
+          "id": "prismatic-sphere"
+        }
+      }
+    },
+    {
+      "id": "chaos",
+      "name": {
+        "en": "Chaos",
+        "it": "Caos"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "touch-of-chaos",
+          "name": {
+            "en": "Touch of Chaos",
+            "it": "Tocco del caos"
+          },
+          "level": 1,
+          "text": "For 1 round the target rolls d20 twice and takes the worse result. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "chaos-blade",
+          "name": {
+            "en": "Chaos Blade",
+            "it": "Lama del caos"
+          },
+          "level": 8,
+          "text": "Touch a weapon to give it the anarchic quality for half cleric level rounds; 1/day at 8th, +1 every 4 levels beyond 8th."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "protection-from-law"
+        },
+        "2": {
+          "id": "align-weapon",
+          "limit": "chaos only"
+        },
+        "3": {
+          "id": "magic-circle-against-law"
+        },
+        "4": {
+          "id": "chaos-hammer"
+        },
+        "5": {
+          "id": "dispel-law"
+        },
+        "6": {
+          "id": "animate-objects"
+        },
+        "7": {
+          "id": "word-of-chaos"
+        },
+        "8": {
+          "id": "cloak-of-chaos"
+        },
+        "9": {
+          "id": "summon-monster-ix",
+          "limit": "chaos only"
+        }
+      },
+      "requiresAlignment": "chaotic"
+    },
+    {
+      "id": "charm",
+      "name": {
+        "en": "Charm",
+        "it": "Charme"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "dazing-touch",
+          "name": {
+            "en": "Dazing Touch",
+            "it": "Tocco frastornante"
+          },
+          "level": 1,
+          "text": "A melee touch dazes a living creature with no more HD than your level for 1 round. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "charming-smile",
+          "name": {
+            "en": "Charming Smile",
+            "it": "Sorriso ammaliante"
+          },
+          "level": 8,
+          "text": "Swift action: charm person on one target at a time, for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "charm-person"
+        },
+        "2": {
+          "id": "calm-emotions"
+        },
+        "3": {
+          "id": "suggestion"
+        },
+        "4": {
+          "id": "heroism"
+        },
+        "5": {
+          "id": "charm-monster"
+        },
+        "6": {
+          "id": "geas-quest"
+        },
+        "7": {
+          "id": "insanity"
+        },
+        "8": {
+          "id": "demand"
+        },
+        "9": {
+          "id": "dominate-monster"
+        }
+      }
+    },
+    {
+      "id": "community",
+      "name": {
+        "en": "Community",
+        "it": "Comunità"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "calming-touch",
+          "name": {
+            "en": "Calming Touch",
+            "it": "Tocco calmante"
+          },
+          "level": 1,
+          "text": "A touch heals 1d6 + cleric level nonlethal damage and removes fatigued, shaken and sickened. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "unity",
+          "name": {
+            "en": "Unity",
+            "it": "Unità"
+          },
+          "level": 8,
+          "text": "Allies within 6 hexes may use your saving throw against an effect; 1/day at 8th, +1 every 4 levels beyond 8th."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "bless"
+        },
+        "2": {
+          "id": "shield-other"
+        },
+        "3": {
+          "id": "prayer"
+        },
+        "4": {
+          "id": "imbue-with-spell-ability"
+        },
+        "5": {
+          "id": "telepathic-bond"
+        },
+        "6": {
+          "id": "heroes-feast"
+        },
+        "7": {
+          "id": "refuge"
+        },
+        "8": {
+          "id": "cure-critical-wounds-mass"
+        },
+        "9": {
+          "id": "miracle"
+        }
+      }
+    },
+    {
+      "id": "darkness",
+      "name": {
+        "en": "Darkness",
+        "it": "Oscurità"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "touch-of-darkness",
+          "name": {
+            "en": "Touch of Darkness",
+            "it": "Tocco dell'oscurità"
+          },
+          "level": 1,
+          "text": "The target suffers a 20% miss chance for half cleric level rounds (min 1). 3 + Wis modifier times per day. Grants Blind-Fight.",
+          "feat": "blind-fight"
+        },
+        {
+          "id": "eyes-of-darkness",
+          "name": {
+            "en": "Eyes of Darkness",
+            "it": "Occhi dell'oscurità"
+          },
+          "level": 8,
+          "text": "See normally in any darkness for half cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "obscuring-mist"
+        },
+        "2": {
+          "id": "blindness-deafness",
+          "limit": "blindness only"
+        },
+        "3": {
+          "id": "deeper-darkness"
+        },
+        "4": {
+          "id": "shadow-conjuration"
+        },
+        "5": {
+          "id": "summon-monster-v",
+          "limit": "1d3 shadows"
+        },
+        "6": {
+          "id": "shadow-walk"
+        },
+        "7": {
+          "id": "power-word-blind"
+        },
+        "8": {
+          "id": "shadow-evocation-greater"
+        },
+        "9": {
+          "id": "shades"
+        }
+      }
+    },
+    {
+      "id": "death",
+      "name": {
+        "en": "Death",
+        "it": "Morte"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "bleeding-touch",
+          "name": {
+            "en": "Bleeding Touch",
+            "it": "Tocco sanguinante"
+          },
+          "level": 1,
+          "text": "A living creature takes 1d6 damage per round for half cleric level rounds (min 1). 3 + Wis modifier times per day."
+        },
+        {
+          "id": "deaths-embrace",
+          "name": {
+            "en": "Death's Embrace",
+            "it": "Abbraccio della morte"
+          },
+          "level": 8,
+          "text": "Channeled negative energy heals you instead of harming you."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "cause-fear"
+        },
+        "2": {
+          "id": "death-knell"
+        },
+        "3": {
+          "id": "animate-dead"
+        },
+        "4": {
+          "id": "death-ward"
+        },
+        "5": {
+          "id": "slay-living"
+        },
+        "6": {
+          "id": "create-undead"
+        },
+        "7": {
+          "id": "destruction"
+        },
+        "8": {
+          "id": "create-greater-undead"
+        },
+        "9": {
+          "id": "wail-of-the-banshee"
+        }
+      }
+    },
+    {
+      "id": "destruction",
+      "name": {
+        "en": "Destruction",
+        "it": "Distruzione"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "destructive-smite",
+          "name": {
+            "en": "Destructive Smite",
+            "it": "Punizione distruttiva"
+          },
+          "level": 1,
+          "text": "One melee attack gains a morale bonus on damage equal to half cleric level (min 1). 3 + Wis modifier times per day."
+        },
+        {
+          "id": "destructive-aura",
+          "name": {
+            "en": "Destructive Aura",
+            "it": "Aura distruttiva"
+          },
+          "level": 8,
+          "text": "A 6-hex aura: allies gain the damage bonus and critical threats confirm automatically, for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "true-strike"
+        },
+        "2": {
+          "id": "shatter"
+        },
+        "3": {
+          "id": "rage"
+        },
+        "4": {
+          "id": "inflict-critical-wounds"
+        },
+        "5": {
+          "id": "shout"
+        },
+        "6": {
+          "id": "harm"
+        },
+        "7": {
+          "id": "disintegrate"
+        },
+        "8": {
+          "id": "earthquake"
+        },
+        "9": {
+          "id": "implosion"
+        }
+      }
+    },
+    {
+      "id": "earth",
+      "name": {
+        "en": "Earth",
+        "it": "Terra"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "acid-dart",
+          "name": {
+            "en": "Acid Dart",
+            "it": "Dardo acido"
+          },
+          "level": 1,
+          "text": "Ranged touch within 6 hexes: 1d6 acid + 1 per two cleric levels. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "acid-resistance",
+          "name": {
+            "en": "Acid Resistance",
+            "it": "Resistenza all'acido"
+          },
+          "level": 6,
+          "text": "Resist acid 10, 20 at 12th level, immunity at 20th.",
+          "values": {
+            "6": 10,
+            "12": 20,
+            "20": "immunity"
+          }
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "magic-stone"
+        },
+        "2": {
+          "id": "soften-earth-and-stone"
+        },
+        "3": {
+          "id": "stone-shape"
+        },
+        "4": {
+          "id": "spike-stones"
+        },
+        "5": {
+          "id": "wall-of-stone"
+        },
+        "6": {
+          "id": "stoneskin"
+        },
+        "7": {
+          "id": "elemental-body-iv",
+          "limit": "earth only"
+        },
+        "8": {
+          "id": "earthquake"
+        },
+        "9": {
+          "id": "elemental-swarm",
+          "limit": "earth only"
+        }
+      }
+    },
+    {
+      "id": "evil",
+      "name": {
+        "en": "Evil",
+        "it": "Male"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "touch-of-evil",
+          "name": {
+            "en": "Touch of Evil",
+            "it": "Tocco del male"
+          },
+          "level": 1,
+          "text": "A melee touch sickens the target for half cleric level rounds (min 1). 3 + Wis modifier times per day."
+        },
+        {
+          "id": "scythe-of-evil",
+          "name": {
+            "en": "Scythe of Evil",
+            "it": "Falce del male"
+          },
+          "level": 8,
+          "text": "Touch a weapon to give it the unholy quality for half cleric level rounds; 1/day at 8th, +1 every 4 levels beyond 8th."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "protection-from-good"
+        },
+        "2": {
+          "id": "align-weapon",
+          "limit": "evil only"
+        },
+        "3": {
+          "id": "magic-circle-against-good"
+        },
+        "4": {
+          "id": "unholy-blight"
+        },
+        "5": {
+          "id": "dispel-good"
+        },
+        "6": {
+          "id": "create-undead"
+        },
+        "7": {
+          "id": "blasphemy"
+        },
+        "8": {
+          "id": "unholy-aura"
+        },
+        "9": {
+          "id": "summon-monster-ix",
+          "limit": "evil only"
+        }
+      },
+      "requiresAlignment": "evil"
+    },
+    {
+      "id": "fire",
+      "name": {
+        "en": "Fire",
+        "it": "Fuoco"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "fire-bolt",
+          "name": {
+            "en": "Fire Bolt",
+            "it": "Dardo di fuoco"
+          },
+          "level": 1,
+          "text": "Ranged touch within 6 hexes: 1d6 fire + 1 per two cleric levels. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "fire-resistance",
+          "name": {
+            "en": "Fire Resistance",
+            "it": "Resistenza al fuoco"
+          },
+          "level": 6,
+          "text": "Resist fire 10, 20 at 12th level, immunity at 20th.",
+          "values": {
+            "6": 10,
+            "12": 20,
+            "20": "immunity"
+          }
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "burning-hands"
+        },
+        "2": {
+          "id": "produce-flame"
+        },
+        "3": {
+          "id": "fireball"
+        },
+        "4": {
+          "id": "wall-of-fire"
+        },
+        "5": {
+          "id": "fire-shield"
+        },
+        "6": {
+          "id": "fire-seeds"
+        },
+        "7": {
+          "id": "elemental-body-iv",
+          "limit": "fire only"
+        },
+        "8": {
+          "id": "incendiary-cloud"
+        },
+        "9": {
+          "id": "elemental-swarm",
+          "limit": "fire only"
+        }
+      }
+    },
+    {
+      "id": "glory",
+      "name": {
+        "en": "Glory",
+        "it": "Gloria"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "touch-of-glory",
+          "name": {
+            "en": "Touch of Glory",
+            "it": "Tocco della gloria"
+          },
+          "level": 1,
+          "text": "The target adds cleric level to one Cha-based check within 1 hour. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "divine-presence",
+          "name": {
+            "en": "Divine Presence",
+            "it": "Presenza divina"
+          },
+          "level": 8,
+          "text": "A 6-hex aura protects allies as sanctuary for cleric level rounds per day (DC 10 + half level + Wis modifier)."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "shield-of-faith"
+        },
+        "2": {
+          "id": "bless-weapon"
+        },
+        "3": {
+          "id": "searing-light"
+        },
+        "4": {
+          "id": "holy-smite"
+        },
+        "5": {
+          "id": "righteous-might"
+        },
+        "6": {
+          "id": "undeath-to-death"
+        },
+        "7": {
+          "id": "holy-sword"
+        },
+        "8": {
+          "id": "holy-aura"
+        },
+        "9": {
+          "id": "gate"
+        }
+      }
+    },
+    {
+      "id": "good",
+      "name": {
+        "en": "Good",
+        "it": "Bene"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "touch-of-good",
+          "name": {
+            "en": "Touch of Good",
+            "it": "Tocco del bene"
+          },
+          "level": 1,
+          "text": "For 1 round the target gains a sacred bonus on attacks, checks and saves equal to half cleric level (min 1). 3 + Wis modifier times per day."
+        },
+        {
+          "id": "holy-lance",
+          "name": {
+            "en": "Holy Lance",
+            "it": "Lancia sacra"
+          },
+          "level": 8,
+          "text": "Touch a weapon to give it the holy quality for half cleric level rounds; 1/day at 8th, +1 every 4 levels beyond 8th."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "protection-from-evil"
+        },
+        "2": {
+          "id": "align-weapon",
+          "limit": "good only"
+        },
+        "3": {
+          "id": "magic-circle-against-evil"
+        },
+        "4": {
+          "id": "holy-smite"
+        },
+        "5": {
+          "id": "dispel-evil"
+        },
+        "6": {
+          "id": "blade-barrier"
+        },
+        "7": {
+          "id": "holy-word"
+        },
+        "8": {
+          "id": "holy-aura"
+        },
+        "9": {
+          "id": "summon-monster-ix",
+          "limit": "good only"
+        }
+      },
+      "requiresAlignment": "good"
+    },
+    {
+      "id": "healing",
+      "name": {
+        "en": "Healing",
+        "it": "Guarigione"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "rebuke-death",
+          "name": {
+            "en": "Rebuke Death",
+            "it": "Rimprovero alla morte"
+          },
+          "level": 1,
+          "text": "Touch a creature below 0 hp to heal 1d4 + 1 per two cleric levels. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "healers-blessing",
+          "name": {
+            "en": "Healer's Blessing",
+            "it": "Benedizione del guaritore"
+          },
+          "level": 6,
+          "text": "Cure spells heal as if empowered (+50%)."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "cure-light-wounds"
+        },
+        "2": {
+          "id": "cure-moderate-wounds"
+        },
+        "3": {
+          "id": "cure-serious-wounds"
+        },
+        "4": {
+          "id": "cure-critical-wounds"
+        },
+        "5": {
+          "id": "breath-of-life"
+        },
+        "6": {
+          "id": "heal"
+        },
+        "7": {
+          "id": "regenerate"
+        },
+        "8": {
+          "id": "cure-critical-wounds-mass"
+        },
+        "9": {
+          "id": "heal-mass"
+        }
+      }
+    },
+    {
+      "id": "knowledge",
+      "name": {
+        "en": "Knowledge",
+        "it": "Conoscenza"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "lore-keeper",
+          "name": {
+            "en": "Lore Keeper",
+            "it": "Custode del sapere"
+          },
+          "level": 1,
+          "text": "A touch reveals a creature's abilities as a Knowledge check of 15 + cleric level + Wis modifier."
+        },
+        {
+          "id": "remote-viewing",
+          "name": {
+            "en": "Remote Viewing",
+            "it": "Visione remota"
+          },
+          "level": 6,
+          "text": "Clairaudience/clairvoyance at will for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "comprehend-languages"
+        },
+        "2": {
+          "id": "detect-thoughts"
+        },
+        "3": {
+          "id": "speak-with-dead"
+        },
+        "4": {
+          "id": "divination"
+        },
+        "5": {
+          "id": "true-seeing"
+        },
+        "6": {
+          "id": "find-the-path"
+        },
+        "7": {
+          "id": "legend-lore"
+        },
+        "8": {
+          "id": "discern-location"
+        },
+        "9": {
+          "id": "foresight"
+        }
+      },
+      "classSkills": "all Knowledge skills"
+    },
+    {
+      "id": "law",
+      "name": {
+        "en": "Law",
+        "it": "Legge"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "touch-of-law",
+          "name": {
+            "en": "Touch of Law",
+            "it": "Tocco della legge"
+          },
+          "level": 1,
+          "text": "For 1 round a willing creature treats every d20 roll as a natural 11. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "staff-of-order",
+          "name": {
+            "en": "Staff of Order",
+            "it": "Bastone dell'ordine"
+          },
+          "level": 8,
+          "text": "Touch a weapon to give it the axiomatic quality for half cleric level rounds; 1/day at 8th, +1 every 4 levels beyond 8th."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "protection-from-chaos"
+        },
+        "2": {
+          "id": "align-weapon",
+          "limit": "law only"
+        },
+        "3": {
+          "id": "magic-circle-against-chaos"
+        },
+        "4": {
+          "id": "orders-wrath"
+        },
+        "5": {
+          "id": "dispel-chaos"
+        },
+        "6": {
+          "id": "hold-monster"
+        },
+        "7": {
+          "id": "dictum"
+        },
+        "8": {
+          "id": "shield-of-law"
+        },
+        "9": {
+          "id": "summon-monster-ix",
+          "limit": "law only"
+        }
+      },
+      "requiresAlignment": "lawful"
+    },
+    {
+      "id": "liberation",
+      "name": {
+        "en": "Liberation",
+        "it": "Liberazione"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "liberation",
+          "name": {
+            "en": "Liberation",
+            "it": "Liberazione"
+          },
+          "level": 1,
+          "text": "Ignore effects that impede movement, as freedom of movement, for cleric level rounds per day."
+        },
+        {
+          "id": "freedoms-call",
+          "name": {
+            "en": "Freedom's Call",
+            "it": "Richiamo della libertà"
+          },
+          "level": 8,
+          "text": "A 6-hex aura frees allies from confusion, grappling, fear, paralysis, pinning and slowing, for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "remove-fear"
+        },
+        "2": {
+          "id": "remove-paralysis"
+        },
+        "3": {
+          "id": "remove-curse"
+        },
+        "4": {
+          "id": "freedom-of-movement"
+        },
+        "5": {
+          "id": "break-enchantment"
+        },
+        "6": {
+          "id": "dispel-magic-greater"
+        },
+        "7": {
+          "id": "refuge"
+        },
+        "8": {
+          "id": "mind-blank"
+        },
+        "9": {
+          "id": "freedom"
+        }
+      }
+    },
+    {
+      "id": "luck",
+      "name": {
+        "en": "Luck",
+        "it": "Fortuna"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "bit-of-luck",
+          "name": {
+            "en": "Bit of Luck",
+            "it": "Un po' di fortuna"
+          },
+          "level": 1,
+          "text": "For 1 round a willing creature rolls d20 twice and takes the better result. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "good-fortune",
+          "name": {
+            "en": "Good Fortune",
+            "it": "Buona sorte"
+          },
+          "level": 6,
+          "text": "Reroll any d20 just rolled; 1/day at 6th, +1 every 6 levels beyond 6th."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "true-strike"
+        },
+        "2": {
+          "id": "aid"
+        },
+        "3": {
+          "id": "protection-from-energy"
+        },
+        "4": {
+          "id": "freedom-of-movement"
+        },
+        "5": {
+          "id": "break-enchantment"
+        },
+        "6": {
+          "id": "mislead"
+        },
+        "7": {
+          "id": "spell-turning"
+        },
+        "8": {
+          "id": "moment-of-prescience"
+        },
+        "9": {
+          "id": "miracle"
+        }
+      }
+    },
+    {
+      "id": "madness",
+      "name": {
+        "en": "Madness",
+        "it": "Follia"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "vision-of-madness",
+          "name": {
+            "en": "Vision of Madness",
+            "it": "Visione della follia"
+          },
+          "level": 1,
+          "text": "For 3 rounds the target gains a bonus equal to half cleric level on attacks, saves or checks and an equal penalty on the other two. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "aura-of-madness",
+          "name": {
+            "en": "Aura of Madness",
+            "it": "Aura di follia"
+          },
+          "level": 8,
+          "text": "A 6-hex aura confuses enemies (Will save negates) for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "confusion-lesser"
+        },
+        "2": {
+          "id": "touch-of-idiocy"
+        },
+        "3": {
+          "id": "rage"
+        },
+        "4": {
+          "id": "confusion"
+        },
+        "5": {
+          "id": "nightmare"
+        },
+        "6": {
+          "id": "phantasmal-killer"
+        },
+        "7": {
+          "id": "insanity"
+        },
+        "8": {
+          "id": "scintillating-pattern"
+        },
+        "9": {
+          "id": "weird"
+        }
+      }
+    },
+    {
+      "id": "magic",
+      "name": {
+        "en": "Magic",
+        "it": "Magia"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "hand-of-the-acolyte",
+          "name": {
+            "en": "Hand of the Acolyte",
+            "it": "Mano dell'accolito"
+          },
+          "level": 1,
+          "text": "Throw a melee weapon up to 6 hexes using Wis for the attack roll; it returns. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "dispelling-touch",
+          "name": {
+            "en": "Dispelling Touch",
+            "it": "Tocco dissolvente"
+          },
+          "level": 8,
+          "text": "A touch makes a targeted dispel magic; 1/day at 8th, +1 every 4 levels beyond 8th."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "identify"
+        },
+        "2": {
+          "id": "magic-mouth"
+        },
+        "3": {
+          "id": "dispel-magic"
+        },
+        "4": {
+          "id": "imbue-with-spell-ability"
+        },
+        "5": {
+          "id": "spell-resistance"
+        },
+        "6": {
+          "id": "antimagic-field"
+        },
+        "7": {
+          "id": "spell-turning"
+        },
+        "8": {
+          "id": "protection-from-spells"
+        },
+        "9": {
+          "id": "mages-disjunction"
+        }
+      }
+    },
+    {
+      "id": "nobility",
+      "name": {
+        "en": "Nobility",
+        "it": "Nobiltà"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "inspiring-word",
+          "name": {
+            "en": "Inspiring Word",
+            "it": "Parola ispiratrice"
+          },
+          "level": 1,
+          "text": "The target gains +2 morale on attacks, checks and saves for half cleric level rounds (min 1). 3 + Wis modifier times per day."
+        },
+        {
+          "id": "leadership",
+          "name": {
+            "en": "Leadership",
+            "it": "Autorità"
+          },
+          "level": 8,
+          "text": "Gain Leadership as a bonus feat, with +2 to the leadership score.",
+          "feat": "leadership"
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "divine-favor"
+        },
+        "2": {
+          "id": "enthrall"
+        },
+        "3": {
+          "id": "magic-vestment"
+        },
+        "4": {
+          "id": "discern-lies"
+        },
+        "5": {
+          "id": "command-greater"
+        },
+        "6": {
+          "id": "geas-quest"
+        },
+        "7": {
+          "id": "repulsion"
+        },
+        "8": {
+          "id": "demand"
+        },
+        "9": {
+          "id": "storm-of-vengeance"
+        }
+      }
+    },
+    {
+      "id": "plant",
+      "name": {
+        "en": "Plant",
+        "it": "Vegetale"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "wooden-fist",
+          "name": {
+            "en": "Wooden Fist",
+            "it": "Pugno di legno"
+          },
+          "level": 1,
+          "text": "Unarmed strikes deal lethal damage, do not provoke and gain a damage bonus of half cleric level (min 1), for 3 + Wis modifier rounds per day."
+        },
+        {
+          "id": "bramble-armor",
+          "name": {
+            "en": "Bramble Armor",
+            "it": "Armatura di rovi"
+          },
+          "level": 6,
+          "text": "Thorns deal 1d6 + 1 per two cleric levels to foes hitting you in melee, for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "entangle"
+        },
+        "2": {
+          "id": "barkskin"
+        },
+        "3": {
+          "id": "plant-growth"
+        },
+        "4": {
+          "id": "command-plants"
+        },
+        "5": {
+          "id": "wall-of-thorns"
+        },
+        "6": {
+          "id": "repel-wood"
+        },
+        "7": {
+          "id": "animate-plants"
+        },
+        "8": {
+          "id": "control-plants"
+        },
+        "9": {
+          "id": "shambler"
+        }
+      }
+    },
+    {
+      "id": "protection",
+      "name": {
+        "en": "Protection",
+        "it": "Protezione"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "resistant-touch",
+          "name": {
+            "en": "Resistant Touch",
+            "it": "Tocco resistente"
+          },
+          "level": 1,
+          "text": "Resistance bonus on saves +1 (+1 every 5 levels); a touch transfers it to an ally for 1 minute. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "aura-of-protection",
+          "name": {
+            "en": "Aura of Protection",
+            "it": "Aura di protezione"
+          },
+          "level": 8,
+          "text": "A 6-hex aura grants a deflection bonus to AC and resist 5 to all energy (10 at 14th), for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "sanctuary"
+        },
+        "2": {
+          "id": "shield-other"
+        },
+        "3": {
+          "id": "protection-from-energy"
+        },
+        "4": {
+          "id": "spell-immunity"
+        },
+        "5": {
+          "id": "spell-resistance"
+        },
+        "6": {
+          "id": "antimagic-field"
+        },
+        "7": {
+          "id": "repulsion"
+        },
+        "8": {
+          "id": "mind-blank"
+        },
+        "9": {
+          "id": "prismatic-sphere"
+        }
+      }
+    },
+    {
+      "id": "repose",
+      "name": {
+        "en": "Repose",
+        "it": "Riposo"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "gentle-rest",
+          "name": {
+            "en": "Gentle Rest",
+            "it": "Riposo gentile"
+          },
+          "level": 1,
+          "text": "A touch staggers a living creature for 1 round (undead: for Wis modifier rounds). 3 + Wis modifier times per day."
+        },
+        {
+          "id": "ward-against-death",
+          "name": {
+            "en": "Ward Against Death",
+            "it": "Protezione dalla morte"
+          },
+          "level": 8,
+          "text": "A 6-hex aura grants immunity to death effects, energy drain and negative levels, for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "deathwatch"
+        },
+        "2": {
+          "id": "gentle-repose"
+        },
+        "3": {
+          "id": "speak-with-dead"
+        },
+        "4": {
+          "id": "death-ward"
+        },
+        "5": {
+          "id": "slay-living"
+        },
+        "6": {
+          "id": "undeath-to-death"
+        },
+        "7": {
+          "id": "destruction"
+        },
+        "8": {
+          "id": "waves-of-exhaustion"
+        },
+        "9": {
+          "id": "wail-of-the-banshee"
+        }
+      }
+    },
+    {
+      "id": "rune",
+      "name": {
+        "en": "Rune",
+        "it": "Rune"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "blast-rune",
+          "name": {
+            "en": "Blast Rune",
+            "it": "Runa esplosiva"
+          },
+          "level": 1,
+          "text": "Create a rune in an adjacent hex that deals 1d6 energy + 1 per two cleric levels to the first creature entering it. 3 + Wis modifier times per day. Grants Scribe Scroll.",
+          "feat": "scribe-scroll"
+        },
+        {
+          "id": "spell-rune",
+          "name": {
+            "en": "Spell Rune",
+            "it": "Runa incantata"
+          },
+          "level": 8,
+          "text": "Attach a known spell to a blast rune."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "erase"
+        },
+        "2": {
+          "id": "secret-page"
+        },
+        "3": {
+          "id": "glyph-of-warding"
+        },
+        "4": {
+          "id": "explosive-runes"
+        },
+        "5": {
+          "id": "planar-binding-lesser"
+        },
+        "6": {
+          "id": "glyph-of-warding-greater"
+        },
+        "7": {
+          "id": "instant-summons"
+        },
+        "8": {
+          "id": "symbol-of-death"
+        },
+        "9": {
+          "id": "teleportation-circle"
+        }
+      }
+    },
+    {
+      "id": "strength",
+      "name": {
+        "en": "Strength",
+        "it": "Forza"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "strength-surge",
+          "name": {
+            "en": "Strength Surge",
+            "it": "Impeto di forza"
+          },
+          "level": 1,
+          "text": "For 1 round the target adds half cleric level (min 1) on melee attacks, combat maneuvers, Str checks and Str-based skills. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "might-of-the-gods",
+          "name": {
+            "en": "Might of the Gods",
+            "it": "Potenza degli dei"
+          },
+          "level": 8,
+          "text": "Add cleric level to Str checks and skills for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "enlarge-person"
+        },
+        "2": {
+          "id": "bulls-strength"
+        },
+        "3": {
+          "id": "magic-vestment"
+        },
+        "4": {
+          "id": "spell-immunity"
+        },
+        "5": {
+          "id": "righteous-might"
+        },
+        "6": {
+          "id": "stoneskin"
+        },
+        "7": {
+          "id": "grasping-hand"
+        },
+        "8": {
+          "id": "clenched-fist"
+        },
+        "9": {
+          "id": "crushing-hand"
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": {
+        "en": "Sun",
+        "it": "Sole"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "suns-blessing",
+          "name": {
+            "en": "Sun's Blessing",
+            "it": "Benedizione del sole"
+          },
+          "level": 1,
+          "text": "Positive energy channeled against undead adds cleric level to damage and ignores channel resistance."
+        },
+        {
+          "id": "nimbus-of-light",
+          "name": {
+            "en": "Nimbus of Light",
+            "it": "Nimbo di luce"
+          },
+          "level": 8,
+          "text": "A 6-hex daylight aura deals cleric level damage per round to undead, for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "endure-elements"
+        },
+        "2": {
+          "id": "heat-metal"
+        },
+        "3": {
+          "id": "searing-light"
+        },
+        "4": {
+          "id": "fire-shield"
+        },
+        "5": {
+          "id": "flame-strike"
+        },
+        "6": {
+          "id": "fire-seeds"
+        },
+        "7": {
+          "id": "sunbeam"
+        },
+        "8": {
+          "id": "sunburst"
+        },
+        "9": {
+          "id": "prismatic-sphere"
+        }
+      }
+    },
+    {
+      "id": "travel",
+      "name": {
+        "en": "Travel",
+        "it": "Viaggio"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "agile-feet",
+          "name": {
+            "en": "Agile Feet",
+            "it": "Piedi agili"
+          },
+          "level": 1,
+          "text": "Base speed +2 hexes; ignore difficult terrain for 1 round. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "dimensional-hop",
+          "name": {
+            "en": "Dimensional Hop",
+            "it": "Salto dimensionale"
+          },
+          "level": 8,
+          "text": "Teleport up to 2 hexes per cleric level per day, in 1-hex steps, as a move action."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "longstrider"
+        },
+        "2": {
+          "id": "locate-object"
+        },
+        "3": {
+          "id": "fly"
+        },
+        "4": {
+          "id": "dimension-door"
+        },
+        "5": {
+          "id": "teleport"
+        },
+        "6": {
+          "id": "find-the-path"
+        },
+        "7": {
+          "id": "teleport-greater"
+        },
+        "8": {
+          "id": "phase-door"
+        },
+        "9": {
+          "id": "astral-projection"
+        }
+      }
+    },
+    {
+      "id": "trickery",
+      "name": {
+        "en": "Trickery",
+        "it": "Inganno"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "copycat",
+          "name": {
+            "en": "Copycat",
+            "it": "Copia"
+          },
+          "level": 1,
+          "text": "Create an illusory double, as mirror image, for cleric level rounds. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "masters-illusion",
+          "name": {
+            "en": "Master's Illusion",
+            "it": "Illusione del maestro"
+          },
+          "level": 8,
+          "text": "Disguise yourself and allies within 6 hexes, as veil, for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "disguise-self"
+        },
+        "2": {
+          "id": "invisibility"
+        },
+        "3": {
+          "id": "nondetection"
+        },
+        "4": {
+          "id": "confusion"
+        },
+        "5": {
+          "id": "false-vision"
+        },
+        "6": {
+          "id": "mislead"
+        },
+        "7": {
+          "id": "screen"
+        },
+        "8": {
+          "id": "invisibility-mass"
+        },
+        "9": {
+          "id": "time-stop"
+        }
+      },
+      "classSkills": [
+        "bluff",
+        "disguise",
+        "stealth"
+      ]
+    },
+    {
+      "id": "war",
+      "name": {
+        "en": "War",
+        "it": "Guerra"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "battle-rage",
+          "name": {
+            "en": "Battle Rage",
+            "it": "Ira di battaglia"
+          },
+          "level": 1,
+          "text": "A touch gives a bonus on melee damage equal to half cleric level (min 1) for 1 round. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "weapon-master",
+          "name": {
+            "en": "Weapon Master",
+            "it": "Maestro d'armi"
+          },
+          "level": 8,
+          "text": "Swift action: use a combat feat you qualify for, for cleric level rounds per day."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "magic-weapon"
+        },
+        "2": {
+          "id": "spiritual-weapon"
+        },
+        "3": {
+          "id": "magic-vestment"
+        },
+        "4": {
+          "id": "divine-power"
+        },
+        "5": {
+          "id": "flame-strike"
+        },
+        "6": {
+          "id": "blade-barrier"
+        },
+        "7": {
+          "id": "power-word-blind"
+        },
+        "8": {
+          "id": "power-word-stun"
+        },
+        "9": {
+          "id": "power-word-kill"
+        }
+      }
+    },
+    {
+      "id": "water",
+      "name": {
+        "en": "Water",
+        "it": "Acqua"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "icicle",
+          "name": {
+            "en": "Icicle",
+            "it": "Ghiacciolo"
+          },
+          "level": 1,
+          "text": "Ranged touch within 6 hexes: 1d6 cold + 1 per two cleric levels. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "cold-resistance",
+          "name": {
+            "en": "Cold Resistance",
+            "it": "Resistenza al freddo"
+          },
+          "level": 6,
+          "text": "Resist cold 10, 20 at 12th level, immunity at 20th.",
+          "values": {
+            "6": 10,
+            "12": 20,
+            "20": "immunity"
+          }
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "obscuring-mist"
+        },
+        "2": {
+          "id": "fog-cloud"
+        },
+        "3": {
+          "id": "water-breathing"
+        },
+        "4": {
+          "id": "control-water"
+        },
+        "5": {
+          "id": "ice-storm"
+        },
+        "6": {
+          "id": "cone-of-cold"
+        },
+        "7": {
+          "id": "elemental-body-iv",
+          "limit": "water only"
+        },
+        "8": {
+          "id": "horrid-wilting"
+        },
+        "9": {
+          "id": "elemental-swarm",
+          "limit": "water only"
+        }
+      }
+    },
+    {
+      "id": "weather",
+      "name": {
+        "en": "Weather",
+        "it": "Clima"
+      },
+      "source": "pf1-core",
+      "powers": [
+        {
+          "id": "storm-burst",
+          "name": {
+            "en": "Storm Burst",
+            "it": "Scoppio della tempesta"
+          },
+          "level": 1,
+          "text": "Ranged touch within 6 hexes: 1d6 nonlethal + 1 per two cleric levels, and -2 on attacks for 1 round. 3 + Wis modifier times per day."
+        },
+        {
+          "id": "lightning-lord",
+          "name": {
+            "en": "Lightning Lord",
+            "it": "Signore dei fulmini"
+          },
+          "level": 8,
+          "text": "Call down a number of lightning bolts per day equal to cleric level, as call lightning."
+        }
+      ],
+      "spells": {
+        "1": {
+          "id": "obscuring-mist"
+        },
+        "2": {
+          "id": "fog-cloud"
+        },
+        "3": {
+          "id": "call-lightning"
+        },
+        "4": {
+          "id": "sleet-storm"
+        },
+        "5": {
+          "id": "ice-storm"
+        },
+        "6": {
+          "id": "control-winds"
+        },
+        "7": {
+          "id": "control-weather"
+        },
+        "8": {
+          "id": "whirlwind"
+        },
+        "9": {
+          "id": "storm-of-vengeance"
+        }
+      }
+    }
+  ],
+  "druidDomains": [
+    "air",
+    "animal",
+    "earth",
+    "fire",
+    "plant",
+    "water",
+    "weather"
+  ],
+  "note": "Spells refer to ids in spells.json; limit = domain restriction"
+}

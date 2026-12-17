@@ -3,9 +3,9 @@
 Il prompt del narratore va testato per una settimana **prima di scrivere il codice del narratore** (verifica della
 fase 1). È in inglese, la lingua del gioco.
 
-- Prompt di sistema: [`narratore/prompt-sistema-v1.txt`](../narratore/prompt-sistema-v1.txt) (versione 1; ogni
-  modifica è un nuovo file `prompt-sistema-v2.txt`, ecc.)
-- Casi di prova: [`narratore/casi-di-prova.json`](../narratore/casi-di-prova.json), un oggetto `fatti` per caso,
+- Prompt di sistema: [`narrator/system-prompt-v1.txt`](../narrator/system-prompt-v1.txt) (versione 1; ogni
+  modifica è un nuovo file `system-prompt-v2.txt`, ecc.)
+- Casi di prova: [`narrator/test-cases.json`](../narrator/test-cases.json), un oggetto `facts` per caso,
   pronto da incollare.
 
 ## Come lavora
@@ -37,7 +37,7 @@ riprova una volta e poi usa un testo di riserva a modello: il gioco non si blocc
 
 ## Esempio
 
-Fatti: il caso `esempio` di `casi-di-prova.json`. Risposta attesa:
+Fatti: il caso `plan-example` di `test-cases.json`. Risposta attesa:
 
 ```
 [RECAP]
@@ -60,7 +60,7 @@ f2-c14: stone coffins breaking the water, slow echoing drip
    isolata: se la chat ricorda i messaggi precedenti, aprine una nuova ogni 5 caselle.
 3. Ogni giorno prova 5–10 caselle dai casi, cambiando mostri, terreni, nomi e carattere del compagno.
 4. Annota ogni errore e correggi il prompt; ogni modifica è una nuova versione. **Tieni le risposte sbagliate:** nella
-   fase 4 diventano test automatici (salvale in `narratore/risposte/`).
+   fase 4 diventano test automatici (salvale in `narrator/replies/`).
 5. A fine settimana conta gli errori nelle ultime 30 risposte e confrontali con le soglie.
 
 ## Soglie per andare avanti

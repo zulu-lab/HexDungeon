@@ -1,0 +1,289 @@
+{
+  "table": [
+    {
+      "masterLevels": [
+        1,
+        2
+      ],
+      "naturalArmor": 1,
+      "int": 6,
+      "special": [
+        "alertness",
+        "improved-evasion",
+        "share-spells",
+        "empathic-link"
+      ]
+    },
+    {
+      "masterLevels": [
+        3,
+        4
+      ],
+      "naturalArmor": 2,
+      "int": 7,
+      "special": [
+        "deliver-touch-spells"
+      ]
+    },
+    {
+      "masterLevels": [
+        5,
+        6
+      ],
+      "naturalArmor": 3,
+      "int": 8,
+      "special": [
+        "speak-with-master"
+      ]
+    },
+    {
+      "masterLevels": [
+        7,
+        8
+      ],
+      "naturalArmor": 4,
+      "int": 9,
+      "special": [
+        "speak-with-animals-of-its-kind"
+      ]
+    },
+    {
+      "masterLevels": [
+        9,
+        10
+      ],
+      "naturalArmor": 5,
+      "int": 10,
+      "special": []
+    },
+    {
+      "masterLevels": [
+        11,
+        12
+      ],
+      "naturalArmor": 6,
+      "int": 11,
+      "special": [
+        "spell-resistance (master level + 5)"
+      ]
+    },
+    {
+      "masterLevels": [
+        13,
+        14
+      ],
+      "naturalArmor": 7,
+      "int": 12,
+      "special": [
+        "scry-on-familiar (1/day)"
+      ]
+    },
+    {
+      "masterLevels": [
+        15,
+        16
+      ],
+      "naturalArmor": 8,
+      "int": 13,
+      "special": []
+    },
+    {
+      "masterLevels": [
+        17,
+        18
+      ],
+      "naturalArmor": 9,
+      "int": 14,
+      "special": []
+    },
+    {
+      "masterLevels": [
+        19,
+        20
+      ],
+      "naturalArmor": 10,
+      "int": 15,
+      "special": []
+    }
+  ],
+  "familiars": [
+    {
+      "id": "bat",
+      "name": {
+        "en": "Bat",
+        "it": "Pipistrello"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +3 on Fly checks.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "fly",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "cat",
+      "name": {
+        "en": "Cat",
+        "it": "Gatto"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +3 on Stealth checks.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "stealth",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "hawk",
+      "name": {
+        "en": "Hawk",
+        "it": "Falco"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +3 on sight-based Perception checks in bright light.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "perception",
+          "value": 3,
+          "when": "bright-light-seen"
+        }
+      ]
+    },
+    {
+      "id": "lizard",
+      "name": {
+        "en": "Lizard",
+        "it": "Lucertola"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +3 on Climb checks.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "climb",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "monkey",
+      "name": {
+        "en": "Monkey",
+        "it": "Scimmietta"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +3 on Acrobatics checks.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "acrobatics",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "owl",
+      "name": {
+        "en": "Owl",
+        "it": "Gufo"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +3 on sight-based Perception checks in shadows or darkness.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "perception",
+          "value": 3,
+          "when": "shadow-or-darkness-seen"
+        }
+      ]
+    },
+    {
+      "id": "rat",
+      "name": {
+        "en": "Rat",
+        "it": "Ratto"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +2 on Fortitude saves.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "fortitude",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "raven",
+      "name": {
+        "en": "Raven",
+        "it": "Corvo"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +3 on Appraise checks; the raven speaks one language.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "appraise",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "toad",
+      "name": {
+        "en": "Toad",
+        "it": "Rospo"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +3 hit points.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "extra-hp",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "viper",
+      "name": {
+        "en": "Viper",
+        "it": "Vipera"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +3 on Bluff checks.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "bluff",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "weasel",
+      "name": {
+        "en": "Weasel",
+        "it": "Donnola"
+      },
+      "source": "pf1-core",
+      "bonus": "Master gains +2 on Reflex saves.",
+      "effects": [
+        {
+          "type": "modifier",
+          "to": "reflex",
+          "value": 2
+        }
+      ]
+    }
+  ]
+}

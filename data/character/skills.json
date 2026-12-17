@@ -1,0 +1,410 @@
+[
+  {
+    "id": "acrobatics",
+    "name": {
+      "en": "Acrobatics",
+      "it": "Acrobazia"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core"
+  },
+  {
+    "id": "appraise",
+    "name": {
+      "en": "Appraise",
+      "it": "Valutare"
+    },
+    "ability": "int",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "bluff",
+    "name": {
+      "en": "Bluff",
+      "it": "Raggirare"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "climb",
+    "name": {
+      "en": "Climb",
+      "it": "Scalare"
+    },
+    "ability": "str",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core"
+  },
+  {
+    "id": "craft",
+    "name": {
+      "en": "Craft",
+      "it": "Artigianato"
+    },
+    "ability": "int",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "specialty": "free"
+  },
+  {
+    "id": "diplomacy",
+    "name": {
+      "en": "Diplomacy",
+      "it": "Diplomazia"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "disable-device",
+    "name": {
+      "en": "Disable Device",
+      "it": "Disattivare Congegni"
+    },
+    "ability": "dex",
+    "trainedOnly": true,
+    "armorCheckPenalty": true,
+    "source": "pf1-core"
+  },
+  {
+    "id": "disguise",
+    "name": {
+      "en": "Disguise",
+      "it": "Camuffare"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "escape-artist",
+    "name": {
+      "en": "Escape Artist",
+      "it": "Artista della Fuga"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core"
+  },
+  {
+    "id": "fly",
+    "name": {
+      "en": "Fly",
+      "it": "Volare"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core"
+  },
+  {
+    "id": "handle-animal",
+    "name": {
+      "en": "Handle Animal",
+      "it": "Addestrare Animali"
+    },
+    "ability": "cha",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "heal",
+    "name": {
+      "en": "Heal",
+      "it": "Guarire"
+    },
+    "ability": "wis",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "intimidate",
+    "name": {
+      "en": "Intimidate",
+      "it": "Intimidire"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "knowledge-arcana",
+    "name": {
+      "en": "Knowledge (arcana)",
+      "it": "Conoscenze (arcane)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "knowledge-dungeoneering",
+    "name": {
+      "en": "Knowledge (dungeoneering)",
+      "it": "Conoscenze (dungeon)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "knowledge-engineering",
+    "name": {
+      "en": "Knowledge (engineering)",
+      "it": "Conoscenze (ingegneria)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "knowledge-geography",
+    "name": {
+      "en": "Knowledge (geography)",
+      "it": "Conoscenze (geografia)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "knowledge-history",
+    "name": {
+      "en": "Knowledge (history)",
+      "it": "Conoscenze (storia)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "knowledge-local",
+    "name": {
+      "en": "Knowledge (local)",
+      "it": "Conoscenze (locali)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "knowledge-nature",
+    "name": {
+      "en": "Knowledge (nature)",
+      "it": "Conoscenze (natura)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "knowledge-nobility",
+    "name": {
+      "en": "Knowledge (nobility)",
+      "it": "Conoscenze (nobiltà)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "knowledge-planes",
+    "name": {
+      "en": "Knowledge (planes)",
+      "it": "Conoscenze (piani)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "knowledge-religion",
+    "name": {
+      "en": "Knowledge (religion)",
+      "it": "Conoscenze (religioni)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge"
+  },
+  {
+    "id": "linguistics",
+    "name": {
+      "en": "Linguistics",
+      "it": "Linguistica"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "perception",
+    "name": {
+      "en": "Perception",
+      "it": "Percezione"
+    },
+    "ability": "wis",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "perform",
+    "name": {
+      "en": "Perform",
+      "it": "Intrattenere"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "specialty": [
+      "act",
+      "comedy",
+      "dance",
+      "keyboard",
+      "oratory",
+      "percussion",
+      "string",
+      "wind",
+      "sing"
+    ]
+  },
+  {
+    "id": "profession",
+    "name": {
+      "en": "Profession",
+      "it": "Professione"
+    },
+    "ability": "wis",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "specialty": "free"
+  },
+  {
+    "id": "ride",
+    "name": {
+      "en": "Ride",
+      "it": "Cavalcare"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core"
+  },
+  {
+    "id": "sense-motive",
+    "name": {
+      "en": "Sense Motive",
+      "it": "Intuizione"
+    },
+    "ability": "wis",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "sleight-of-hand",
+    "name": {
+      "en": "Sleight of Hand",
+      "it": "Rapidità di Mano"
+    },
+    "ability": "dex",
+    "trainedOnly": true,
+    "armorCheckPenalty": true,
+    "source": "pf1-core"
+  },
+  {
+    "id": "spellcraft",
+    "name": {
+      "en": "Spellcraft",
+      "it": "Sapienza Magica"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "stealth",
+    "name": {
+      "en": "Stealth",
+      "it": "Furtività"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core"
+  },
+  {
+    "id": "survival",
+    "name": {
+      "en": "Survival",
+      "it": "Sopravvivenza"
+    },
+    "ability": "wis",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  },
+  {
+    "id": "swim",
+    "name": {
+      "en": "Swim",
+      "it": "Nuotare"
+    },
+    "ability": "str",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core"
+  },
+  {
+    "id": "use-magic-device",
+    "name": {
+      "en": "Use Magic Device",
+      "it": "Utilizzare Congegni Magici"
+    },
+    "ability": "cha",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core"
+  }
+]

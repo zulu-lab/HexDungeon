@@ -17,12 +17,12 @@ Pagamenti (Stripe web, store dopo) ──esito──▶ Database Postgres       
 - L'app parla solo con il motore. Il motore applica le regole, salva lo stato, chiede al narratore solo i testi, li
   filtra e riceve da Stripe l'esito dei pagamenti.
 - Per database, login e tempo reale va bene **Supabase** (tutto in un servizio).
-- Mostri, incantesimi e poteri sono **file JSON dentro il codice** (`dati/`), versionati e verificati dai test.
+- Mostri, incantesimi e poteri sono **file JSON dentro il codice** (`data/`, in inglese), versionati e verificati dai test.
   Postgres serve solo per giocatori e partite: il motore è veloce e funziona anche offline.
 - Il fornitore del modello si cambia con una riga di configurazione.
 
-Nel repository: le regole pure stanno in `packages/motore/` (nessuna dipendenza da browser o server, così le usano
-entrambi), il client in `apps/gioco/`, il server in `apps/server/`.
+Nel repository: le regole pure stanno in `packages/engine/` (nessuna dipendenza da browser o server, così le usano
+entrambi), il client in `apps/game/`, il server in `apps/server/`.
 
 ## Chi parla con chi
 
@@ -57,37 +57,37 @@ Il riassunto di uno scontro parte insieme allo spostamento successivo (`previous
 ## Database mostri
 
 Ogni mostro è una scheda di numeri pronti per i calcoli; il testo serve solo alla descrizione. Distanze in esagoni.
+Schema proposto (chiavi inglesi come il resto dei dati; si fissa con i primi 10 mostri in `data/monsters/`):
 
 ```json
 {
   "id": "goblin",
-  "nome": "Goblin",
-  "gs": 0.33,
-  "pe": 135,
-  "taglia": "piccola",
-  "tipo": "umanoide",
-  "sottotipi": ["goblinoide"],
-  "iniziativa": 6,
-  "sensi": { "scurovisione": 12 },
-  "ca": { "normale": 16, "contatto": 13, "sprovvista": 14 },
-  "pf": { "dadi": "1d10+1", "medi": 6 },
-  "ts": { "tempra": 3, "riflessi": 2, "volonta": -1 },
-  "velocita": 6,
-  "attacchi": [
-    { "nome": "spada corta", "tipo": "mischia", "bonus": 2, "danno": "1d4", "critico": { "da": 19, "x": 2 } },
-    { "nome": "arco corto", "tipo": "distanza", "bonus": 4, "danno": "1d4", "critico": { "da": 20, "x": 3 }, "incremento": 12 }
+  "name": { "en": "Goblin", "it": "Goblin" },
+  "cr": 0.33,
+  "xp": 135,
+  "size": "small",
+  "type": "humanoid",
+  "subtypes": ["goblinoid"],
+  "initiative": 6,
+  "senses": { "darkvision": 12 },
+  "ac": { "normal": 16, "touch": 13, "flatFooted": 14 },
+  "hp": { "dice": "1d10+1", "average": 6 },
+  "saves": { "fortitude": 3, "reflex": 2, "will": -1 },
+  "speed": 6,
+  "attacks": [
+    { "name": "short sword", "type": "melee", "bonus": 2, "damage": "1d4", "critical": { "from": 19, "x": 2 } },
+    { "name": "short bow", "type": "ranged", "bonus": 4, "damage": "1d4", "critical": { "from": 20, "x": 3 }, "rangeIncrement": 12 }
   ],
-  "caratteristiche": { "for": 11, "des": 15, "cos": 12, "int": 10, "sag": 9, "car": 6 },
-  "bab": 1, "bmc": 0, "dmc": 12,
-  "capacita": ["iniziativa-migliorata"],
-  "tattica": "arciere-codardo",
-  "piani": [1, 3],
-  "fonte": "pf1-bestiary"
+  "abilityScores": { "str": 11, "dex": 15, "con": 12, "int": 10, "wis": 9, "cha": 6 },
+  "bab": 1, "cmb": 0, "cmd": 12,
+  "abilities": ["improved-initiative"],
+  "tactics": "cowardly-archer",
+  "floors": [1, 3],
+  "source": "pf1-bestiary"
 }
 ```
 
-Campi nostri (non dalle regole): `tattica`, `piani`, sprite e descrizione. Nota: nei dati del personaggio `nome` è
-`{ "en", "it" }`; lo schema definitivo dei mostri va allineato a quella convenzione.
+Campi nostri (non dalle regole): `tactics`, `floors`, sprite e descrizione.
 
 **Come si riempiono:** prima dal pacchetto npm **psrd-db** (dati del PRD Paizo in formato adatto ai programmi), poi da
 d20pfsrd per ciò che manca, con uno script lento (solo pagine Paizo, una pagina ogni qualche secondo, rispettando
@@ -96,42 +96,68 @@ robots.txt). L'AI converte ogni scheda nel formato del gioco e un test controlla
 ## Database incantesimi
 
 Si separa il testo (mostrato al giocatore) dagli effetti (eseguiti dal motore). Gli incantesimi sono in
-`dati/personaggio/incantesimi.json`: l'indice dei 623 del Core Rulebook (scuola e livello per classe, `"scheda": "indice"`)
-e 64 schede complete per l'MVP (`"scheda": "completa"`). Gli id vengono dal nome inglese; `nome.it` arriva dopo.
+`data/character/spells.json`: l'indice dei 623 del Core Rulebook (scuola e livello per classe, `"entry": "index"`)
+e 64 schede complete per l'MVP (`"entry": "complete"`). `name.it` arriva dopo.
 
 ```json
 {
   "id": "magic-missile",
-  "nome": { "en": "Magic Missile", "it": null },
-  "scuola": "invocazione",
-  "descrittori": ["forza"],
-  "livelli": { "stregone": 1, "mago": 1 },
-  "lancio": "standard",
-  "componenti": ["V", "S"],
-  "gittata": { "tipo": "media", "base": 20, "perLivello": 2 },
-  "bersagli": { "tipo": "creature", "max": 5, "distanzaTraBersagli": 3 },
-  "durata": { "unita": "istantanea" },
-  "tiroSalvezza": null,
-  "resistenzaIncantesimi": true,
-  "effetti": [
+  "name": {
+    "en": "Magic Missile",
+    "it": null
+  },
+  "school": "evocation",
+  "descriptors": [
+    "force"
+  ],
+  "levels": {
+    "sorcerer": 1,
+    "wizard": 1
+  },
+  "castingTime": "standard",
+  "components": [
+    "V",
+    "S"
+  ],
+  "range": {
+    "type": "medium",
+    "base": 20,
+    "perLevel": 2
+  },
+  "targets": {
+    "type": "creatures",
+    "max": 5,
+    "distanceBetweenTargets": 3
+  },
+  "duration": {
+    "unit": "instantaneous"
+  },
+  "savingThrow": null,
+  "spellResistance": true,
+  "effects": [
     {
-      "tipo": "danno",
-      "dadi": "1d4+1",
-      "tipoDanno": "forza",
-      "colpisceSempre": true,
-      "ripetizioni": { "base": 1, "ogniLivelli": 2, "dopoIlLivello": 1, "max": 5 }
+      "type": "damage",
+      "dice": "1d4+1",
+      "damageType": "force",
+      "alwaysHits": true,
+      "repetitions": {
+        "base": 1,
+        "everyLevels": 2,
+        "afterLevel": 1,
+        "max": 5
+      }
     }
   ],
-  "testo": "Missiles that never miss: 1d4+1 force each; one missile, +1 every two levels beyond 1st (max 5).",
-  "scheda": "completa",
-  "fonte": "pf1-core"
+  "text": "Missiles that never miss: 1d4+1 force each; one missile, +1 every two levels beyond 1st (max 5).",
+  "entry": "complete",
+  "source": "pf1-core"
 }
 ```
 
-- `gittata.tipo`: contatto, personale, vicina, media, lunga, fissa. `durata` è un oggetto (`unita`, `valore`,
-  `perLivello`, `congedabile`). `tiroSalvezza`: `{ tipo, esito, innocuo }` oppure `null`. `testo` al massimo 160 caratteri.
+- `range.type`: touch, personal, close, medium, long, fixed. `duration` è un oggetto (`unit`, `value`, `perLevel`,
+  `dismissible`). `savingThrow`: `{ type, outcome, harmless }` oppure `null`. `text` al massimo 160 caratteri.
 - **Aree:** colpiscono un numero fisso di bersagli (raggio di 2 esagoni = 3; cono di 3 esagoni o quadrato 2x2 = 2;
-  solo alleati o solo nemici = tutti). La forma originale resta in `bersagli.formaOriginale` per la mappa tattica v2.
+  solo alleati o solo nemici = tutti). La forma originale resta in `targets.originalShape` per la mappa tattica v2.
 - Le evocazioni dell'MVP aspettano il database mostri.
 
 ### Primitive di effetto
@@ -140,57 +166,58 @@ Linguaggio comune a incantesimi, poteri, talenti, tratti e capacità dei mostri:
 
 | Primitiva | Significato |
 | --- | --- |
-| `danno` | dadi, tipo di danno, scala con il livello |
-| `cura` | dadi, scala con il livello |
-| `condizione` | applica o rimuove uno stato (spaventato, prono, accecato…) con durata |
-| `modificatore` | bonus o penalità a CA, tiri per colpire, tiri salvezza… per una durata |
-| `area` | numero fisso di bersagli (la forma sugli esagoni arriva con la mappa tattica) |
-| `movimento` | spinta o teletrasporto di una creatura |
-| `evocazione` | crea una creatura alleata per qualche round |
-| `pf-temporanei` | punti ferita temporanei |
-| `danno-caratteristica` | danno o penalità a un punteggio di caratteristica |
+| `damage` | dadi, tipo di danno, scala con il livello |
+| `healing` | dadi, scala con il livello |
+| `condition` | applica o rimuove uno stato (frightened, prone, blinded…) con durata |
+| `modifier` | bonus o penalità a CA, tiri per colpire, tiri salvezza… per una durata |
+| `temporary-hp` | punti ferita temporanei |
+| `ability-damage` | danno o penalità a un punteggio di caratteristica |
+| `immunity` | immunità a condizioni, danni o effetti |
+| `rule` | regola speciale descritta a testo, da implementare a mano |
+| `area` | (in arrivo) numero fisso di bersagli; la forma sugli esagoni arriva con la mappa tattica |
+| `movement` | (in arrivo) spinta o teletrasporto di una creatura |
+| `summon` | (in arrivo) crea una creatura alleata per qualche round |
 
-I dati del personaggio usano anche `immunita` e `regola` (regola speciale descritta a testo, da implementare a mano).
-Le 64 schede dell'MVP usano `modificatore`, `danno`, `cura`, `condizione`, `regola`, `pf-temporanei`, `immunita` e
-`danno-caratteristica`; `valida.py` rifiuta primitive sconosciute.
+Le 64 schede dell'MVP usano le prime otto; `valida.py` rifiuta primitive sconosciute.
 
 ## Database poteri e capacità
 
-Capacità di classe, talenti, tratti razziali e poteri dei mostri usano le stesse primitive.
+Capacità di classe, talenti, tratti razziali e poteri dei mostri usano le stesse primitive. Schema proposto:
 
 ```json
 {
-  "id": "attacco-furtivo",
-  "nome": "Attacco furtivo",
-  "origine": { "classe": "ladro", "livello": 1 },
-  "categoria": "classe",
-  "attivazione": "passiva",
-  "condizioni": {
-    "oppure": ["bersaglio-senza-destrezza", "fiancheggiato"],
-    "distanzaMaxADistanza": 6
+  "id": "sneak-attack",
+  "name": { "en": "Sneak Attack", "it": "Attacco furtivo" },
+  "origin": { "class": "rogue", "level": 1 },
+  "category": "class",
+  "activation": "passive",
+  "conditions": {
+    "anyOf": ["target-denied-dex", "flanked"],
+    "maxRangedDistance": 6
   },
-  "effetti": [
-    { "tipo": "danno", "dadi": "1d6", "tipoDanno": "precisione",
-      "scala": { "ogniLivelli": 2, "aggiungi": "1d6" }, "moltiplicaCritico": false }
+  "effects": [
+    { "type": "damage", "dice": "1d6", "damageType": "precision",
+      "scaling": { "everyLevels": 2, "add": "1d6" }, "multipliesOnCritical": false }
   ],
-  "immuni": ["elementale", "melma", "incorporeo"],
-  "usi": "illimitati",
-  "fonte": "pf1-core"
+  "immune": ["elemental", "ooze", "incorporeal"],
+  "uses": "unlimited",
+  "source": "pf1-core"
 }
 ```
 
-Campi: `origine` (chi e quando), `categoria` (classe, razza, talento, mostro, oggetto), `tipo` (straordinaria, magica,
-soprannaturale: conta nelle zone antimagia), `attivazione` (passiva, standard, movimento, reazione), `condizioni`,
-`effetti`, `immuni`, `usi` (illimitati, al giorno, per scontro), `prerequisiti`.
+Campi: `origin` (chi e quando), `category` (class, race, feat, monster, item), `kind` (extraordinary, spell-like,
+supernatural: conta nelle zone antimagia), `activation` (passive, standard, move, reaction), `conditions`, `effects`,
+`immune`, `uses` (unlimited, per day, per encounter), `prerequisites`.
 
 ## Profili tattici
 
 Quarta tabella: un elenco breve di regole in ordine di priorità, condiviso tra mostri e compagno. Esempio,
-`arciere-codardo`: tieni 4 esagoni di distanza, tira con l'arco, fuggi sotto il 25% dei PF.
+`cowardly-archer` (arciere codardo): tieni 4 esagoni di distanza, tira con l'arco, fuggi sotto il 25% dei PF.
 
 ## Database creazione del personaggio
 
-Blocchi 1–3 pronti e controllati in `dati/personaggio/` (vedi `strumenti/dati-personaggio/LEGGIMI.md`):
+Blocchi 1–3 e incantesimi pronti e controllati in `data/character/`, in inglese (generati da
+`tools/character-data/`, vedi `CLAUDE.md`):
 regole, 26 abilità (Conoscenze divisa in 10), 7 razze, 11 classi base 1–20 con kit, 174 talenti, domini, stirpi,
 scuole arcane, poteri d'ira, talenti del ladro, compagni animali e famigli. Le pagine delle classi su d20pfsrd mostrano
 anche regole di altri manuali: restano fuori e arrivano con il loro blocco.

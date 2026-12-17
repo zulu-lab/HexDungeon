@@ -1,0 +1,259 @@
+[
+  {
+    "id": "bleeding-attack",
+    "name": {
+      "en": "Bleeding Attack",
+      "it": "Attacco sanguinante"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Sneak attacks also cause bleed equal to the sneak attack dice.",
+    "sneakAttackModifier": true
+  },
+  {
+    "id": "combat-trick",
+    "name": {
+      "en": "Combat Trick",
+      "it": "Trucco da combattimento"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Gain a bonus combat feat.",
+    "feat": "chosen-combat"
+  },
+  {
+    "id": "fast-stealth",
+    "name": {
+      "en": "Fast Stealth",
+      "it": "Furtività rapida"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Move at full speed with Stealth without penalty."
+  },
+  {
+    "id": "finesse-rogue",
+    "name": {
+      "en": "Finesse Rogue",
+      "it": "Ladro accurato"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Gain Weapon Finesse as a bonus feat.",
+    "feat": "weapon-finesse"
+  },
+  {
+    "id": "ledge-walker",
+    "name": {
+      "en": "Ledge Walker",
+      "it": "Camminare sui cornicioni"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Move at full speed on narrow surfaces with Acrobatics and stay ready to defend."
+  },
+  {
+    "id": "major-magic",
+    "name": {
+      "en": "Major Magic",
+      "it": "Magia maggiore"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Cast one 1st-level sorcerer/wizard spell twice per day (caster level = rogue level).",
+    "requires": {
+      "cha": {
+        "int": 11
+      },
+      "feats": [
+        "minor-magic"
+      ]
+    }
+  },
+  {
+    "id": "minor-magic",
+    "name": {
+      "en": "Minor Magic",
+      "it": "Magia minore"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Cast one 0-level sorcerer/wizard spell three times per day.",
+    "requires": {
+      "cha": {
+        "int": 10
+      }
+    }
+  },
+  {
+    "id": "quick-disable",
+    "name": {
+      "en": "Quick Disable",
+      "it": "Disattivazione rapida"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Disable Device takes half the normal time."
+  },
+  {
+    "id": "resiliency",
+    "name": {
+      "en": "Resiliency",
+      "it": "Tenacia"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Once per day, when brought below 0 hp, gain temporary hp equal to rogue level for 1 minute."
+  },
+  {
+    "id": "rogue-crawl",
+    "name": {
+      "en": "Rogue Crawl",
+      "it": "Strisciare del ladro"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "While prone, crawl at half speed and take a 1-hex step."
+  },
+  {
+    "id": "slow-reactions",
+    "name": {
+      "en": "Slow Reactions",
+      "it": "Reazioni lente"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Foes hit by a sneak attack cannot make attacks of opportunity for 1 round.",
+    "sneakAttackModifier": true
+  },
+  {
+    "id": "stand-up",
+    "name": {
+      "en": "Stand Up",
+      "it": "Rialzarsi"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Stand up from prone as a free action."
+  },
+  {
+    "id": "surprise-attack",
+    "name": {
+      "en": "Surprise Attack",
+      "it": "Attacco a sorpresa"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "During the surprise round, foes are always flat-footed against you."
+  },
+  {
+    "id": "trap-spotter",
+    "name": {
+      "en": "Trap Spotter",
+      "it": "Scorgere trappole"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Within 2 hexes of a trap, an automatic Perception check to notice it."
+  },
+  {
+    "id": "weapon-training",
+    "name": {
+      "en": "Weapon Training",
+      "it": "Addestramento nelle armi"
+    },
+    "source": "pf1-core",
+    "advanced": false,
+    "text": "Gain Weapon Focus as a bonus feat.",
+    "feat": "weapon-focus"
+  },
+  {
+    "id": "crippling-strike",
+    "name": {
+      "en": "Crippling Strike",
+      "it": "Colpo invalidante"
+    },
+    "source": "pf1-core",
+    "advanced": true,
+    "text": "Sneak attacks also deal 2 Str damage."
+  },
+  {
+    "id": "defensive-roll",
+    "name": {
+      "en": "Defensive Roll",
+      "it": "Rotolare in difesa"
+    },
+    "source": "pf1-core",
+    "advanced": true,
+    "text": "Once per day, a Reflex save (DC = damage) halves a blow that would drop you to 0 hp or less."
+  },
+  {
+    "id": "dispelling-attack",
+    "name": {
+      "en": "Dispelling Attack",
+      "it": "Attacco dissolvente"
+    },
+    "source": "pf1-core",
+    "advanced": true,
+    "text": "A sneak attack also dispels the target's lowest-level active spell.",
+    "requires": {
+      "feats": [
+        "major-magic"
+      ]
+    },
+    "sneakAttackModifier": true
+  },
+  {
+    "id": "improved-evasion",
+    "name": {
+      "en": "Improved Evasion",
+      "it": "Eludere migliorato"
+    },
+    "source": "pf1-core",
+    "advanced": true,
+    "text": "Half damage even on a failed Reflex save against area effects."
+  },
+  {
+    "id": "opportunist",
+    "name": {
+      "en": "Opportunist",
+      "it": "Opportunista"
+    },
+    "source": "pf1-core",
+    "advanced": true,
+    "text": "Once per round, an attack of opportunity against a foe just hit in melee by someone else."
+  },
+  {
+    "id": "skill-mastery",
+    "name": {
+      "en": "Skill Mastery",
+      "it": "Padronanza delle abilità"
+    },
+    "source": "pf1-core",
+    "advanced": true,
+    "text": "Choose 3 + Int modifier skills: you can always take 10 on them.",
+    "repeatable": true
+  },
+  {
+    "id": "slippery-mind",
+    "name": {
+      "en": "Slippery Mind",
+      "it": "Mente sfuggente"
+    },
+    "source": "pf1-core",
+    "advanced": true,
+    "text": "After failing a save against enchantment, one more save the next round."
+  },
+  {
+    "id": "feat",
+    "name": {
+      "en": "Feat",
+      "it": "Talento"
+    },
+    "source": "pf1-core",
+    "advanced": true,
+    "text": "Gain any feat you qualify for.",
+    "feat": "any",
+    "repeatable": true
+  }
+]

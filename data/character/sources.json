@@ -1,0 +1,92 @@
+{
+  "sources": [
+    {
+      "id": "pf1-core",
+      "title": "Pathfinder Roleplaying Game Core Rulebook",
+      "section15": "Pathfinder Roleplaying Game Core Rulebook. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn, based on material by Jonathan Tweet, Monte Cook, and Skip Williams.",
+      "readFrom": [
+        "d20pfsrd.com",
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "accessDate": "2026-12-17"
+    }
+  ],
+  "excluded": [
+    "Feats and options from other Paizo books (for example Following Step, Extra Ki, subdomains, elemental schools): come in later blocks",
+    "Third-party content on d20pfsrd",
+    "Paizo Product Identity: Golarion deities, places, organizations and characters",
+    "Content from other Paizo books shown on the core class pages (alternate capstones, arcane discoveries, advanced weapon training, extra indulgences): comes in later blocks"
+  ],
+  "blocks": [
+    {
+      "number": 1,
+      "content": "Creation rules, 26 skills, 7 core races, 11 core classes (levels 1-20), starting kits",
+      "status": "done"
+    },
+    {
+      "number": 2,
+      "content": "Core class options: domains, arcane schools, bloodlines, rage powers, rogue talents, animal companions and familiars",
+      "status": "done"
+    },
+    {
+      "number": 3,
+      "content": "Core Rulebook feats",
+      "status": "done"
+    },
+    {
+      "number": 4,
+      "content": "Complete Core Rulebook equipment",
+      "status": "to do"
+    },
+    {
+      "number": 5,
+      "content": "Advanced Player's Guide: alchemist, cavalier, inquisitor, oracle, summoner, witch; archetypes, feats, traits",
+      "status": "to do"
+    },
+    {
+      "number": 6,
+      "content": "Advanced Race Guide: more races, alternate traits, favored class options",
+      "status": "to do"
+    },
+    {
+      "number": 7,
+      "content": "Ultimate Magic and Ultimate Combat: magus, gunslinger, ninja, samurai; archetypes and feats",
+      "status": "to do"
+    },
+    {
+      "number": 8,
+      "content": "Advanced Class Guide: 10 hybrid classes",
+      "status": "to do"
+    },
+    {
+      "number": 9,
+      "content": "Occult Adventures: 6 occult classes",
+      "status": "to do"
+    },
+    {
+      "number": 10,
+      "content": "Pathfinder Unchained, Ultimate Intrigue, Ultimate Wilderness and other books: revised classes, vigilante, shifter",
+      "status": "to do"
+    },
+    {
+      "number": 11,
+      "content": "Paizo prestige classes, without Golarion names",
+      "status": "to do"
+    },
+    {
+      "number": "I-A",
+      "content": "Index of all Core Rulebook spells: school and level per class",
+      "status": "done"
+    },
+    {
+      "number": "I-B",
+      "content": "Statistics and effects of the spells chosen for the MVP, checked page by page (64; summons wait for the monster database)",
+      "status": "done"
+    },
+    {
+      "number": "I-C",
+      "content": "Statistics and effects of the other Core Rulebook spells; Italian names",
+      "status": "to do"
+    }
+  ]
+}

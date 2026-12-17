@@ -1,15 +1,19 @@
 {
   "name": "nethrune",
   "private": true,
-  "description": "Nethrune: Into the Deep – dungeon crawler 8-bit con Game Master AI",
+  "description": "Nethrune: Into the Deep \u2013 dungeon crawler 8-bit con Game Master AI",
   "type": "module",
-  "workspaces": ["packages/*"],
-  "engines": { "node": ">=22.18" },
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "test": "npm run test --workspaces && npm run dati:valida",
-    "typecheck": "tsc -p packages/motore",
-    "dati:valida": "python3 strumenti/dati-personaggio/valida.py",
-    "dati:rigenera": "cd strumenti/dati-personaggio && python3 build_base.py && python3 build_classi.py && python3 build_kit.py && python3 build_talenti.py && python3 build_incantesimi.py && python3 build_opzioni.py && python3 build_fonti.py"
+    "test": "npm run test --workspaces && npm run data:validate",
+    "typecheck": "tsc -p packages/engine",
+    "data:build": "cd tools/character-data && python3 build_base.py && python3 build_classi.py && python3 build_kit.py && python3 build_talenti.py && python3 build_incantesimi.py && python3 build_opzioni.py && python3 build_fonti.py && python3 valida.py && python3 translate.py",
+    "data:validate": "cd tools/character-data && python3 build_base.py >/dev/null && python3 build_classi.py >/dev/null && python3 build_kit.py >/dev/null && python3 build_talenti.py >/dev/null && python3 build_incantesimi.py >/dev/null && python3 build_opzioni.py >/dev/null && python3 build_fonti.py >/dev/null && python3 valida.py && python3 translate.py --check"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

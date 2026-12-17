@@ -1,0 +1,1038 @@
+[
+  {
+    "id": "aberrant",
+    "name": {
+      "en": "Aberrant",
+      "it": "Aberrante"
+    },
+    "source": "pf1-core",
+    "classSkills": "knowledge-dungeoneering",
+    "spells": {
+      "3": {
+        "id": "enlarge-person"
+      },
+      "5": {
+        "id": "see-invisibility"
+      },
+      "7": {
+        "id": "tongues"
+      },
+      "9": {
+        "id": "black-tentacles"
+      },
+      "11": {
+        "id": "feeblemind"
+      },
+      "13": {
+        "id": "veil"
+      },
+      "15": {
+        "id": "plane-shift"
+      },
+      "17": {
+        "id": "mind-blank"
+      },
+      "19": {
+        "id": "shapechange"
+      }
+    },
+    "feats": [
+      "combat-casting",
+      "improved-disarm",
+      "improved-grapple",
+      "improved-initiative",
+      "improved-unarmed-strike",
+      "iron-will",
+      "silent-spell",
+      "skill-focus:knowledge-dungeoneering"
+    ],
+    "arcana": "Polymorph spells last 50% longer.",
+    "powers": [
+      {
+        "id": "acidic-ray",
+        "name": {
+          "en": "Acidic Ray",
+          "it": "Raggio acido"
+        },
+        "level": 1,
+        "text": "Ranged touch within 6 hexes: 1d6 acid + 1 per two levels, 3 + Cha modifier times per day."
+      },
+      {
+        "id": "long-limbs",
+        "name": {
+          "en": "Long Limbs",
+          "it": "Arti lunghi"
+        },
+        "level": 3,
+        "text": "Reach for melee touch attacks +1 hex (2 at 11th, 3 at 17th)."
+      },
+      {
+        "id": "unusual-anatomy",
+        "name": {
+          "en": "Unusual Anatomy",
+          "it": "Anatomia insolita"
+        },
+        "level": 9,
+        "text": "25% chance to ignore critical hits and sneak attacks (50% at 13th)."
+      },
+      {
+        "id": "alien-resistance",
+        "name": {
+          "en": "Alien Resistance",
+          "it": "Resistenza aliena"
+        },
+        "level": 15,
+        "text": "Spell resistance equal to sorcerer level + 10."
+      },
+      {
+        "id": "aberrant-form",
+        "name": {
+          "en": "Aberrant Form",
+          "it": "Forma aberrante"
+        },
+        "level": 20,
+        "text": "Immune to critical hits and sneak attacks, blindsight 12 hexes, DR 5/-."
+      }
+    ]
+  },
+  {
+    "id": "abyssal",
+    "name": {
+      "en": "Abyssal",
+      "it": "Abissale"
+    },
+    "source": "pf1-core",
+    "classSkills": "knowledge-planes",
+    "spells": {
+      "3": {
+        "id": "cause-fear"
+      },
+      "5": {
+        "id": "bulls-strength"
+      },
+      "7": {
+        "id": "rage"
+      },
+      "9": {
+        "id": "stoneskin"
+      },
+      "11": {
+        "id": "dismissal"
+      },
+      "13": {
+        "id": "transformation"
+      },
+      "15": {
+        "id": "teleport-greater"
+      },
+      "17": {
+        "id": "unholy-aura"
+      },
+      "19": {
+        "id": "summon-monster-ix"
+      }
+    },
+    "feats": [
+      "augment-summoning",
+      "cleave",
+      "empower-spell",
+      "great-fortitude",
+      "improved-bull-rush",
+      "improved-sunder",
+      "power-attack",
+      "skill-focus:knowledge-planes"
+    ],
+    "arcana": "Summoned creatures gain DR/good equal to half sorcerer level.",
+    "powers": [
+      {
+        "id": "claws",
+        "name": {
+          "en": "Claws",
+          "it": "Artigli"
+        },
+        "level": 1,
+        "text": "Two claw attacks of 1d4 (1d3 if Small), 1d6 at 7th, +1d6 fire at 11th, for 3 + Cha modifier rounds per day."
+      },
+      {
+        "id": "demon-resistances",
+        "name": {
+          "en": "Demon Resistances",
+          "it": "Resistenze demoniache"
+        },
+        "level": 3,
+        "text": "Resist electricity 5 and +2 on saves against poison (10 and +4 at 9th)."
+      },
+      {
+        "id": "strength-of-the-abyss",
+        "name": {
+          "en": "Strength of the Abyss",
+          "it": "Forza dell'abisso"
+        },
+        "level": 9,
+        "text": "+2 inherent bonus to Str (+4 at 13th, +6 at 17th)."
+      },
+      {
+        "id": "added-summonings",
+        "name": {
+          "en": "Added Summonings",
+          "it": "Evocazioni aggiuntive"
+        },
+        "level": 15,
+        "text": "Summoning a demon or fiendish creature brings one more."
+      },
+      {
+        "id": "demonic-might",
+        "name": {
+          "en": "Demonic Might",
+          "it": "Potenza demoniaca"
+        },
+        "level": 20,
+        "text": "Immune to electricity and poison, resist acid, cold and fire 10, telepathy 12 hexes."
+      }
+    ]
+  },
+  {
+    "id": "arcane",
+    "name": {
+      "en": "Arcane",
+      "it": "Arcana"
+    },
+    "source": "pf1-core",
+    "classSkills": "one Knowledge skill of choice",
+    "spells": {
+      "3": {
+        "id": "identify"
+      },
+      "5": {
+        "id": "invisibility"
+      },
+      "7": {
+        "id": "dispel-magic"
+      },
+      "9": {
+        "id": "dimension-door"
+      },
+      "11": {
+        "id": "overland-flight"
+      },
+      "13": {
+        "id": "true-seeing"
+      },
+      "15": {
+        "id": "teleport-greater"
+      },
+      "17": {
+        "id": "power-word-stun"
+      },
+      "19": {
+        "id": "wish"
+      }
+    },
+    "feats": [
+      "combat-casting",
+      "improved-counterspell",
+      "improved-initiative",
+      "iron-will",
+      "scribe-scroll",
+      "skill-focus:knowledge-arcana",
+      "spell-focus",
+      "still-spell"
+    ],
+    "arcana": "+1 to the DC of spells cast with a metamagic feat that raises the slot level.",
+    "powers": [
+      {
+        "id": "arcane-bond",
+        "name": {
+          "en": "Arcane Bond",
+          "it": "Legame arcano"
+        },
+        "level": 1,
+        "text": "An arcane bond as a wizard of your sorcerer level."
+      },
+      {
+        "id": "metamagic-adept",
+        "name": {
+          "en": "Metamagic Adept",
+          "it": "Adepto della metamagia"
+        },
+        "level": 3,
+        "text": "Apply a metamagic feat without extra casting time, 1/day (+1 every 4 levels beyond 3rd)."
+      },
+      {
+        "id": "new-arcana",
+        "name": {
+          "en": "New Arcana",
+          "it": "Nuovi arcani"
+        },
+        "level": 9,
+        "text": "Add one sorcerer/wizard spell to spells known (more at 13th and 17th)."
+      },
+      {
+        "id": "school-power",
+        "name": {
+          "en": "School Power",
+          "it": "Potere della scuola"
+        },
+        "level": 15,
+        "text": "+2 to the DC of spells from one chosen school."
+      },
+      {
+        "id": "arcane-apotheosis",
+        "name": {
+          "en": "Arcane Apotheosis",
+          "it": "Apoteosi arcana"
+        },
+        "level": 20,
+        "text": "Metamagic never increases casting time; spell slots can power charged items."
+      }
+    ]
+  },
+  {
+    "id": "celestial",
+    "name": {
+      "en": "Celestial",
+      "it": "Celestiale"
+    },
+    "source": "pf1-core",
+    "classSkills": "heal",
+    "spells": {
+      "3": {
+        "id": "bless"
+      },
+      "5": {
+        "id": "resist-energy"
+      },
+      "7": {
+        "id": "magic-circle-against-evil"
+      },
+      "9": {
+        "id": "remove-curse"
+      },
+      "11": {
+        "id": "flame-strike"
+      },
+      "13": {
+        "id": "dispel-magic-greater"
+      },
+      "15": {
+        "id": "banishment"
+      },
+      "17": {
+        "id": "sunburst"
+      },
+      "19": {
+        "id": "gate"
+      }
+    },
+    "feats": [
+      "dodge",
+      "extend-spell",
+      "iron-will",
+      "mobility",
+      "mounted-combat",
+      "ride-by-attack",
+      "skill-focus:knowledge-religion",
+      "weapon-finesse"
+    ],
+    "arcana": "Summoned creatures gain DR/evil equal to half sorcerer level.",
+    "powers": [
+      {
+        "id": "heavenly-fire",
+        "name": {
+          "en": "Heavenly Fire",
+          "it": "Fuoco celeste"
+        },
+        "level": 1,
+        "text": "Ranged touch within 6 hexes: 1d4 + 1 per two levels to evil creatures, or healing to good ones, 3 + Cha modifier times per day."
+      },
+      {
+        "id": "celestial-resistances",
+        "name": {
+          "en": "Celestial Resistances",
+          "it": "Resistenze celestiali"
+        },
+        "level": 3,
+        "text": "Resist acid 5 and cold 5 (10 at 9th)."
+      },
+      {
+        "id": "wings-of-heaven",
+        "name": {
+          "en": "Wings of Heaven",
+          "it": "Ali del paradiso"
+        },
+        "level": 9,
+        "text": "Fly 12 hexes (good) for sorcerer level minutes per day."
+      },
+      {
+        "id": "conviction",
+        "name": {
+          "en": "Conviction",
+          "it": "Convinzione"
+        },
+        "level": 15,
+        "text": "Once per day, reroll one check, attack or save."
+      },
+      {
+        "id": "ascension",
+        "name": {
+          "en": "Ascension",
+          "it": "Ascensione"
+        },
+        "level": 20,
+        "text": "Immune to acid, cold and petrification, resist electricity and fire 10, +4 against poison, unlimited flight."
+      }
+    ]
+  },
+  {
+    "id": "destined",
+    "name": {
+      "en": "Destined",
+      "it": "Predestinata"
+    },
+    "source": "pf1-core",
+    "classSkills": "knowledge-history",
+    "spells": {
+      "3": {
+        "id": "alarm"
+      },
+      "5": {
+        "id": "blur"
+      },
+      "7": {
+        "id": "protection-from-energy"
+      },
+      "9": {
+        "id": "freedom-of-movement"
+      },
+      "11": {
+        "id": "break-enchantment"
+      },
+      "13": {
+        "id": "mislead"
+      },
+      "15": {
+        "id": "spell-turning"
+      },
+      "17": {
+        "id": "moment-of-prescience"
+      },
+      "19": {
+        "id": "foresight"
+      }
+    },
+    "feats": [
+      "arcane-strike",
+      "diehard",
+      "endurance",
+      "leadership",
+      "lightning-reflexes",
+      "maximize-spell",
+      "skill-focus:knowledge-history",
+      "weapon-focus"
+    ],
+    "arcana": "Personal-range spells grant a luck bonus on saves equal to the spell level for 1 round.",
+    "powers": [
+      {
+        "id": "touch-of-destiny",
+        "name": {
+          "en": "Touch of Destiny",
+          "it": "Tocco del destino"
+        },
+        "level": 1,
+        "text": "A touch grants an insight bonus on attacks, checks and saves equal to half sorcerer level for 1 round, 3 + Cha modifier times per day."
+      },
+      {
+        "id": "fated",
+        "name": {
+          "en": "Fated",
+          "it": "Fato"
+        },
+        "level": 3,
+        "text": "+1 luck bonus on saves and AC during surprise rounds (+1 every 4 levels beyond 3rd)."
+      },
+      {
+        "id": "it-was-meant-to-be",
+        "name": {
+          "en": "It Was Meant To Be",
+          "it": "Era destino"
+        },
+        "level": 9,
+        "text": "Reroll an attack, critical confirmation or spell resistance check, 1/day (2/day at 17th)."
+      },
+      {
+        "id": "within-reach",
+        "name": {
+          "en": "Within Reach",
+          "it": "A portata di mano"
+        },
+        "level": 15,
+        "text": "Once per day, a Will save (DC 20) turns a killing blow into -1 hp and stable."
+      },
+      {
+        "id": "destiny-realized",
+        "name": {
+          "en": "Destiny Realized",
+          "it": "Destino compiuto"
+        },
+        "level": 20,
+        "text": "Critical hits against you need a natural 20 to confirm; your spell criticals confirm automatically."
+      }
+    ]
+  },
+  {
+    "id": "draconic",
+    "name": {
+      "en": "Draconic",
+      "it": "Draconica"
+    },
+    "source": "pf1-core",
+    "classSkills": "perception",
+    "spells": {
+      "3": {
+        "id": "mage-armor"
+      },
+      "5": {
+        "id": "resist-energy"
+      },
+      "7": {
+        "id": "fly"
+      },
+      "9": {
+        "id": "fear"
+      },
+      "11": {
+        "id": "spell-resistance"
+      },
+      "13": {
+        "id": "form-of-the-dragon-i"
+      },
+      "15": {
+        "id": "form-of-the-dragon-ii"
+      },
+      "17": {
+        "id": "form-of-the-dragon-iii"
+      },
+      "19": {
+        "id": "wish"
+      }
+    },
+    "feats": [
+      "blind-fight",
+      "great-fortitude",
+      "improved-initiative",
+      "power-attack",
+      "quicken-spell",
+      "skill-focus:fly",
+      "skill-focus:knowledge-arcana",
+      "toughness"
+    ],
+    "arcana": "Spells of your dragon's energy type deal +1 damage per die.",
+    "powers": [
+      {
+        "id": "claws",
+        "name": {
+          "en": "Claws",
+          "it": "Artigli"
+        },
+        "level": 1,
+        "text": "Two claw attacks of 1d4 (1d6 at 7th) for 3 + Cha modifier rounds per day."
+      },
+      {
+        "id": "dragon-resistances",
+        "name": {
+          "en": "Dragon Resistances",
+          "it": "Resistenze draconiche"
+        },
+        "level": 3,
+        "text": "Resist 5 to your energy type and +1 natural armor (more at 9th and 15th)."
+      },
+      {
+        "id": "breath-weapon",
+        "name": {
+          "en": "Breath Weapon",
+          "it": "Soffio"
+        },
+        "level": 9,
+        "text": "1d6 energy per sorcerer level in a line or cone, Reflex half, 1/day (more at 17th and 20th)."
+      },
+      {
+        "id": "wings",
+        "name": {
+          "en": "Wings",
+          "it": "Ali"
+        },
+        "level": 15,
+        "text": "Fly 12 hexes (average)."
+      },
+      {
+        "id": "power-of-wyrms",
+        "name": {
+          "en": "Power of Wyrms",
+          "it": "Potere dei dragoni"
+        },
+        "level": 20,
+        "text": "Immune to paralysis, sleep and your energy type; blindsense 12 hexes."
+      }
+    ],
+    "dragonTypes": [
+      {
+        "id": "black",
+        "energy": "acid",
+        "breathWeapon": "12-hex line"
+      },
+      {
+        "id": "blue",
+        "energy": "electricity",
+        "breathWeapon": "12-hex line"
+      },
+      {
+        "id": "green",
+        "energy": "acid",
+        "breathWeapon": "6-hex cone"
+      },
+      {
+        "id": "red",
+        "energy": "fire",
+        "breathWeapon": "6-hex cone"
+      },
+      {
+        "id": "white",
+        "energy": "cold",
+        "breathWeapon": "6-hex cone"
+      },
+      {
+        "id": "brass",
+        "energy": "fire",
+        "breathWeapon": "12-hex line"
+      },
+      {
+        "id": "bronze",
+        "energy": "electricity",
+        "breathWeapon": "12-hex line"
+      },
+      {
+        "id": "copper",
+        "energy": "acid",
+        "breathWeapon": "12-hex line"
+      },
+      {
+        "id": "gold",
+        "energy": "fire",
+        "breathWeapon": "6-hex cone"
+      },
+      {
+        "id": "silver",
+        "energy": "cold",
+        "breathWeapon": "6-hex cone"
+      }
+    ]
+  },
+  {
+    "id": "elemental",
+    "name": {
+      "en": "Elemental",
+      "it": "Elementale"
+    },
+    "source": "pf1-core",
+    "classSkills": "knowledge-planes",
+    "spells": {
+      "3": {
+        "id": "burning-hands"
+      },
+      "5": {
+        "id": "scorching-ray"
+      },
+      "7": {
+        "id": "protection-from-energy"
+      },
+      "9": {
+        "id": "elemental-body-i"
+      },
+      "11": {
+        "id": "elemental-body-ii"
+      },
+      "13": {
+        "id": "elemental-body-iii"
+      },
+      "15": {
+        "id": "elemental-body-iv"
+      },
+      "17": {
+        "id": "summon-monster-viii",
+        "limit": "elementals only"
+      },
+      "19": {
+        "id": "elemental-swarm"
+      }
+    },
+    "feats": [
+      "dodge",
+      "empower-spell",
+      "great-fortitude",
+      "improved-initiative",
+      "lightning-reflexes",
+      "power-attack",
+      "skill-focus:knowledge-planes",
+      "weapon-finesse"
+    ],
+    "arcana": "Energy spells can change their damage type to your element's.",
+    "powers": [
+      {
+        "id": "elemental-ray",
+        "name": {
+          "en": "Elemental Ray",
+          "it": "Raggio elementale"
+        },
+        "level": 1,
+        "text": "Ranged touch within 6 hexes: 1d6 energy + 1 per two levels, 3 + Cha modifier times per day."
+      },
+      {
+        "id": "elemental-resistance",
+        "name": {
+          "en": "Elemental Resistance",
+          "it": "Resistenza elementale"
+        },
+        "level": 3,
+        "text": "Resist 10 to your energy type (20 at 9th)."
+      },
+      {
+        "id": "elemental-blast",
+        "name": {
+          "en": "Elemental Blast",
+          "it": "Esplosione elementale"
+        },
+        "level": 9,
+        "text": "4-hex burst of 1d6 energy per level, Reflex half; failures become vulnerable to it. 1/day (more at 17th and 20th)."
+      },
+      {
+        "id": "elemental-movement",
+        "name": {
+          "en": "Elemental Movement",
+          "it": "Movimento elementale"
+        },
+        "level": 15,
+        "text": "A movement mode from your element."
+      },
+      {
+        "id": "elemental-body",
+        "name": {
+          "en": "Elemental Body",
+          "it": "Corpo elementale"
+        },
+        "level": 20,
+        "text": "Immune to sneak attacks, critical hits and your energy type."
+      }
+    ],
+    "elements": [
+      {
+        "id": "air",
+        "energy": "electricity",
+        "movement": "fly 12 hexes (average)"
+      },
+      {
+        "id": "earth",
+        "energy": "acid",
+        "movement": "burrow 6 hexes"
+      },
+      {
+        "id": "fire",
+        "energy": "fire",
+        "movement": "+6 hexes of speed"
+      },
+      {
+        "id": "water",
+        "energy": "cold",
+        "movement": "swim 12 hexes"
+      }
+    ]
+  },
+  {
+    "id": "fey",
+    "name": {
+      "en": "Fey",
+      "it": "Fatata"
+    },
+    "source": "pf1-core",
+    "classSkills": "knowledge-nature",
+    "spells": {
+      "3": {
+        "id": "entangle"
+      },
+      "5": {
+        "id": "hideous-laughter"
+      },
+      "7": {
+        "id": "deep-slumber"
+      },
+      "9": {
+        "id": "poison"
+      },
+      "11": {
+        "id": "tree-stride"
+      },
+      "13": {
+        "id": "mislead"
+      },
+      "15": {
+        "id": "phase-door"
+      },
+      "17": {
+        "id": "irresistible-dance"
+      },
+      "19": {
+        "id": "shapechange"
+      }
+    },
+    "feats": [
+      "dodge",
+      "improved-initiative",
+      "lightning-reflexes",
+      "mobility",
+      "point-blank-shot",
+      "precise-shot",
+      "quicken-spell",
+      "skill-focus:knowledge-nature"
+    ],
+    "arcana": "+2 to the DC of compulsion spells.",
+    "powers": [
+      {
+        "id": "laughing-touch",
+        "name": {
+          "en": "Laughing Touch",
+          "it": "Tocco ridente"
+        },
+        "level": 1,
+        "text": "A melee touch makes a creature laugh for 1 round: only move actions. 3 + Cha modifier times per day."
+      },
+      {
+        "id": "woodland-stride",
+        "name": {
+          "en": "Woodland Stride",
+          "it": "Andatura nel bosco"
+        },
+        "level": 3,
+        "text": "Move through natural undergrowth at normal speed and without damage."
+      },
+      {
+        "id": "fleeting-glance",
+        "name": {
+          "en": "Fleeting Glance",
+          "it": "Sguardo fugace"
+        },
+        "level": 9,
+        "text": "Greater invisibility for sorcerer level rounds per day."
+      },
+      {
+        "id": "fey-magic",
+        "name": {
+          "en": "Fey Magic",
+          "it": "Magia fatata"
+        },
+        "level": 15,
+        "text": "Reroll caster level checks to overcome spell resistance."
+      },
+      {
+        "id": "soul-of-the-fey",
+        "name": {
+          "en": "Soul of the Fey",
+          "it": "Anima fatata"
+        },
+        "level": 20,
+        "text": "Immune to poison, DR 10/cold iron, animals will not attack you, shadow walk 1/day."
+      }
+    ]
+  },
+  {
+    "id": "infernal",
+    "name": {
+      "en": "Infernal",
+      "it": "Infernale"
+    },
+    "source": "pf1-core",
+    "classSkills": "diplomacy",
+    "spells": {
+      "3": {
+        "id": "protection-from-good"
+      },
+      "5": {
+        "id": "scorching-ray"
+      },
+      "7": {
+        "id": "suggestion"
+      },
+      "9": {
+        "id": "charm-monster"
+      },
+      "11": {
+        "id": "dominate-person"
+      },
+      "13": {
+        "id": "planar-binding",
+        "limit": "devils and fiendish creatures only"
+      },
+      "15": {
+        "id": "teleport-greater"
+      },
+      "17": {
+        "id": "power-word-stun"
+      },
+      "19": {
+        "id": "meteor-swarm"
+      }
+    },
+    "feats": [
+      "blind-fight",
+      "combat-expertise",
+      "deceitful",
+      "extend-spell",
+      "improved-disarm",
+      "iron-will",
+      "skill-focus:knowledge-planes",
+      "spell-penetration"
+    ],
+    "arcana": "+2 to the DC of charm spells.",
+    "powers": [
+      {
+        "id": "corrupting-touch",
+        "name": {
+          "en": "Corrupting Touch",
+          "it": "Tocco corruttore"
+        },
+        "level": 1,
+        "text": "A melee touch makes the target shaken for half sorcerer level rounds, 3 + Cha modifier times per day."
+      },
+      {
+        "id": "infernal-resistances",
+        "name": {
+          "en": "Infernal Resistances",
+          "it": "Resistenze infernali"
+        },
+        "level": 3,
+        "text": "Resist fire 5 and +2 on saves against poison (10 and +4 at 9th)."
+      },
+      {
+        "id": "hellfire",
+        "name": {
+          "en": "Hellfire",
+          "it": "Fuoco infernale"
+        },
+        "level": 9,
+        "text": "2-hex burst of 1d6 fire per level, Reflex half; good creatures are shaken. 1/day (more at 17th and 20th)."
+      },
+      {
+        "id": "on-dark-wings",
+        "name": {
+          "en": "On Dark Wings",
+          "it": "Ali oscure"
+        },
+        "level": 15,
+        "text": "Fly 12 hexes (average)."
+      },
+      {
+        "id": "power-of-the-pit",
+        "name": {
+          "en": "Power of the Pit",
+          "it": "Potere dell'abisso infernale"
+        },
+        "level": 20,
+        "text": "Immune to fire and poison, resist acid and cold 10, see in magical darkness 12 hexes."
+      }
+    ]
+  },
+  {
+    "id": "undead",
+    "name": {
+      "en": "Undead",
+      "it": "Non morta"
+    },
+    "source": "pf1-core",
+    "classSkills": "knowledge-religion",
+    "spells": {
+      "3": {
+        "id": "chill-touch"
+      },
+      "5": {
+        "id": "false-life"
+      },
+      "7": {
+        "id": "vampiric-touch"
+      },
+      "9": {
+        "id": "animate-dead"
+      },
+      "11": {
+        "id": "waves-of-fatigue"
+      },
+      "13": {
+        "id": "undeath-to-death"
+      },
+      "15": {
+        "id": "finger-of-death"
+      },
+      "17": {
+        "id": "horrid-wilting"
+      },
+      "19": {
+        "id": "energy-drain"
+      }
+    },
+    "feats": [
+      "combat-casting",
+      "diehard",
+      "endurance",
+      "iron-will",
+      "skill-focus:knowledge-religion",
+      "spell-focus",
+      "still-spell",
+      "toughness"
+    ],
+    "arcana": "Some undead are affected by your mind-affecting spells.",
+    "powers": [
+      {
+        "id": "grave-touch",
+        "name": {
+          "en": "Grave Touch",
+          "it": "Tocco del sepolcro"
+        },
+        "level": 1,
+        "text": "A melee touch makes a living creature shaken for half sorcerer level rounds, 3 + Cha modifier times per day."
+      },
+      {
+        "id": "deaths-gift",
+        "name": {
+          "en": "Death's Gift",
+          "it": "Dono della morte"
+        },
+        "level": 3,
+        "text": "Resist cold 5 and DR 5/- against nonlethal damage (10 at 9th)."
+      },
+      {
+        "id": "grasp-of-the-dead",
+        "name": {
+          "en": "Grasp of the Dead",
+          "it": "Stretta dei morti"
+        },
+        "level": 9,
+        "text": "4-hex burst of skeletal arms: 1d6 per level, Reflex half; failures cannot move for 1 round. 1/day (more at 17th and 20th)."
+      },
+      {
+        "id": "incorporeal-form",
+        "name": {
+          "en": "Incorporeal Form",
+          "it": "Forma incorporea"
+        },
+        "level": 15,
+        "text": "Become incorporeal for 1 round per level, 1/day."
+      },
+      {
+        "id": "one-of-us",
+        "name": {
+          "en": "One of Us",
+          "it": "Uno di noi"
+        },
+        "level": 20,
+        "text": "Immune to cold, nonlethal damage, paralysis and sleep; DR 5/-; mindless undead ignore you."
+      }
+    ]
+  }
+]

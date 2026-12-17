@@ -15,12 +15,13 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 ## Fase 1 – lavori
 
 - [x] Struttura del repository allineata al piano (questo commit)
-- [x] Dati di creazione del personaggio, blocchi 1–3 (`dati/personaggio/`)
-- [x] Prompt del narratore v1 e casi di prova (`narratore/`)
-- [x] Scheletro del motore: dadi con seme e caricamento dei dati (`packages/motore/`)
+- [x] Dati di creazione del personaggio, blocchi 1–3 (`data/character/`)
+- [x] Dati e codice in inglese: `translate.py` traduce la build italiana dell'agent dei dati con un glossario
+- [x] Prompt del narratore v1 e casi di prova (`narrator/`)
+- [x] Scheletro del motore: dadi con seme e caricamento dei dati (`packages/engine/`)
 - [ ] Settimana di test del prompt su Llama 3.3 70B (vedi `docs/narratore.md`)
 - [x] Indice dei 623 incantesimi del Core Rulebook e 64 schede complete per l'MVP (livelli 0–2 di chierico e mago),
-      con effetti nelle primitive (`dati/personaggio/incantesimi.json`)
+      con effetti nelle primitive (`data/character/spells.json`)
 - [ ] Evocazioni dell'MVP (in attesa del database mostri)
 - [ ] Schemi JSON di mostri, poteri e profili tattici, con test
 - [ ] Primi 10 mostri (da psrd-db, poi d20pfsrd per ciò che manca)
@@ -46,4 +47,4 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | I-B | Statistiche ed effetti dei 64 incantesimi dell'MVP (evocazioni in attesa dei mostri) | Fatto |
 | I-C | Statistiche ed effetti degli altri incantesimi del Core Rulebook; nomi italiani | Da fare |
 
-Lo stato autorevole dei blocchi è anche in `dati/personaggio/fonti.json`.
+Lo stato autorevole dei blocchi è anche in `data/character/sources.json`.

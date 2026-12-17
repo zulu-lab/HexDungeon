@@ -118,5 +118,5 @@ Nessuno unisce mappa a esagoni in pixel art, regole PF1 e abbonamento senza cont
 - [x] Scrivere il prompt del narratore
 - [ ] Registrare un dominio (playnethrune.com, nethrune.gg o nethrune.game)
 - [ ] Depositare il marchio «Nethrune» all'EUIPO, classi 9 e 41
-- [ ] Testare il prompt per una settimana con i casi di `narratore/casi-di-prova.json`
+- [ ] Testare il prompt per una settimana con i casi di `narrator/test-cases.json`
 - [ ] Preparare lo schema JSON e inserire i primi 10 mostri e 10 incantesimi
