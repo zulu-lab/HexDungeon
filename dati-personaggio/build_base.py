@@ -213,7 +213,7 @@ RAZZE = [
             tratto("scurovisione", "Darkvision", "Scurovisione", "senso",
                    "Sees in the dark up to 12 hexes (60 ft)."),
             ADDESTRAMENTO_DIFENSIVO,
-            tratto("robustezza", "Hardy", "Robustezza", "difesa",
+            tratto("tempra-nanica", "Hardy", "Tempra nanica", "difesa",
                    "+2 racial bonus on saves against poison, spells and spell-like abilities.",
                    [mod("tiri-salvezza", 2, "razziale", "contro-veleno-incantesimi-capacita-magiche")]),
             tratto("stabilita", "Stability", "Stabilità", "difesa",

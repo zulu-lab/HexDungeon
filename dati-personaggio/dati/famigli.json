@@ -1,0 +1,289 @@
+{
+  "tabella": [
+    {
+      "livelliPadrone": [
+        1,
+        2
+      ],
+      "armaturaNaturale": 1,
+      "int": 6,
+      "speciale": [
+        "allerta",
+        "eludere-migliorato",
+        "condividere-incantesimi",
+        "legame-empatico"
+      ]
+    },
+    {
+      "livelliPadrone": [
+        3,
+        4
+      ],
+      "armaturaNaturale": 2,
+      "int": 7,
+      "speciale": [
+        "consegnare-incantesimi-a-contatto"
+      ]
+    },
+    {
+      "livelliPadrone": [
+        5,
+        6
+      ],
+      "armaturaNaturale": 3,
+      "int": 8,
+      "speciale": [
+        "parlare-con-il-padrone"
+      ]
+    },
+    {
+      "livelliPadrone": [
+        7,
+        8
+      ],
+      "armaturaNaturale": 4,
+      "int": 9,
+      "speciale": [
+        "parlare-con-animali-della-sua-specie"
+      ]
+    },
+    {
+      "livelliPadrone": [
+        9,
+        10
+      ],
+      "armaturaNaturale": 5,
+      "int": 10,
+      "speciale": []
+    },
+    {
+      "livelliPadrone": [
+        11,
+        12
+      ],
+      "armaturaNaturale": 6,
+      "int": 11,
+      "speciale": [
+        "resistenza-agli-incantesimi (livello del padrone + 5)"
+      ]
+    },
+    {
+      "livelliPadrone": [
+        13,
+        14
+      ],
+      "armaturaNaturale": 7,
+      "int": 12,
+      "speciale": [
+        "scrutare-sul-famiglio (1/giorno)"
+      ]
+    },
+    {
+      "livelliPadrone": [
+        15,
+        16
+      ],
+      "armaturaNaturale": 8,
+      "int": 13,
+      "speciale": []
+    },
+    {
+      "livelliPadrone": [
+        17,
+        18
+      ],
+      "armaturaNaturale": 9,
+      "int": 14,
+      "speciale": []
+    },
+    {
+      "livelliPadrone": [
+        19,
+        20
+      ],
+      "armaturaNaturale": 10,
+      "int": 15,
+      "speciale": []
+    }
+  ],
+  "famigli": [
+    {
+      "id": "pipistrello",
+      "nome": {
+        "en": "Bat",
+        "it": "Pipistrello"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +3 on Fly checks.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "volare",
+          "valore": 3
+        }
+      ]
+    },
+    {
+      "id": "gatto",
+      "nome": {
+        "en": "Cat",
+        "it": "Gatto"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +3 on Stealth checks.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "furtivita",
+          "valore": 3
+        }
+      ]
+    },
+    {
+      "id": "falco",
+      "nome": {
+        "en": "Hawk",
+        "it": "Falco"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +3 on sight-based Perception checks in bright light.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "percezione",
+          "valore": 3,
+          "quando": "luce-intensa-vista"
+        }
+      ]
+    },
+    {
+      "id": "lucertola",
+      "nome": {
+        "en": "Lizard",
+        "it": "Lucertola"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +3 on Climb checks.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "scalare",
+          "valore": 3
+        }
+      ]
+    },
+    {
+      "id": "scimmietta",
+      "nome": {
+        "en": "Monkey",
+        "it": "Scimmietta"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +3 on Acrobatics checks.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "acrobazia",
+          "valore": 3
+        }
+      ]
+    },
+    {
+      "id": "gufo",
+      "nome": {
+        "en": "Owl",
+        "it": "Gufo"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +3 on sight-based Perception checks in shadows or darkness.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "percezione",
+          "valore": 3,
+          "quando": "ombra-o-buio-vista"
+        }
+      ]
+    },
+    {
+      "id": "ratto",
+      "nome": {
+        "en": "Rat",
+        "it": "Ratto"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +2 on Fortitude saves.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "tempra",
+          "valore": 2
+        }
+      ]
+    },
+    {
+      "id": "corvo",
+      "nome": {
+        "en": "Raven",
+        "it": "Corvo"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +3 on Appraise checks; the raven speaks one language.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "valutare",
+          "valore": 3
+        }
+      ]
+    },
+    {
+      "id": "rospo",
+      "nome": {
+        "en": "Toad",
+        "it": "Rospo"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +3 hit points.",
+      "effetti": [
+        {
+          "tipo": "regola",
+          "id": "pf-extra",
+          "valore": 3
+        }
+      ]
+    },
+    {
+      "id": "vipera",
+      "nome": {
+        "en": "Viper",
+        "it": "Vipera"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +3 on Bluff checks.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "raggirare",
+          "valore": 3
+        }
+      ]
+    },
+    {
+      "id": "donnola",
+      "nome": {
+        "en": "Weasel",
+        "it": "Donnola"
+      },
+      "fonte": "pf1-core",
+      "bonus": "Master gains +2 on Reflex saves.",
+      "effetti": [
+        {
+          "tipo": "modificatore",
+          "a": "riflessi",
+          "valore": 2
+        }
+      ]
+    }
+  ]
+}

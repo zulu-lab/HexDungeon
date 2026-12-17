@@ -1,6 +1,6 @@
-# Nethrune – dati per la creazione del personaggio, blocco 1
+# Nethrune – dati per la creazione del personaggio, blocchi 1–3
 
-Dati presi dal Pathfinder Roleplaying Game Core Rulebook (OGL 1.0a), letti da d20pfsrd.com il 17 dicembre 2026. Contenuti di terze parti e nomi propri di Golarion esclusi.
+Dati presi dal Pathfinder Roleplaying Game Core Rulebook (OGL 1.0a), letti da d20pfsrd.com e dal PRD ufficiale Paizo (legacy.aonprd.com) il 17 dicembre 2026. Contenuti di terze parti e nomi propri di Golarion esclusi.
 
 ## File in `dati/`
 
@@ -12,18 +12,28 @@ Dati presi dal Pathfinder Roleplaying Game Core Rulebook (OGL 1.0a), letti da d2
 | classi.json | Le 11 classi base, livelli 1–20: progressioni, privilegi, incantesimi al giorno |
 | equipaggiamento.json | Armi, armature e oggetti usati nei kit |
 | kit.json | Un kit fisso per classe, con costo e oro avanzato |
+| talenti.json | I 174 talenti del Core Rulebook, con prerequisiti ed effetti |
+| domini.json | I 33 domini del chierico (e i 7 del druido) |
+| stirpi.json | Le 10 stirpi dello stregone |
+| scuole-arcane.json | Le 8 scuole del mago e l'universalista |
+| poteri-ira.json | I 28 poteri d'ira del barbaro |
+| talenti-ladro.json | 15 talenti del ladro e 8 talenti avanzati |
+| compagni-animali.json | Tabella di avanzamento e 17 compagni animali |
+| famigli.json | 11 famigli e tabella dei poteri per livello |
 | fonti.json | Section 15 dell'OGL, esclusioni e piano dei blocchi |
 
 ## Convenzioni
 
 - Distanze in esagoni (1 esagono = 5 piedi = 1,5 m), pesi in libbre, costi in monete di rame (100 mr = 1 mo).
 - Nomi in inglese e italiano; i testi brevi per il giocatore sono in inglese, la lingua del gioco.
+- Gli incantesimi di domini e stirpi sono indicati con il nome inglese finché non c'è il database incantesimi.
 - Gli effetti usano le primitive della scheda «Motore e dati» (modificatore, cura, immunità, regola…).
 
 ## Rigenerare e controllare
 
 ```
-python3 build_base.py && python3 build_classi.py && python3 build_kit.py && python3 build_fonti.py
+python3 build_base.py && python3 build_classi.py && python3 build_kit.py
+python3 build_talenti.py && python3 build_opzioni.py && python3 build_fonti.py
 python3 valida.py
 ```
 
