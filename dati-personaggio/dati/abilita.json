@@ -1,0 +1,410 @@
+[
+  {
+    "id": "acrobazia",
+    "nome": {
+      "en": "Acrobatics",
+      "it": "Acrobazia"
+    },
+    "caratteristica": "des",
+    "soloAddestrato": false,
+    "penalitaArmatura": true,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "valutare",
+    "nome": {
+      "en": "Appraise",
+      "it": "Valutare"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "raggirare",
+    "nome": {
+      "en": "Bluff",
+      "it": "Raggirare"
+    },
+    "caratteristica": "car",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "scalare",
+    "nome": {
+      "en": "Climb",
+      "it": "Scalare"
+    },
+    "caratteristica": "for",
+    "soloAddestrato": false,
+    "penalitaArmatura": true,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "artigianato",
+    "nome": {
+      "en": "Craft",
+      "it": "Artigianato"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "specialita": "libera"
+  },
+  {
+    "id": "diplomazia",
+    "nome": {
+      "en": "Diplomacy",
+      "it": "Diplomazia"
+    },
+    "caratteristica": "car",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "disattivare-congegni",
+    "nome": {
+      "en": "Disable Device",
+      "it": "Disattivare Congegni"
+    },
+    "caratteristica": "des",
+    "soloAddestrato": true,
+    "penalitaArmatura": true,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "camuffare",
+    "nome": {
+      "en": "Disguise",
+      "it": "Camuffare"
+    },
+    "caratteristica": "car",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "artista-della-fuga",
+    "nome": {
+      "en": "Escape Artist",
+      "it": "Artista della Fuga"
+    },
+    "caratteristica": "des",
+    "soloAddestrato": false,
+    "penalitaArmatura": true,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "volare",
+    "nome": {
+      "en": "Fly",
+      "it": "Volare"
+    },
+    "caratteristica": "des",
+    "soloAddestrato": false,
+    "penalitaArmatura": true,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "addestrare-animali",
+    "nome": {
+      "en": "Handle Animal",
+      "it": "Addestrare Animali"
+    },
+    "caratteristica": "car",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "guarire",
+    "nome": {
+      "en": "Heal",
+      "it": "Guarire"
+    },
+    "caratteristica": "sag",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "intimidire",
+    "nome": {
+      "en": "Intimidate",
+      "it": "Intimidire"
+    },
+    "caratteristica": "car",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "conoscenze-arcane",
+    "nome": {
+      "en": "Knowledge (arcana)",
+      "it": "Conoscenze (arcane)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "conoscenze-dungeon",
+    "nome": {
+      "en": "Knowledge (dungeoneering)",
+      "it": "Conoscenze (dungeon)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "conoscenze-ingegneria",
+    "nome": {
+      "en": "Knowledge (engineering)",
+      "it": "Conoscenze (ingegneria)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "conoscenze-geografia",
+    "nome": {
+      "en": "Knowledge (geography)",
+      "it": "Conoscenze (geografia)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "conoscenze-storia",
+    "nome": {
+      "en": "Knowledge (history)",
+      "it": "Conoscenze (storia)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "conoscenze-locali",
+    "nome": {
+      "en": "Knowledge (local)",
+      "it": "Conoscenze (locali)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "conoscenze-natura",
+    "nome": {
+      "en": "Knowledge (nature)",
+      "it": "Conoscenze (natura)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "conoscenze-nobilta",
+    "nome": {
+      "en": "Knowledge (nobility)",
+      "it": "Conoscenze (nobiltà)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "conoscenze-piani",
+    "nome": {
+      "en": "Knowledge (planes)",
+      "it": "Conoscenze (piani)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "conoscenze-religioni",
+    "nome": {
+      "en": "Knowledge (religion)",
+      "it": "Conoscenze (religioni)"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "gruppo": "conoscenze"
+  },
+  {
+    "id": "linguistica",
+    "nome": {
+      "en": "Linguistics",
+      "it": "Linguistica"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "percezione",
+    "nome": {
+      "en": "Perception",
+      "it": "Percezione"
+    },
+    "caratteristica": "sag",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "intrattenere",
+    "nome": {
+      "en": "Perform",
+      "it": "Intrattenere"
+    },
+    "caratteristica": "car",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "specialita": [
+      "recitazione",
+      "commedia",
+      "danza",
+      "strumenti-a-tastiera",
+      "oratoria",
+      "percussioni",
+      "strumenti-a-corda",
+      "strumenti-a-fiato",
+      "canto"
+    ]
+  },
+  {
+    "id": "professione",
+    "nome": {
+      "en": "Profession",
+      "it": "Professione"
+    },
+    "caratteristica": "sag",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core",
+    "specialita": "libera"
+  },
+  {
+    "id": "cavalcare",
+    "nome": {
+      "en": "Ride",
+      "it": "Cavalcare"
+    },
+    "caratteristica": "des",
+    "soloAddestrato": false,
+    "penalitaArmatura": true,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "intuizione",
+    "nome": {
+      "en": "Sense Motive",
+      "it": "Intuizione"
+    },
+    "caratteristica": "sag",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "rapidita-di-mano",
+    "nome": {
+      "en": "Sleight of Hand",
+      "it": "Rapidità di Mano"
+    },
+    "caratteristica": "des",
+    "soloAddestrato": true,
+    "penalitaArmatura": true,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "sapienza-magica",
+    "nome": {
+      "en": "Spellcraft",
+      "it": "Sapienza Magica"
+    },
+    "caratteristica": "int",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "furtivita",
+    "nome": {
+      "en": "Stealth",
+      "it": "Furtività"
+    },
+    "caratteristica": "des",
+    "soloAddestrato": false,
+    "penalitaArmatura": true,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "sopravvivenza",
+    "nome": {
+      "en": "Survival",
+      "it": "Sopravvivenza"
+    },
+    "caratteristica": "sag",
+    "soloAddestrato": false,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "nuotare",
+    "nome": {
+      "en": "Swim",
+      "it": "Nuotare"
+    },
+    "caratteristica": "for",
+    "soloAddestrato": false,
+    "penalitaArmatura": true,
+    "fonte": "pf1-core"
+  },
+  {
+    "id": "utilizzare-congegni-magici",
+    "nome": {
+      "en": "Use Magic Device",
+      "it": "Utilizzare Congegni Magici"
+    },
+    "caratteristica": "car",
+    "soloAddestrato": true,
+    "penalitaArmatura": false,
+    "fonte": "pf1-core"
+  }
+]

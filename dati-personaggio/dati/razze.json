@@ -1,0 +1,909 @@
+[
+  {
+    "id": "nano",
+    "nome": {
+      "en": "Dwarf",
+      "it": "Nano"
+    },
+    "fonte": "pf1-core",
+    "caratteristiche": {
+      "cos": 2,
+      "sag": 2,
+      "car": -2
+    },
+    "tipo": "umanoide",
+    "sottotipi": [
+      "nano"
+    ],
+    "taglia": "media",
+    "velocita": 4,
+    "sensi": {
+      "scurovisione": 12
+    },
+    "lingue": {
+      "iniziali": [
+        "comune",
+        "nanico"
+      ],
+      "bonus": [
+        "gigante",
+        "gnomesco",
+        "goblin",
+        "orchesco",
+        "terran",
+        "sottocomune"
+      ]
+    },
+    "tratti": [
+      {
+        "id": "lento-e-costante",
+        "nome": {
+          "en": "Slow and Steady",
+          "it": "Lento e costante"
+        },
+        "categoria": "movimento",
+        "testo": "Base speed 4 hexes (20 ft), never reduced by armor or encumbrance.",
+        "effetti": [
+          {
+            "tipo": "regola",
+            "id": "velocita-non-ridotta-da-armatura-e-carico"
+          }
+        ]
+      },
+      {
+        "id": "scurovisione",
+        "nome": {
+          "en": "Darkvision",
+          "it": "Scurovisione"
+        },
+        "categoria": "senso",
+        "testo": "Sees in the dark up to 12 hexes (60 ft)."
+      },
+      {
+        "id": "addestramento-difensivo",
+        "nome": {
+          "en": "Defensive Training",
+          "it": "Addestramento difensivo"
+        },
+        "categoria": "difesa",
+        "testo": "+4 dodge bonus to AC against monsters of the giant subtype.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "ca",
+            "valore": 4,
+            "tipoBonus": "schivare",
+            "quando": "contro-sottotipo-gigante"
+          }
+        ]
+      },
+      {
+        "id": "robustezza",
+        "nome": {
+          "en": "Hardy",
+          "it": "Robustezza"
+        },
+        "categoria": "difesa",
+        "testo": "+2 racial bonus on saves against poison, spells and spell-like abilities.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "tiri-salvezza",
+            "valore": 2,
+            "tipoBonus": "razziale",
+            "quando": "contro-veleno-incantesimi-capacita-magiche"
+          }
+        ]
+      },
+      {
+        "id": "stabilita",
+        "nome": {
+          "en": "Stability",
+          "it": "Stabilità"
+        },
+        "categoria": "difesa",
+        "testo": "+4 racial bonus to CMD against bull rush and trip while standing on the ground.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "dmc",
+            "valore": 4,
+            "tipoBonus": "razziale",
+            "quando": "contro-spingere-o-sbilanciare-a-terra"
+          }
+        ]
+      },
+      {
+        "id": "avidita",
+        "nome": {
+          "en": "Greed",
+          "it": "Avidità"
+        },
+        "categoria": "abilita",
+        "testo": "+2 racial bonus on Appraise checks for nonmagical goods with precious metals or gems.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "valutare",
+            "valore": 2,
+            "tipoBonus": "razziale",
+            "quando": "beni-non-magici-con-metalli-preziosi-o-gemme"
+          }
+        ]
+      },
+      {
+        "id": "esperto-della-pietra",
+        "nome": {
+          "en": "Stonecunning",
+          "it": "Esperto della pietra"
+        },
+        "categoria": "abilita",
+        "testo": "+2 bonus on Perception checks to notice unusual stonework; checks automatically within 2 hexes (10 ft).",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "percezione",
+            "valore": 2,
+            "tipoBonus": "nessuno",
+            "quando": "notare-lavorazioni-insolite-della-pietra"
+          },
+          {
+            "tipo": "regola",
+            "id": "prova-automatica-entro-2-esagoni"
+          }
+        ]
+      },
+      {
+        "id": "odio",
+        "nome": {
+          "en": "Hatred",
+          "it": "Odio"
+        },
+        "categoria": "attacco",
+        "testo": "+1 racial bonus on attack rolls against humanoids of the orc and goblinoid subtypes.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "attacco",
+            "valore": 1,
+            "tipoBonus": "razziale",
+            "quando": "contro-sottotipo-orco-o-goblinoide"
+          }
+        ]
+      },
+      {
+        "id": "familiarita-armi",
+        "nome": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "categoria": "armi",
+        "testo": "Proficient with battleaxes, heavy picks and warhammers; weapons with 'dwarven' in the name count as martial."
+      }
+    ],
+    "familiaritaArmi": {
+      "competenze": [
+        "ascia-da-battaglia",
+        "piccone-pesante",
+        "martello-da-guerra"
+      ],
+      "comeDaGuerra": "nanico"
+    }
+  },
+  {
+    "id": "elfo",
+    "nome": {
+      "en": "Elf",
+      "it": "Elfo"
+    },
+    "fonte": "pf1-core",
+    "caratteristiche": {
+      "des": 2,
+      "int": 2,
+      "cos": -2
+    },
+    "tipo": "umanoide",
+    "sottotipi": [
+      "elfo"
+    ],
+    "taglia": "media",
+    "velocita": 6,
+    "sensi": {
+      "visioneCrepuscolare": true
+    },
+    "lingue": {
+      "iniziali": [
+        "comune",
+        "elfico"
+      ],
+      "bonus": [
+        "celestiale",
+        "draconico",
+        "gnoll",
+        "gnomesco",
+        "goblin",
+        "orchesco",
+        "silvano"
+      ]
+    },
+    "tratti": [
+      {
+        "id": "visione-crepuscolare",
+        "nome": {
+          "en": "Low-Light Vision",
+          "it": "Visione crepuscolare"
+        },
+        "categoria": "senso",
+        "testo": "Sees twice as far as a human in dim light."
+      },
+      {
+        "id": "immunita-elfiche",
+        "nome": {
+          "en": "Elven Immunities",
+          "it": "Immunità elfiche"
+        },
+        "categoria": "difesa",
+        "testo": "Immune to magic sleep effects; +2 racial bonus on saves against enchantment spells and effects.",
+        "effetti": [
+          {
+            "tipo": "immunita",
+            "a": "sonno-magico"
+          },
+          {
+            "tipo": "modificatore",
+            "a": "tiri-salvezza",
+            "valore": 2,
+            "tipoBonus": "razziale",
+            "quando": "contro-ammaliamento"
+          }
+        ]
+      },
+      {
+        "id": "sensi-acuti",
+        "nome": {
+          "en": "Keen Senses",
+          "it": "Sensi acuti"
+        },
+        "categoria": "senso",
+        "testo": "+2 racial bonus on Perception checks.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "percezione",
+            "valore": 2,
+            "tipoBonus": "razziale"
+          }
+        ]
+      },
+      {
+        "id": "magia-elfica",
+        "nome": {
+          "en": "Elven Magic",
+          "it": "Magia elfica"
+        },
+        "categoria": "magia",
+        "testo": "+2 racial bonus on caster level checks to overcome spell resistance and on Spellcraft checks to identify magic item properties.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "prova-livello-incantatore",
+            "valore": 2,
+            "tipoBonus": "razziale",
+            "quando": "superare-resistenza-incantesimi"
+          },
+          {
+            "tipo": "modificatore",
+            "a": "sapienza-magica",
+            "valore": 2,
+            "tipoBonus": "razziale",
+            "quando": "identificare-oggetti-magici"
+          }
+        ]
+      },
+      {
+        "id": "familiarita-armi",
+        "nome": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "categoria": "armi",
+        "testo": "Proficient with longbows, longswords, rapiers and shortbows (composite included); weapons with 'elven' in the name count as martial."
+      }
+    ],
+    "familiaritaArmi": {
+      "competenze": [
+        "arco-lungo",
+        "arco-lungo-composito",
+        "spada-lunga",
+        "stocco",
+        "arco-corto",
+        "arco-corto-composito"
+      ],
+      "comeDaGuerra": "elfico"
+    }
+  },
+  {
+    "id": "gnomo",
+    "nome": {
+      "en": "Gnome",
+      "it": "Gnomo"
+    },
+    "fonte": "pf1-core",
+    "caratteristiche": {
+      "cos": 2,
+      "car": 2,
+      "for": -2
+    },
+    "tipo": "umanoide",
+    "sottotipi": [
+      "gnomo"
+    ],
+    "taglia": "piccola",
+    "velocita": 4,
+    "sensi": {
+      "visioneCrepuscolare": true
+    },
+    "lingue": {
+      "iniziali": [
+        "comune",
+        "gnomesco",
+        "silvano"
+      ],
+      "bonus": [
+        "draconico",
+        "nanico",
+        "elfico",
+        "gigante",
+        "goblin",
+        "orchesco"
+      ]
+    },
+    "tratti": [
+      {
+        "id": "visione-crepuscolare",
+        "nome": {
+          "en": "Low-Light Vision",
+          "it": "Visione crepuscolare"
+        },
+        "categoria": "senso",
+        "testo": "Sees twice as far as a human in dim light."
+      },
+      {
+        "id": "addestramento-difensivo",
+        "nome": {
+          "en": "Defensive Training",
+          "it": "Addestramento difensivo"
+        },
+        "categoria": "difesa",
+        "testo": "+4 dodge bonus to AC against monsters of the giant subtype.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "ca",
+            "valore": 4,
+            "tipoBonus": "schivare",
+            "quando": "contro-sottotipo-gigante"
+          }
+        ]
+      },
+      {
+        "id": "resistenza-alle-illusioni",
+        "nome": {
+          "en": "Illusion Resistance",
+          "it": "Resistenza alle illusioni"
+        },
+        "categoria": "difesa",
+        "testo": "+2 racial bonus on saves against illusion spells and effects.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "tiri-salvezza",
+            "valore": 2,
+            "tipoBonus": "razziale",
+            "quando": "contro-illusioni"
+          }
+        ]
+      },
+      {
+        "id": "sensi-acuti",
+        "nome": {
+          "en": "Keen Senses",
+          "it": "Sensi acuti"
+        },
+        "categoria": "senso",
+        "testo": "+2 racial bonus on Perception checks.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "percezione",
+            "valore": 2,
+            "tipoBonus": "razziale"
+          }
+        ]
+      },
+      {
+        "id": "ossessivo",
+        "nome": {
+          "en": "Obsessive",
+          "it": "Ossessivo"
+        },
+        "categoria": "abilita",
+        "testo": "+2 racial bonus on one Craft or Profession skill of your choice.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "artigianato-o-professione-a-scelta",
+            "valore": 2,
+            "tipoBonus": "razziale"
+          }
+        ]
+      },
+      {
+        "id": "magia-gnomesca",
+        "nome": {
+          "en": "Gnome Magic",
+          "it": "Magia gnomesca"
+        },
+        "categoria": "magia",
+        "testo": "+1 to the DC of illusion spells you cast. With Cha 11+, once per day each: dancing lights, ghost sound, prestidigitation, speak with animals (caster level = your level, DC 10 + spell level + Cha modifier).",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "cd-illusioni-lanciate",
+            "valore": 1,
+            "tipoBonus": "nessuno"
+          },
+          {
+            "tipo": "capacita-magiche",
+            "requisito": {
+              "car": 11
+            },
+            "usi": "1/giorno ciascuna",
+            "incantesimi": [
+              "luci-danzanti",
+              "suono-fantasma",
+              "prestidigitazione",
+              "parlare-con-gli-animali"
+            ],
+            "livelloIncantatore": "livello",
+            "cd": "10 + livello incantesimo + modCar"
+          }
+        ]
+      },
+      {
+        "id": "odio",
+        "nome": {
+          "en": "Hatred",
+          "it": "Odio"
+        },
+        "categoria": "attacco",
+        "testo": "+1 racial bonus on attack rolls against humanoids of the reptilian and goblinoid subtypes.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "attacco",
+            "valore": 1,
+            "tipoBonus": "razziale",
+            "quando": "contro-sottotipo-rettile-o-goblinoide"
+          }
+        ]
+      },
+      {
+        "id": "familiarita-armi",
+        "nome": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "categoria": "armi",
+        "testo": "Weapons with 'gnome' in the name count as martial."
+      }
+    ],
+    "familiaritaArmi": {
+      "competenze": [],
+      "comeDaGuerra": "gnomesco"
+    }
+  },
+  {
+    "id": "mezzelfo",
+    "nome": {
+      "en": "Half-Elf",
+      "it": "Mezzelfo"
+    },
+    "fonte": "pf1-core",
+    "caratteristiche": {
+      "scelta": 2
+    },
+    "tipo": "umanoide",
+    "sottotipi": [
+      "umano",
+      "elfo"
+    ],
+    "taglia": "media",
+    "velocita": 6,
+    "sensi": {
+      "visioneCrepuscolare": true
+    },
+    "lingue": {
+      "iniziali": [
+        "comune",
+        "elfico"
+      ],
+      "bonus": "qualsiasi-tranne-segrete"
+    },
+    "tratti": [
+      {
+        "id": "visione-crepuscolare",
+        "nome": {
+          "en": "Low-Light Vision",
+          "it": "Visione crepuscolare"
+        },
+        "categoria": "senso",
+        "testo": "Sees twice as far as a human in dim light."
+      },
+      {
+        "id": "adattabilita",
+        "nome": {
+          "en": "Adaptability",
+          "it": "Adattabilità"
+        },
+        "categoria": "talento",
+        "testo": "Gains Skill Focus as a bonus feat at 1st level.",
+        "effetti": [
+          {
+            "tipo": "talento-bonus",
+            "talento": "abilita-focalizzata",
+            "livello": 1
+          }
+        ]
+      },
+      {
+        "id": "sangue-elfico",
+        "nome": {
+          "en": "Elf Blood",
+          "it": "Sangue elfico"
+        },
+        "categoria": "razza",
+        "testo": "Counts as both elf and human for any effect related to race."
+      },
+      {
+        "id": "immunita-elfiche",
+        "nome": {
+          "en": "Elven Immunities",
+          "it": "Immunità elfiche"
+        },
+        "categoria": "difesa",
+        "testo": "Immune to magic sleep effects; +2 racial bonus on saves against enchantment spells and effects.",
+        "effetti": [
+          {
+            "tipo": "immunita",
+            "a": "sonno-magico"
+          },
+          {
+            "tipo": "modificatore",
+            "a": "tiri-salvezza",
+            "valore": 2,
+            "tipoBonus": "razziale",
+            "quando": "contro-ammaliamento"
+          }
+        ]
+      },
+      {
+        "id": "sensi-acuti",
+        "nome": {
+          "en": "Keen Senses",
+          "it": "Sensi acuti"
+        },
+        "categoria": "senso",
+        "testo": "+2 racial bonus on Perception checks.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "percezione",
+            "valore": 2,
+            "tipoBonus": "razziale"
+          }
+        ]
+      },
+      {
+        "id": "multitalento",
+        "nome": {
+          "en": "Multitalented",
+          "it": "Multitalento"
+        },
+        "categoria": "classe",
+        "testo": "Chooses two favored classes at 1st level.",
+        "effetti": [
+          {
+            "tipo": "regola",
+            "id": "due-classi-preferite"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mezzorco",
+    "nome": {
+      "en": "Half-Orc",
+      "it": "Mezzorco"
+    },
+    "fonte": "pf1-core",
+    "caratteristiche": {
+      "scelta": 2
+    },
+    "tipo": "umanoide",
+    "sottotipi": [
+      "umano",
+      "orco"
+    ],
+    "taglia": "media",
+    "velocita": 6,
+    "sensi": {
+      "scurovisione": 12
+    },
+    "lingue": {
+      "iniziali": [
+        "comune",
+        "orchesco"
+      ],
+      "bonus": [
+        "abissale",
+        "draconico",
+        "gigante",
+        "gnoll",
+        "goblin"
+      ]
+    },
+    "tratti": [
+      {
+        "id": "scurovisione",
+        "nome": {
+          "en": "Darkvision",
+          "it": "Scurovisione"
+        },
+        "categoria": "senso",
+        "testo": "Sees in the dark up to 12 hexes (60 ft)."
+      },
+      {
+        "id": "minaccioso",
+        "nome": {
+          "en": "Intimidating",
+          "it": "Minaccioso"
+        },
+        "categoria": "abilita",
+        "testo": "+2 racial bonus on Intimidate checks.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "intimidire",
+            "valore": 2,
+            "tipoBonus": "razziale"
+          }
+        ]
+      },
+      {
+        "id": "ferocia-orchesca",
+        "nome": {
+          "en": "Orc Ferocity",
+          "it": "Ferocia orchesca"
+        },
+        "categoria": "difesa",
+        "testo": "Once per day, when brought below 0 hit points but not killed, fights on for one more round as if disabled; then falls unconscious and starts dying unless healed above 0.",
+        "effetti": [
+          {
+            "tipo": "regola",
+            "id": "continua-un-round-sotto-zero",
+            "usi": "1/giorno"
+          }
+        ]
+      },
+      {
+        "id": "familiarita-armi",
+        "nome": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "categoria": "armi",
+        "testo": "Proficient with greataxes and falchions; weapons with 'orc' in the name count as martial."
+      },
+      {
+        "id": "sangue-orchesco",
+        "nome": {
+          "en": "Orc Blood",
+          "it": "Sangue orchesco"
+        },
+        "categoria": "razza",
+        "testo": "Counts as both human and orc for any effect related to race."
+      }
+    ],
+    "familiaritaArmi": {
+      "competenze": [
+        "ascia-bipenne",
+        "falchion"
+      ],
+      "comeDaGuerra": "orchesco"
+    }
+  },
+  {
+    "id": "halfling",
+    "nome": {
+      "en": "Halfling",
+      "it": "Halfling"
+    },
+    "fonte": "pf1-core",
+    "caratteristiche": {
+      "des": 2,
+      "car": 2,
+      "for": -2
+    },
+    "tipo": "umanoide",
+    "sottotipi": [
+      "halfling"
+    ],
+    "taglia": "piccola",
+    "velocita": 4,
+    "sensi": {},
+    "lingue": {
+      "iniziali": [
+        "comune",
+        "halfling"
+      ],
+      "bonus": [
+        "nanico",
+        "elfico",
+        "gnomesco",
+        "goblin"
+      ]
+    },
+    "tratti": [
+      {
+        "id": "impavido",
+        "nome": {
+          "en": "Fearless",
+          "it": "Impavido"
+        },
+        "categoria": "difesa",
+        "testo": "+2 racial bonus on saves against fear; stacks with Halfling Luck.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "tiri-salvezza",
+            "valore": 2,
+            "tipoBonus": "razziale-cumulabile",
+            "quando": "contro-paura"
+          }
+        ]
+      },
+      {
+        "id": "fortuna-halfling",
+        "nome": {
+          "en": "Halfling Luck",
+          "it": "Fortuna halfling"
+        },
+        "categoria": "difesa",
+        "testo": "+1 racial bonus on all saving throws.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "tiri-salvezza",
+            "valore": 1,
+            "tipoBonus": "razziale"
+          }
+        ]
+      },
+      {
+        "id": "piede-sicuro",
+        "nome": {
+          "en": "Sure-Footed",
+          "it": "Piede sicuro"
+        },
+        "categoria": "abilita",
+        "testo": "+2 racial bonus on Acrobatics and Climb checks.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "acrobazia",
+            "valore": 2,
+            "tipoBonus": "razziale"
+          },
+          {
+            "tipo": "modificatore",
+            "a": "scalare",
+            "valore": 2,
+            "tipoBonus": "razziale"
+          }
+        ]
+      },
+      {
+        "id": "familiarita-armi",
+        "nome": {
+          "en": "Weapon Familiarity",
+          "it": "Familiarità con le armi"
+        },
+        "categoria": "armi",
+        "testo": "Proficient with slings; weapons with 'halfling' in the name count as martial."
+      },
+      {
+        "id": "sensi-acuti",
+        "nome": {
+          "en": "Keen Senses",
+          "it": "Sensi acuti"
+        },
+        "categoria": "senso",
+        "testo": "+2 racial bonus on Perception checks.",
+        "effetti": [
+          {
+            "tipo": "modificatore",
+            "a": "percezione",
+            "valore": 2,
+            "tipoBonus": "razziale"
+          }
+        ]
+      }
+    ],
+    "familiaritaArmi": {
+      "competenze": [
+        "fionda"
+      ],
+      "comeDaGuerra": "halfling"
+    }
+  },
+  {
+    "id": "umano",
+    "nome": {
+      "en": "Human",
+      "it": "Umano"
+    },
+    "fonte": "pf1-core",
+    "caratteristiche": {
+      "scelta": 2
+    },
+    "tipo": "umanoide",
+    "sottotipi": [
+      "umano"
+    ],
+    "taglia": "media",
+    "velocita": 6,
+    "sensi": {},
+    "lingue": {
+      "iniziali": [
+        "comune"
+      ],
+      "bonus": "qualsiasi-tranne-segrete"
+    },
+    "tratti": [
+      {
+        "id": "talento-bonus",
+        "nome": {
+          "en": "Bonus Feat",
+          "it": "Talento bonus"
+        },
+        "categoria": "talento",
+        "testo": "Gains one extra feat at 1st level.",
+        "effetti": [
+          {
+            "tipo": "talento-bonus",
+            "talento": "a-scelta",
+            "livello": 1
+          }
+        ]
+      },
+      {
+        "id": "abile",
+        "nome": {
+          "en": "Skilled",
+          "it": "Abile"
+        },
+        "categoria": "abilita",
+        "testo": "Gains one extra skill rank at 1st level and at every new level.",
+        "effetti": [
+          {
+            "tipo": "regola",
+            "id": "grado-abilita-extra-per-livello",
+            "valore": 1
+          }
+        ]
+      }
+    ]
+  }
+]
