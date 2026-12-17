@@ -1,7 +1,7 @@
 """Blocco 1, parte 3: equipaggiamento usato nei kit e kit iniziali per le 11 classi.
 Statistiche del Core Rulebook (taglia Media); per la taglia Piccola il motore usa regole.dannoArmiPiccole
 e dimezza il peso di armi e armature. Costi in monete di rame (100 mr = 1 mo)."""
-from build_base import n, salva, CORE
+from build_base import n, salva, CORE, OUT
 
 MO, MA = 100, 10  # mr per moneta d'oro e d'argento
 
@@ -136,7 +136,7 @@ def costo_kit(k, prezzi):
 if __name__ == "__main__":
     import json, os
     prezzi = {e["id"]: e["costoMr"] for e in EQUIPAGGIAMENTO}
-    classi = {c["id"]: c for c in json.load(open(os.path.join(os.path.dirname(__file__), "dati", "classi.json")))}
+    classi = {c["id"]: c for c in json.load(open(os.path.join(OUT, "classi.json")))}
     for k in KIT:
         tot = costo_kit(k, prezzi)
         media = classi[k["classe"]]["ricchezzaIniziale"]["mediaMo"] * MO

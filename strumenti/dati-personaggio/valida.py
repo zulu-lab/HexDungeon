@@ -1,7 +1,7 @@
 """Controlli sui dati del blocco 1. Esce con codice 1 se trova errori."""
 import json, os, sys
 
-D = os.path.join(os.path.dirname(__file__), "dati")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "dati", "personaggio")
 carica = lambda f: json.load(open(os.path.join(D, f), encoding="utf-8"))
 errori = []
 

@@ -3,7 +3,7 @@ Fonte: Pathfinder Roleplaying Game Core Rulebook (OGL 1.0a), letto da d20pfsrd.c
 Distanze in esagoni (1 esagono = 5 piedi = 1,5 m), pesi in libbre, costi in monete di rame (mr)."""
 import json, os
 
-OUT = os.path.join(os.path.dirname(__file__), "dati")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "dati", "personaggio")
 CORE = "pf1-core"
 
 

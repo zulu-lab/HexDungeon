@@ -2,7 +2,7 @@
 
 Dati presi dal Pathfinder Roleplaying Game Core Rulebook (OGL 1.0a), letti da d20pfsrd.com e dal PRD ufficiale Paizo (legacy.aonprd.com) il 17 dicembre 2026. Contenuti di terze parti e nomi propri di Golarion esclusi.
 
-## File in `dati/`
+## File (nel repository: `dati/personaggio/`)
 
 | File | Contenuto |
 | --- | --- |
@@ -31,10 +31,12 @@ Dati presi dal Pathfinder Roleplaying Game Core Rulebook (OGL 1.0a), letti da d2
 
 ## Rigenerare e controllare
 
+Nel repository gli script scrivono in `dati/personaggio/` (costante `OUT` in `build_base.py`, `D` in `valida.py`).
+Dalla radice del repository:
+
 ```
-python3 build_base.py && python3 build_classi.py && python3 build_kit.py
-python3 build_talenti.py && python3 build_opzioni.py && python3 build_fonti.py
-python3 valida.py
+npm run dati:rigenera
+npm run dati:valida
 ```
 
 `valida.py` controlla riferimenti, progressioni confrontate con le tabelle di d20pfsrd, costi dei kit e competenze.

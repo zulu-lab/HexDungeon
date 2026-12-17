@@ -1,0 +1,44 @@
+# Roadmap
+
+Lancio sul web in circa 14 mesi (5–10 ore a settimana): prima dungeon e regole, poi il narratore AI.
+Si passa alla fase successiva solo se la verifica della fase è superata.
+
+| Fase | Mesi | Contenuto | Verifica per andare avanti | Stato |
+| --- | --- | --- | --- | --- |
+| 1 · Fondamenta e dati | 1–3 | Nome, dominio, strumenti; schema dei dati; schermata Licenze (OGL + Section 15); 4 classi, mostri e incantesimi fino al 2° livello in JSON | I dati passano i test e il prompt del narratore regge una settimana | **In corso** |
+| 2 · Mappa del dungeon ed eventi | 3–5 | Piani a esagoni sempre più difficili; ogni casella con i suoi eventi (scontro, tesoro, trappola, incontro fortuito, imprevisto); salvataggio a ogni spostamento | 5 piani di fila esplorati senza errori, con scontri semplificati | Da fare |
+| 3 · Scontri in stile retrò | 5–7 | Schermata di scontro a turni: iniziativa, attacchi, incantesimi fino al 2° livello, condizioni; mostri e compagno con regole scritte; esperienza dai mostri, PF pieni al nuovo livello | 100 scontri simulati senza errori di regole | Da fare |
+| 4 · Narratore AI | 7–8 | Descrizioni di caselle ed eventi, riassunti di fine scontro, dialoghi del compagno; moderazione; costo per sessione | 20 sessioni coerenti e costo sotto budget | Da fare |
+| 5 · Pixel art e beta | 8–11 | Sprite e tileset 8-bit, UI retrò, chiptune, app web installabile; beta chiusa in inglese | 10 tester arrivano al piano 3 e tornano dopo una settimana | Da fare |
+| 6 · Abbonamento e lancio | 11–14 | Account, salvataggi online, abbonamento web, lancio; poi App Store e Google Play | — | Da fare |
+
+## Fase 1 – lavori
+
+- [x] Struttura del repository allineata al piano (questo commit)
+- [x] Dati di creazione del personaggio, blocchi 1–3 (`dati/personaggio/`)
+- [x] Prompt del narratore v1 e casi di prova (`narratore/`)
+- [x] Scheletro del motore: dadi con seme e caricamento dei dati (`packages/motore/`)
+- [ ] Settimana di test del prompt su Llama 3.3 70B (vedi `docs/narratore.md`)
+- [ ] Schemi JSON di mostri, incantesimi, poteri e profili tattici, con test
+- [ ] Primi 10 mostri e 10 incantesimi (da psrd-db, poi d20pfsrd per ciò che manca)
+- [ ] Lista degli incantesimi MVP (fino al 2° livello, per chierico e mago), preferendo quelli esprimibili con le primitive
+- [ ] Testo completo dell'OGL 1.0a e schermata Licenze
+- [ ] Dominio e marchio
+
+## Piano dei blocchi di dati del personaggio
+
+| Blocco | Contenuto | Stato |
+| --- | --- | --- |
+| 1 | Regole di creazione, 26 abilità, 7 razze base, 11 classi base (livelli 1–20), kit iniziali | Fatto |
+| 2 | Opzioni delle classi base: domini, scuole arcane, stirpi, poteri d'ira, talenti del ladro, compagni animali, famigli | Fatto |
+| 3 | Talenti del Core Rulebook (174) | Fatto |
+| 4 | Equipaggiamento completo del Core Rulebook | Da fare |
+| 5 | Advanced Player's Guide: alchimista, cavaliere, inquisitore, oracolo, evocatore, strega; archetipi, talenti, tratti | Da fare |
+| 6 | Advanced Race Guide: altre razze, tratti alternativi, opzioni della classe preferita | Da fare |
+| 7 | Ultimate Magic e Ultimate Combat: magus, pistolero, ninja, samurai; archetipi e talenti | Da fare |
+| 8 | Advanced Class Guide: 10 classi ibride | Da fare |
+| 9 | Occult Adventures: 6 classi occulte | Da fare |
+| 10 | Unchained, Ultimate Intrigue, Ultimate Wilderness e altri: classi rivedute, vigilante, shifter | Da fare |
+| 11 | Classi di prestigio Paizo, senza nomi di Golarion | Da fare |
+
+Lo stato autorevole dei blocchi è anche in `dati/personaggio/fonti.json`.
