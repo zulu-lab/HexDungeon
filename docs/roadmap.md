@@ -19,9 +19,11 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [x] Prompt del narratore v1 e casi di prova (`narratore/`)
 - [x] Scheletro del motore: dadi con seme e caricamento dei dati (`packages/motore/`)
 - [ ] Settimana di test del prompt su Llama 3.3 70B (vedi `docs/narratore.md`)
-- [ ] Schemi JSON di mostri, incantesimi, poteri e profili tattici, con test
-- [ ] Primi 10 mostri e 10 incantesimi (da psrd-db, poi d20pfsrd per ciò che manca)
-- [ ] Lista degli incantesimi MVP (fino al 2° livello, per chierico e mago), preferendo quelli esprimibili con le primitive
+- [x] Indice dei 623 incantesimi del Core Rulebook e 64 schede complete per l'MVP (livelli 0–2 di chierico e mago),
+      con effetti nelle primitive (`dati/personaggio/incantesimi.json`)
+- [ ] Evocazioni dell'MVP (in attesa del database mostri)
+- [ ] Schemi JSON di mostri, poteri e profili tattici, con test
+- [ ] Primi 10 mostri (da psrd-db, poi d20pfsrd per ciò che manca)
 - [ ] Testo completo dell'OGL 1.0a e schermata Licenze
 - [ ] Dominio e marchio
 
@@ -40,5 +42,8 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | 9 | Occult Adventures: 6 classi occulte | Da fare |
 | 10 | Unchained, Ultimate Intrigue, Ultimate Wilderness e altri: classi rivedute, vigilante, shifter | Da fare |
 | 11 | Classi di prestigio Paizo, senza nomi di Golarion | Da fare |
+| I-A | Indice di tutti gli incantesimi del Core Rulebook: scuola e livello per classe | Fatto |
+| I-B | Statistiche ed effetti dei 64 incantesimi dell'MVP (evocazioni in attesa dei mostri) | Fatto |
+| I-C | Statistiche ed effetti degli altri incantesimi del Core Rulebook; nomi italiani | Da fare |
 
 Lo stato autorevole dei blocchi è anche in `dati/personaggio/fonti.json`.

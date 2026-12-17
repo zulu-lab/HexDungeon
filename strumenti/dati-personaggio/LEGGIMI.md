@@ -1,4 +1,4 @@
-# Nethrune – dati per la creazione del personaggio, blocchi 1–3
+# Nethrune – dati per la creazione del personaggio, blocchi 1–3 e indice degli incantesimi
 
 Dati presi dal Pathfinder Roleplaying Game Core Rulebook (OGL 1.0a), letti da d20pfsrd.com e dal PRD ufficiale Paizo (legacy.aonprd.com) il 17 dicembre 2026. Contenuti di terze parti e nomi propri di Golarion esclusi.
 
@@ -20,23 +20,26 @@ Dati presi dal Pathfinder Roleplaying Game Core Rulebook (OGL 1.0a), letti da d2
 | talenti-ladro.json | 15 talenti del ladro e 8 talenti avanzati |
 | compagni-animali.json | Tabella di avanzamento e 17 compagni animali |
 | famigli.json | 11 famigli e tabella dei poteri per livello |
+| incantesimi.json | I 623 incantesimi del Core Rulebook: scuola e livello per classe; scheda completa con effetti per i 64 dell'MVP |
 | fonti.json | Section 15 dell'OGL, esclusioni e piano dei blocchi |
 
 ## Convenzioni
 
 - Distanze in esagoni (1 esagono = 5 piedi = 1,5 m), pesi in libbre, costi in monete di rame (100 mr = 1 mo).
 - Nomi in inglese e italiano; i testi brevi per il giocatore sono in inglese, la lingua del gioco.
-- Gli incantesimi di domini e stirpi sono indicati con il nome inglese finché non c'è il database incantesimi.
+- Gli incantesimi hanno id dal nome inglese (magic-missile); domini, stirpi e razze rimandano a questi id. Nomi italiani, statistiche ed effetti arrivano dopo.
+- Negli incantesimi dell'MVP le aree colpiscono un numero fisso di bersagli: raggio di 2 esagoni = 3, cono di 3 esagoni o quadrato 2x2 = 2, solo alleati o solo nemici = tutti. La forma originale resta in formaOriginale.
 - Gli effetti usano le primitive della scheda «Motore e dati» (modificatore, cura, immunità, regola…).
 
 ## Rigenerare e controllare
 
 Nel repository gli script scrivono in `dati/personaggio/` (costante `OUT` in `build_base.py`, `D` in `valida.py`).
-Dalla radice del repository:
+`build_incantesimi.py` legge le schede MVP da `build_incantesimi_mvp.py`. Dalla radice del repository:
 
 ```
 npm run dati:rigenera
 npm run dati:valida
 ```
 
-`valida.py` controlla riferimenti, progressioni confrontate con le tabelle di d20pfsrd, costi dei kit e competenze.
+`valida.py` controlla riferimenti, progressioni confrontate con le tabelle di d20pfsrd, costi dei kit, competenze,
+l'indice degli incantesimi e le 64 schede dell'MVP (campi, primitive, tiri salvezza, gittate).

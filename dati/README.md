@@ -5,9 +5,8 @@ Convenzioni in `CLAUDE.md`, schemi in `docs/motore-e-dati.md`.
 
 | Cartella | Contenuto | Stato |
 | --- | --- | --- |
-| `personaggio/` | Creazione del personaggio: regole, abilità, razze, classi, kit, talenti, opzioni di classe, fonti OGL | Blocchi 1–3 |
+| `personaggio/` | Creazione del personaggio: regole, abilità, razze, classi, kit, talenti, opzioni di classe, incantesimi, fonti OGL | Blocchi 1–3, incantesimi I-A e I-B |
 | `mostri/` | Schede mostro | Fase 1 |
-| `incantesimi/` | Incantesimi fino al 2° livello per l'MVP | Fase 1 |
 | `poteri/` | Capacità di classe, tratti, poteri dei mostri con le primitive di effetto | Fase 1–3 |
 | `tattiche/` | Profili tattici di mostri e compagno | Fase 3 |
 

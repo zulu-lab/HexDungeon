@@ -9,7 +9,7 @@
     "test": "npm run test --workspaces && npm run dati:valida",
     "typecheck": "tsc -p packages/motore",
     "dati:valida": "python3 strumenti/dati-personaggio/valida.py",
-    "dati:rigenera": "cd strumenti/dati-personaggio && python3 build_base.py && python3 build_classi.py && python3 build_kit.py && python3 build_talenti.py && python3 build_opzioni.py && python3 build_fonti.py"
+    "dati:rigenera": "cd strumenti/dati-personaggio && python3 build_base.py && python3 build_classi.py && python3 build_kit.py && python3 build_talenti.py && python3 build_incantesimi.py && python3 build_opzioni.py && python3 build_fonti.py"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

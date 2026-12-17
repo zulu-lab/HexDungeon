@@ -41,8 +41,11 @@ non concordano, si chiede a Federico prima di agire.
 
 - Distanze in **esagoni** (1 = 5 piedi = 1,5 m), pesi in libbre, costi in **monete di rame** (100 mr = 1 mo).
 - `id` in kebab-case italiano; `nome` sempre `{ "en", "it" }`; testi brevi per il giocatore in inglese.
+  **Eccezione:** gli incantesimi hanno id dal nome inglese (`magic-missile`), perché l'indice copre tutti i 623 del
+  Core Rulebook prima dei nomi italiani; domini, stirpi e razze rimandano a quegli id.
 - Chiavi JSON in italiano camelCase (`dadoVita`, `ricchezzaIniziale`, `tiroSalvezza`…), come negli schemi del piano.
-- Incantesimi citati da domini e stirpi con il nome inglese finché non esiste `dati/incantesimi/`.
+- Incantesimi dell'MVP: le aree colpiscono un numero fisso di bersagli (raggio 2 esagoni = 3; cono 3 esagoni o
+  quadrato 2x2 = 2; solo alleati o solo nemici = tutti); la forma originale resta in `formaOriginale`.
 
 ## Struttura del repository
 
@@ -50,7 +53,7 @@ non concordano, si chiede a Federico prima di agire.
 docs/                     piano, roadmap, motore-e-dati, narratore, decisioni
 dati/personaggio/         JSON dei blocchi di creazione del personaggio (1–3 fatti, poi 4–11)
 dati/mostri/              (fase 1) schede mostro, schema in docs/motore-e-dati.md
-dati/incantesimi/         (fase 1) schede incantesimo fino al 2° livello per l'MVP
+                          (incantesimi.json: indice dei 623 incantesimi + 64 schede complete dell'MVP)
 dati/poteri/  dati/tattiche/   (fase 1–3) poteri e profili tattici
 strumenti/dati-personaggio/    build_*.py e valida.py dei blocchi personaggio
 narratore/                prompt di sistema versionato, casi di prova, soglie

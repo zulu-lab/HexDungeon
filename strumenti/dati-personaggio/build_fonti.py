@@ -25,6 +25,9 @@ FONTI = {
         {"n": 9, "contenuto": "Occult Adventures: 6 classi occulte", "stato": "da fare"},
         {"n": 10, "contenuto": "Pathfinder Unchained, Ultimate Intrigue, Ultimate Wilderness e altri manuali: classi rivedute, vigilante, shifter", "stato": "da fare"},
         {"n": 11, "contenuto": "Classi di prestigio Paizo, senza nomi di Golarion", "stato": "da fare"},
+        {"n": "I-A", "contenuto": "Indice di tutti gli incantesimi del Core Rulebook: scuola e livello per classe", "stato": "fatto"},
+        {"n": "I-B", "contenuto": "Statistiche ed effetti degli incantesimi scelti per l'MVP, verificati pagina per pagina (64; evocazioni in attesa del database mostri)", "stato": "fatto"},
+        {"n": "I-C", "contenuto": "Statistiche ed effetti degli altri incantesimi del Core Rulebook; nomi italiani", "stato": "da fare"},
     ],
 }
 

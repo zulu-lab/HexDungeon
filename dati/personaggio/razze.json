@@ -460,10 +460,10 @@
             },
             "usi": "1/giorno ciascuna",
             "incantesimi": [
-              "luci-danzanti",
-              "suono-fantasma",
-              "prestidigitazione",
-              "parlare-con-gli-animali"
+              "dancing-lights",
+              "ghost-sound",
+              "prestidigitation",
+              "speak-with-animals"
             ],
             "livelloIncantatore": "livello",
             "cd": "10 + livello incantesimo + modCar"

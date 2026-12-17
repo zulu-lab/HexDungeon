@@ -1,6 +1,7 @@
 """Blocco 2: opzioni delle classi base del Core Rulebook (PRD ufficiale Paizo, legacy.aonprd.com, 17-12-2026).
 Gli incantesimi sono indicati con il nome inglese finché non esiste il database incantesimi."""
 from build_base import n, salva, CORE
+from incantesimi_util import rif
 
 
 def pot(i, en, it, livello, testo, **extra):
@@ -10,7 +11,7 @@ def pot(i, en, it, livello, testo, **extra):
 
 
 def sp(*nomi):
-    return {str(i + 1): s for i, s in enumerate(nomi)}
+    return {str(i + 1): rif(s) for i, s in enumerate(nomi)}
 
 
 RAGGIO = "3 + Wis modifier times per day"
@@ -190,7 +191,7 @@ DOMINI_DRUIDO = ["aria", "animale", "terra", "fuoco", "vegetale", "acqua", "clim
 # ---------------------------------------------------------------- stirpi
 def stirpe(i, en, it, abilita, incantesimi, talenti, arcano, poteri, **extra):
     s = {"id": i, "nome": n(en, it), "fonte": CORE, "abilitaDiClasse": abilita,
-         "incantesimi": {str(3 + 2 * k): v for k, v in enumerate(incantesimi)},
+         "incantesimi": {str(3 + 2 * k): rif(v) for k, v in enumerate(incantesimi)},
          "talenti": talenti, "arcano": arcano,
          "poteri": [pot(pid, pen, pit, lv, t) for lv, (pid, pen, pit, t) in zip([1, 3, 9, 15, 20], poteri)]}
     s.update(extra)
@@ -520,7 +521,7 @@ TABELLA_FAMIGLIO = [
 
 if __name__ == "__main__":
     salva("domini.json", {"domini": DOMINI, "dominiDruido": DOMINI_DRUIDO,
-                          "nota": "Incantesimi indicati con il nome inglese finché non c'è il database incantesimi"})
+                          "nota": "Gli incantesimi rimandano agli id di incantesimi.json; limite = restrizione del dominio"})
     salva("stirpi.json", STIRPI)
     salva("scuole-arcane.json", SCUOLE)
     salva("poteri-ira.json", POTERI_IRA)

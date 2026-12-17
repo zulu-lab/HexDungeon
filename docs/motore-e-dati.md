@@ -95,20 +95,22 @@ robots.txt). L'AI converte ogni scheda nel formato del gioco e un test controlla
 
 ## Database incantesimi
 
-Si separa il testo (mostrato al giocatore) dagli effetti (eseguiti dal motore).
+Si separa il testo (mostrato al giocatore) dagli effetti (eseguiti dal motore). Gli incantesimi sono in
+`dati/personaggio/incantesimi.json`: l'indice dei 623 del Core Rulebook (scuola e livello per classe, `"scheda": "indice"`)
+e 64 schede complete per l'MVP (`"scheda": "completa"`). Gli id vengono dal nome inglese; `nome.it` arriva dopo.
 
 ```json
 {
-  "id": "dardo-incantato",
-  "nome": "Dardo incantato",
+  "id": "magic-missile",
+  "nome": { "en": "Magic Missile", "it": null },
   "scuola": "invocazione",
   "descrittori": ["forza"],
-  "livelli": { "mago": 1, "stregone": 1, "magus": 1 },
+  "livelli": { "stregone": 1, "mago": 1 },
   "lancio": "standard",
   "componenti": ["V", "S"],
-  "gittata": { "base": 20, "perLivello": 2 },
+  "gittata": { "tipo": "media", "base": 20, "perLivello": 2 },
   "bersagli": { "tipo": "creature", "max": 5, "distanzaTraBersagli": 3 },
-  "durata": "istantanea",
+  "durata": { "unita": "istantanea" },
   "tiroSalvezza": null,
   "resistenzaIncantesimi": true,
   "effetti": [
@@ -120,9 +122,17 @@ Si separa il testo (mostrato al giocatore) dagli effetti (eseguiti dal motore).
       "ripetizioni": { "base": 1, "ogniLivelli": 2, "dopoIlLivello": 1, "max": 5 }
     }
   ],
+  "testo": "Missiles that never miss: 1d4+1 force each; one missile, +1 every two levels beyond 1st (max 5).",
+  "scheda": "completa",
   "fonte": "pf1-core"
 }
 ```
+
+- `gittata.tipo`: contatto, personale, vicina, media, lunga, fissa. `durata` è un oggetto (`unita`, `valore`,
+  `perLivello`, `congedabile`). `tiroSalvezza`: `{ tipo, esito, innocuo }` oppure `null`. `testo` al massimo 160 caratteri.
+- **Aree:** colpiscono un numero fisso di bersagli (raggio di 2 esagoni = 3; cono di 3 esagoni o quadrato 2x2 = 2;
+  solo alleati o solo nemici = tutti). La forma originale resta in `bersagli.formaOriginale` per la mappa tattica v2.
+- Le evocazioni dell'MVP aspettano il database mostri.
 
 ### Primitive di effetto
 
@@ -137,9 +147,12 @@ Linguaggio comune a incantesimi, poteri, talenti, tratti e capacità dei mostri:
 | `area` | numero fisso di bersagli (la forma sugli esagoni arriva con la mappa tattica) |
 | `movimento` | spinta o teletrasporto di una creatura |
 | `evocazione` | crea una creatura alleata per qualche round |
+| `pf-temporanei` | punti ferita temporanei |
+| `danno-caratteristica` | danno o penalità a un punteggio di caratteristica |
 
 I dati del personaggio usano anche `immunita` e `regola` (regola speciale descritta a testo, da implementare a mano).
-Gli incantesimi dell'MVP si scelgono dopo l'estrazione completa, preferendo quelli esprimibili con queste primitive.
+Le 64 schede dell'MVP usano `modificatore`, `danno`, `cura`, `condizione`, `regola`, `pf-temporanei`, `immunita` e
+`danno-caratteristica`; `valida.py` rifiuta primitive sconosciute.
 
 ## Database poteri e capacità
 

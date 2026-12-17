@@ -8,15 +8,33 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "conoscenze-dungeon",
     "incantesimi": {
-      "3": "enlarge person",
-      "5": "see invisibility",
-      "7": "tongues",
-      "9": "black tentacles",
-      "11": "feeblemind",
-      "13": "veil",
-      "15": "plane shift",
-      "17": "mind blank",
-      "19": "shapechange"
+      "3": {
+        "id": "enlarge-person"
+      },
+      "5": {
+        "id": "see-invisibility"
+      },
+      "7": {
+        "id": "tongues"
+      },
+      "9": {
+        "id": "black-tentacles"
+      },
+      "11": {
+        "id": "feeblemind"
+      },
+      "13": {
+        "id": "veil"
+      },
+      "15": {
+        "id": "plane-shift"
+      },
+      "17": {
+        "id": "mind-blank"
+      },
+      "19": {
+        "id": "shapechange"
+      }
     },
     "talenti": [
       "incantare-in-combattimento",
@@ -86,15 +104,33 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "conoscenze-piani",
     "incantesimi": {
-      "3": "cause fear",
-      "5": "bull's strength",
-      "7": "rage",
-      "9": "stoneskin",
-      "11": "dismissal",
-      "13": "transformation",
-      "15": "greater teleport",
-      "17": "unholy aura",
-      "19": "summon monster IX"
+      "3": {
+        "id": "cause-fear"
+      },
+      "5": {
+        "id": "bulls-strength"
+      },
+      "7": {
+        "id": "rage"
+      },
+      "9": {
+        "id": "stoneskin"
+      },
+      "11": {
+        "id": "dismissal"
+      },
+      "13": {
+        "id": "transformation"
+      },
+      "15": {
+        "id": "teleport-greater"
+      },
+      "17": {
+        "id": "unholy-aura"
+      },
+      "19": {
+        "id": "summon-monster-ix"
+      }
     },
     "talenti": [
       "potenziare-evocazione",
@@ -164,15 +200,33 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "una Conoscenza a scelta",
     "incantesimi": {
-      "3": "identify",
-      "5": "invisibility",
-      "7": "dispel magic",
-      "9": "dimension door",
-      "11": "overland flight",
-      "13": "true seeing",
-      "15": "greater teleport",
-      "17": "power word stun",
-      "19": "wish"
+      "3": {
+        "id": "identify"
+      },
+      "5": {
+        "id": "invisibility"
+      },
+      "7": {
+        "id": "dispel-magic"
+      },
+      "9": {
+        "id": "dimension-door"
+      },
+      "11": {
+        "id": "overland-flight"
+      },
+      "13": {
+        "id": "true-seeing"
+      },
+      "15": {
+        "id": "teleport-greater"
+      },
+      "17": {
+        "id": "power-word-stun"
+      },
+      "19": {
+        "id": "wish"
+      }
     },
     "talenti": [
       "incantare-in-combattimento",
@@ -242,15 +296,33 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "guarire",
     "incantesimi": {
-      "3": "bless",
-      "5": "resist energy",
-      "7": "magic circle against evil",
-      "9": "remove curse",
-      "11": "flame strike",
-      "13": "greater dispel magic",
-      "15": "banishment",
-      "17": "sunburst",
-      "19": "gate"
+      "3": {
+        "id": "bless"
+      },
+      "5": {
+        "id": "resist-energy"
+      },
+      "7": {
+        "id": "magic-circle-against-evil"
+      },
+      "9": {
+        "id": "remove-curse"
+      },
+      "11": {
+        "id": "flame-strike"
+      },
+      "13": {
+        "id": "dispel-magic-greater"
+      },
+      "15": {
+        "id": "banishment"
+      },
+      "17": {
+        "id": "sunburst"
+      },
+      "19": {
+        "id": "gate"
+      }
     },
     "talenti": [
       "schivare",
@@ -320,15 +392,33 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "conoscenze-storia",
     "incantesimi": {
-      "3": "alarm",
-      "5": "blur",
-      "7": "protection from energy",
-      "9": "freedom of movement",
-      "11": "break enchantment",
-      "13": "mislead",
-      "15": "spell turning",
-      "17": "moment of prescience",
-      "19": "foresight"
+      "3": {
+        "id": "alarm"
+      },
+      "5": {
+        "id": "blur"
+      },
+      "7": {
+        "id": "protection-from-energy"
+      },
+      "9": {
+        "id": "freedom-of-movement"
+      },
+      "11": {
+        "id": "break-enchantment"
+      },
+      "13": {
+        "id": "mislead"
+      },
+      "15": {
+        "id": "spell-turning"
+      },
+      "17": {
+        "id": "moment-of-prescience"
+      },
+      "19": {
+        "id": "foresight"
+      }
     },
     "talenti": [
       "colpo-arcano",
@@ -398,15 +488,33 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "percezione",
     "incantesimi": {
-      "3": "mage armor",
-      "5": "resist energy",
-      "7": "fly",
-      "9": "fear",
-      "11": "spell resistance",
-      "13": "form of the dragon I",
-      "15": "form of the dragon II",
-      "17": "form of the dragon III",
-      "19": "wish"
+      "3": {
+        "id": "mage-armor"
+      },
+      "5": {
+        "id": "resist-energy"
+      },
+      "7": {
+        "id": "fly"
+      },
+      "9": {
+        "id": "fear"
+      },
+      "11": {
+        "id": "spell-resistance"
+      },
+      "13": {
+        "id": "form-of-the-dragon-i"
+      },
+      "15": {
+        "id": "form-of-the-dragon-ii"
+      },
+      "17": {
+        "id": "form-of-the-dragon-iii"
+      },
+      "19": {
+        "id": "wish"
+      }
     },
     "talenti": [
       "combattere-alla-cieca",
@@ -528,15 +636,34 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "conoscenze-piani",
     "incantesimi": {
-      "3": "burning hands",
-      "5": "scorching ray",
-      "7": "protection from energy",
-      "9": "elemental body I",
-      "11": "elemental body II",
-      "13": "elemental body III",
-      "15": "elemental body IV",
-      "17": "summon monster VIII (elementals only)",
-      "19": "elemental swarm"
+      "3": {
+        "id": "burning-hands"
+      },
+      "5": {
+        "id": "scorching-ray"
+      },
+      "7": {
+        "id": "protection-from-energy"
+      },
+      "9": {
+        "id": "elemental-body-i"
+      },
+      "11": {
+        "id": "elemental-body-ii"
+      },
+      "13": {
+        "id": "elemental-body-iii"
+      },
+      "15": {
+        "id": "elemental-body-iv"
+      },
+      "17": {
+        "id": "summon-monster-viii",
+        "limite": "elementals only"
+      },
+      "19": {
+        "id": "elemental-swarm"
+      }
     },
     "talenti": [
       "schivare",
@@ -628,15 +755,33 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "conoscenze-natura",
     "incantesimi": {
-      "3": "entangle",
-      "5": "hideous laughter",
-      "7": "deep slumber",
-      "9": "poison",
-      "11": "tree stride",
-      "13": "mislead",
-      "15": "phase door",
-      "17": "irresistible dance",
-      "19": "shapechange"
+      "3": {
+        "id": "entangle"
+      },
+      "5": {
+        "id": "hideous-laughter"
+      },
+      "7": {
+        "id": "deep-slumber"
+      },
+      "9": {
+        "id": "poison"
+      },
+      "11": {
+        "id": "tree-stride"
+      },
+      "13": {
+        "id": "mislead"
+      },
+      "15": {
+        "id": "phase-door"
+      },
+      "17": {
+        "id": "irresistible-dance"
+      },
+      "19": {
+        "id": "shapechange"
+      }
     },
     "talenti": [
       "schivare",
@@ -706,15 +851,34 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "diplomazia",
     "incantesimi": {
-      "3": "protection from good",
-      "5": "scorching ray",
-      "7": "suggestion",
-      "9": "charm monster",
-      "11": "dominate person",
-      "13": "planar binding (devils and fiendish creatures only)",
-      "15": "greater teleport",
-      "17": "power word stun",
-      "19": "meteor swarm"
+      "3": {
+        "id": "protection-from-good"
+      },
+      "5": {
+        "id": "scorching-ray"
+      },
+      "7": {
+        "id": "suggestion"
+      },
+      "9": {
+        "id": "charm-monster"
+      },
+      "11": {
+        "id": "dominate-person"
+      },
+      "13": {
+        "id": "planar-binding",
+        "limite": "devils and fiendish creatures only"
+      },
+      "15": {
+        "id": "teleport-greater"
+      },
+      "17": {
+        "id": "power-word-stun"
+      },
+      "19": {
+        "id": "meteor-swarm"
+      }
     },
     "talenti": [
       "combattere-alla-cieca",
@@ -784,15 +948,33 @@
     "fonte": "pf1-core",
     "abilitaDiClasse": "conoscenze-religioni",
     "incantesimi": {
-      "3": "chill touch",
-      "5": "false life",
-      "7": "vampiric touch",
-      "9": "animate dead",
-      "11": "waves of fatigue",
-      "13": "undeath to death",
-      "15": "finger of death",
-      "17": "horrid wilting",
-      "19": "energy drain"
+      "3": {
+        "id": "chill-touch"
+      },
+      "5": {
+        "id": "false-life"
+      },
+      "7": {
+        "id": "vampiric-touch"
+      },
+      "9": {
+        "id": "animate-dead"
+      },
+      "11": {
+        "id": "waves-of-fatigue"
+      },
+      "13": {
+        "id": "undeath-to-death"
+      },
+      "15": {
+        "id": "finger-of-death"
+      },
+      "17": {
+        "id": "horrid-wilting"
+      },
+      "19": {
+        "id": "energy-drain"
+      }
     },
     "talenti": [
       "incantare-in-combattimento",

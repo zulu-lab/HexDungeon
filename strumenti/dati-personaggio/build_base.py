@@ -280,7 +280,7 @@ RAZZE = [
                    "+1 to the DC of illusion spells you cast. With Cha 11+, once per day each: dancing lights, ghost sound, prestidigitation, speak with animals (caster level = your level, DC 10 + spell level + Cha modifier).",
                    [mod("cd-illusioni-lanciate", 1, "nessuno"),
                     {"tipo": "capacita-magiche", "requisito": {"car": 11}, "usi": "1/giorno ciascuna",
-                     "incantesimi": ["luci-danzanti", "suono-fantasma", "prestidigitazione", "parlare-con-gli-animali"],
+                     "incantesimi": ["dancing-lights", "ghost-sound", "prestidigitation", "speak-with-animals"],
                      "livelloIncantatore": "livello", "cd": "10 + livello incantesimo + modCar"}]),
             tratto("odio", "Hatred", "Odio", "attacco",
                    "+1 racial bonus on attack rolls against humanoids of the reptilian and goblinoid subtypes.",

@@ -245,6 +245,71 @@ controlla(set(comp["compagniRanger"]) <= id_comp, "compagni del ranger inesisten
 famigli = carica("famigli.json")
 controlla(len(famigli["famigli"]) == 11 and len(famigli["tabella"]) == 10, "famigli incompleti")
 
+# ---------------------------------------------------------------- incantesimi (indice)
+inc = carica("incantesimi.json")["incantesimi"]
+id_inc = {v["id"] for v in inc}
+controlla(len(id_inc) == len(inc), "incantesimi: id duplicati")
+MAX_LIV = {"bardo": 6, "chierico": 9, "druido": 9, "paladino": 4, "ranger": 4, "stregone": 9, "mago": 9}
+SCUOLE_TUTTE = SCUOLE_ID | {"universale"}
+for v in inc:
+    controlla(v["scuola"] in SCUOLE_TUTTE, f"incantesimo {v['id']}: scuola mancante")
+    controlla(bool(v["livelli"]), f"incantesimo {v['id']}: nessuna classe")
+    for c, l in v["livelli"].items():
+        controlla(c in MAX_LIV and 0 <= l <= MAX_LIV[c], f"incantesimo {v['id']}: livello {c} {l} fuori scala")
+    controlla(("mago" in v["livelli"]) == ("stregone" in v["livelli"]), f"incantesimo {v['id']}: mago e stregone non allineati")
+    if v["livelli"].get("paladino", 9) == 0 or v["livelli"].get("ranger", 9) == 0:
+        errori.append(f"incantesimo {v['id']}: paladino o ranger di livello 0")
+
+
+def rif_inc(r, dove):
+    controlla(r["id"] in id_inc, f"{dove}: incantesimo {r['id']} non nell'indice")
+
+
+for d in domini["domini"]:
+    for lv, r in d["incantesimi"].items():
+        rif_inc(r, f"dominio {d['id']} {lv}°")
+for s in stirpi:
+    for lv, r in s["incantesimi"].items():
+        rif_inc(r, f"stirpe {s['id']} {lv}°")
+for r in razze:
+    for t in r["tratti"]:
+        for e in t.get("effetti", []):
+            for i in e.get("incantesimi", []):
+                rif_inc({"id": i}, f"razza {r['id']}")
+# ogni classe incantatrice deve avere incantesimi a ogni livello che la sua tabella usa
+for c in classi:
+    if c.get("incantesimi"):
+        chiave = "stregone" if c["id"] == "stregone" else c["id"]
+        massimo = max(len(r) for r in c["incantesimi"]["giornalieri"]) - 1 + c["incantesimi"]["livelloMinimo"]
+        for l in range(c["incantesimi"]["livelloMinimo"], massimo + 1):
+            controlla(any(v["livelli"].get(chiave) == l for v in inc), f"{c['id']}: nessun incantesimo di livello {l}")
+
+# ---------------------------------------------------------------- incantesimi (schede MVP)
+MVP = ["guidance", "resistance", "stabilize", "light", "detect-magic", "virtue", "bless", "bane", "cure-light-wounds",
+       "inflict-light-wounds", "divine-favor", "shield-of-faith", "command", "doom", "protection-from-evil", "sanctuary",
+       "remove-fear", "cure-moderate-wounds", "inflict-moderate-wounds", "bulls-strength", "bears-endurance", "hold-person",
+       "spiritual-weapon", "sound-burst", "aid", "restoration-lesser", "find-traps", "resist-energy", "delay-poison",
+       "acid-splash", "ray-of-frost", "daze", "disrupt-undead", "flare", "touch-of-fatigue", "magic-missile", "burning-hands",
+       "shocking-grasp", "color-spray", "sleep", "grease", "ray-of-enfeeblement", "chill-touch", "mage-armor", "shield",
+       "enlarge-person", "true-strike", "expeditious-retreat", "identify", "scorching-ray", "acid-arrow", "flaming-sphere",
+       "glitterdust", "web", "hideous-laughter", "scare", "blindness-deafness", "mirror-image", "blur", "invisibility",
+       "false-life", "protection-from-arrows", "cats-grace", "knock"]
+schede = {v["id"]: v for v in inc if v.get("scheda") == "completa"}
+controlla(set(schede) == set(MVP), f"schede complete diverse dalla lista MVP: {set(schede) ^ set(MVP)}")
+PRIMITIVE = {"modificatore", "danno", "cura", "condizione", "regola", "pf-temporanei", "immunita", "danno-caratteristica"}
+TIPI_TS = {"tempra", "riflessi", "volonta"}
+for i, v in schede.items():
+    for campo in ("lancio", "componenti", "gittata", "bersagli", "durata", "resistenzaIncantesimi", "effetti", "testo"):
+        controlla(campo in v, f"incantesimo {i}: manca {campo}")
+    controlla(bool(v["effetti"]), f"incantesimo {i}: nessun effetto")
+    for e in v["effetti"]:
+        controlla(e["tipo"] in PRIMITIVE, f"incantesimo {i}: primitiva {e['tipo']} sconosciuta")
+    if v["tiroSalvezza"]:
+        controlla(v["tiroSalvezza"]["tipo"] in TIPI_TS, f"incantesimo {i}: tiro salvezza {v['tiroSalvezza']}")
+    controlla(v["gittata"]["tipo"] in {"contatto", "personale", "vicina", "media", "lunga", "fissa"}, f"incantesimo {i}: gittata")
+    controlla(set(v["componenti"]) <= {"V", "S", "M", "F", "FD", "M/FD", "F/FD"}, f"incantesimo {i}: componenti {v['componenti']}")
+    controlla(len(v["testo"]) <= 160, f"incantesimo {i}: testo troppo lungo")
+
 if errori:
     print(f"{len(errori)} errori:")
     for e in errori:
@@ -252,4 +317,5 @@ if errori:
     sys.exit(1)
 print(f"Tutto ok: {len(abilita)} abilità, {len(razze)} razze, {len(classi)} classi, {len(equip)} oggetti, {len(kit)} kit, "
       f"{len(talenti)} talenti {tipi}, {len(domini['domini'])} domini, {len(stirpi)} stirpi, {len(scuole)} scuole, "
-      f"{len(poteri_ira)} poteri d'ira, {len(talenti_ladro)} talenti del ladro, {len(comp['compagni'])} compagni, {len(famigli['famigli'])} famigli")
+      f"{len(poteri_ira)} poteri d'ira, {len(talenti_ladro)} talenti del ladro, {len(comp['compagni'])} compagni, {len(famigli['famigli'])} famigli, "
+      f"{len(inc)} incantesimi ({len(schede)} con scheda completa)")
