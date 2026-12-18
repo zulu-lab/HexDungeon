@@ -56,6 +56,10 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       (`levelUpChoices`, `chooseLevelUp`; si apre da sola dopo lo scontro che porta al nuovo livello)
 - [x] Scontri per livello medio del gruppo (regola del Core Rulebook) e difficoltà coerente: zone con covi, epico solo
       dopo una serie vinta nella zona, mostri erranti, scontri più facili da soli (`dungeon.ts`, `dungeon.test.ts`)
+- [x] Interfaccia ripulita per il giocatore: arena di prova, autopilota, seme, modalità test, codici dell'eroe, fatti
+      per il narratore, id delle caselle, GS degli scontri, note su ciò che il motore non applica, elenco dei mostri,
+      classi e livelli oltre l'MVP compaiono solo in modalità sviluppo (`?dev=1`, `apps/shared/dev.js`); la scheda crea
+      un eroe di 1° livello di una classe dell'MVP
 - [x] Lobby (`lobby.ts`, `items.ts`): ritorno da qualunque casella tranne in scontro, riposo, nuovo compagno al livello
       dell'eroe, mercanti di pozioni, pergamene e oggetti magici adatti al livello (prezzi da `crafting.json`), vendita
       a metà prezzo, nuovo dungeon alla discesa successiva; pozioni e pergamene usabili tra gli scontri e in scontro,

@@ -9,6 +9,9 @@ import {
   sellItem, wornMagicItems, MVP_CLASSES,
 } from '../../dist/web/engine/index.js';
 import { monsterSprite, sprite } from '../shared/sprites.js';
+import { DEV, dropDevOptions } from '../shared/dev.js';
+
+dropDevOptions();
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -127,7 +130,7 @@ const dice = (rolls = []) => rolls.map((r) => `<span class="die" title="${esc(r.
 
 function eventTitle(e) {
   switch (e.type) {
-    case 'encounter': return `Fight: ${e.count} × ${monster(e.creature).name.en}${e.difficulty ? ` · ${e.difficulty}${e.wandering ? ', wandering' : ''} (CR ${e.cr})` : ''}`;
+    case 'encounter': return `Fight: ${e.count} × ${monster(e.creature).name.en}${e.difficulty ? ` · ${e.difficulty}${e.wandering ? ', wandering' : ''}${DEV ? ` (CR ${e.cr})` : ''}` : ''}`;
     case 'treasure': return 'Treasure';
     case 'trap': return `Trap: ${dungeonRules.traps.find((t) => t.id === e.trap).name.en}`;
     case 'chance-encounter': return `Stranger: ${dungeonRules.chanceEncounters.creatures.find((c) => c.id === e.creature).name.en}`;
@@ -206,7 +209,7 @@ function render() {
   }
   const c = floor.cells[s.position];
   const here = !s.revisit && s.last && s.last.cell === s.position ? s.last : null;
-  $('cell').innerHTML = `<p><b>${esc(c.id)}</b> · ${esc(c.terrain)} · ${esc(c.light)}${c.kind === 'stairs' ? ' · <span class="ev">stairs down</span>' : ''}${c.kind === 'entrance' ? ' · entrance' : ''}</p>
+  $('cell').innerHTML = `<p>${DEV ? `<b>${esc(c.id)}</b> · ` : ''}<b>${esc(c.terrain)}</b> · ${esc(c.light)}${c.kind === 'stairs' ? ' · <span class="ev">stairs down</span>' : ''}${c.kind === 'entrance' ? ' · entrance' : ''}</p>
     ${here ? `<p class="ev">${esc(eventTitle(here.outcome.event))}</p>` : `<p class="muted">${s.revisit ? 'You have been here before: nothing new happens.' : c.kind === 'entrance' ? 'You arrive on this floor.' : ''}</p>`}`;
   const log = here ? here.outcome.log : [];
   $('log').innerHTML = log.map((l) => (/^Round \d+$/.test(l.text) ? `<li class="round">${esc(l.text)}</li>` : `<li>${esc(l.text)}${dice(l.rolls)}</li>`)).join('');
@@ -243,7 +246,7 @@ function effectsNote(st) {
   return `<div class="effects">${st.effects.map((e) => `<span class="chip buff" title="${esc(e.text)}">${esc(spellName(e.source))}: ${esc(e.text || 'active')} · ${esc(e.left)}</span>`).join(' ')}</div>`;
 }
 
-const spellName = (id) => { try { return spell(id).name.en; } catch { return id === 'total-defense' ? 'Total defense' : id === 'charge' ? 'Charge' : id; } };
+const spellName = (id) => { try { return spell(id).name.en; } catch { return { 'total-defense': 'Total defense', charge: 'Charge', 'magic-items': 'Magic items' }[id] ?? id; } };
 
 /** Spells cast between fights (mage armor before the next door, a cure after a fight): the engine lists the legal ones. */
 function castBox(s, who) {
@@ -271,9 +274,12 @@ function pendingNote(hero, who) {
     p.increases.length && `+1 ability at level ${p.increases.join(', ')}`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''}`].filter(Boolean);
   if (!parts.length) return '';
   const can = save.state.status === 'exploring' || save.state.status === 'lobby';
-  return `<p class="muted">Choices still open${who === 'companion' ? ` for ${esc(hero.name)}` : ''}: ${esc(parts.join(', '))}. The numbers count only what is chosen.</p>
+  return `<p class="muted">Choices still open${who === 'companion' ? ` for ${esc(hero.name)}` : ''}: ${esc(parts.join(', '))}.</p>
     <button type="button" class="go" data-levelup="${who}" ${can ? '' : 'disabled'}>Level-up choices${who === 'companion' ? `: ${esc(hero.name)}` : ''}</button>`;
 }
+
+/** The note of an action for the player: what the engine does not apply yet is for us (developer mode). */
+const playerNote = (note) => (DEV || !note ? note : note.split('; ').filter((x) => !x.startsWith('not applied yet')).join('; '));
 
 // ---------------------------------------------------------------- lobby
 const gp = (cp) => `${(cp / 100).toFixed(cp % 100 ? 2 : 0)} gp`;
@@ -418,7 +424,7 @@ function renderFight(s) {
     mine.forEach((o) => left.splice(left.indexOf(o), 1));
     if (!mine.length) return '';
     return `<div class="group"><h3>${title}</h3>${mine.map((o) => `<button type="button" class="act${o.action.type === 'end-turn' ? '' : ' go'}" data-act="${esc(JSON.stringify(o.action))}">
-      <span>${esc(o.label)}</span><small>${COST[o.cost]}${o.note ? ` · ${esc(o.note)}` : ''}</small></button>`).join('')}</div>`;
+      <span>${esc(o.label)}</span><small>${COST[o.cost]}${playerNote(o.note) ? ` · ${esc(playerNote(o.note))}` : ''}</small></button>`).join('')}</div>`;
   }).join('') + (others ? `<p class="muted">Actions against the other foes: choose one in the list above.</p>` : '');
 }
 
@@ -576,6 +582,7 @@ $('practiceOpen').addEventListener('click', openPractice);
 function newRun() {
   const f = $('setupForm');
   f.seed.value = String(Math.floor(Math.random() * 1e9));
+  if (!DEV) f.test.checked = false;
   const b = sheetBuild();
   const opt = f.source.querySelector('option[value="sheet"]');
   opt.hidden = !b;

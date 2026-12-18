@@ -111,10 +111,10 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 <body>
 <header>
   <div>
-    <h1>Nethrune · map prototype</h1>
-    <p>Temporary prototype. Move to a neighbouring hex; every new cell triggers an event, and every roll is shown. Fights play out turn by turn on the combat screen; find the stairs to go deeper. The practice arena pits a hero against any creature.</p>
+    <h1>Nethrune: Into the Deep</h1>
+    <p>Move to a neighbouring hex: every new room holds something, and every roll is shown. Find the stairs to go deeper, or go back to the lobby to rest and shop.</p>
   </div>
-  <div class="row"><a class="btn" id="sheetLink" href="../sheet/">Character sheet</a><button id="practiceOpen" type="button">Practice fight</button><button id="runLink" type="button" hidden>Back to the run</button><button id="newRun" type="button">New run</button></div>
+  <div class="row"><a class="btn" id="sheetLink" href="../sheet/">Character sheet</a><button id="practiceOpen" type="button" class="dev-only">Practice fight</button><button id="runLink" type="button" hidden>Back to the run</button><button id="newRun" type="button">New run</button></div>
 </header>
 <main>
   <section class="box" id="fightBox" aria-labelledby="fightTitle" hidden>
@@ -123,8 +123,7 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
     <ol class="order" id="fightOrder" aria-label="Initiative order"></ol>
     <p id="fightTurn" class="muted"></p>
     <div class="actions" id="fightActions"></div>
-    <div class="row" style="margin-top:12px"><button type="button" id="fightAuto">Autopilot: one action</button></div>
-    <p class="muted">The engine lists only legal actions and rolls every die; the foes act on their own tactical profile.</p>
+    <div class="row dev-only" style="margin-top:12px"><button type="button" id="fightAuto">Autopilot: one action</button></div>
   </section>
   <section class="box" id="practiceEnd" aria-labelledby="practiceTitle" hidden>
     <h2 id="practiceTitle">Practice fight</h2>
@@ -149,11 +148,11 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
       <h2 id="cellTitle">This cell</h2>
       <div id="cell"></div>
       <ul class="log" id="log"></ul>
-      <details><summary>Facts for the narrator</summary><pre id="facts"></pre></details>
+      <details class="dev-only"><summary>Facts for the narrator</summary><pre id="facts"></pre></details>
     </section>
   </div>
 </main>
-<footer>Rules are Open Game Content under the OGL 1.0a; sources and Section 15 are in the game data (sources.json). Progress is saved in this browser at every move.</footer>
+<footer>Game rules are Open Game Content under the OGL 1.0a. Progress is saved in this browser at every move.</footer>
 
 <dialog id="setup">
   <form method="dialog" id="setupForm">
@@ -163,7 +162,7 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
         <option value="sheet">From the character sheet</option>
         <option value="fighter">Ready-made fighter</option><option value="rogue">Ready-made rogue</option>
         <option value="cleric">Ready-made cleric</option><option value="wizard">Ready-made wizard</option>
-        <option value="code">Paste a hero code</option>
+        <option value="code" class="dev-only">Paste a hero code</option>
       </select>
     </label>
     <label id="nameWrap">Hero name <input name="name" id="heroName" value="Hero" maxlength="20"></label>
@@ -176,7 +175,7 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
           <select name="cSource">
             <option value="cleric">Ready-made cleric</option><option value="fighter">Ready-made fighter</option>
             <option value="rogue">Ready-made rogue</option><option value="wizard">Ready-made wizard</option>
-            <option value="sheet">From the character sheet</option><option value="code">Paste a hero code</option>
+            <option value="sheet">From the character sheet</option><option value="code" class="dev-only">Paste a hero code</option>
             <option value="none">No companion</option>
           </select>
         </label>
@@ -190,14 +189,13 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
               <option value="archer">Archer: keeps out of melee and shoots</option>
             </select>
           </label>
-          <label>Personality (for the narrator) <select name="cPersonality"></select></label>
+          <label>Personality <select name="cPersonality"></select></label>
         </div>
         <p class="muted" id="companionInfo" aria-live="polite"></p>
       </div>
     </fieldset>
-    <label>Seed (same seed, same dungeon) <input name="seed" id="seed" inputmode="numeric" pattern="[0-9]+"></label>
-    <label class="check"><input type="checkbox" name="test" id="testMode"> Test mode: the hero cannot fall</label>
-    <p class="muted">The companion plays its own turns from the same legal actions as the hero, following its profile.</p>
+    <label class="dev-only">Seed (same seed, same dungeon) <input name="seed" id="seed" inputmode="numeric" pattern="[0-9]+"></label>
+    <label class="check dev-only"><input type="checkbox" name="test" id="testMode"> Test mode: the hero cannot fall</label>
     <button class="go" value="start">Descend</button>
   </form>
 </dialog>

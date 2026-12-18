@@ -109,7 +109,8 @@ apps/game/               client Phaser          apps/server/   server di gioco
 apps/sheet/              scheda del personaggio temporanea (usa il motore compilato in dist/web/), per esplorare i dati
 apps/map/                prototipo temporaneo della mappa a esagoni, della schermata di scontro, del passaggio di
                          livello e della lobby (usa il motore compilato in dist/web/)
-apps/shared/             sprite pixel in comune tra i prototipi
+apps/shared/             sprite pixel in comune tra i prototipi e modalità sviluppo (dev.js: con ?dev=1 tornano gli
+                         strumenti di prova che il giocatore non vede)
 ```
 
 ## Integrare un nuovo pacchetto di dati

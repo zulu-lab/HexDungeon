@@ -1,10 +1,12 @@
-// Temporary character sheet: the numbers come from the engine (packages/engine, built into dist/web), the page only
-// draws them. The same build plays on the map prototype (apps/map).
+// Character sheet: the numbers come from the engine (packages/engine, built into dist/web), the page only draws them.
+// The same build plays on the map prototype (apps/map). The player builds a level-1 hero of an MVP class; developer
+// mode (?dev=1, apps/shared/dev.js) brings back every class and level, the monster list and the hero codes.
 import {
   allowedAlignments, buildProblems, featOptions, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
   normalizeBuild, pendingChoices, playProblems, races, rules, skills, spells, tactics, unmetPrerequisites,
 } from '../../dist/web/engine/index.js';
 import { sprite } from '../shared/sprites.js';
+import { DEV } from '../shared/dev.js';
 {
   const FILES = ['domains', 'arcane-schools'];
   const BASE = location.pathname.includes('/apps/sheet/') ? '../../data/' : '../data/';
@@ -23,6 +25,9 @@ import { sprite } from '../shared/sprites.js';
     return d.max ? `${main}, up to ${durationText(d.max)}` : main;
   };
   const sign = (n) => (n >= 0 ? '+' : '') + n;
+  /** An id of the data as words for the player: "short-sword" becomes "short sword". */
+  const words = (id) => ({ 'any-except-secret': 'any but secret languages', 'except-tower': 'all but tower shields' })[id] ?? String(id).replace(/-/g, ' ');
+  const wordList = (ids) => ids.map(words).join(', ');
   const mod = (s) => Math.floor((s - 10) / 2);
   const nm = (x) => esc(x?.name?.en ?? x?.id ?? '');
   const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
@@ -84,10 +89,10 @@ import { sprite } from '../shared/sprites.js';
     const c = derive();
     $('name').value = S.name;
     options($('race'), D.races.map((r) => ({ v: r.id, t: r.name.en })), S.race);
-    options($('cls'), [
+    options($('cls'), DEV ? [
       { group: 'MVP classes', items: D.classes.filter((x) => MVP.includes(x.id)).map((x) => ({ v: x.id, t: x.name.en })) },
       { group: 'Other classes (after the MVP)', items: D.classes.filter((x) => !MVP.includes(x.id)).map((x) => ({ v: x.id, t: x.name.en })) },
-    ], S.classId);
+    ] : D.classes.filter((x) => MVP.includes(x.id)).map((x) => ({ v: x.id, t: x.name.en })), S.classId);
     options($('level'), Array.from({ length: 20 }, (_, i) => ({ v: i + 1, t: `${i + 1}${i + 1 > 4 ? ' (after the MVP)' : ''}` })), S.level);
     const al = allowedAlignments(S.classId);
     if (!al.includes(S.alignment)) S.alignment = al[0];
@@ -151,7 +156,7 @@ import { sprite } from '../shared/sprites.js';
     }).join('')}</ul>`;
     renderOptions(c);
     $('traits').innerHTML = `<ul class="plain">${c.race.traits.map((t) => `<li><b>${nm(t)}</b><br><span class="muted">${esc(t.text ?? '')}</span></li>`).join('')}</ul>
-      <p class="muted">Languages: ${esc(c.race.languages.starting.join(', '))}; bonus: ${esc(Array.isArray(c.race.languages.bonus) ? c.race.languages.bonus.join(', ') : c.race.languages.bonus)}</p>`;
+      <p class="muted">Languages: ${esc(wordList(c.race.languages.starting))}; bonus: ${esc(Array.isArray(c.race.languages.bonus) ? wordList(c.race.languages.bonus) : words(c.race.languages.bonus))}</p>`;
     renderSpellsSheet(c);
     renderKit(c);
     renderSkills(c);
@@ -180,7 +185,7 @@ import { sprite } from '../shared/sprites.js';
     const granted = c.grantedFeats.map((id) => `<li>${esc(D.featsById[id]?.name.en ?? id)} <span class="muted">(from the race)</span></li>`).join('');
     const prof = c.cls.proficiencies;
     $('feats').innerHTML = `${rows}${granted ? `<ul class="plain">${granted}</ul>` : ''}
-      <p class="muted">Proficiencies: weapons ${esc(prof.weapons.join(', ') || 'none')}; armor ${esc(prof.armor.join(', ') || 'none')}; shields ${esc(prof.shields.join(', ') || 'none')}. Options marked ✗ miss a prerequisite.</p>`;
+      <p class="muted">Proficiencies: weapons ${esc(wordList(prof.weapons) || 'none')}; armor ${esc(wordList(prof.armor) || 'none')}; shields ${esc(wordList(prof.shields) || 'none')}. Options marked ✗ miss a prerequisite.</p>`;
   }
 
   /** Rule errors, open choices and the way into the dungeon. */
@@ -225,14 +230,15 @@ import { sprite } from '../shared/sprites.js';
     const known = sp.known ? sp.known.table[c.lvl - 1] : null;
     const lines = per.map((n, i) => {
       const L = sp.minLevel + i;
-      const list = D.spells.spells.filter((s) => s.levels[S.classId] === L);
+      // the player sees the spells the game plays; developer mode also the index entries
+      const list = D.spells.spells.filter((s) => s.levels[S.classId] === L && (DEV || s.detail === 'full'));
       const full = list.filter((s) => s.detail === 'full');
       const extra = bonusSpells(am, L);
-      return `<details><summary><b>Level ${L}</b>: ${n + extra} per day${extra ? ` (${n} + ${extra} bonus)` : ''}${known ? `, ${known[i] ?? 0} known` : ''}${S.classId === 'cleric' && L > 0 ? ' + 1 domain' : ''}${S.classId === 'wizard' && L > 0 ? ' + 1 school' : ''} <span class="muted">· ${list.length} spells, ${full.length} full</span></summary>
+      return `<details><summary><b>Level ${L}</b>: ${n + extra} per day${extra ? ` (${n} + ${extra} bonus)` : ''}${known ? `, ${known[i] ?? 0} known` : ''}${S.classId === 'cleric' && L > 0 ? ' + 1 domain' : ''}${S.classId === 'wizard' && L > 0 ? ' + 1 school' : ''} <span class="muted">· ${DEV ? `${list.length} spells, ${full.length} full` : `${list.length} spells`}</span></summary>
         ${list.map((s) => `<span class="tag${s.detail === 'full' ? ' full' : ''}" title="${esc(s.text ?? 'index only')}">${esc(s.name.en)}</span>`).join('')}</details>`;
     }).join('');
     $('spellsSheet').innerHTML = `<p class="muted">${esc(sp.type)} · ${esc(sp.mode)} · ${sp.ability.toUpperCase()} ${sign(am)} · caster level ${formula(sp.casterLevel, { level: c.lvl })} · save DC 10 + spell level ${sign(am)}</p>${lines || '<p class="muted">No spells at this level yet.</p>'}
-      <p class="muted">Gold tags have full records; open the Spells tab for details.</p>`;
+      <p class="muted">${DEV ? 'Gold tags have full records; open' : 'Open'} the Spells tab for details.</p>`;
   }
 
   function renderKit(c) {
@@ -269,13 +275,13 @@ import { sprite } from '../shared/sprites.js';
   // ---------------------------------------------------------------- explorers
   const match = (q, ...texts) => !q || texts.some((t) => String(t ?? '').toLowerCase().includes(q));
   function renderSpells() {
-    const q = $('sq').value.trim().toLowerCase(), cl = $('scls').value, lv = $('slvl').value, full = $('sfull').value;
+    const q = $('sq').value.trim().toLowerCase(), cl = $('scls').value, lv = $('slvl').value, full = DEV ? $('sfull').value : 'full';
     const list = D.spells.spells.filter((s) => match(q, s.name.en, s.id, s.school) && (!cl || s.levels[cl] !== undefined)
       && (lv === '' || (cl ? s.levels[cl] === Number(lv) : Object.values(s.levels).includes(Number(lv)))) && (!full || s.detail === 'full'));
     $('scount').textContent = `${list.length} spells`;
-    $('slist').innerHTML = list.slice(0, 300).map((s) => `<details><summary><b>${nm(s)}</b> <span class="muted">${esc(s.school)} · ${Object.entries(s.levels).map(([k, v]) => `${k} ${v}`).join(', ')}</span> ${s.detail === 'full' ? '<span class="tag full">full</span>' : ''}</summary>
+    $('slist').innerHTML = list.slice(0, 300).map((s) => `<details><summary><b>${nm(s)}</b> <span class="muted">${esc(s.school)} · ${Object.entries(s.levels).filter(([k]) => DEV || MVP.includes(k)).map(([k, v]) => `${k} ${v}`).join(', ')}</span> ${DEV && s.detail === 'full' ? '<span class="tag full">full</span>' : ''}</summary>
       ${s.detail === 'full' ? `<p>${esc(s.text)}</p><div class="mini"><span>Casting: ${esc(s.castingTime)}</span><span>Components: ${esc(s.components.join(' '))}</span><span>Range: ${esc(s.range.type)}${s.range.hexes !== undefined ? ` (${esc(s.range.hexes)} hexes)` : ''}</span><span>Duration: ${esc(durationText(s.duration))}</span><span>Save: ${s.savingThrow ? esc(`${s.savingThrow.type} ${s.savingThrow.outcome}`) : 'none'}</span><span>Spell resistance: ${s.spellResistance ? 'yes' : 'no'}</span></div>
-        <p class="muted">Effects: ${s.effects.map((e) => esc(JSON.stringify(e))).join('<br>')}</p>` : '<p class="muted">Index entry only: full record arrives with a later data block.</p>'}</details>`).join('') + (list.length > 300 ? '<p class="muted">Showing the first 300: refine the search.</p>' : '');
+        ${DEV ? `<p class="muted">Effects: ${s.effects.map((e) => esc(JSON.stringify(e))).join('<br>')}</p>` : ''}` : '<p class="muted">Index entry only: full record arrives with a later data block.</p>'}</details>`).join('') + (list.length > 300 ? '<p class="muted">Showing the first 300: refine the search.</p>' : '');
   }
   function crValue(cr) { const [a, b] = String(cr).split('/'); return b ? Number(a) / Number(b) : Number(a); }
   function list(xs) { return xs && xs.length ? xs.map((x) => esc(typeof x === 'string' ? x : JSON.stringify(x))).join('; ') : ''; }
@@ -318,7 +324,8 @@ import { sprite } from '../shared/sprites.js';
   // ---------------------------------------------------------------- routing and events
   const VIEWS = ['sheet', 'spells', 'monsters', 'feats', 'conditions'];
   function route() {
-    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'sheet';
+    const asked = location.hash.slice(1);
+    const v = VIEWS.includes(asked) && (DEV || asked !== 'monsters') ? asked : 'sheet';
     for (const x of VIEWS) $('v-' + x).classList.toggle('on', x === v);
     for (const a of $('nav').querySelectorAll('a')) {
       if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page');
@@ -371,8 +378,10 @@ import { sprite } from '../shared/sprites.js';
 
   function fillFilters() {
     const casters = D.classes.filter((c) => c.spells);
-    options($('scls'), [{ v: '', t: 'Any class' }, ...casters.map((c) => ({ v: c.id, t: c.name.en }))], '');
-    options($('slvl'), [{ v: '', t: 'Any level' }, ...Array.from({ length: 10 }, (_, i) => ({ v: i, t: `Level ${i}` }))], '');
+    const shown = DEV ? casters : casters.filter((c) => MVP.includes(c.id));
+    options($('scls'), [{ v: '', t: 'Any class' }, ...shown.map((c) => ({ v: c.id, t: c.name.en }))], '');
+    const levels = DEV ? 10 : 1 + Math.max(...D.spells.spells.filter((s) => s.detail === 'full').flatMap((s) => Object.values(s.levels)));
+    options($('slvl'), [{ v: '', t: 'Any level' }, ...Array.from({ length: levels }, (_, i) => ({ v: i, t: `Level ${i}` }))], '');
     const crs = [...new Set(D.monsters.monsters.map((m) => m.cr))].sort((a, b) => crValue(a) - crValue(b));
     options($('mcr'), [{ v: '', t: 'Any CR' }, ...crs.map((c) => ({ v: c, t: `CR ${c}` }))], '');
     options($('mtype'), [{ v: '', t: 'Any type' }, ...[...new Set(D.monsters.monsters.map((m) => m.type))].sort().map((t) => ({ v: t, t }))], '');
@@ -393,6 +402,9 @@ import { sprite } from '../shared/sprites.js';
     });
     load();
     if (!D.racesById[S.race] || !D.classesById[S.classId]) S = fresh();
+    // the player builds a level-1 hero of an MVP class: the dungeon takes it from there
+    if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null };
+    if (!DEV) S.level = 1;
     // feats that need a choice and were saved without one leave their slot open
     for (const [k, v] of Object.entries(S.feats)) if (v === 'weapon-focus' || v === 'skill-focus') delete S.feats[k];
     $('loading').hidden = true;
