@@ -10,7 +10,9 @@ the current format:
   `special`, a damage type written after the dice ("1d6 electricity") moves to `damageType`;
 - attack types are melee, ranged, melee-touch, ranged-touch, swarm ("touch" becomes melee-touch);
 - `speed` holds only hexes: the flight class moves to `flyManeuverability`;
-- defenses are ids, with a value written as id:value ("channel-resistance +2" becomes "channel-resistance:2").
+- defenses are ids, with a value written as id:value ("channel-resistance +2" becomes "channel-resistance:2");
+  a condition in brackets moves to specialAbilities ("fast healing: only underwater");
+- immunities are ids, with a limit written as id:qualifier ("petrification:cockatrice").
 """
 import json
 import math
@@ -28,6 +30,7 @@ RECORDS = {}
 
 DICE = re.compile(r"\d+d\d+([+-]\d+)?")
 DEFENSE_ALIASES = {"+2 deflection to AC and +2 resistance on saves against evil": "protection-from-evil"}
+IMMUNITY_ALIASES = {"cockatrice-petrification": "petrification:cockatrice"}
 
 
 def normalize_attack(a):
@@ -53,10 +56,16 @@ def normalize_attack(a):
     return a
 
 
-def normalize_defense(d):
+def normalize_defense(d, m=None):
+    """A condition in brackets ("fast healing 2 (only underwater)") moves to specialAbilities."""
     if not isinstance(d, str):
         return d
     d = DEFENSE_ALIASES.get(d, d)
+    cond = re.fullmatch(r"(.+?)\s*\((.+)\)", d)
+    if cond and m is not None:
+        d, note = cond.group(1), f"{re.sub(r'\s+\+?\d+$', '', cond.group(1))}: {cond.group(2)}"
+        if note not in m.setdefault("specialAbilities", []):
+            m["specialAbilities"].append(note)
     m = re.fullmatch(r"([a-z][a-z -]*?)\s+\+?(\d+)", d)
     return f"{m.group(1).replace(' ', '-')}:{m.group(2)}" if m else d
 
@@ -74,7 +83,9 @@ def normalize_monster(m):
     if isinstance(speed, dict) and "maneuverability" in speed:
         m["flyManeuverability"] = speed.pop("maneuverability")
     if "defenses" in m:
-        m["defenses"] = [normalize_defense(d) for d in m["defenses"]]
+        m["defenses"] = [normalize_defense(d, m) for d in m["defenses"]]
+    if "immunities" in m:
+        m["immunities"] = [IMMUNITY_ALIASES.get(i, i) for i in m["immunities"]]
     return m
 
 

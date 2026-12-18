@@ -11,7 +11,7 @@ di verità: li consegna l'agent dei dati, il Master li integra (procedura in `CL
 | `races.json` | 7 razze base con tratti ed effetti |
 | `classes.json` | 11 classi base, livelli 1–20: progressioni, capacità, incantesimi al giorno e conosciuti |
 | `equipment.json`, `kits.json` | Oggetti dei kit e kit iniziale fisso per classe |
-| `feats.json` | 174 talenti del Core Rulebook più 2 del Bestiary usati dai mostri |
+| `feats.json` | 174 talenti del Core Rulebook più 3 del Bestiary usati dai mostri (Multiattack, Flyby Attack, Ability Focus) |
 | `domains.json`, `bloodlines.json`, `arcane-schools.json` | Domini, stirpi, scuole arcane |
 | `rage-powers.json`, `rogue-talents.json` | Poteri d'ira, talenti del ladro e talenti avanzati |
 | `animal-companions.json`, `familiars.json` | Compagni animali e famigli con le loro tabelle |

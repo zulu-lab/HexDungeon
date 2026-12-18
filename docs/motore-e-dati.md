@@ -57,8 +57,8 @@ Il riassunto di uno scontro parte insieme allo spostamento successivo (`previous
 ## Database mostri
 
 Ogni mostro è una scheda di numeri pronti per i calcoli; il testo serve solo alla descrizione. Distanze in esagoni.
-Le schede sono in `data/monsters.json`: l'indice del Bestiary 1 fino a GS 5 (181 voci, `"detail": "index"`) e le
-schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`; 80 per ora, GS da 1/8 a 2). Esempio reale:
+Le schede sono in `data/monsters.json`: l'indice del Bestiary 1 fino a GS 5 (190 voci, `"detail": "index"`) e le
+schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`; 124 per ora, GS da 1/8 a 3). Esempio reale:
 
 ```json
 {
@@ -301,7 +301,7 @@ con i loro effetti nelle primitive.
 ## Database creazione del personaggio
 
 Blocchi 1–3 e incantesimi pronti e controllati in `data/`, in inglese (vedi `CLAUDE.md`):
-regole, 26 abilità (Conoscenze divisa in 10), 7 razze, 11 classi base 1–20 con kit, 174 talenti (più 2 del Bestiary usati dai mostri), domini, stirpi,
+regole, 26 abilità (Conoscenze divisa in 10), 7 razze, 11 classi base 1–20 con kit, 174 talenti (più 3 del Bestiary usati dai mostri), domini, stirpi,
 scuole arcane, poteri d'ira, talenti del ladro, compagni animali e famigli. Le pagine delle classi su d20pfsrd mostrano
 anche regole di altri manuali: restano fuori e arrivano con il loro blocco.
 

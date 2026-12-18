@@ -406,7 +406,7 @@ SIZES = set(rules["sizes"])
 ID_WITH_VALUE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9+-]+)?")
 IMMUNITIES = {"acid", "cold", "electricity", "fire", "sonic", "disease", "poison", "sleep", "paralysis", "petrification",
               "mind-affecting", "phantasms", "weapon-damage", "construct-traits", "elemental-traits", "plant-traits",
-              "undead-traits", "magic-missile"}
+              "undead-traits", "ooze-traits", "magic-missile", "charm", "compulsion", "confusion", "insanity"}
 
 
 def check_attack(a, where, needs_bonus=True):
@@ -438,7 +438,7 @@ for m in full_monsters:
     for d in m.get("defenses", []):
         check(isinstance(d, str) and ID_WITH_VALUE.fullmatch(d), f"{where}: defense {d!r} is not an id (id:value)")
     for i in m.get("immunities", []):
-        check(i in IMMUNITIES, f"{where}: immunity {i} (add it to IMMUNITIES if it is new, not a second spelling)")
+        check(i.split(":")[0] in IMMUNITIES, f"{where}: immunity {i} (add it to IMMUNITIES if it is new, not a second spelling)")
 for comp in companions["companions"]:
     for a in comp["attacks"] + comp.get("advancement", {}).get("attacks", []):
         check_attack(a, f"companion {comp['id']}", needs_bonus=False)

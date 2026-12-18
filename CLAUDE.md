@@ -100,6 +100,8 @@ Il pacchetto dell'agent dei dati contiene `README.md`, `validate.py`, `tools/mon
    `tools/data/batches/`. Nel pacchetto gli script stanno
    un livello più in alto: nel repository i percorsi puntano a `../../data` (costante `D` in `validate.py`, `PATH` in
    `monster_kit.py`). Riapplica la modifica.
+   Un pacchetto con sole schede mostro (un file per GS) si unisce a `data/monsters.json` facendo passare ogni scheda
+   per `normalize_monster` di `monster_kit.py`, che la porta al formato attuale; `validate.py` deve poi passare.
 5. Adegua tipi e test del motore ai cambi di schema, aggiorna `docs/roadmap.md` e `data/README.md`, lancia
    `npm test` e `npm run typecheck`. Le correzioni fatte nel repository si rimandano all'agent dei dati, perché il
    pacchetto successivo le contenga.

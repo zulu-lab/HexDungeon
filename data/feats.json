@@ -3415,5 +3415,29 @@
       "other": "fly speed"
     },
     "benefit": "While flying, take a standard action at any point during a move."
+  },
+  {
+    "id": "ability-focus",
+    "name": {
+      "en": "Ability Focus",
+      "it": "Capacità focalizzata"
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-bestiary",
+    "prerequisites": {
+      "other": "the chosen special attack"
+    },
+    "benefit": "+2 to the DC of saving throws against one chosen special attack.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "chosen-special-attack-dc",
+        "value": 2,
+        "bonusType": "untyped"
+      }
+    ],
+    "repeatable": true
   }
 ]
