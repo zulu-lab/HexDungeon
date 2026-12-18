@@ -52,15 +52,13 @@ fonte `nethrune`): un evento o una trappola nuovi sono dati, non codice.
   luce (più buio scendendo). Stesso seme, stesso piano, nel browser e sul server.
 - **Eventi:** `cellEvent` sceglie l'evento di una casella dal seme della partita, dal piano e dalla casella: ricaricare
   non lo cambia. L'ingresso non ne ha; ogni altra casella nuova ne ha uno (scontro, tesoro, trappola, incontro
-  fortuito, imprevisto); una casella già visitata non ne ha. Gli scontri prendono un tipo di creatura tra le schede
-  complete il cui `floors` include il piano, entro un budget di XP (`100 * depth`, un quarto di quello di un gruppo di
-  quattro, finché l'eroe è solo), escludendo i famigli. **Provvisorio:** le decisioni del 18 dicembre 2026 lo
-  sostituiscono con il budget per livello medio del gruppo (vedi «Quest e progressione»).
+  fortuito, imprevisto); una casella già visitata non ne ha. Il tipo di evento dipende solo dal seme; i mostri di
+  uno scontro dipendono anche dal gruppo (livelli) e dagli scontri vinti sul piano: vedi «Scontri: budget e zone».
 - **Esito:** `resolveEvent` tira i dadi da un flusso dedicato al turno (`seedFrom(seme, "turn", turno)`) e restituisce
   un registro in cui ogni riga porta i suoi tiri. Uno scontro non si risolve qui: `moveTo` apre la schermata di
   scontro (`beginFight`, vedi «Schermata di scontro») e la partita resta in stato `fighting` finché lo scontro finisce.
   Chi fugge torna nella casella da cui veniva, e la casella dello scontro torna inesplorata con i suoi nemici.
-- **Partita e salvataggio:** `RunState` (versione 3; con lo scontro in corso in `combat`) è il file di salvataggio (seme, piano, turno, posizione, caselle
+- **Partita e salvataggio:** `RunState` (versione 5, con gli scontri vinti sul piano in `floorWins`; con lo scontro in corso in `combat`) è il file di salvataggio (seme, piano, turno, posizione, caselle
   visitate, eroe con la sua build, ultimi due eventi); il piano non si salva, si rigenera dal seme. Le funzioni sono pure (`moveTo`, `descend`,
   `usePotion`): il server può rigiocare una mossa e confrontarla. Scendendo le scale l'eroe recupera `4 * level` punti
   ferita e gli incantesimi del giorno; oltre l'ultimo piano (`lastFloor`, 7) la partita è vinta.
@@ -69,13 +67,52 @@ fonte `nethrune`): un evento o una trappola nuovi sono dati, non codice.
   precedente con esito, condizione dell'eroe a parole; con il compagno anche nome, classe, carattere, condizione e
   `speak`). Il prompt v1 scrive `chance_encounter` con il trattino basso:
   i dati usano `chance-encounter`, e la conversione sta solo lì, finché il prompt passa alla v2.
-- **Bilanciamento provvisorio:** su 200 semi per classe, con l'autopilota, nessun eroe arriva in fondo, con o senza
+- **Bilanciamento con il budget provvisorio `100 * depth` (prima delle zone):** su 200 semi per classe, con l'autopilota, nessun eroe arriva in fondo, con o senza
   compagno. Il compagno (quello predefinito per la classe) riduce molto le cadute al 1° piano: ladro da 74 a 29, chierico
   da 40 a 11, mago da 179 a 52. Il guerriero resta simile, perché divide i PE e sale di livello più piano. Il limite
   vero è l'usura: circa 9 scontri per piano senza riposo, e il livello medio a fine partita resta sotto 1,4. Il budget
   degli scontri per ora non cresce con il compagno: raddoppiandolo, la partita diventava più dura che da soli. Il
   test `phase 2 check` esplora 5 piani casella per casella con un eroe che non cade, per controllare le regole e non
   la difficoltà.
+
+## Scontri: budget e zone
+
+Codice in `dungeon.ts` (`partyLevel`, `encounterBudget`, zone in `generateFloor`, `cellEvent`), tabelle in
+`data/dungeon.json` (`encounter`). Sostituisce il budget provvisorio `100 * depth` e il campo `floors` dei mostri, che
+il motore non usa più.
+
+- **Livello del gruppo (regola del Core Rulebook):** APL = media dei livelli degli eroi, −1 con tre membri o meno,
+  +1 con sei o più. Eroe e compagno al 1° livello: APL 0.
+- **Budget:** i PE del GS = APL + offset della difficoltà: facile −1, medio 0, impegnativo +1, difficile +2, epico +3.
+  Sotto il GS 1 si scende per la serie 1/2, 1/3, 1/4, 1/6, 1/8 (APL 0: facile GS 1/3 = 135 PE, medio GS 1/2 = 200,
+  epico GS 3 = 800). Si riempie con un solo tipo di creatura, al massimo `maxCreatures` (4), che riempia almeno metà del
+  budget; più lo riempie, più è probabile.
+- **Zone (regola della casa: i «villaggi» di un piano):** ogni piano ha 3–4 zone (`2 + 1d2`), con un covo lontano
+  dall'ingresso e dagli altri covi. Ogni casella appartiene al covo più vicino (passi sul piano) e ha una vicinanza
+  al covo da 0 (bordo della zona) a 1. Ogni zona ha un ordine di temi (tipi di creatura, pesati per quante creature ha
+  il tipo): uno scontro usa il primo tema che ha creature adatte al budget, quindi una zona resta coerente (orchi con
+  orchi) e cambia tema solo quando il suo non ha creature di quel GS.
+- **Difficoltà non crescente, ma coerente:** la vicinanza al covo sceglie l'anello e i suoi pesi:
+
+  | Anello | Vicinanza | Facile | Medio | Impegnativo | Difficile |
+  | --- | --- | --- | --- | --- | --- |
+  | Bordo | 0–0,33 | 50 | 40 | 10 | – |
+  | Mezzo | 0,34–0,66 | 20 | 45 | 30 | 5 |
+  | Vicino al covo | 0,67–1 | – | 30 | 45 | 25 |
+
+  Andando verso il covo la difficoltà tende a salire, ma un tiro può dare uno scontro facile anche vicino.
+- **Covo e scontro epico:** il covo è uno scontro difficile; diventa **epico** solo dopo `climaxAfter` (3) scontri
+  vinti in quella zona (`RunState.floorWins`). Le zone grandi danno serie più lunghe; uno scontro epico non capita mai
+  fuori da un covo.
+- **Mostro errante:** fuori dai covi, con il 5% uno scontro diventa difficile con un tipo di creatura qualsiasi
+  (`wandering` nell'evento).
+- **Da soli:** senza compagno, con il 50% lo scontro scende di un gradino (non l'epico), come chiede il piano.
+- **L'evento** porta `difficulty`, `cr` e `wandering`, e la mappa li mostra («Fight: 3 × Goblin · hard (CR 2)»).
+- **Simulazione (200 semi per classe, compagno predefinito, autopilota che esplora il 90% di ogni piano senza
+  riposo):** il 1° piano è molto più duro di prima, perché uno scontro medio a livello 1 vale 200 PE invece di 100 e
+  ogni piano ha 3–4 covi. Partite finite al 1° piano: guerriero 98 (prima 4), ladro 103 (29), chierico 94 (11), mago
+  136 (52); livello medio a fine partita 1,15–1,44. Abbassare i pesi degli anelli cambia poco: contano i covi e la
+  mancanza di riposo, che arriverà con la lobby (riposo) e con l'uscita dal dungeon. Da rivedere con la lobby.
 
 ## Schermata di scontro
 
@@ -196,16 +233,11 @@ fissi e il budget provvisorio `100 * depth`. Il motore tiene la struttura e i nu
   Il numero di piani per gruppo è variabile.
 - **PE:** traccia media di `rules.json` (2.000, 5.000, 9.000, 15.000, 23.000 per i livelli 2–6). I PE di ogni scontro si
   dividono tra eroe e compagno, come nel PF1, quindi salgono di livello insieme (già nel motore, `partySize`).
-- **Difficoltà:** il gruppo ha meno di quattro membri, quindi il livello medio (APL) è il livello − 1. Scontro facile
-  APL − 1, medio APL, impegnativo APL + 1, difficile APL + 2, epico APL + 3.
-- **Scontri:** il motore riempie un budget pari ai PE del GS scelto con mostri la cui somma non lo supera, come nel
-  PF1. Al livello 1 uno scontro medio (GS 1/2, 200 PE) dà 100 PE a testa: circa 20 scontri per salire. Proposta del
-  Master per i GS sotto 1, che l'esempio del piano richiede (APL 0 → GS 1/2): si scende per la serie del Bestiario
-  1/2, 1/3, 1/4, 1/6, 1/8 (200, 135, 100, 65, 50 PE).
-- **Campo `floors` dei mostri:** dava per scontato piano = GS e va sostituito (da concordare con l'integratore).
-  Proposta del Master: si toglie dalle schede, perché il gruppo di piani dipende dal livello e il motore sceglie già
-  per PE; restano `cr` e `xp`, e in `data/dungeon.json` va la tabella delle difficoltà (offset dall'APL e peso di
-  ciascuna). Così un mostro nuovo non porta un campo da tenere allineato.
+- **Difficoltà e scontri:** **fatto nel motore** (vedi «Scontri: budget e zone»): APL del Core Rulebook, budget pari ai
+  PE del GS scelto, zone con covi per una difficoltà coerente, epico solo alla fine di una serie. Al livello 1 uno
+  scontro medio (GS 1/2, 200 PE) dà 100 PE a testa: circa 20 scontri per salire.
+- **Campo `floors` dei mostri:** il motore non lo usa più; l'agent dei dati lo toglie dalle schede (restano `cr` e
+  `xp`).
 - **Tesoro:** monete, oggetti e materiali, da scontri e quest, tarati sulle tabelle del PF1 (tesoro per scontro e
   ricchezza per livello, ritmo medio), così che a ogni livello eroe e compagno abbiano l'equipaggiamento adatto.
 
@@ -218,7 +250,10 @@ fissi e il budget provvisorio `100 * depth`. Il motore tiene la struttura e i nu
 - **Morte del compagno:** l'eroe prosegue da solo (già nel motore: a −10 PF il compagno lascia il gruppo) e se ne crea
   uno nuovo al ritorno alla lobby.
 - **Lobby:** l'eroe può tornarci quando vuole, tranne durante uno scontro. Da solo prende tutti i PE (nel PF1 si
-  dividono solo tra i presenti) e il motore gli propone più spesso scontri facili.
+  dividono solo tra i presenti) e il motore gli propone più spesso scontri facili (già nel motore). Offre (decisione
+  del 18 dicembre): nuovo compagno, riposo, mercante di pozioni, mercante di oggetti magici e mercante di pergamene,
+  con merce sempre adatta al livello del personaggio.
+- **Fine della partita:** battendo il boss (nell'MVP, quello del gruppo del 4° livello).
 - **Ricompense:** solo oggetti, monete e materiali, mai PE. Per ora i materiali si possono solo vendere; il crafting
   arriva dopo il lancio.
 - **Uscita dal dungeon:** il dungeon che si lascia non esiste più. Alla discesa successiva il motore ne genera uno
@@ -275,22 +310,24 @@ vendita). Gli id `npc-…` sono generati dal motore, non stanno nei dati.
 
 ### Lavori nel motore
 
-1. `RunState` versione 5: gruppo di piani, registro delle quest con il canone, `story_so_far`, stato «lobby».
-2. Gruppi di piani al posto dei 7 piani fissi; casella del boss; budget per APL e difficoltà da `data/dungeon.json`;
-   scelta dei mostri senza `floors`.
+1. `RunState` versione 6: gruppo di piani, registro delle quest con il canone, `story_so_far`, stato «lobby».
+2. Gruppi di piani al posto dei 7 piani fissi; casella del boss (fatti: budget per APL e difficoltà, zone, scelta dei
+   mostri senza `floors`).
 3. Eventi `quest_offer` e `quest_update`; bersagli delle quest sulla mappa; accettare o rifiutare una secondaria.
 4. Fatti per il narratore v2 (`quests`, `quest_id`), controllo e salvataggio di `[CANON]`.
 5. Tesoro tarato su ricchezza per livello; materiali da vendere.
-6. Lobby: rientro, vendita, nuovo compagno; nuovo dungeon alla discesa successiva.
+6. Lobby: rientro, riposo, nuovo compagno, mercanti di pozioni, oggetti magici e pergamene adatti al livello,
+   vendita dei materiali; nuovo dungeon alla discesa successiva.
 
-### Domande aperte (per Federico)
+### Risposte di Federico (18 dicembre 2026)
 
-- **Fine della partita nell'MVP:** con i livelli 1–4, la partita finisce battendo il boss del gruppo del 4° livello,
-  o si continua al 4° livello in dungeon nuovi?
-- **Piani per gruppo:** «variabile» entro quali limiti (per esempio 2–4)? E la prova gratuita dei «primi 3 piani»
-  diventa «il primo gruppo»?
-- **Lobby:** cosa offre oltre al nuovo compagno e alla vendita dei materiali (riposo, acquisti, pozioni)?
-- **Pesi delle difficoltà:** quanto spesso facile, medio, impegnativo, difficile ed epico (e quanto più facile da soli)?
+- **Fine della partita:** battendo il boss.
+- **Piani per gruppo** e prova gratuita: non ci si pensa adesso.
+- **Lobby:** nuovo compagno, riposo, mercanti di pozioni, oggetti magici e pergamene, tutto allineato al livello del
+  personaggio.
+- **GS e difficoltà:** il GS segue la regola del livello medio del gruppo; la difficoltà con un algoritmo che renda gli
+  scontri sensati e consequenziali (le zone e i covi di «Scontri: budget e zone»), con mostri difficili casuali e lo
+  scontro epico solo alla fine di una serie.
 
 ## Combattimento senza il modello
 

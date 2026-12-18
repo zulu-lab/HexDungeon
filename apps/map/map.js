@@ -1,6 +1,6 @@
 // Temporary map prototype: draws the engine's floors and plays its moves. All rules live in the engine.
 import {
-  ABILITIES, autoHeroAction, canMoveTo, cellEvent, characterClass, chooseLevelUp, condition, createCompanion, createHero, currentFloor, decodeBuild, partySize,
+  ABILITIES, autoHeroAction, canMoveTo, cellEvent, characterClass, chooseLevelUp, condition, createCompanion, createHero, currentFloor, decodeBuild, partyContext,
   descend, dungeonRules, featOptions, fightAction, fightOf, heroActions, heroCondition, heroSheet, heroStats, hexToPixel, isOnStairs,
   item, levelUpChoices, monster, monsters, moveTo, narratorFacts, normalizeBuild, playProblems, pregeneratedBuild, race,
   revealedCells, rules, skills, spellSlots, spellsLeft, startPractice, startRun, usePotion,
@@ -31,10 +31,11 @@ let save = null; // { state, test, practice?: { groups, seed, hero } }
 const key = () => (save?.practice ? PRACTICE_STORE : STORE);
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const persist = () => { try { localStorage.setItem(key(), JSON.stringify(save)); } catch { /* private mode */ } };
-/** Saves of version 4, or 3 (before the companion: they go on without one); older ones had simplified fights. */
+/** Saves of version 5, 4 (no fights won counted yet) or 3 (before the companion: they go on without one); older ones had simplified fights. */
 function validRun(v) {
-  if (v?.state?.version === 3) return { ...v, state: { ...v.state, version: 4, companion: null } };
-  return v?.state?.version === 4 ? v : null;
+  if (v?.state?.version === 3) return { ...v, state: { ...v.state, version: 5, companion: null, floorWins: [] } };
+  if (v?.state?.version === 4) return { ...v, state: { ...v.state, version: 5, floorWins: [] } };
+  return v?.state?.version === 5 ? v : null;
 }
 const memberOf = (s, who) => (who === 'companion' ? s.companion : s.hero);
 
@@ -95,7 +96,7 @@ function renderMap(s) {
     let glyph = '', color = 'var(--dim)';
     if (here) { glyph = '◆'; color = 'var(--gold)'; }
     else if (c.kind === 'stairs') { glyph = '▼'; color = 'var(--blue)'; }
-    else if (visited) glyph = ICON[cellEvent(floor, key, s.seed, partySize(s))?.type] ?? ''; // events are fixed by the seed
+    else if (visited) glyph = ICON[cellEvent(floor, key, s.seed, partyContext(s))?.type] ?? ''; // events are fixed by the seed
     else glyph = '?';
     if (glyph) parts.push(`<text x="${x}" y="${y}" font-size="${here ? 14 : 11}" fill="${color}">${glyph}</text>`);
   }
@@ -120,7 +121,7 @@ const dice = (rolls = []) => rolls.map((r) => `<span class="die" title="${esc(r.
 
 function eventTitle(e) {
   switch (e.type) {
-    case 'encounter': return `Fight: ${e.count} × ${monster(e.creature).name.en}`;
+    case 'encounter': return `Fight: ${e.count} × ${monster(e.creature).name.en}${e.difficulty ? ` · ${e.difficulty}${e.wandering ? ', wandering' : ''} (CR ${e.cr})` : ''}`;
     case 'treasure': return 'Treasure';
     case 'trap': return `Trap: ${dungeonRules.traps.find((t) => t.id === e.trap).name.en}`;
     case 'chance-encounter': return `Stranger: ${dungeonRules.chanceEncounters.creatures.find((c) => c.id === e.creature).name.en}`;

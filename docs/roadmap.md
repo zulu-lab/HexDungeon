@@ -50,11 +50,14 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       e l'eroe costruito nella scheda gioca sulla mappa
 - [x] Schermata di passaggio di livello: talenti, aumenti e gradi dei livelli guadagnati nel dungeon
       (`levelUpChoices`, `chooseLevelUp`; si apre da sola dopo lo scontro che porta al nuovo livello)
+- [x] Scontri per livello medio del gruppo (regola del Core Rulebook) e difficoltà coerente: zone con covi, epico solo
+      dopo una serie vinta nella zona, mostri erranti, scontri più facili da soli (`dungeon.ts`, `dungeon.test.ts`)
 - [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
-      con il boss, budget degli scontri per livello medio del gruppo e difficoltà, `monsters.floors` sostituito,
-      quest principale e secondaria con registro e canone, lobby, nuovo dungeon all'uscita, tesoro tarato sulla
-      ricchezza per livello, materiali. Servono le risposte alle domande aperte e `data/quest-schemas.json`
-      dall'agent dei dati
+      con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone, lobby (riposo,
+      nuovo compagno, mercanti di pozioni, oggetti magici e pergamene adatti al livello), nuovo dungeon all'uscita,
+      tesoro tarato sulla ricchezza per livello, materiali. Serve `data/quest-schemas.json` dall'agent dei dati
+- [ ] Bilanciamento con le nuove regole degli scontri: oggi il 1° piano è troppo duro senza riposo (vedi
+      «Scontri: budget e zone»)
 - [ ] Server: una chiamata per spostamento, verifica della mossa col seme, punto di ripresa (`apps/server/`)
 - [ ] Bilanciamento con compagno e incantesimi (insieme alla fase 3)
 

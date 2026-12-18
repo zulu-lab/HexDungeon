@@ -293,7 +293,24 @@ export interface DungeonSave {
 export interface DungeonRules {
   floor: { cells: string | number; lastFloor: number; restOnDescent: string | number; roundsPerMove: number };
   events: { weights: Record<string, number> };
-  encounter: { xpBudget: string | number; maxCreatures: number; excludedCreatures: string[] };
+  encounter: {
+    apl: { smallParty: number; adjustSmall: number; largeParty: number; adjustLarge: number };
+    crXp: { cr: string; xp: number }[];
+    difficulties: { id: EncounterDifficulty; crOffset: number }[];
+    zones: {
+      count: string | number;
+      rings: { closeness: number; weights: Partial<Record<EncounterDifficulty, number>> }[];
+      lair: EncounterDifficulty;
+      climax: EncounterDifficulty;
+      climaxAfter: number;
+      wandering: EncounterDifficulty;
+      wanderingChance: number;
+      soloEasierChance: number;
+    };
+    maxCreatures: number;
+    minFill: number;
+    excludedCreatures: string[];
+  };
   treasure: { coinsCp: string | number; items: { id: string; chance: number }[] };
   traps: { id: string; name: Name; perceptionDc: string | number; save: DungeonSave; effects: Effect[] }[];
   mishaps: { id: string; name: Name; text: string; save?: DungeonSave; effects: Effect[] }[];
@@ -315,6 +332,9 @@ export interface DungeonRules {
   /** The combat screen's line (combat.ts): distances in hexes. */
   combat: { startDistance: string | number; rangedStartDistance: string | number; escapeDistance: number; maxRounds: number; deathAt: number };
 }
+
+/** Difficulty of a fight, from easy (APL - 1) to epic (APL + 3): data/dungeon.json encounter.difficulties. */
+export type EncounterDifficulty = 'easy' | 'average' | 'challenging' | 'hard' | 'epic';
 
 export const rules = rulesJson as unknown as Rules;
 export const classes = classesJson as unknown as CharacterClass[];

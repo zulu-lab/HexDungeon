@@ -784,7 +784,7 @@ EVENT_TYPES = {"encounter", "treasure", "trap", "chance-encounter", "mishap"}
 check(set(dungeon["events"]["weights"]) == EVENT_TYPES, f"dungeon: event weights {sorted(dungeon['events']['weights'])}")
 check(all(isinstance(w, int) and w > 0 for w in dungeon["events"]["weights"].values()), "dungeon: event weights are positive")
 for path, f in [("floor.cells", dungeon["floor"]["cells"]), ("floor.restOnDescent", dungeon["floor"]["restOnDescent"]),
-                ("encounter.xpBudget", dungeon["encounter"]["xpBudget"]), ("treasure.coinsCp", dungeon["treasure"]["coinsCp"])] + \
+                ("encounter.zones.count", dungeon["encounter"]["zones"]["count"]), ("treasure.coinsCp", dungeon["treasure"]["coinsCp"])] + \
         [(f"cells.lights.{l['id']}", l["weight"]) for l in dungeon["cells"]["lights"]]:
     check(formula_ok(f), f"dungeon {path}: {f!r} is not a number or formula")
 check(isinstance(dungeon["floor"]["lastFloor"], int), "dungeon: lastFloor")
@@ -802,6 +802,22 @@ for k in ("startDistance", "rangedStartDistance"):
     check(formula_ok(cb[k]), f"dungeon combat.{k}: {cb[k]!r} is not a number or formula")
 check(all(isinstance(cb[k], int) and cb[k] > 0 for k in ("escapeDistance", "maxRounds")), "dungeon: combat escapeDistance and maxRounds")
 check(isinstance(cb.get("deathAt"), int) and cb["deathAt"] < 0, "dungeon: combat.deathAt must be a negative whole number")
+en = dungeon["encounter"]
+DIFFICULTIES = ["easy", "average", "challenging", "hard", "epic"]
+check([d["id"] for d in en["difficulties"]] == DIFFICULTIES, "dungeon: encounter.difficulties from easy to epic")
+check(all(isinstance(d["crOffset"], int) for d in en["difficulties"]), "dungeon: encounter.difficulties crOffset")
+check([x["cr"] for x in en["crXp"]][:6] == ["1/8", "1/6", "1/4", "1/3", "1/2", "1"], "dungeon: encounter.crXp starts 1/8 ... 1")
+check(all(isinstance(x["xp"], int) for x in en["crXp"]) and [x["xp"] for x in en["crXp"]] == sorted(x["xp"] for x in en["crXp"]), "dungeon: encounter.crXp xp grows")
+check({str(m["cr"]) for m in monsters if m.get("detail") == "full"} <= {x["cr"] for x in en["crXp"]}, "dungeon: encounter.crXp covers every CR of the monsters")
+check(all(m["xp"] == next(x["xp"] for x in en["crXp"] if x["cr"] == str(m["cr"])) for m in monsters if m.get("detail") == "full"), "dungeon: monster xp matches encounter.crXp")
+zn = en["zones"]
+check(all(set(r["weights"]) <= set(DIFFICULTIES) and all(isinstance(w, int) and w >= 0 for w in r["weights"].values()) for r in zn["rings"]), "dungeon: encounter.zones.rings weights")
+check([r["closeness"] for r in zn["rings"]] == sorted(r["closeness"] for r in zn["rings"]) and zn["rings"][0]["closeness"] == 0, "dungeon: encounter.zones.rings from closeness 0")
+check(all(zn[k] in DIFFICULTIES for k in ("lair", "climax", "wandering")), "dungeon: encounter.zones lair, climax, wandering")
+check(all(isinstance(zn[k], int) and 0 <= zn[k] for k in ("climaxAfter", "wanderingChance", "soloEasierChance")), "dungeon: encounter.zones numbers")
+ap = en["apl"]
+check(all(isinstance(ap[k], int) for k in ("smallParty", "adjustSmall", "largeParty", "adjustLarge")), "dungeon: encounter.apl")
+check(isinstance(en["maxCreatures"], int) and 0 < en["minFill"] <= 1, "dungeon: encounter.maxCreatures and minFill")
 for mid in dungeon["encounter"]["excludedCreatures"]:
     check(mid in {m["id"] for m in monsters}, f"dungeon: excluded creature {mid} not in monsters.json")
 for t in dungeon["treasure"]["items"]:

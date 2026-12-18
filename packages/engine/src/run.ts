@@ -10,7 +10,7 @@ import { autoHeroAction, beginFight, castBetweenFights, heroAct, type Combat, ty
 import { tickEffects } from './effects.ts';
 import type { LogEntry } from './log.ts';
 import { dungeonRules, item, monster, type DungeonSave, type Effect } from './data.ts';
-import { cellEvent, generateFloor, seedFrom, type CellEvent, type Floor } from './dungeon.ts';
+import { cellEvent, generateFloor, seedFrom, type CellEvent, type Floor, type PartyContext } from './dungeon.ts';
 import { evaluateFormula } from './formula.ts';
 import { areAdjacent, neighbors, parseHexKey, hexKey } from './hex.ts';
 
@@ -133,14 +133,16 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
 // ---------------------------------------------------------------- run state (the save file)
 
 export interface RunState {
-  /** 4: the AI companion; 3: fights on the combat screen; 2 had simplified fights; 1 had no character sheet. */
-  version: 4;
+  /** 5: fights won on the floor; 4: the AI companion; 3: fights on the combat screen; 2 had simplified fights; 1 had no character sheet. */
+  version: 5;
   seed: number;
   depth: number;
   /** Actions taken: each one rolls its dice from its own stream, so a replay gives the same rolls. */
   turn: number;
   position: string;
   visited: string[];
+  /** Cells of the fights won on this floor: a lair turns epic only after a series of them in its zone. */
+  floorWins: string[];
   hero: Hero;
   /** The AI companion, if the run has one. */
   companion: Companion | null;
@@ -167,7 +169,7 @@ export function currentFloor(s: Pick<RunState, 'seed' | 'depth'>): Floor {
 export function startRun(seed: number, hero: Hero, companion: Companion | null = null): RunState {
   const floor = generateFloor(seed, 1);
   return {
-    version: 4, seed, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], hero, companion, status: 'exploring', combat: null,
+    version: 5, seed, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], floorWins: [], hero, companion, status: 'exploring', combat: null,
     cameFrom: null, revisit: false, last: null, previous: null,
   };
 }
@@ -202,7 +204,7 @@ export function moveTo(s: RunState, key: string): RunState {
   s = passTime(s, dungeonRules.floor.roundsPerMove);
   if (s.visited.includes(key)) return { ...s, turn, position: key, revisit: true };
   const floor = currentFloor(s);
-  const event = cellEvent(floor, key, s.seed, partySize(s));
+  const event = cellEvent(floor, key, s.seed, partyContext(s));
   const moved = { ...s, turn, position: key, visited: [...s.visited, key], revisit: false, cameFrom: s.position };
   if (event?.type === 'encounter') {
     const fight = beginFight(seedFrom(s.seed, 'fight', s.depth, key), s.hero, [{ creature: event.creature, count: event.count }], s.companion);
@@ -286,7 +288,8 @@ function endIfOver(s: RunState): RunState {
   }
   if (companion) companion = recover(companion, 'companion was knocked down');
   if (hero.hp > dungeonRules.combat.deathAt) hero = recover(hero, 'hero was knocked down');
-  const base = { ...s, hero, companion, combat: null, last: { cell: s.last!.cell, outcome } };
+  const floorWins = c.status === 'victory' ? [...(s.floorWins ?? []), s.last!.cell] : s.floorWins ?? [];
+  const base = { ...s, hero, companion, floorWins, combat: null, last: { cell: s.last!.cell, outcome } };
   if (c.status === 'defeat') return { ...base, status: 'dead' };
   if (c.status === 'escaped') {
     // the foes keep the cell: coming back means the same fight
@@ -353,7 +356,7 @@ export function descend(s: RunState): RunState {
     ...h, hp: Math.min(h.maxHp, h.hp + evaluateFormula(dungeonRules.floor.restOnDescent, { level: h.level }).value), spellsUsed: {},
     effects: [], tempHp: 0,
   });
-  const next = { ...s, hero: rest(s.hero), companion: s.companion && rest(s.companion), depth: s.depth + 1, turn: s.turn + 1 };
+  const next = { ...s, hero: rest(s.hero), companion: s.companion && rest(s.companion), depth: s.depth + 1, turn: s.turn + 1, floorWins: [] };
   const floor = currentFloor(next);
   return { ...next, position: floor.entrance, visited: [floor.entrance], revisit: false, last: null, previous: s.last };
 }
@@ -382,8 +385,12 @@ function eventFacts(e: CellEvent, outcome: Outcome): Record<string, unknown> {
 /** Who acts outside a fight: the hero or the companion. */
 export type Who = 'hero' | 'companion';
 
-/** Heroes in the party: the encounter budget grows with them, and the XP of a fight is split among them. */
+/** Heroes in the party: the XP of a fight is split among them. */
 export const partySize = (s: Pick<RunState, 'companion'>): number => (s.companion ? 2 : 1);
+
+/** What the fights of a cell are built for: the levels of the heroes and the fights won on this floor. */
+export const partyContext = (s: Pick<RunState, 'hero' | 'companion' | 'floorWins'>): PartyContext =>
+  ({ levels: s.companion ? [s.hero.level, s.companion.level] : [s.hero.level], wins: s.floorWins ?? [] });
 
 /**
  * The companion for the narrator, with the engine's choice of when it speaks (docs/narratore.md): after a fight it

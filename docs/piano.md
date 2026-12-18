@@ -82,6 +82,11 @@ Decisioni del 18 dicembre 2026; dettagli in [motore-e-dati.md](motore-e-dati.md#
 - **Morte:** l'eroe riparte da zero; senza compagno l'eroe prosegue da solo e ne crea uno nuovo nella lobby.
 - **Lobby:** ci si torna quando si vuole, tranne durante uno scontro; il dungeon lasciato sparisce e alla discesa
   dopo se ne genera uno nuovo dal gruppo del livello dell'eroe.
+  Offre nuovo compagno, riposo e mercanti di pozioni, oggetti magici e pergamene, adatti al livello del personaggio.
+- **Fine della partita:** battendo il boss.
+- **Scontri coerenti:** il GS segue il livello medio del gruppo (regola del Core Rulebook); un piano ha alcune zone
+  con un tema di creature e un covo, la difficoltà tende a salire avvicinandosi al covo, un mostro difficile può
+  capitare per caso, lo scontro epico solo al covo dopo una serie di vittorie nella zona.
 
 ## Costi stimati
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  areAdjacent, canMoveTo, cellEvent, createHero, currentFloor, descend, dungeonRules, floorSize, generateFloor, hexDistance,
+  areAdjacent, canMoveTo, encounterBudget, partyLevel, cellEvent, createHero, currentFloor, descend, dungeonRules, floorSize, generateFloor, hexDistance,
   autoResolveFight, hexKey, isOnStairs, monster, pregeneratedBuild, deriveCharacter, heroStats, gainXp, moveTo, narratorFacts, neighbors, parseHexKey, revealedCells, startRun, usePotion,
   type Hero, type RunState,
 } from '../src/index.ts';
@@ -35,7 +35,7 @@ test('floors: same seed, same floor; connected; stairs far from the entrance', (
   assert.notDeepEqual(generateFloor(1, 1), generateFloor(2, 1));
 });
 
-test('cell events: fixed by the seed, creatures that belong to the floor', () => {
+test('cell events: fixed by the seed, creatures within the budget of their difficulty', () => {
   const types = new Set(Object.keys(dungeonRules.events.weights));
   const seen = new Set<string>();
   for (let seed = 1; seed <= 20; seed++) {
@@ -50,7 +50,9 @@ test('cell events: fixed by the seed, creatures that belong to the floor', () =>
         seen.add(e.type);
         if (e.type === 'encounter') {
           const m = monster(e.creature);
-          assert.ok(m.floors![0] <= depth && depth <= m.floors![1], `${m.id} on floor ${depth}`);
+          const budget = encounterBudget(partyLevel([1]), e.difficulty!);
+          assert.equal(e.cr, budget.cr);
+          assert.ok(m.xp * e.count <= budget.xp || e.count === 1, `${e.count} ${m.id} over ${budget.xp} XP`);
           assert.ok(!dungeonRules.encounter.excludedCreatures.includes(m.id));
           assert.ok(e.count >= 1 && e.count <= dungeonRules.encounter.maxCreatures);
         }
@@ -165,4 +167,67 @@ test('the hero in the dungeon is the hero of the character sheet', () => {
   assert.equal(up.hero.maxHp, deriveCharacter({ ...FIGHTER, level: 2 }).hitPoints);
   assert.throws(() => createHero({ ...FIGHTER, scores: { ...FIGHTER.scores, str: 18 } }), /cannot enter/);
   assert.throws(() => createHero({ ...FIGHTER, classId: 'barbarian', feats: {} }), /after the MVP/);
+});
+
+test('party level and budget follow the Core Rulebook: APL - 1 for a small party, CR below 1 steps down', () => {
+  assert.equal(partyLevel([1]), 0);
+  assert.equal(partyLevel([3, 3]), 2);
+  assert.equal(partyLevel([2, 3, 3, 4]), 3);
+  assert.deepEqual(encounterBudget(0, 'average'), { cr: '1/2', xp: 200 }, 'the example of the plan: level 1, average fight');
+  assert.deepEqual(encounterBudget(0, 'easy'), { cr: '1/3', xp: 135 });
+  assert.deepEqual(encounterBudget(0, 'epic'), { cr: '3', xp: 800 });
+  assert.deepEqual(encounterBudget(3, 'hard'), { cr: '5', xp: 1600 });
+});
+
+test('zones: every cell has a zone, lairs are the hardest cells, epic only after a series won in the zone', () => {
+  const rank = ['easy', 'average', 'challenging', 'hard', 'epic'];
+  const z = dungeonRules.encounter.zones;
+  let lairFights = 0;
+  let closer = 0, farther = 0, nClose = 0, nFar = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const f = generateFloor(seed, 2);
+    assert.ok(f.zones.length >= 2);
+    for (const c of Object.values(f.cells)) assert.ok(f.zones[c.zone] && c.closeness >= 0 && c.closeness <= 1);
+    for (const zone of f.zones) {
+      assert.equal(f.cells[zone.lair]!.closeness, 1);
+      const party = { levels: [1, 1] };
+      const e = cellEvent(f, zone.lair, seed, party);
+      if (e?.type !== 'encounter') continue;
+      lairFights++;
+      assert.equal(e.difficulty, z.lair, 'a lair without a series is hard');
+      const others = Object.values(f.cells).filter((c) => c.zone === zone.id && c.key !== zone.lair).map((c) => c.key);
+      const wins = others.slice(0, z.climaxAfter);
+      if (wins.length < z.climaxAfter) continue;
+      assert.equal((cellEvent(f, zone.lair, seed, { ...party, wins }) as { difficulty: string }).difficulty, z.climax, 'after the series: epic');
+      const elsewhere = Object.values(f.cells).filter((c) => c.zone !== zone.id).slice(0, z.climaxAfter).map((c) => c.key);
+      assert.equal((cellEvent(f, zone.lair, seed, { ...party, wins: elsewhere }) as { difficulty: string }).difficulty, z.lair, 'wins in other zones do not count');
+    }
+    for (const c of Object.values(f.cells)) {
+      const e = cellEvent(f, c.key, seed, { levels: [1, 1] });
+      if (e?.type !== 'encounter' || f.zones[c.zone]!.lair === c.key) continue;
+      assert.notEqual(e.difficulty, 'epic', 'epic fights only in a lair');
+      if (c.closeness >= 0.67) { closer += rank.indexOf(e.difficulty!); nClose++; } else if (c.closeness < 0.34) { farther += rank.indexOf(e.difficulty!); nFar++; }
+    }
+  }
+  assert.ok(lairFights > 5);
+  assert.ok(closer / nClose > farther / nFar, 'fights get harder towards the lair');
+});
+
+test('a hero alone gets easier fights more often; a zone keeps its creature types', () => {
+  let solo = 0, duo = 0, n = 0;
+  const rank = ['easy', 'average', 'challenging', 'hard', 'epic'];
+  for (let seed = 1; seed <= 40; seed++) {
+    const f = generateFloor(seed, 1);
+    const types = new Map<number, Set<string>>();
+    for (const c of Object.values(f.cells)) {
+      const a = cellEvent(f, c.key, seed, { levels: [1] });
+      const b = cellEvent(f, c.key, seed, { levels: [1, 1] });
+      if (a?.type !== 'encounter' || b?.type !== 'encounter') continue;
+      solo += rank.indexOf(a.difficulty!); duo += rank.indexOf(b.difficulty!); n++;
+      if (!b.wandering) types.set(c.zone, (types.get(c.zone) ?? new Set()).add(monster(b.creature).type!));
+    }
+    // most zones keep to one or two types of creature
+    for (const t of types.values()) assert.ok(t.size <= 3, [...t].join(', '));
+  }
+  assert.ok(solo / n < duo / n);
 });
