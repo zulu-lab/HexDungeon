@@ -105,6 +105,7 @@ label.rank{display:flex;align-items:center;justify-content:space-between;gap:6px
 label.rank input{width:64px;min-height:36px}
 dialog.wide{max-width:min(94vw,720px)}
 footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(90vw,560px);background:var(--panel,#221c15);border:2px solid var(--red);color:var(--ink);padding:10px 14px;z-index:10}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -199,6 +200,13 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
     <button class="go" value="start">Descend</button>
   </form>
 </dialog>
+<dialog id="ask">
+  <form method="dialog">
+    <p id="askText"></p>
+    <div class="row"><button class="go" value="yes" id="askYes">Yes</button><button value="no" id="askNo">No</button></div>
+  </form>
+</dialog>
+<div id="toast" role="alert" hidden></div>
 <dialog id="levelUp" class="wide">
   <form method="dialog" id="levelUpForm">
     <h2 id="levelUpTitle">Level up</h2>

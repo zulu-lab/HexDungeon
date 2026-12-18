@@ -66,7 +66,28 @@ let levelQueue = [];
 function nextLevelUp() { const w = levelQueue.shift(); if (w) openLevelUp(w); }
 /** Runs an engine call and shows its error instead of breaking the page. */
 function attempt(fn) {
-  try { apply(fn(save.state)); } catch (err) { alert(err.message); }
+  try { apply(fn(save.state)); } catch (err) { toast(err.message); }
+}
+
+// Messages and questions stay inside the page: the browser's alert and confirm are blocked where the game is embedded.
+let toastTimer = 0;
+/** A short message at the bottom of the page (an action the rules refuse, for example). */
+function toast(text) {
+  const t = $('toast');
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 5000);
+}
+/** A yes-or-no question in a dialog of the page; resolves to true for yes. */
+function ask(text, yes = 'Yes', no = 'No') {
+  const d = $('ask');
+  $('askText').textContent = text;
+  $('askYes').textContent = yes;
+  $('askNo').textContent = no;
+  d.returnValue = '';
+  d.showModal();
+  return new Promise((resolve) => d.addEventListener('close', () => resolve(d.returnValue === 'yes'), { once: true }));
 }
 
 // ---------------------------------------------------------------- map
@@ -190,7 +211,8 @@ function render() {
   $('companionPotion')?.addEventListener('click', () => attempt((x) => usePotion(x, 'companion')));
   $('descend')?.addEventListener('click', () => attempt(descend));
   $('toLobby')?.addEventListener('click', () => {
-    if (confirm('Leave the dungeon for the lobby? This dungeon is gone for good: the next descent opens a new one.')) attempt(enterLobby);
+    ask('Leave the dungeon for the lobby? This dungeon is gone for good: the next descent opens a new one.', 'Go to the lobby', 'Stay')
+      .then((yes) => { if (yes) attempt(enterLobby); });
   });
   for (const b of $('hero').querySelectorAll('[data-cast]')) {
     b.addEventListener('click', () => {
