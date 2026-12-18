@@ -254,8 +254,19 @@ fissi e il budget provvisorio `100 * depth`. Il motore tiene la struttura e i nu
   del 18 dicembre): nuovo compagno, riposo, mercante di pozioni, mercante di oggetti magici e mercante di pergamene,
   con merce sempre adatta al livello del personaggio.
 - **Fine della partita:** battendo il boss (nell'MVP, quello del gruppo del 4° livello).
-- **Ricompense:** solo oggetti, monete e materiali, mai PE. Per ora i materiali si possono solo vendere; il crafting
-  arriva dopo il lancio.
+- **Ricompense:** solo oggetti, monete e materiali, mai PE.
+- **Crafting** (piano del 18 dicembre, seconda versione): la creazione degli oggetti segue il manuale
+  (`data/crafting.json`: prova di Artigianato con CD, materie prime a 1/3 del prezzo e avanzamento settimanale per gli
+  oggetti comuni; per quelli magici talento di creazione, costo a metà del prezzo base, 8 ore ogni 1.000 mo, CD di
+  Sapienza Magica 5 + LI e formule dei prezzi). Due regole della casa, in `houseRules`:
+  - i materiali del dungeon (`data/materials.json`: uno per talento di creazione, piccolo 100 mo, medio 300 mo,
+    grande 500 mo) si vendono al loro valore e valgono il doppio quando pagano un oggetto magico del loro tipo
+    (`craftingValueFactor: 2`); per gli altri tipi si possono solo vendere, e gli oggetti comuni si pagano solo in
+    monete;
+  - il lavoro avanza a periodi di 36 ore reali (un timer dell'app): ciascuno vale un tiro pieno del manuale per gli
+    oggetti comuni (`checkResult * dc * 10` mr) o un giorno da 8 ore per quelli magici (`magicPeriodsNeeded`). Le
+    regole del manuale che accorciano o allungano i tempi (lavoro accelerato, avventura, luogo che distrae) si
+    applicano.
 - **Uscita dal dungeon:** il dungeon che si lascia non esiste più. Alla discesa successiva il motore ne genera uno
   nuovo, che parte dal gruppo di piani del livello attuale dell'eroe; livello, PE ed equipaggiamento restano. La
   principale continua (stessa storia e stesso canone, bersaglio ripiazzato nel nuovo dungeon), la secondaria in corso
@@ -297,7 +308,7 @@ Una voce del registro nel salvataggio (costi in monete di rame, come nel resto d
   "state": "active",
   "floorGroup": 1,
   "target": { "npc": "npc-0012", "floor": 2, "hex": [4, 7] },
-  "reward": { "coins": 15000, "items": [], "materials": ["giant-leech-hide"] },
+  "reward": { "coins": 15000, "items": [], "materials": ["arms-and-armor-material-small"] },
   "summary": "Find Doran, Mirela's brother, before the boggards move him.",
   "canon": ["giver: Mirela, a dwarf smith", "Doran vanished on floor 2", "the boggards keep him in a flooded cell"]
 }
@@ -305,8 +316,8 @@ Una voce del registro nel salvataggio (costi in monete di rame, come nel resto d
 
 Note del Master sull'integrazione: nel registro la ricompensa in monete andrà chiamata `coinsCp`, come `costCp` e
 `coinsCp` nel resto dei dati e nel salvataggio; il bersaglio sulla mappa userà la chiave di casella del motore
-(`"q,r"`) invece di `[4, 7]`; i materiali sono oggetti di `equipment.json` (categoria nuova, con `costCp` per la
-vendita). Gli id `npc-…` sono generati dal motore, non stanno nei dati.
+(`"q,r"`) invece di `[4, 7]`; i materiali sono le voci di `data/materials.json` (`saleValueCp` per la vendita; nel PDF
+l'id dell'esempio è scritto `arms-and-armormaterial-small`, quello vero è `arms-and-armor-material-small`). Gli id `npc-…` sono generati dal motore, non stanno nei dati.
 
 ### Lavori nel motore
 
@@ -315,9 +326,12 @@ vendita). Gli id `npc-…` sono generati dal motore, non stanno nei dati.
    mostri senza `floors`).
 3. Eventi `quest_offer` e `quest_update`; bersagli delle quest sulla mappa; accettare o rifiutare una secondaria.
 4. Fatti per il narratore v2 (`quests`, `quest_id`), controllo e salvataggio di `[CANON]`.
-5. Tesoro tarato su ricchezza per livello; materiali da vendere.
+5. Tesoro tarato su ricchezza per livello; materiali (`materials.json`) da vendere o da usare nel crafting.
 6. Lobby: rientro, riposo, nuovo compagno, mercanti di pozioni, oggetti magici e pergamene adatti al livello,
    vendita dei materiali; nuovo dungeon alla discesa successiva.
+7. Crafting con il timer di 36 ore reali (`crafting.json` e le sue `houseRules`), dopo la lobby.
+8. Soffio dei draghi e degli altri mostri (`breathWeapon`): oggi il motore lo legge ma i mostri in scontro usano solo
+   gli attacchi.
 
 ### Risposte di Federico (18 dicembre 2026)
 
@@ -348,8 +362,8 @@ vendita). Gli id `npc-…` sono generati dal motore, non stanno nei dati.
 ## Database mostri
 
 Ogni mostro è una scheda di numeri pronti per i calcoli; il testo serve solo alla descrizione. Distanze in esagoni.
-Le schede sono in `data/monsters.json`: l'indice del Bestiary 1 fino a GS 5 (190 voci) e le
-schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`): oggi lo sono tutte e 190, GS da
+Le schede sono in `data/monsters.json`: l'indice del Bestiary 1 fino a GS 5 (200 voci, con i 10 draghi
+giovani) e le schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`): oggi lo sono tutte e 200, GS da
 1/8 a 5; una voce ancora da completare ha `"detail": "index"`. Esempio reale:
 
 ```json
@@ -450,6 +464,11 @@ schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": t
 
 - `cr` è una stringa come sul manuale (`"1/3"`, `"2"`); `speed` è un oggetto (`land`, `fly`, `swim`, `climb`,
   `burrow`); `tactic` rimanda a `data/tactics.json`; `floors` è il primo e l'ultimo piano in cui compare (da sostituire: vedi «Quest e progressione»).
+- **Soffio** (draghi, segugio infernale, lupo invernale, mefiti): `breathWeapon` con `recharge` (una durata in round,
+  `"1d4"`) e `forms`, ciascuna `{ shape: "line" | "cone", length, damage, damageType, save: { type, dc, onSave },
+  onFail }`: il drago d'ottone ha due forme, fuoco in linea e sonno in cono (`damage: null` e la condizione `asleep`
+  in `onFail`). I veri draghi hanno `ageCategory` (`wyrmling`, `very-young`…) e una CD del soffio pari a
+  10 + DV/2 + mod. Cos, che `validate.py` ricontrolla.
 - Le schede complete possono avere anche `defenses`, `damageReduction`, `immunities`, `resistances`, `weaknesses`,
   `specialAbilities`, `spellLikeAbilities`, `poisons`, `diseases`, `auras`, `alternateAttacks`.
 - Attacchi: `type` tra `melee`, `ranged`, `melee-touch`, `ranged-touch`, `swarm` (`bonus: null`, colpisce da

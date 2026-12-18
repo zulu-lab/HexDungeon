@@ -187,8 +187,28 @@ export interface Monster {
   cmd?: number;
   feats?: string[];
   tactic?: string;
-  /** First and last dungeon floor where the monster appears. */
+  /** A true dragon's age category ("wyrmling", "very-young"…). */
+  ageCategory?: string;
+  breathWeapon?: BreathWeapon;
+  /** First and last dungeon floor where the monster appears (no longer used: encounters follow the party's level). */
   floors?: [number, number];
+}
+
+/** One shape of a breath weapon: a line or cone in hexes, with its save and what a failed save adds. */
+export interface BreathForm {
+  shape: 'line' | 'cone';
+  length: number;
+  /** Dice, or null for a breath that only carries onFail effects (sleep, slow). */
+  damage: string | null;
+  damageType?: string;
+  save: { type: 'fortitude' | 'reflex' | 'will'; dc: number; onSave: 'half' | 'negates' };
+  onFail?: Effect[];
+}
+
+/** A breath weapon: usable again after recharge (a duration in rounds), in one of its forms. */
+export interface BreathWeapon {
+  recharge: { unit: 'rounds'; value: string };
+  forms: BreathForm[];
 }
 
 /** The profiles a companion can follow (data/dungeon.json companion.tactics). */

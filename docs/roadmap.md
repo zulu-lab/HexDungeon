@@ -24,11 +24,15 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [x] Indice dei 623 incantesimi del Core Rulebook e 66 schede complete per l'MVP (livelli 0–2 di chierico e mago, evocazioni comprese),
       con effetti nelle primitive (`data/spells.json`)
 - [x] 35 condizioni con effetti (`data/conditions.json`) e 8 profili tattici (`data/tactics.json`)
-- [x] Indice del Bestiary 1 fino a GS 5 (190 voci: i mefiti divisi nei 10 tipi) e tutte le 190 schede complete verificate (fino a GS 5, famigli e animali acquatici compresi) (`data/monsters.json`), con test
+- [x] Indice del Bestiary 1 fino a GS 5 (200 voci: i mefiti divisi nei 10 tipi, i 10 draghi giovani) e tutte le 200 schede complete verificate (fino a GS 5, famigli e animali acquatici compresi) (`data/monsters.json`), con test
 - [x] Vocabolario unico tra i file (attacchi, danni, difese, immunità, taglie) e formule al posto delle frasi,
       controllati da `validate.py`; formule calcolate dal motore (`evaluateFormula`)
 - [x] Evocazione mostri I e II (primitiva `summon`) con i modelli celestiale e immondo (`data/templates.json`)
-- [ ] Draghi giovani (categorie d'età fino a GS 5)
+- [x] Draghi giovani: cucciolo e molto giovane di nero, bianco e ottone, cucciolo di blu, verde, bronzo e rame,
+      con `ageCategory` e il soffio strutturato (`breathWeapon`, anche per segugio infernale, lupo invernale e mefiti)
+- [x] Regole di creazione degli oggetti (`data/crafting.json`, con le regole della casa) e 24 materiali di crafting
+      (`data/materials.json`: 8 tipi in 3 grandezze)
+- [ ] Soffio usato in scontro dai mostri (oggi il motore ne legge i dati, ma i mostri attaccano soltanto)
 - [ ] Schema dei poteri (capacità di classe, tratti, poteri dei mostri) con test
 - [ ] Profili tattici come regole eseguibili dal motore, non solo frasi
 - [x] Scheda del personaggio temporanea per esplorare i dati (`apps/sheet/`)
@@ -55,7 +59,8 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
       con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone, lobby (riposo,
       nuovo compagno, mercanti di pozioni, oggetti magici e pergamene adatti al livello), nuovo dungeon all'uscita,
-      tesoro tarato sulla ricchezza per livello, materiali. Serve `data/quest-schemas.json` dall'agent dei dati
+      tesoro tarato sulla ricchezza per livello, materiali (`materials.json`). Serve `data/quest-schemas.json` dall'agent dei dati
+- [ ] Crafting nella lobby: regole del manuale e della casa (`crafting.json`), timer di 36 ore reali per periodo
 - [ ] Bilanciamento con le nuove regole degli scontri: oggi il 1° piano è troppo duro senza riposo (vedi
       «Scontri: budget e zone»)
 - [ ] Server: una chiamata per spostamento, verifica della mossa col seme, punto di ripresa (`apps/server/`)
@@ -104,7 +109,7 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | I-B | Statistiche ed effetti dei 66 incantesimi dell'MVP, evocazioni comprese | Fatto |
 | C | Condizioni del Core Rulebook con effetti | Fatto |
 | M-A | Indice dei mostri del Bestiary 1 fino a GS 5 | Fatto |
-| M-B | Schede complete dei mostri fino a GS 5, verificate pagina per pagina; draghi giovani; evocazioni | In corso: fatti i 190 mostri e le evocazioni, restano i draghi giovani |
+| M-B | Schede complete dei mostri fino a GS 5, verificate pagina per pagina; draghi giovani; evocazioni | Fatto: 200 mostri (draghi giovani compresi) ed evocazioni |
 | I-C | Statistiche ed effetti degli altri incantesimi del Core Rulebook; nomi italiani | Da fare |
 
 Lo stato autorevole dei blocchi è anche in `data/sources.json`.

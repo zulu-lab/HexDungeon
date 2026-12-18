@@ -63,3 +63,20 @@ test('template formulas use the creature CR', () => {
   // Celestial or fiendish creature: SR equal to CR + 5.
   assert.equal(evaluateFormula(template('fiendish').spellResistance!, { cr: 2 }).value, 7);
 });
+
+test('breath weapons are structured and their dice parse', () => {
+  const breathers = full.filter((m) => m.breathWeapon);
+  // ten young true dragons, the hell hound, the winter wolf and the mephits
+  assert.ok(breathers.length >= 20);
+  for (const m of full.filter((m) => m.ageCategory)) assert.ok(m.breathWeapon, `${m.id}: a true dragon breathes`);
+  for (const m of breathers) {
+    assert.doesNotThrow(() => evaluateFormula(m.breathWeapon!.recharge.value), m.id);
+    for (const f of m.breathWeapon!.forms) {
+      if (f.damage) assert.doesNotThrow(() => parseDice(f.damage!), `${m.id}: ${f.damage}`);
+      else assert.ok(f.onFail?.length, `${m.id}: a breath without damage needs an effect`);
+    }
+  }
+  // Black dragon wyrmling: 30-foot line of acid, 2d6, Reflex DC 13 half.
+  assert.deepEqual(monster('black-dragon-wyrmling').breathWeapon!.forms[0],
+    { shape: 'line', length: 6, damage: '2d6', damageType: 'acid', save: { type: 'reflex', dc: 13, onSave: 'half' } });
+});

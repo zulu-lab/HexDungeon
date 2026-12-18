@@ -25,7 +25,11 @@ the current format:
   {"unit": "rounds", "value": "1d4+1"}, "1/round for 6 rounds" becomes {"per": "round", "for": {...}}, "1 save" and
   "2 consecutive saves" become the number of consecutive saves; the effect text stays in `effect` and its ability
   damage or condition is added in `effects` with the primitives;
-- spell-like ability uses are "at-will", "constant" or "N/period".
+- spell-like ability uses are "at-will", "constant" or "N/period";
+- a breath weapon written in `specialAttacks` ("breath weapon: 2-hex cone, once every 2d4 rounds, 2d6 fire, Reflex DC 14
+  half") moves to the structured `breathWeapon`: {"recharge": duration, "forms": [form]}, where a form is
+  {"shape": "cone" or "line", "length": hexes, "damage", "damageType", "save": {"type", "dc", "onSave"}} plus
+  `onFail` effects (a condition that the save negates).
 """
 import json
 import math
@@ -179,6 +183,43 @@ def normalize_affliction(p):
     return p
 
 
+BREATH = re.compile(r"breath weapon:\s*(.+)", re.I)
+SAVE_NAMES = {"Reflex": "reflex", "Fortitude": "fortitude", "Will": "will"}
+
+
+def parse_breath(text):
+    """The older prose form of a breath weapon -> {"recharge", "forms"}; None if the text is not understood."""
+    m = BREATH.fullmatch(text.strip())
+    if not m:
+        return None
+    t = m.group(1)
+    shape = re.search(r"(\d+)-hex (cone|line)", t)
+    recharge = re.search(r"every (\d+d\d+|\d+) rounds", t)
+    damage = re.search(r"(\d+d\d+(?:[+-]\d+)?) (" + "|".join(sorted(DAMAGE_TYPES)) + r")\b", t)
+    save = re.search(r"(Reflex|Fortitude|Will) DC (\d+) (half|negates)", t)
+    if not (shape and recharge and damage and save):
+        return None
+    form = {"shape": shape.group(2), "length": int(shape.group(1)), "damage": damage.group(1),
+            "damageType": damage.group(2),
+            "save": {"type": SAVE_NAMES[save.group(1)], "dc": int(save.group(2)), "onSave": save.group(3)}}
+    cond = re.search(r"plus (\w+) for " + AMOUNT + r" (round|minute)s?", t)
+    if cond:
+        form["onFail"] = [{"type": "condition", "id": cond.group(1),
+                           "duration": duration(f"{cond.group(2)} {cond.group(3)}")}]
+    return {"recharge": duration(f"{recharge.group(1)} rounds"), "forms": [form]}
+
+
+def breath_form(shape, length, save, dc, damage=None, damage_type=None, on_save="half", on_fail=None):
+    """One form of a breath weapon: breath_form("line", 6, "reflex", 13, "2d6", "acid")."""
+    f = {"shape": shape, "length": length, "damage": damage}
+    if damage_type:
+        f["damageType"] = damage_type
+    f["save"] = {"type": save, "dc": dc, "onSave": on_save}
+    if on_fail:
+        f["onFail"] = on_fail
+    return f
+
+
 def normalize_attacks(lst):
     return [normalize_attacks(x) if isinstance(x, list) else normalize_attack(x) for x in lst]
 
@@ -203,6 +244,13 @@ def normalize_monster(m):
             sla_["uses"] = "at-will"
     if "immunities" in m:
         m["immunities"] = [IMMUNITY_ALIASES.get(i, i) for i in m["immunities"]]
+    for sa in list(m.get("specialAttacks", [])):
+        bw = parse_breath(sa) if isinstance(sa, str) else None  # a rerun of an older batch brings the prose back
+        if bw:
+            m["breathWeapon"] = bw
+            m["specialAttacks"].remove(sa)
+    if m.get("specialAttacks") == []:
+        del m["specialAttacks"]
     for holder in (m, m.get("hybridForm") or {}):
         if isinstance(holder.get("damageReduction"), str):
             amount, _, bypass = holder["damageReduction"].partition("/")

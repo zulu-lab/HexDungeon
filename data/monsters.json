@@ -1,7 +1,6 @@
 {
   "note": "Bestiary 1 index up to CR 5. verified becomes true when the full record confirms CR and type.",
   "excluded": [
-    "dragons: age categories up to CR 5, to be added with the full records",
     "templates (half-celestial, half-dragon, half-fiend, ghost, lich, vampire...)"
   ],
   "monsters": [
@@ -11546,9 +11545,25 @@
       "weaknesses": [
         "vulnerability-to-cold"
       ],
-      "specialAttacks": [
-        "breath weapon: 2-hex cone, once every 2d4 rounds, 2d6 fire, Reflex DC 14 half"
-      ]
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "2d4"
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 2,
+            "damage": "2d6",
+            "damageType": "fire",
+            "save": {
+              "type": "reflex",
+              "dc": 14,
+              "onSave": "half"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "lion",
@@ -12101,9 +12116,6 @@
         "fast-healing:2"
       ],
       "damageReduction": "5/magic",
-      "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d8 slashing, Reflex DC 13 half"
-      ],
       "spellLikeAbilities": [
         {
           "spell": "blur",
@@ -12120,7 +12132,26 @@
         "summon (level 2): 1 air mephit, 25%, once per day",
         "fast healing: only in gusty or windy areas"
       ],
-      "flyManeuverability": "perfect"
+      "flyManeuverability": "perfect",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d8",
+            "damageType": "slashing",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "dust-mephit",
@@ -12206,9 +12237,6 @@
         "fast-healing:2"
       ],
       "damageReduction": "5/magic",
-      "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d4 slashing plus sickened for 3 rounds, Reflex DC 13 half and negates sickened"
-      ],
       "spellLikeAbilities": [
         {
           "spell": "blur",
@@ -12225,7 +12253,36 @@
         "summon (level 2): 1 dust mephit, 25%, once per day",
         "fast healing: only in dusty areas"
       ],
-      "flyManeuverability": "perfect"
+      "flyManeuverability": "perfect",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d4",
+            "damageType": "slashing",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            },
+            "onFail": [
+              {
+                "type": "condition",
+                "id": "sickened",
+                "duration": {
+                  "unit": "rounds",
+                  "value": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "earth-mephit",
@@ -12312,7 +12369,6 @@
       ],
       "damageReduction": "5/magic",
       "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d8 bludgeoning, Reflex DC 13 half",
         "change size: once per day, enlarge person on itself"
       ],
       "spellLikeAbilities": [
@@ -12326,7 +12382,26 @@
         "summon (level 2): 1 earth mephit, 25%, once per day",
         "fast healing: only underground"
       ],
-      "flyManeuverability": "average"
+      "flyManeuverability": "average",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d8",
+            "damageType": "bludgeoning",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "fire-mephit",
@@ -12418,9 +12493,6 @@
       "weaknesses": [
         "vulnerability-to-cold"
       ],
-      "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d8 fire, Reflex DC 13 half"
-      ],
       "spellLikeAbilities": [
         {
           "spell": "scorching-ray",
@@ -12438,7 +12510,26 @@
         "summon (level 2): 1 fire mephit, 25%, once per day",
         "fast healing: only while in contact with fire"
       ],
-      "flyManeuverability": "average"
+      "flyManeuverability": "average",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d8",
+            "damageType": "fire",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "ice-mephit",
@@ -12531,9 +12622,6 @@
       "weaknesses": [
         "vulnerability-to-fire"
       ],
-      "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d4 cold plus sickened for 3 rounds, Reflex DC 13 half and negates sickened"
-      ],
       "spellLikeAbilities": [
         {
           "spell": "magic-missile",
@@ -12551,7 +12639,36 @@
         "summon (level 2): 1 ice mephit, 25%, once per day",
         "fast healing: only below freezing"
       ],
-      "flyManeuverability": "average"
+      "flyManeuverability": "average",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d4",
+            "damageType": "cold",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            },
+            "onFail": [
+              {
+                "type": "condition",
+                "id": "sickened",
+                "duration": {
+                  "unit": "rounds",
+                  "value": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "magma-mephit",
@@ -12644,7 +12761,6 @@
         "vulnerability-to-cold"
       ],
       "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d8 fire, Reflex DC 13 half",
         "magma form: once per hour for up to 10 minutes, DR 20/magic, cannot attack, moves 2 hexes per round; touching it deals 1d6 fire"
       ],
       "spellLikeAbilities": [
@@ -12658,7 +12774,26 @@
         "summon (level 2): 1 magma mephit, 25%, once per day",
         "fast healing: only while in contact with magma or lava"
       ],
-      "flyManeuverability": "average"
+      "flyManeuverability": "average",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d8",
+            "damageType": "fire",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "ooze-mephit",
@@ -12744,9 +12879,6 @@
         "fast-healing:2"
       ],
       "damageReduction": "5/magic",
-      "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d4 acid plus sickened for 3 rounds, Reflex DC 13 half and negates sickened"
-      ],
       "spellLikeAbilities": [
         {
           "spell": "acid-arrow",
@@ -12763,7 +12895,36 @@
       "specialAbilities": [
         "summon (level 2): 1 ooze mephit, 25%, once per day",
         "fast healing: only in wet or muddy areas"
-      ]
+      ],
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d4",
+            "damageType": "acid",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            },
+            "onFail": [
+              {
+                "type": "condition",
+                "id": "sickened",
+                "duration": {
+                  "unit": "rounds",
+                  "value": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "salt-mephit",
@@ -12850,7 +13011,6 @@
       ],
       "damageReduction": "5/magic",
       "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d4 slashing plus sickened for 3 rounds, Reflex DC 13 half and negates sickened",
         "dehydrate: once per day, 4-hex radius, 2d8, Fortitude DC 14 half; worse against plants and water creatures"
       ],
       "spellLikeAbilities": [
@@ -12864,7 +13024,36 @@
         "summon (level 2): 1 salt mephit, 25%, once per day",
         "fast healing: only in arid areas"
       ],
-      "flyManeuverability": "average"
+      "flyManeuverability": "average",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d4",
+            "damageType": "slashing",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            },
+            "onFail": [
+              {
+                "type": "condition",
+                "id": "sickened",
+                "duration": {
+                  "unit": "rounds",
+                  "value": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "steam-mephit",
@@ -12957,7 +13146,6 @@
         "vulnerability-to-cold"
       ],
       "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d4 fire plus sickened for 3 rounds, Reflex DC 13 half and negates sickened",
         "boiling rain: once per day, 4x4-hex area, 2d6 fire, Fortitude DC 14 half"
       ],
       "spellLikeAbilities": [
@@ -12971,7 +13159,36 @@
         "summon (level 2): 1 steam mephit, 25%, once per day",
         "fast healing: only in boiling water or steam"
       ],
-      "flyManeuverability": "average"
+      "flyManeuverability": "average",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d4",
+            "damageType": "fire",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            },
+            "onFail": [
+              {
+                "type": "condition",
+                "id": "sickened",
+                "duration": {
+                  "unit": "rounds",
+                  "value": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "water-mephit",
@@ -13057,9 +13274,6 @@
         "fast-healing:2"
       ],
       "damageReduction": "5/magic",
-      "specialAttacks": [
-        "breath weapon: standard action every 4 rounds, 3-hex cone, 1d8 acid, Reflex DC 13 half"
-      ],
       "spellLikeAbilities": [
         {
           "spell": "acid-arrow",
@@ -13076,7 +13290,26 @@
       "specialAbilities": [
         "summon (level 2): 1 water mephit, 25%, once per day",
         "fast healing: only underwater"
-      ]
+      ],
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": 4
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "1d8",
+            "damageType": "acid",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "ogre",
@@ -19300,9 +19533,25 @@
       "weaknesses": [
         "vulnerability-to-fire"
       ],
-      "specialAttacks": [
-        "breath weapon: every 1d4 rounds, 3-hex cone, 6d6 cold, Reflex DC 17 half"
-      ]
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "6d6",
+            "damageType": "cold",
+            "save": {
+              "type": "reflex",
+              "dc": 17,
+              "onSave": "half"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "wraith",
@@ -19419,6 +19668,1398 @@
         "sunlight powerlessness: in sunlight it cannot attack and is staggered"
       ],
       "flyManeuverability": "good"
+    },
+    {
+      "id": "black-dragon-wyrmling",
+      "name": {
+        "en": "Black Dragon (Wyrmling)",
+        "it": null
+      },
+      "cr": "3",
+      "xp": 800,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "tiny",
+      "subtypes": [
+        "water"
+      ],
+      "alignment": "ce",
+      "initiative": 7,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 7,
+      "ac": {
+        "normal": 18,
+        "touch": 15,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "4d12+4",
+        "average": 30
+      },
+      "saves": {
+        "fortitude": 5,
+        "reflex": 7,
+        "will": 4
+      },
+      "speed": {
+        "land": 12,
+        "swim": 12,
+        "fly": 20
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 11,
+        "dex": 16,
+        "con": 13,
+        "int": 8,
+        "wis": 11,
+        "cha": 8
+      },
+      "bab": 4,
+      "cmb": 5,
+      "cmd": 15,
+      "feats": [
+        "improved-initiative",
+        "weapon-focus:bite"
+      ],
+      "skills": {
+        "perception": 7,
+        "stealth": 18,
+        "fly": 14,
+        "swim": 15,
+        "intimidate": 6
+      },
+      "tactic": "aggressive",
+      "floors": [
+        3,
+        5
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 19
+      },
+      "immunities": [
+        "acid",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "wyrmling",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "line",
+            "length": 6,
+            "damage": "2d6",
+            "damageType": "acid",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            }
+          }
+        ]
+      },
+      "specialAbilities": [
+        "water breathing: breathes water and uses its breath weapon and abilities underwater"
+      ]
+    },
+    {
+      "id": "black-dragon-very-young",
+      "name": {
+        "en": "Black Dragon (Very Young)",
+        "it": null
+      },
+      "cr": "5",
+      "xp": 1600,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "small",
+      "subtypes": [
+        "water"
+      ],
+      "alignment": "ce",
+      "initiative": 6,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 12,
+      "ac": {
+        "normal": 19,
+        "touch": 13,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "6d12+12",
+        "average": 51
+      },
+      "saves": {
+        "fortitude": 7,
+        "reflex": 7,
+        "will": 6
+      },
+      "speed": {
+        "land": 12,
+        "swim": 12,
+        "fly": 30
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "1d6+3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 9,
+          "damage": "1d4+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 15,
+        "dex": 14,
+        "con": 15,
+        "int": 10,
+        "wis": 13,
+        "cha": 10
+      },
+      "bab": 6,
+      "cmb": 7,
+      "cmd": 19,
+      "feats": [
+        "improved-initiative",
+        "weapon-focus:bite",
+        "alertness"
+      ],
+      "skills": {
+        "perception": 12,
+        "stealth": 15,
+        "fly": 13,
+        "swim": 19,
+        "intimidate": 9,
+        "handle-animal": 6
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 23
+      },
+      "immunities": [
+        "acid",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "very-young",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "line",
+            "length": 8,
+            "damage": "4d6",
+            "damageType": "acid",
+            "save": {
+              "type": "reflex",
+              "dc": 15,
+              "onSave": "half"
+            }
+          }
+        ]
+      },
+      "specialAbilities": [
+        "water breathing: breathes water and uses its breath weapon and abilities underwater",
+        "swamp stride: moves through bogs and quicksand at normal speed without penalty"
+      ]
+    },
+    {
+      "id": "blue-dragon-wyrmling",
+      "name": {
+        "en": "Blue Dragon (Wyrmling)",
+        "it": null
+      },
+      "cr": "5",
+      "xp": 1600,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "small",
+      "subtypes": [
+        "earth"
+      ],
+      "alignment": "le",
+      "initiative": 6,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 9,
+      "ac": {
+        "normal": 18,
+        "touch": 13,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "6d12+6",
+        "average": 45
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 7,
+        "will": 5
+      },
+      "speed": {
+        "land": 8,
+        "burrow": 4,
+        "fly": 30
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 9,
+          "damage": "1d6+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d4+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 14,
+        "con": 13,
+        "int": 10,
+        "wis": 11,
+        "cha": 10
+      },
+      "bab": 6,
+      "cmb": 6,
+      "cmd": 18,
+      "feats": [
+        "improved-initiative",
+        "weapon-focus:bite",
+        "dazzling-display"
+      ],
+      "skills": {
+        "perception": 9,
+        "stealth": 15,
+        "fly": 13,
+        "bluff": 9,
+        "intimidate": 9,
+        "survival": 9
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 22
+      },
+      "immunities": [
+        "electricity",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "wyrmling",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "line",
+            "length": 8,
+            "damage": "2d8",
+            "damageType": "electricity",
+            "save": {
+              "type": "reflex",
+              "dc": 14,
+              "onSave": "half"
+            }
+          }
+        ]
+      },
+      "specialAbilities": [
+        "desert thirst: instead of create water, destroys liquids in a 2-hex burst; a held liquid item is destroyed unless its holder makes a Will save (DC 13)"
+      ],
+      "spellLikeAbilities": [
+        {
+          "spell": "create-water",
+          "uses": "at-will",
+          "casterLevel": 6
+        }
+      ]
+    },
+    {
+      "id": "green-dragon-wyrmling",
+      "name": {
+        "en": "Green Dragon (Wyrmling)",
+        "it": null
+      },
+      "cr": "4",
+      "xp": 1200,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "small",
+      "subtypes": [
+        "air"
+      ],
+      "alignment": "le",
+      "initiative": 2,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 17,
+        "touch": 13,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "5d12+5",
+        "average": 37
+      },
+      "saves": {
+        "fortitude": 5,
+        "reflex": 6,
+        "will": 6
+      },
+      "speed": {
+        "land": 8,
+        "swim": 8,
+        "fly": 30
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d6+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d4+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 14,
+        "con": 13,
+        "int": 10,
+        "wis": 11,
+        "cha": 10
+      },
+      "bab": 5,
+      "cmb": 5,
+      "cmd": 17,
+      "feats": [
+        "alertness",
+        "iron-will",
+        "power-attack"
+      ],
+      "skills": {
+        "perception": 10,
+        "stealth": 14,
+        "fly": 12,
+        "swim": 17,
+        "survival": 8,
+        "knowledge-nature": 8
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 21
+      },
+      "immunities": [
+        "acid",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "wyrmling",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 4,
+            "damage": "2d6",
+            "damageType": "acid",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            }
+          }
+        ]
+      },
+      "specialAbilities": [
+        "water breathing: breathes water and uses its breath weapon and abilities underwater"
+      ]
+    },
+    {
+      "id": "white-dragon-wyrmling",
+      "name": {
+        "en": "White Dragon (Wyrmling)",
+        "it": null
+      },
+      "cr": "2",
+      "xp": 600,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "tiny",
+      "subtypes": [
+        "cold"
+      ],
+      "alignment": "ce",
+      "initiative": 7,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 7,
+      "ac": {
+        "normal": 17,
+        "touch": 15,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "3d12+3",
+        "average": 22
+      },
+      "saves": {
+        "fortitude": 4,
+        "reflex": 6,
+        "will": 2
+      },
+      "speed": {
+        "land": 12,
+        "burrow": 6,
+        "swim": 12,
+        "fly": 20
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 5,
+          "damage": "1d4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 5,
+          "damage": "1d3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 11,
+        "dex": 16,
+        "con": 13,
+        "int": 6,
+        "wis": 9,
+        "cha": 6
+      },
+      "bab": 3,
+      "cmb": 4,
+      "cmd": 14,
+      "feats": [
+        "improved-initiative",
+        "alertness"
+      ],
+      "skills": {
+        "perception": 7,
+        "stealth": 17,
+        "fly": 13,
+        "swim": 14
+      },
+      "tactic": "aggressive",
+      "floors": [
+        2,
+        4
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 18
+      },
+      "immunities": [
+        "cold",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "wyrmling",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": "2d4",
+            "damageType": "cold",
+            "save": {
+              "type": "reflex",
+              "dc": 12,
+              "onSave": "half"
+            }
+          }
+        ]
+      },
+      "specialAbilities": [
+        "icewalking: climbs icy surfaces as with spider climb and moves on ice without penalty"
+      ],
+      "weaknesses": [
+        "vulnerability-to-fire"
+      ]
+    },
+    {
+      "id": "white-dragon-very-young",
+      "name": {
+        "en": "White Dragon (Very Young)",
+        "it": null
+      },
+      "cr": "4",
+      "xp": 1200,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "small",
+      "subtypes": [
+        "cold"
+      ],
+      "alignment": "ce",
+      "initiative": 6,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 18,
+        "touch": 13,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "5d12+10",
+        "average": 42
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 6,
+        "will": 4
+      },
+      "speed": {
+        "land": 12,
+        "burrow": 6,
+        "swim": 12,
+        "fly": 30
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d6+3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d4+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 15,
+        "dex": 14,
+        "con": 15,
+        "int": 8,
+        "wis": 11,
+        "cha": 8
+      },
+      "bab": 5,
+      "cmb": 6,
+      "cmd": 18,
+      "feats": [
+        "improved-initiative",
+        "alertness",
+        "power-attack"
+      ],
+      "skills": {
+        "perception": 10,
+        "stealth": 14,
+        "fly": 12,
+        "swim": 18,
+        "intimidate": 7
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 22
+      },
+      "immunities": [
+        "cold",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "very-young",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "cone",
+            "length": 4,
+            "damage": "4d4",
+            "damageType": "cold",
+            "save": {
+              "type": "reflex",
+              "dc": 14,
+              "onSave": "half"
+            }
+          }
+        ]
+      },
+      "specialAbilities": [
+        "icewalking: climbs icy surfaces as with spider climb and moves on ice without penalty",
+        "snow vision: no penalty on Perception checks in snow"
+      ],
+      "weaknesses": [
+        "vulnerability-to-fire"
+      ]
+    },
+    {
+      "id": "brass-dragon-wyrmling",
+      "name": {
+        "en": "Brass Dragon (Wyrmling)",
+        "it": null
+      },
+      "cr": "3",
+      "xp": 800,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "tiny",
+      "subtypes": [
+        "fire"
+      ],
+      "alignment": "cg",
+      "initiative": 7,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 9,
+      "ac": {
+        "normal": 18,
+        "touch": 15,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "4d12+4",
+        "average": 30
+      },
+      "saves": {
+        "fortitude": 5,
+        "reflex": 7,
+        "will": 4
+      },
+      "speed": {
+        "land": 12,
+        "burrow": 6,
+        "fly": 20
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 11,
+        "dex": 16,
+        "con": 13,
+        "int": 10,
+        "wis": 11,
+        "cha": 10
+      },
+      "bab": 4,
+      "cmb": 5,
+      "cmd": 15,
+      "feats": [
+        "improved-initiative",
+        "alertness"
+      ],
+      "skills": {
+        "perception": 9,
+        "sense-motive": 9,
+        "fly": 14,
+        "bluff": 7,
+        "diplomacy": 7,
+        "heal": 7
+      },
+      "tactic": "aggressive",
+      "floors": [
+        3,
+        5
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 19
+      },
+      "immunities": [
+        "fire",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "wyrmling",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "line",
+            "length": 6,
+            "damage": "2d4",
+            "damageType": "fire",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            }
+          },
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": null,
+            "save": {
+              "type": "will",
+              "dc": 13,
+              "onSave": "negates"
+            },
+            "onFail": [
+              {
+                "type": "condition",
+                "id": "asleep",
+                "duration": {
+                  "unit": "rounds",
+                  "value": "1d6+1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "weaknesses": [
+        "vulnerability-to-cold"
+      ]
+    },
+    {
+      "id": "brass-dragon-very-young",
+      "name": {
+        "en": "Brass Dragon (Very Young)",
+        "it": null
+      },
+      "cr": "5",
+      "xp": 1600,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "small",
+      "subtypes": [
+        "fire"
+      ],
+      "alignment": "cg",
+      "initiative": 6,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 12,
+      "ac": {
+        "normal": 19,
+        "touch": 13,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "6d12+12",
+        "average": 51
+      },
+      "saves": {
+        "fortitude": 7,
+        "reflex": 7,
+        "will": 6
+      },
+      "speed": {
+        "land": 12,
+        "burrow": 6,
+        "fly": 30
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 9,
+          "damage": "1d6+3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 9,
+          "damage": "1d4+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 15,
+        "dex": 14,
+        "con": 15,
+        "int": 12,
+        "wis": 13,
+        "cha": 12
+      },
+      "bab": 6,
+      "cmb": 7,
+      "cmd": 19,
+      "feats": [
+        "improved-initiative",
+        "alertness",
+        "hover"
+      ],
+      "skills": {
+        "perception": 12,
+        "sense-motive": 12,
+        "fly": 13,
+        "bluff": 10,
+        "diplomacy": 10,
+        "heal": 10,
+        "linguistics": 10
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 23
+      },
+      "immunities": [
+        "fire",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "very-young",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "line",
+            "length": 8,
+            "damage": "4d4",
+            "damageType": "fire",
+            "save": {
+              "type": "reflex",
+              "dc": 15,
+              "onSave": "half"
+            }
+          },
+          {
+            "shape": "cone",
+            "length": 4,
+            "damage": null,
+            "save": {
+              "type": "will",
+              "dc": 15,
+              "onSave": "negates"
+            },
+            "onFail": [
+              {
+                "type": "condition",
+                "id": "asleep",
+                "duration": {
+                  "unit": "rounds",
+                  "value": "1d6+2"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "spellLikeAbilities": [
+        {
+          "spell": "speak-with-animals",
+          "uses": "at-will",
+          "casterLevel": 6
+        }
+      ],
+      "weaknesses": [
+        "vulnerability-to-cold"
+      ]
+    },
+    {
+      "id": "bronze-dragon-wyrmling",
+      "name": {
+        "en": "Bronze Dragon (Wyrmling)",
+        "it": null
+      },
+      "cr": "5",
+      "xp": 1600,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "small",
+      "subtypes": [
+        "water"
+      ],
+      "alignment": "lg",
+      "initiative": 2,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 13,
+      "ac": {
+        "normal": 18,
+        "touch": 13,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "6d12+6",
+        "average": 45
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 7,
+        "will": 7
+      },
+      "speed": {
+        "land": 8,
+        "swim": 12,
+        "fly": 30
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d6+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d4+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 14,
+        "con": 13,
+        "int": 14,
+        "wis": 15,
+        "cha": 14
+      },
+      "bab": 6,
+      "cmb": 6,
+      "cmd": 18,
+      "feats": [
+        "alertness",
+        "power-attack",
+        "flyby-attack"
+      ],
+      "skills": {
+        "perception": 13,
+        "sense-motive": 13,
+        "stealth": 15,
+        "fly": 13,
+        "swim": 18,
+        "diplomacy": 11,
+        "intimidate": 11,
+        "knowledge-arcana": 11
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 22
+      },
+      "immunities": [
+        "electricity",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "wyrmling",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "line",
+            "length": 8,
+            "damage": "2d6",
+            "damageType": "electricity",
+            "save": {
+              "type": "reflex",
+              "dc": 14,
+              "onSave": "half"
+            }
+          },
+          {
+            "shape": "cone",
+            "length": 4,
+            "damage": null,
+            "save": {
+              "type": "will",
+              "dc": 14,
+              "onSave": "negates"
+            },
+            "onFail": [
+              {
+                "type": "rule",
+                "id": "repulsed",
+                "spell": "repulsion",
+                "duration": {
+                  "unit": "rounds",
+                  "value": "1d6+1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "specialAbilities": [
+        "water breathing: breathes water and uses its breath weapon and abilities underwater"
+      ]
+    },
+    {
+      "id": "copper-dragon-wyrmling",
+      "name": {
+        "en": "Copper Dragon (Wyrmling)",
+        "it": null
+      },
+      "cr": "4",
+      "xp": 1200,
+      "type": "dragon",
+      "source": "pf1-bestiary",
+      "verified": true,
+      "detail": "full",
+      "size": "tiny",
+      "subtypes": [
+        "earth"
+      ],
+      "alignment": "cg",
+      "initiative": 7,
+      "senses": {
+        "darkvision": 24,
+        "blindsense": 12,
+        "lowLightVision": true
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 19,
+        "touch": 15,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "5d12+5",
+        "average": 37
+      },
+      "saves": {
+        "fortitude": 5,
+        "reflex": 7,
+        "will": 5
+      },
+      "speed": {
+        "land": 8,
+        "fly": 20
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 1
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 11,
+        "dex": 16,
+        "con": 13,
+        "int": 12,
+        "wis": 13,
+        "cha": 12
+      },
+      "bab": 5,
+      "cmb": 6,
+      "cmd": 16,
+      "feats": [
+        "improved-initiative",
+        "weapon-focus:bite",
+        "alertness"
+      ],
+      "skills": {
+        "perception": 11,
+        "stealth": 19,
+        "fly": 15,
+        "sense-motive": 11,
+        "bluff": 9,
+        "use-magic-device": 9,
+        "craft": 9
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "flyManeuverability": "average",
+      "cmdVs": {
+        "trip": 20
+      },
+      "immunities": [
+        "acid",
+        "paralysis",
+        "sleep"
+      ],
+      "ageCategory": "wyrmling",
+      "breathWeapon": {
+        "recharge": {
+          "unit": "rounds",
+          "value": "1d4"
+        },
+        "forms": [
+          {
+            "shape": "line",
+            "length": 6,
+            "damage": "2d6",
+            "damageType": "acid",
+            "save": {
+              "type": "reflex",
+              "dc": 13,
+              "onSave": "half"
+            }
+          },
+          {
+            "shape": "cone",
+            "length": 3,
+            "damage": null,
+            "save": {
+              "type": "fortitude",
+              "dc": 13,
+              "onSave": "negates"
+            },
+            "onFail": [
+              {
+                "type": "rule",
+                "id": "slowed",
+                "spell": "slow",
+                "duration": {
+                  "unit": "rounds",
+                  "value": "1d6+1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "specialAbilities": [
+        "stone climbing: climbs stone surfaces as with spider climb"
+      ]
     }
   ]
 }

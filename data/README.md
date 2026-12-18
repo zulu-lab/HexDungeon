@@ -17,7 +17,9 @@ di verità: li consegna l'agent dei dati, il Master li integra (procedura in `CL
 | `animal-companions.json`, `familiars.json` | Compagni animali e famigli con le loro tabelle |
 | `spells.json` | Indice dei 623 incantesimi del Core Rulebook; 66 schede complete dell'MVP (con Evocazione mostri I e II) |
 | `conditions.json` | 35 condizioni con effetti |
-| `monsters.json` | Indice del Bestiary 1 fino a GS 5; tutte le 190 schede complete, verificate pagina per pagina |
+| `monsters.json` | Indice del Bestiary 1 fino a GS 5; tutte le 200 schede complete, verificate pagina per pagina (10 draghi giovani con `ageCategory`; soffio in `breathWeapon`) |
+| `crafting.json` | Creazione degli oggetti dal Core Rulebook (Artigianato con CD e avanzamento; oggetti magici con talenti, costi, tempi e formule dei prezzi) e regole della casa in `houseRules` (materiali al doppio del valore, periodi di 36 ore reali) |
+| `materials.json` | 24 materiali di crafting del dungeon: uno per talento di creazione in 3 grandezze (100, 300, 500 mo), con `saleValueCp` |
 | `dungeon.json` | Regole della casa del dungeon a esagoni: dimensione dei piani, pesi degli eventi, tesori, trappole, imprevisti, incontri fortuiti, compagno AI (profili, predefiniti, caratteri), budget degli scontri (livello medio del gruppo, PE per GS, difficoltà, zone con covi), schermata di scontro (con la morte a −10 PF, `combat.deathAt`), tempo che passa a ogni mossa (`floor.roundsPerMove`) |
 | `templates.json` | Modelli di creatura celestiale e immonda, applicati dalle evocazioni |
 | `tactics.json` | Profili tattici di mostri e compagno (`defender` e `healer` sono solo del compagno, `archer` è di entrambi) |

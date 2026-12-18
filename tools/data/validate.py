@@ -380,7 +380,9 @@ for m in full_monsters:
 # One spelling per concept across files. A numeric field holds a number or a formula: numbers, dice (1d6), the
 # variables below, + - * /, parentheses and floor/min/max.
 FORMULA_VARS = {"partySize", "level", "hitDice", "hitDie", "score", "bab", "classRanks", "spellLevel", "opponentCmb", "strMod", "dexMod",
-                "conMod", "intMod", "wisMod", "chaMod", "cr", "depth"}
+                "conMod", "intMod", "wisMod", "chaMod", "cr", "depth",
+                # crafting.json: prices in copper pieces, the item's caster level and the Craft check
+                "price", "basePrice", "casterLevel", "checkResult", "dc", "bonus", "acBonus", "strengthRating", "charges"}
 FORMULA_TOKEN = re.compile(r"\s*(\d+d\d+|\d+|[A-Za-z]+|[-+*/(),])")
 
 
@@ -465,6 +467,40 @@ for m in full_monsters:
         check(isinstance(d, str) and ID_WITH_VALUE.fullmatch(d), f"{where}: defense {d!r} is not an id (id:value)")
     for i in m.get("immunities", []):
         check(i.split(":")[0] in IMMUNITIES, f"{where}: immunity {i} (add it to IMMUNITIES if it is new, not a second spelling)")
+# breath weapons: {"recharge": duration, "forms": [...]}; a dragon's DC is 10 + HD / 2 + Con modifier
+AGE_CATEGORIES = ["wyrmling", "very-young", "young", "juvenile", "young-adult", "adult", "mature-adult", "old",
+                  "very-old", "ancient", "wyrm", "great-wyrm"]
+for m in full_monsters:
+    where = f"monster {m['id']}"
+    check(not any("breath weapon" in s.lower() for s in m.get("specialAttacks", []) if isinstance(s, str)),
+          f"{where}: breath weapon in specialAttacks (use breathWeapon)")
+    if "ageCategory" in m:
+        check(m["type"] == "dragon" and m["ageCategory"] in AGE_CATEGORIES, f"{where}: age category {m['ageCategory']}")
+        check("breathWeapon" in m, f"{where}: a true dragon needs breathWeapon")
+    bw = m.get("breathWeapon")
+    if bw is None:
+        continue
+    rc = bw.get("recharge", {})
+    check(set(bw) == {"recharge", "forms"} and rc.get("unit") == "rounds" and formula_ok(rc.get("value")) and bw["forms"],
+          f"{where}: breathWeapon needs recharge (rounds) and forms")
+    for f in bw.get("forms", []):
+        sv = f.get("save", {})
+        check(f.get("shape") in {"line", "cone"} and isinstance(f.get("length"), int) and f["length"] > 0,
+              f"{where}: breath shape and length in hexes")
+        check(f.get("damage") is None or DICE_ONLY.fullmatch(str(f["damage"])), f"{where}: breath damage {f.get('damage')!r}")
+        check((f.get("damage") is None) == ("damageType" not in f) and f.get("damageType", "acid") in DAMAGE_TYPES,
+              f"{where}: breath damageType goes with damage")
+        check(sv.get("type") in {"fortitude", "reflex", "will"} and isinstance(sv.get("dc"), int)
+              and sv.get("onSave") in {"half", "negates"}, f"{where}: breath save {sv}")
+        for e in f.get("onFail", []):
+            check(e.get("type") in PRIMITIVES, f"{where}: breath effect {e.get('type')}")
+            if e.get("type") == "condition":
+                check(e.get("id") in cond_ids, f"{where}: breath condition {e.get('id')}")
+        if "ageCategory" in m:
+            hd = int(re.match(r"(\d+)d", m["hp"]["dice"]).group(1))
+            con = (m["abilityScores"]["con"] - 10) // 2
+            check(sv.get("dc") == 10 + hd // 2 + con, f"{where}: breath DC {sv.get('dc')} is not 10 + HD/2 + Con")
+
 for comp in companions["companions"]:
     for a in comp["attacks"] + comp.get("advancement", {}).get("attacks", []):
         check_attack(a, f"companion {comp['id']}", needs_bonus=False)
@@ -523,6 +559,104 @@ for sid, s in full_spells.items():
                 for tid in c.get("templates", []):
                     check(tid in template_ids, f"spell {sid}: template {tid} not in templates.json")
                 check("template" not in c, f"spell {sid}: {c['id']} uses template (templates is a list)")
+
+# ---------------------------------------------------------------- crafting (Core Rulebook item creation)
+crafting = load("crafting.json")
+mund, mag = crafting["mundane"], crafting["magic"]
+CRAFT_SUBSKILLS = {"alchemy", "armor", "bows", "traps", "weapons", "any"}
+
+
+def craft_skill_ok(s):
+    base, _, sub = s.partition(":")
+    return base in skill_ids and (not sub or (base == "craft" and sub in CRAFT_SUBSKILLS))
+
+
+def evaluate(f, **values):
+    """A formula of crafting.json evaluated for a check (numbers, + - * /, brackets, floor/min/max)."""
+    import math
+    return f if isinstance(f, (int, float)) else eval(f, {"__builtins__": {}},
+                                                       dict(floor=math.floor, min=min, max=max, **values))
+
+
+check(craft_skill_ok(mund["skill"]) and craft_skill_ok(mag["skill"]), "crafting: skill")
+for key in ("rawMaterialCost", "progressPerWeek", "progressPerDay", "earnMoneyPerWeek"):
+    check(formula_ok(mund[key]), f"crafting mundane.{key}: {mund[key]!r} is not a formula")
+check(formula_ok(mund["failure"]["missedBy5OrMore"]["extraCost"]) and formula_ok(mund["masterwork"]["rawMaterialCost"])
+      and formula_ok(mund["repair"]["cost"]), "crafting mundane: failure, masterwork or repair formula")
+check(all(isinstance(v, int) for v in mund["masterwork"]["componentPrice"].values()), "crafting: masterwork prices in cp")
+dc_ids = [r["id"] for r in mund["dcTable"]]
+check(len(dc_ids) == len(set(dc_ids)), "crafting: duplicate Craft DC ids")
+for r in mund["dcTable"]:
+    check(craft_skill_ok(r["skill"]), f"crafting DC {r['id']}: skill {r['skill']}")
+    check((r["dc"] is None and "rule" in r) or formula_ok(r["dc"]), f"crafting DC {r['id']}: {r['dc']!r}")
+type_ids = {t["id"] for t in mag["itemTypes"]}
+classified = list(mund["items"]) + list(mund["notCraftable"]) + list(mund["magicItems"])
+check(sorted(classified) == sorted(items), f"crafting: equipment not classified once each: {set(items) ^ set(classified)}")
+for iid, row in mund["items"].items():
+    check(row in dc_ids, f"crafting item {iid}: DC row {row}")
+    it = items.get(iid, {})
+    if it.get("category") in ("armor", "shield"):
+        check(row == "armor-or-shield", f"crafting item {iid}: armor and shields use armor-or-shield")
+    elif it.get("category") == "weapon" and it.get("type"):
+        allowed = {"simple": {"simple-weapon", "crossbow-or-bolts", "bow-or-arrows"},
+                   "martial": {"martial-weapon", "crossbow-or-bolts", "bow-or-arrows"},
+                   "exotic": {"exotic-weapon"}}[it["type"]]
+        check(row in allowed, f"crafting item {iid}: a {it['type']} weapon cannot use {row}")
+for iid, t in mund["magicItems"].items():
+    check(t in type_ids, f"crafting magic item {iid}: type {t}")
+for key in ("creationCost", "hours", "checkDc", "itemSaveBonus", "sellPrice"):
+    check(formula_ok(mag[key]), f"crafting magic.{key}: {mag[key]!r} is not a formula")
+check(formula_ok(mag["accelerated"]["hours"]) and set(mag["shortWork"]["itemTypes"]) <= type_ids, "crafting: accelerated or short work")
+creation_feats = {f["id"] for f in feats if "item-creation" in f["types"]}
+used_feats = set()
+for t in mag["itemTypes"]:
+    check(t["feat"] in creation_feats, f"crafting item type {t['id']}: feat {t['feat']} is not an item creation feat")
+    used_feats.add(t["feat"])
+    for f in [t.get("basePrice")] + list(t.get("spellPrices", {}).values()):
+        if f is not None:
+            check(formula_ok(f), f"crafting item type {t['id']}: price {f!r} is not a formula")
+    check("basePrice" in t or "spellPrices" in t or t.get("pricing") == "price-table", f"crafting item type {t['id']}: no price")
+    if "spellLevels" in t:
+        lo, hi = t["spellLevels"]
+        check(0 <= lo <= hi <= 9, f"crafting item type {t['id']}: spell levels {t['spellLevels']}")
+check(used_feats == creation_feats, f"crafting: item creation feats without an item type: {creation_feats - used_feats}")
+for r in mag["priceTable"]:
+    check(formula_ok(r["basePrice"]), f"crafting price row {r['id']}: {r['basePrice']!r}")
+for a in mag["adjustments"]:
+    check(all(formula_ok(v) for k, v in a.items() if k.endswith("actor")), f"crafting adjustment {a['id']}")
+# the formulas give the prices of the book: potion of cure light wounds 50 gp, wand of fireball (CL 5) 11,250 gp
+potion = next(t for t in mag["itemTypes"] if t["id"] == "potion")
+check(evaluate(potion["basePrice"], spellLevel=1, casterLevel=1) == items["potion-of-cure-light-wounds"]["costCp"],
+      "crafting: the potion formula does not give the price of potion-of-cure-light-wounds")
+wand = next(t for t in mag["itemTypes"] if t["id"] == "wand")
+check(evaluate(wand["basePrice"], spellLevel=3, casterLevel=5) == 11250 * 100, "crafting: wand of fireball price")
+check(evaluate(mag["hours"], basePrice=100000) == 8 and evaluate(mag["hours"], basePrice=100001) == 16
+      and evaluate(mag["hours"], basePrice=5000) == 8, "crafting: hours per 1,000 gp")
+
+hr = crafting["houseRules"]
+check(hr["materials"]["file"] == "materials.json" and isinstance(hr["materials"]["craftingValueFactor"], (int, float))
+      and hr["materials"]["craftingValueFactor"] > 0 and hr["mundaneRawMaterialsPaidWith"] == "coins",
+      "crafting houseRules: materials")
+# crafting materials: one for each item creation feat in each size, valued by the size table
+materials = load("materials.json")
+mat_ids = [x["id"] for x in materials["materials"]]
+check(len(mat_ids) == len(set(mat_ids)), "materials: duplicate ids")
+for x in materials["materials"]:
+    check(x["feat"] in creation_feats and x["size"] in materials["sizes"], f"material {x['id']}: feat or size")
+    check(x["saleValueCp"] == materials["sizes"][x["size"]], f"material {x['id']}: value differs from its size")
+    check(x["source"] in source_ids and x["name"].get("en") and x["name"].get("it"), f"material {x['id']}: source or name")
+check(sorted((x["feat"], x["size"]) for x in materials["materials"])
+      == sorted((f, z) for f in creation_feats for z in materials["sizes"]), "materials: one per item creation feat and size")
+check(hr["workPeriod"].get("clock") in {"real-time", "game-time"} and hr["workPeriod"].get("unit") == "hours"
+      and isinstance(hr["workPeriod"].get("value"), int), f"crafting houseRules: workPeriod {hr['workPeriod']}")
+for key in ("mundaneProgressPerPeriod", "magicPeriodsNeeded", "magicPeriodsNeededAccelerated"):
+    check(formula_ok(hr[key]), f"crafting houseRules.{key}: {hr[key]!r} is not a formula")
+check(evaluate(hr["magicPeriodsNeeded"], basePrice=100000) == 1 and evaluate(hr["magicPeriodsNeeded"], basePrice=100001) == 2
+      and evaluate(hr["magicPeriodsNeededAccelerated"], basePrice=200000) == 1
+      and evaluate(hr["magicPeriodsNeededAccelerated"], basePrice=200001) == 2, "crafting houseRules: periods per 1,000 gp")
+for path in hr["timeRulesApply"]:
+    part, _, key = path.partition(".")
+    check(key in crafting.get(part, {}), f"crafting houseRules: {path} does not exist")
 
 SPELL_ATTACKS = {"melee", "ranged", "melee-touch", "ranged-touch"}
 FORMULA_KEYS = {"value", "bonus", "attackBonus", "images", "absorbMax", "diceCount", "count"}
@@ -777,6 +911,7 @@ for m in monsters:
 for src in sources["sources"]:
     check("section15" in src, f"source {src['id']}: section15 missing (null for house rules)")
 
+
 # ---------------------------------------------------------------- hex dungeon (house rules)
 dungeon = load("dungeon.json")
 check(dungeon["source"] in source_ids, "dungeon: source")
@@ -889,4 +1024,6 @@ print(f"All good: {len(skills)} skills, {len(races)} races, {len(classes)} class
       f"{len(feats)} feats {types}, {len(domains['domains'])} domains, {len(bloodlines)} bloodlines, {len(schools)} schools, "
       f"{len(rage_powers)} rage powers, {len(rogue_talents)} rogue talents, {len(companions['companions'])} companions, "
       f"{len(familiars['familiars'])} familiars, {len(spells)} spells ({len(full_spells)} full), {len(conditions)} conditions, "
-      f"{len(monsters)} monsters ({len(full_monsters)} full), {len(templates)} templates")
+      f"{len(monsters)} monsters ({len(full_monsters)} full), {len(templates)} templates, {len(mund['dcTable'])} Craft DCs, "
+      f"{len(mag['itemTypes'])} magic item types, "
+      f"{len(materials['materials'])} materials")

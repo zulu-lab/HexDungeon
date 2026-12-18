@@ -1,0 +1,490 @@
+{
+  "note": "Rules for making items (Core Rulebook). Costs and prices in copper pieces. Formula variables: price (item price), basePrice (magic item base price), checkResult, dc, casterLevel (the item's), spellLevel (a 0-level spell counts as 0.5 for prices), bonus, acBonus, strengthRating, charges.",
+  "mundane": {
+    "skill": "craft",
+    "rawMaterialCost": "price / 3",
+    "progressPerWeek": "checkResult * dc * 10",
+    "progressPerDay": "checkResult * dc * 10 / 7",
+    "completeWhen": "progress-reaches-price",
+    "faster": {
+      "dcIncrease": 10,
+      "chosenBeforeEachCheck": true
+    },
+    "failure": {
+      "missedBy1To4": "no-progress",
+      "missedBy5OrMore": {
+        "rule": "half-raw-materials-ruined",
+        "extraCost": "price / 6"
+      }
+    },
+    "masterwork": {
+      "dc": 20,
+      "rawMaterialCost": "price / 3",
+      "rule": "crafted-as-a-separate-component",
+      "componentPrice": {
+        "weapon": 30000,
+        "armor-or-shield": 15000
+      }
+    },
+    "repair": {
+      "dcSameAsCrafting": true,
+      "cost": "price / 5"
+    },
+    "earnMoneyPerWeek": "checkResult * 50",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "craft",
+        "value": -2,
+        "bonusType": "penalty",
+        "when": "improvised-tools"
+      },
+      {
+        "type": "modifier",
+        "stat": "craft",
+        "value": 2,
+        "bonusType": "circumstance",
+        "when": "masterwork-artisans-tools"
+      },
+      {
+        "type": "modifier",
+        "stat": "craft",
+        "value": 2,
+        "bonusType": "circumstance",
+        "when": "alchemy-in-alchemists-lab"
+      }
+    ],
+    "dcTable": [
+      {
+        "id": "acid",
+        "skill": "craft:alchemy",
+        "dc": 15
+      },
+      {
+        "id": "alchemists-fire",
+        "skill": "craft:alchemy",
+        "dc": 20
+      },
+      {
+        "id": "smokestick",
+        "skill": "craft:alchemy",
+        "dc": 20
+      },
+      {
+        "id": "tindertwig",
+        "skill": "craft:alchemy",
+        "dc": 20
+      },
+      {
+        "id": "antitoxin",
+        "skill": "craft:alchemy",
+        "dc": 25
+      },
+      {
+        "id": "sunrod",
+        "skill": "craft:alchemy",
+        "dc": 25
+      },
+      {
+        "id": "tanglefoot-bag",
+        "skill": "craft:alchemy",
+        "dc": 25
+      },
+      {
+        "id": "thunderstone",
+        "skill": "craft:alchemy",
+        "dc": 25
+      },
+      {
+        "id": "armor-or-shield",
+        "skill": "craft:armor",
+        "dc": "10 + acBonus"
+      },
+      {
+        "id": "bow-or-arrows",
+        "skill": "craft:bows",
+        "dc": 12
+      },
+      {
+        "id": "composite-bow",
+        "skill": "craft:bows",
+        "dc": "15 + 2 * strengthRating"
+      },
+      {
+        "id": "mechanical-trap",
+        "skill": "craft:traps",
+        "dc": null,
+        "rule": "dc-given-by-the-trap"
+      },
+      {
+        "id": "crossbow-or-bolts",
+        "skill": "craft:weapons",
+        "dc": 15
+      },
+      {
+        "id": "simple-weapon",
+        "skill": "craft:weapons",
+        "dc": 12
+      },
+      {
+        "id": "martial-weapon",
+        "skill": "craft:weapons",
+        "dc": 15
+      },
+      {
+        "id": "exotic-weapon",
+        "skill": "craft:weapons",
+        "dc": 18
+      },
+      {
+        "id": "very-simple-item",
+        "skill": "craft:any",
+        "dc": 5
+      },
+      {
+        "id": "typical-item",
+        "skill": "craft:any",
+        "dc": 10
+      },
+      {
+        "id": "high-quality-item",
+        "skill": "craft:any",
+        "dc": 15
+      },
+      {
+        "id": "complex-item",
+        "skill": "craft:any",
+        "dc": 20
+      }
+    ],
+    "items": {
+      "dagger": "simple-weapon",
+      "club": "simple-weapon",
+      "heavy-mace": "simple-weapon",
+      "quarterstaff": "simple-weapon",
+      "javelin": "simple-weapon",
+      "sling": "simple-weapon",
+      "sling-bullets": "simple-weapon",
+      "light-crossbow": "crossbow-or-bolts",
+      "crossbow-bolts": "crossbow-or-bolts",
+      "short-sword": "martial-weapon",
+      "scimitar": "martial-weapon",
+      "longsword": "martial-weapon",
+      "rapier": "martial-weapon",
+      "greataxe": "martial-weapon",
+      "shortbow": "bow-or-arrows",
+      "longbow": "bow-or-arrows",
+      "arrows": "bow-or-arrows",
+      "leather-armor": "armor-or-shield",
+      "studded-leather": "armor-or-shield",
+      "hide-armor": "armor-or-shield",
+      "scale-mail": "armor-or-shield",
+      "light-wooden-shield": "armor-or-shield",
+      "heavy-wooden-shield": "armor-or-shield",
+      "heavy-steel-shield": "armor-or-shield",
+      "backpack": "typical-item",
+      "bedroll": "very-simple-item",
+      "flint-and-steel": "typical-item",
+      "torch": "very-simple-item",
+      "waterskin": "typical-item",
+      "belt-pouch": "very-simple-item",
+      "wooden-holy-symbol": "very-simple-item",
+      "thieves-tools": "complex-item",
+      "musical-instrument": "high-quality-item",
+      "spellbook": "typical-item"
+    },
+    "notCraftable": {
+      "trail-rations": "food",
+      "spell-component-pouch": "spell-components"
+    },
+    "magicItems": {
+      "potion-of-cure-light-wounds": "potion"
+    }
+  },
+  "magic": {
+    "skill": "spellcraft",
+    "creationCost": "basePrice / 2",
+    "costPaidAtStart": true,
+    "hours": "8 * max(1, floor((basePrice + 99999) / 100000))",
+    "shortWork": {
+      "itemTypes": [
+        "potion",
+        "scroll"
+      ],
+      "maxBasePrice": 25000,
+      "hours": 2
+    },
+    "accelerated": {
+      "dcIncrease": 5,
+      "hours": "4 * max(1, floor((basePrice + 99999) / 100000))"
+    },
+    "adventuring": {
+      "hoursSpent": 4,
+      "hoursCounted": 2
+    },
+    "distractingPlaceProgress": 0.5,
+    "itemsPerDay": 1,
+    "itemsInProgress": 1,
+    "newItemWastesMaterials": true,
+    "checkDc": "5 + casterLevel",
+    "missingPrerequisiteDc": 5,
+    "featMandatory": true,
+    "failure": {
+      "missed": "item-does-not-work",
+      "missedBy5OrMore": "cursed-item"
+    },
+    "itemSaveBonus": "2 + floor(casterLevel / 2)",
+    "sellPrice": "basePrice / 2",
+    "zeroLevelSpellValue": 0.5,
+    "itemTypes": [
+      {
+        "id": "potion",
+        "feat": "brew-potion",
+        "basePrice": "spellLevel * casterLevel * 5000",
+        "spellLevels": [
+          0,
+          3
+        ],
+        "charges": 1,
+        "excludedRange": "personal",
+        "materialComponentCharges": 1,
+        "casterLevel": "chosen-between-spell-minimum-and-own"
+      },
+      {
+        "id": "scroll",
+        "feat": "scribe-scroll",
+        "basePrice": "spellLevel * casterLevel * 2500",
+        "spellLevels": [
+          0,
+          9
+        ],
+        "charges": 1,
+        "materialComponentCharges": 1,
+        "casterLevel": "chosen-between-spell-minimum-and-own"
+      },
+      {
+        "id": "wand",
+        "feat": "craft-wand",
+        "basePrice": "spellLevel * casterLevel * 75000",
+        "spellLevels": [
+          0,
+          4
+        ],
+        "charges": 50,
+        "materialComponentCharges": 50,
+        "casterLevel": "chosen-between-spell-minimum-and-own"
+      },
+      {
+        "id": "staff",
+        "feat": "craft-staff",
+        "charges": 10,
+        "minCasterLevel": 8,
+        "spellPrices": {
+          "highest": "spellLevel * casterLevel * 40000",
+          "second": "spellLevel * casterLevel * 30000",
+          "others": "spellLevel * casterLevel * 20000"
+        },
+        "rule": "a-spell-using-more-charges-divides-its-price-by-them"
+      },
+      {
+        "id": "magic-weapon",
+        "feat": "craft-magic-arms-and-armor",
+        "basePrice": "bonus * bonus * 200000",
+        "addsMasterwork": "weapon"
+      },
+      {
+        "id": "magic-armor",
+        "feat": "craft-magic-arms-and-armor",
+        "basePrice": "bonus * bonus * 100000",
+        "addsMasterwork": "armor-or-shield"
+      },
+      {
+        "id": "ring",
+        "feat": "forge-ring",
+        "pricing": "price-table"
+      },
+      {
+        "id": "rod",
+        "feat": "craft-rod",
+        "pricing": "price-table"
+      },
+      {
+        "id": "wondrous-item",
+        "feat": "craft-wondrous-item",
+        "pricing": "price-table"
+      }
+    ],
+    "priceTable": [
+      {
+        "id": "ability-bonus-enhancement",
+        "basePrice": "bonus * bonus * 100000",
+        "example": "belt of incredible dexterity +2"
+      },
+      {
+        "id": "armor-bonus-enhancement",
+        "basePrice": "bonus * bonus * 100000",
+        "example": "+1 chainmail"
+      },
+      {
+        "id": "bonus-spell",
+        "basePrice": "spellLevel * spellLevel * 100000",
+        "example": "pearl of power"
+      },
+      {
+        "id": "ac-bonus-deflection",
+        "basePrice": "bonus * bonus * 200000",
+        "example": "ring of protection +3"
+      },
+      {
+        "id": "ac-bonus-other",
+        "basePrice": "bonus * bonus * 250000",
+        "example": "ioun stone, dusty rose prism",
+        "bonusTypes": [
+          "luck",
+          "insight",
+          "sacred",
+          "profane"
+        ]
+      },
+      {
+        "id": "natural-armor-enhancement",
+        "basePrice": "bonus * bonus * 200000",
+        "example": "amulet of natural armor +1"
+      },
+      {
+        "id": "save-bonus-resistance",
+        "basePrice": "bonus * bonus * 100000",
+        "example": "cloak of resistance +5"
+      },
+      {
+        "id": "save-bonus-other",
+        "basePrice": "bonus * bonus * 200000",
+        "example": "stone of good luck",
+        "bonusTypes": [
+          "luck",
+          "insight",
+          "sacred",
+          "profane"
+        ]
+      },
+      {
+        "id": "skill-bonus-competence",
+        "basePrice": "bonus * bonus * 10000",
+        "example": "cloak of elvenkind"
+      },
+      {
+        "id": "spell-resistance",
+        "basePrice": "(bonus - 12) * 1000000",
+        "example": "mantle of spell resistance",
+        "minimum": 13
+      },
+      {
+        "id": "weapon-bonus-enhancement",
+        "basePrice": "bonus * bonus * 200000",
+        "example": "+1 longsword"
+      },
+      {
+        "id": "spell-single-use-completion",
+        "basePrice": "spellLevel * casterLevel * 2500",
+        "example": "scroll of haste"
+      },
+      {
+        "id": "spell-single-use-use-activated",
+        "basePrice": "spellLevel * casterLevel * 5000",
+        "example": "potion of cure light wounds"
+      },
+      {
+        "id": "spell-50-charges-trigger",
+        "basePrice": "spellLevel * casterLevel * 75000",
+        "example": "wand of fireball"
+      },
+      {
+        "id": "spell-command-word",
+        "basePrice": "spellLevel * casterLevel * 180000",
+        "example": "cape of the mountebank"
+      },
+      {
+        "id": "spell-use-activated-or-continuous",
+        "basePrice": "spellLevel * casterLevel * 200000",
+        "example": "lantern of revealing",
+        "durationFactors": {
+          "rounds": 4,
+          "minutes-per-level": 2,
+          "ten-minutes-per-level": 1.5,
+          "24-hours-or-more": 0.5
+        }
+      }
+    ],
+    "adjustments": [
+      {
+        "id": "charges-per-day",
+        "factor": "charges / 5"
+      },
+      {
+        "id": "no-body-slot",
+        "factor": 2
+      },
+      {
+        "id": "multiple-different-abilities",
+        "lowerCostFactor": 1.5
+      },
+      {
+        "id": "charged-50-charges",
+        "factor": 0.5
+      },
+      {
+        "id": "multiple-similar-abilities-no-slot",
+        "factors": [
+          1,
+          0.75,
+          0.5
+        ]
+      },
+      {
+        "id": "extra-ability-on-body-slot-item",
+        "factor": 1.5
+      },
+      {
+        "id": "requires-a-skill",
+        "factor": 0.9
+      },
+      {
+        "id": "class-or-alignment-only",
+        "factor": 0.7
+      }
+    ],
+    "componentCosts": {
+      "masterworkForArmsAndArmor": true,
+      "materialComponentPerCharge": true,
+      "continuousCharges": 100,
+      "dailyLimitCharges": 50
+    }
+  },
+  "houseRules": {
+    "note": "Nethrune rules on top of the book, decided 18-12-2026.",
+    "materials": {
+      "file": "materials.json",
+      "craftingValueFactor": 2,
+      "usableFor": "item-types-of-its-feat"
+    },
+    "mundaneRawMaterialsPaidWith": "coins",
+    "workPeriod": {
+      "clock": "real-time",
+      "unit": "hours",
+      "value": 36
+    },
+    "mundaneProgressPerPeriod": "checkResult * dc * 10",
+    "magicPeriodsNeeded": "max(1, floor((basePrice + 99999) / 100000))",
+    "magicPeriodsNeededAccelerated": "max(1, floor((basePrice + 199999) / 200000))",
+    "periodProgressFactors": {
+      "adventuring": 0.5,
+      "distracting-place": 0.5
+    },
+    "timeRulesApply": [
+      "mundane.faster",
+      "magic.accelerated",
+      "magic.adventuring",
+      "magic.distractingPlaceProgress"
+    ]
+  }
+}
