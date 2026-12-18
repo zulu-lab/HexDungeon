@@ -1,7 +1,9 @@
 """Helpers for adding verified monster records to data/monsters.json.
 
 Each batch is a small script that imports these helpers, declares records with monster(...) and calls save().
-Every record must match its index entry (CR and type); a CR that the page corrects is declared with index_cr.
+Every record must match its index entry (CR and type); a CR or type that the page corrects is declared with index_cr
+or index_type. new_entry() adds an entry the index lacks (e.g. one per mephit type, replacing the generic one) and
+bestiary_feat() adds a Bestiary feat to feats.json when a record uses it.
 Distances are in hexes (1 hex = 5 ft). Floors: from the CR rounded up to that value + 2 (minimum 1).
 
 save() normalises every record in the file (normalize_monster), so batches written in the older style still give
@@ -13,13 +15,14 @@ the current format:
 - defenses are ids, with a value written as id:value ("channel-resistance +2" becomes "channel-resistance:2");
   a condition in brackets moves to specialAbilities ("fast healing: only underwater");
 - immunities are ids, with a limit written as id:qualifier ("petrification:cockatrice");
+- extra damage in `special` ("1d6 fire", "1d4 acid and grab") moves to `extraDamage`
+  ([{"dice": "1d4", "damageType": "acid"}]) and ability damage ("1d6 Str damage", "1d6 Con drain") to `abilityDamage`
+  ([{"dice": "1d6", "ability": "con", "drain": true}]); the rest stays in `special` ("grab");
 - poisons, diseases and paralysis use structured durations like spells: "1d4+1 rounds" becomes
   {"unit": "rounds", "value": "1d4+1"}, "1/round for 6 rounds" becomes {"per": "round", "for": {...}}, "1 save" and
   "2 consecutive saves" become the number of consecutive saves; the effect text stays in `effect` and its ability
   damage or condition is added in `effects` with the primitives;
-- spell-like ability uses are "at-will", "constant" or "N/period";
-- extra damage written in an attack's `special` ("1d6 acid and paralysis") moves to `extraDamage`
-  ([{"dice": "1d6", "damageType": "acid"}]), ability damage ("1d6 Str damage") to `effects`.
+- spell-like ability uses are "at-will", "constant" or "N/period".
 """
 import json
 import math
@@ -33,39 +36,22 @@ DARKVISION = {"darkvision": 12}
 LOW_LIGHT_SCENT = {"lowLightVision": True, "scent": True}
 UNDEAD = {"immunities": ["undead-traits"]}
 RECORDS = {}
+NEW_ENTRIES = {}  # id -> (English name, id of the index entry it replaces or None)
+FEATS = []
+FEATS_PATH = os.path.join(os.path.dirname(PATH), "feats.json")
 
 
 DICE = re.compile(r"\d+d\d+([+-]\d+)?")
 DEFENSE_ALIASES = {"+2 deflection to AC and +2 resistance on saves against evil": "protection-from-evil"}
 IMMUNITY_ALIASES = {"cockatrice-petrification": "petrification:cockatrice"}
-
-
-DAMAGE_TYPES = ("acid", "cold", "electricity", "fire", "sonic", "force", "negative-energy", "positive-energy")
-
-
-def split_special(a):
-    """Extra damage or ability damage written in `special` moves to `extraDamage` or `effects`."""
-    sp = a.get("special")
-    if not isinstance(sp, str):
-        return
-    m = re.match(r"(\d+d\d+(?:[+-]\d+)?)\s+(" + "|".join(DAMAGE_TYPES) + r")\b(?:\s+and\s+(.+))?$", sp)
-    if m:
-        a.setdefault("extraDamage", []).append({"dice": m.group(1), "damageType": m.group(2)})
-    else:
-        m = re.match(r"(\d+d\d+|\d+)\s+(Str|Dex|Con|Int|Wis|Cha)\s+damage(?:\s+and\s+(.+))?$", sp)
-        if not m:
-            return
-        a.setdefault("effects", []).append({"type": "ability-damage", "stat": m.group(2).lower(),
-                                            "value": int(m.group(1)) if m.group(1).isdigit() else m.group(1)})
-    if m.group(3):
-        a["special"] = m.group(3)
-    else:
-        del a["special"]
+ENERGY = "acid|cold|electricity|fire|sonic|force|negative-energy|positive-energy"
+DAMAGE_TYPES = set(ENERGY.split("|")) | {"bludgeoning", "piercing", "slashing", "precision", "nonlethal"}
+EXTRA_PART = re.compile(rf"(?:plus\s+)?(\d+d\d+(?:[+-]\d+)?)\s+({ENERGY})")
+ABILITY_PART = re.compile(r"(?:plus\s+)?(\d+d\d+|\d+)\s+(str|dex|con|int|wis|cha)\s+(damage|drain)", re.I)
 
 
 def normalize_attack(a):
     a = dict(a)
-    split_special(a)
     if a.get("type") == "touch":
         a["type"] = "melee-touch"
     if "range" in a and "maxRange" not in a:
@@ -78,12 +64,35 @@ def normalize_attack(a):
             pass
         elif d.isdigit():
             a["damage"] = int(d)
-        elif DICE.fullmatch(head) and re.fullmatch(r"[a-z-]+", rest):
-            a["damage"], a["damageType"] = head, rest
+        elif DICE.fullmatch(head) and rest.replace(" ", "-") in DAMAGE_TYPES:
+            a["damage"], a["damageType"] = head, rest.replace(" ", "-")
         else:
             a["damage"] = None
             if d != "none":
                 a["special"] = f"{d}; {a['special']}" if a.get("special") else d
+    for e in [e for e in a.get("effects", []) if e.get("type") == "ability-damage"]:
+        a.setdefault("abilityDamage", []).append({"dice": e["value"], "ability": e["stat"]})
+        a["effects"].remove(e)
+    if a.get("effects") == []:
+        del a["effects"]
+    if isinstance(a.get("special"), str):
+        rest = []
+        for part in re.split(r"\s+and\s+|;\s*", a["special"].strip()):
+            e, ab = EXTRA_PART.fullmatch(part), ABILITY_PART.fullmatch(part)
+            if e:
+                a.setdefault("extraDamage", []).append({"dice": e.group(1), "damageType": e.group(2)})
+            elif ab:
+                dmg = {"dice": int(ab.group(1)) if ab.group(1).isdigit() else ab.group(1), "ability": ab.group(2).lower()}
+                if ab.group(3).lower() == "drain":
+                    dmg["drain"] = True
+                a.setdefault("abilityDamage", []).append(dmg)
+            else:
+                rest.append(part)
+        if len(rest) < len(re.split(r"\s+and\s+|;\s*", a["special"].strip())):
+            if rest:
+                a["special"] = " and ".join(rest)
+            else:
+                del a["special"]
     return a
 
 
@@ -141,10 +150,15 @@ def affliction_effects(text):
 
 
 def normalize_affliction(p):
+    curse = False
     if isinstance(p.get("cure"), str):
         m = re.fullmatch(r"(\d+)\s+(?:consecutive\s+)?saves?", p["cure"].strip())
         if m:
             p["cure"] = int(m.group(1))
+        elif "curse" in p["cure"]:
+            # mummy rot: no number of saves ends it until the curse is lifted
+            p["cure"] = None
+            curse = True
     for key, fn in (("onset", duration), ("frequency", frequency), ("duration", duration)):
         if key in p:
             p[key] = fn(p[key])
@@ -152,6 +166,8 @@ def normalize_affliction(p):
         effects = affliction_effects(p["effect"])
         if effects:
             p["effects"] = effects
+    if curse:
+        p.setdefault("effects", []).append({"type": "rule", "id": "cured-only-after-curse-removed"})
     return p
 
 
@@ -195,6 +211,19 @@ def atk(name, type_, bonus, damage, crit=(20, 2), range_increment=None, **extra)
     return a
 
 
+def plus(dice, damage_type):
+    """Extra damage on a hit: atk(..., extraDamage=[plus("1d6", "fire")])."""
+    return {"dice": dice, "damageType": damage_type}
+
+
+def ability_damage(dice, ability, drain=False):
+    """Ability damage or drain on a hit: atk(..., abilityDamage=[ability_damage("1d6", "con", drain=True)])."""
+    d = {"dice": dice, "ability": ability}
+    if drain:
+        d["drain"] = True
+    return d
+
+
 def abilities(str_, dex, con, int_, wis, cha):
     return {"str": str_, "dex": dex, "con": con, "int": int_, "wis": wis, "cha": cha}
 
@@ -208,7 +237,7 @@ def sla(spell, uses, caster_level, dc=None, **extra):
 
 
 def monster(id_, cr, size, type_, alignment, initiative, senses, perception, ac, hp, saves, speed, attacks, ability_scores,
-            bab, cmb, cmd, feats=(), skills=None, tactic="aggressive", subtypes=(), index_cr=None, **extra):
+            bab, cmb, cmd, feats=(), skills=None, tactic="aggressive", subtypes=(), index_cr=None, index_type=None, **extra):
     r = {"cr": cr, "type": type_, "size": size, "subtypes": list(subtypes), "alignment": alignment,
          "initiative": initiative, "senses": senses, "perception": perception,
          "ac": dict(zip(["normal", "touch", "flatFooted"], ac)), "hp": {"dice": hp[0], "average": hp[1]},
@@ -216,21 +245,62 @@ def monster(id_, cr, size, type_, alignment, initiative, senses, perception, ac,
          "abilityScores": ability_scores, "bab": bab, "cmb": cmb, "cmd": cmd, "feats": list(feats),
          "skills": skills or {}, "tactic": tactic, "floors": floors(cr)}
     r.update(extra)
-    RECORDS[id_] = (r, index_cr)
+    RECORDS[id_] = (r, index_cr, index_type)
+
+
+def new_entry(id_, name_en, replaces=None):
+    """Add an index entry that the Bestiary index lacks, optionally replacing a generic one."""
+    NEW_ENTRIES[id_] = (name_en, replaces)
+
+
+def bestiary_feat(id_, name_en, name_it, types, prerequisites, benefit, **extra):
+    t = {"id": id_, "name": {"en": name_en, "it": name_it}, "types": types, "source": "pf1-bestiary",
+         "prerequisites": prerequisites, "benefit": benefit}
+    t.update(extra)
+    FEATS.append(t)
+
+
+def _save_feats():
+    with open(FEATS_PATH, encoding="utf-8") as f:
+        feats = json.load(f)
+    known = {t["id"] for t in feats}
+    added = [t for t in FEATS if t["id"] not in known]
+    if added:
+        feats.extend(added)
+        with open(FEATS_PATH, "w", encoding="utf-8") as f:
+            json.dump(feats, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(f"feats: +{len(added)} ({', '.join(t['id'] for t in added)})")
+
+
+def _apply_new_entries(data):
+    monsters = data["monsters"]
+    for id_, (name_en, replaces) in NEW_ENTRIES.items():
+        if any(m["id"] == id_ for m in monsters):
+            continue
+        r = RECORDS[id_][0]
+        entry = {"id": id_, "name": {"en": name_en, "it": None}, "cr": r["cr"], "xp": XP_BY_CR[r["cr"]], "type": r["type"],
+                 "source": "pf1-bestiary", "verified": False, "detail": "index"}
+        pos = next((i for i, m in enumerate(monsters) if m["id"] == replaces), None)
+        monsters.insert(len(monsters) if pos is None else pos, entry)
+    gone = {rep for _, rep in NEW_ENTRIES.values() if rep}
+    data["monsters"] = [m for m in monsters if m["id"] not in gone]
 
 
 def save():
+    _save_feats()
     with open(PATH, encoding="utf-8") as f:
         data = json.load(f)
+    _apply_new_entries(data)
     by_id = {m["id"]: m for m in data["monsters"]}
-    for id_, (r, index_cr) in RECORDS.items():
+    for id_, (r, index_cr, index_type) in RECORDS.items():
         m = by_id.get(id_)
         if m is None:
             raise SystemExit(f"{id_}: not in the index")
-        expected_cr = index_cr or r["cr"]
-        if m["cr"] != expected_cr or m["type"] != r["type"]:
-            raise SystemExit(f"{id_}: index says CR {m['cr']} {m['type']}, record says CR {expected_cr} {r['type']}")
-        m["cr"], m["xp"] = r["cr"], XP_BY_CR[r["cr"]]
+        expected_cr, expected_type = index_cr or r["cr"], index_type or r["type"]
+        if (m["cr"], m["type"]) not in ((expected_cr, expected_type), (r["cr"], r["type"])):  # a rerun finds it corrected
+            raise SystemExit(f"{id_}: index says CR {m['cr']} {m['type']}, record expects CR {expected_cr} {expected_type}")
+        m["cr"], m["xp"], m["type"] = r["cr"], XP_BY_CR[r["cr"]], r["type"]
         m["verified"], m["detail"] = True, "full"
         m.update({k: v for k, v in r.items() if k not in ("cr", "type")})
     for m in data["monsters"]:

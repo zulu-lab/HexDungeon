@@ -3439,5 +3439,20 @@
       }
     ],
     "repeatable": true
+  },
+  {
+    "id": "hover",
+    "name": {
+      "en": "Hover",
+      "it": "Volo stazionario"
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-bestiary",
+    "prerequisites": {
+      "other": "fly speed"
+    },
+    "benefit": "Hovers without a Fly check. Large or larger, within 4 hexes of loose debris: a 12-hex cloud puts out small open flames; concealment from 3 hexes, total concealment from 5 hexes."
   }
 ]

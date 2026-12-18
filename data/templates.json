@@ -1,0 +1,156 @@
+{
+  "note": "Simple templates applied on top of a monster record. crIncrease, spellResistance and effect values are formulas: hitDice and the ability modifiers are the base creature's, cr is the CR after the template. A sense keeps the larger range when the base creature already has it.",
+  "templates": [
+    {
+      "id": "celestial",
+      "name": {
+        "en": "Celestial Creature",
+        "it": "Creatura celestiale"
+      },
+      "source": "pf1-bestiary",
+      "simple": true,
+      "usableWithSummons": true,
+      "crIncrease": "min(1, floor(hitDice / 5))",
+      "senses": {
+        "darkvision": 12
+      },
+      "spellResistance": "floor(cr) + 5",
+      "byHitDice": [
+        {
+          "minHitDice": 1,
+          "maxHitDice": 4,
+          "resistances": {
+            "acid": 5,
+            "cold": 5,
+            "electricity": 5
+          },
+          "damageReduction": null
+        },
+        {
+          "minHitDice": 5,
+          "maxHitDice": 10,
+          "resistances": {
+            "acid": 10,
+            "cold": 10,
+            "electricity": 10
+          },
+          "damageReduction": "5/evil"
+        },
+        {
+          "minHitDice": 11,
+          "maxHitDice": null,
+          "resistances": {
+            "acid": 15,
+            "cold": 15,
+            "electricity": 15
+          },
+          "damageReduction": "10/evil"
+        }
+      ],
+      "specialAttacks": [
+        {
+          "id": "smite-evil",
+          "uses": "1/day",
+          "action": "swift",
+          "target": "evil",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "attack",
+              "value": "max(0, chaMod)",
+              "bonusType": "untyped",
+              "when": "vs-smite-target"
+            },
+            {
+              "type": "modifier",
+              "stat": "weapon-damage",
+              "value": "hitDice",
+              "bonusType": "untyped",
+              "when": "vs-smite-target"
+            },
+            {
+              "type": "rule",
+              "id": "smite-lasts",
+              "text": "Only against a evil target; lasts until the target is dead or the creature rests"
+            }
+          ]
+        }
+      ],
+      "text": "From the higher planes: darkvision, resistance to acid, cold and electricity, SR and smite evil once per day."
+    },
+    {
+      "id": "fiendish",
+      "name": {
+        "en": "Fiendish Creature",
+        "it": "Creatura immonda"
+      },
+      "source": "pf1-bestiary",
+      "simple": true,
+      "usableWithSummons": true,
+      "crIncrease": "min(1, floor(hitDice / 5))",
+      "senses": {
+        "darkvision": 12
+      },
+      "spellResistance": "floor(cr) + 5",
+      "byHitDice": [
+        {
+          "minHitDice": 1,
+          "maxHitDice": 4,
+          "resistances": {
+            "cold": 5,
+            "fire": 5
+          },
+          "damageReduction": null
+        },
+        {
+          "minHitDice": 5,
+          "maxHitDice": 10,
+          "resistances": {
+            "cold": 10,
+            "fire": 10
+          },
+          "damageReduction": "5/good"
+        },
+        {
+          "minHitDice": 11,
+          "maxHitDice": null,
+          "resistances": {
+            "cold": 15,
+            "fire": 15
+          },
+          "damageReduction": "10/good"
+        }
+      ],
+      "specialAttacks": [
+        {
+          "id": "smite-good",
+          "uses": "1/day",
+          "action": "swift",
+          "target": "good",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "attack",
+              "value": "max(0, chaMod)",
+              "bonusType": "untyped",
+              "when": "vs-smite-target"
+            },
+            {
+              "type": "modifier",
+              "stat": "weapon-damage",
+              "value": "hitDice",
+              "bonusType": "untyped",
+              "when": "vs-smite-target"
+            },
+            {
+              "type": "rule",
+              "id": "smite-lasts",
+              "text": "Only against a good target; lasts until the target is dead or the creature rests"
+            }
+          ]
+        }
+      ],
+      "text": "From the lower planes: darkvision, resistance to cold and fire, SR and smite good once per day."
+    }
+  ]
+}

@@ -56,24 +56,27 @@ non concordano, si chiede a Federico prima di agire.
   inglese (`hitDie`, `startingWealth`, `spellLikeAbilities`). Componenti degli incantesimi `V S M F DF`.
 - `detail` vale `full` per le schede verificate e `index` per le sole voci d'indice; i mostri hanno anche `verified`.
 - Primitive di effetto: `damage`, `heal`, `condition`, `modifier`, `rule`, `temp-hp`, `immunity`,
-  `ability-damage` (e, in arrivo, `area`, `movement`, `summon`).
+  `ability-damage`, `summon` (e, in arrivo, `area`, `movement`). `summon` elenca le creature evocabili con i
+  modelli applicabili (`celestial`, `fiendish`), definiti in `data/templates.json`.
 - **Un campo numerico contiene un numero o una formula**, mai una frase: numeri, dadi (`1d4`), variabili `level`,
-  `hitDice`, `bab`, `classRanks`, `spellLevel`, `opponentCmb`, `strMod`…`chaMod`, operatori `+ - * /`, parentesi e `floor`/`min`/`max`
+  `hitDice`, `bab`, `classRanks`, `spellLevel`, `opponentCmb`, `cr`, `strMod`…`chaMod`, operatori `+ - * /`, parentesi e `floor`/`min`/`max`
   (`"min(5, floor(level / 3))"`, `"bab + wisMod"`, `"2d8+1d10+3"`). Il motore le calcola con `evaluateFormula`.
 - **Un concetto, un solo id in tutti i file:** immunità (`sleep`, non `magic-sleep`), tipi di danno, condizioni.
   `validate.py` tiene gli elenchi chiusi (`IMMUNITIES`, `DAMAGE_TYPES`, `ATTACK_TYPES`): un id nuovo si aggiunge lì,
   una seconda grafia no.
 - **Attacchi** (mostri e compagni): `type` tra `melee`, `ranged`, `melee-touch`, `ranged-touch`, `swarm`; `bonus`
   è `null` solo per gli sciami; `damage` sono dadi, un intero per il danno fisso o `null`, con il tipo in
-  `damageType` e gli effetti in `special`; gittata in `rangeIncrement` o `maxRange`, portata in `reach`.
+  `damageType` e gli effetti in `special`; gittata in `rangeIncrement` o `maxRange`, portata in `reach`; danni alle
+  caratteristiche di un colpo in `abilityDamage` (`[{ "dice": "1d6", "ability": "str" }]`, `"drain": true` per il
+  risucchio).
 - **Mostri:** `speed` contiene solo esagoni (classe di volo in `flyManeuverability`); `defenses` sono id, con un
   valore scritto `id:valore` (`channel-resistance:2`, `fast-healing:2`); ogni `size` esiste in `rules.sizes`
   (tutte e nove le taglie, con spazio e portata in esagoni). Danni aggiuntivi in `extraDamage`
-  (`[{ "dice": "1d6", "damageType": "acid" }]`), danni alle caratteristiche di un colpo in `effects`.
+  (`[{ "dice": "1d6", "damageType": "acid" }]`), danni alle caratteristiche di un colpo in `abilityDamage`.
 - **Effetti:** in ogni file `type` è una primitiva; ciò che non lo è diventa `rule` con un `id`
   (`{ "type": "rule", "id": "bonus-feat", "feat": "skill-focus" }`).
 - **Durate** come negli incantesimi: `{ "unit": "rounds", "value": "1d4+1" }`. Veleni e malattie: `onset` è una
-  durata, `frequency` è `{ "per": "round", "for": durata }`, `cure` è il numero di tiri salvezza consecutivi, il
+  durata, `frequency` è `{ "per": "round", "for": durata }`, `cure` è il numero di tiri salvezza consecutivi (`null` con la regola `cured-only-after-curse-removed` per la putrefazione della mummia), il
   testo resta in `effect` e gli effetti stanno in `effects`. Usi: `at-will`, `constant`, `N/round|minute|hour|day|week`
   o una formula.
 - **Prerequisiti** sempre in `prerequisites`, con lo schema dei talenti (`abilityScores`, `bab`, `feats`, `other`, e
@@ -87,12 +90,11 @@ non concordano, si chiede a Federico prima di agire.
 ```
 docs/                    piano, roadmap, motore-e-dati, narratore (in italiano)
 data/                    dati di gioco in inglese, un file JSON per tipo: regole, abilità, razze, classi, kit,
-                         talenti, opzioni di classe, incantesimi (623 + 64 schede), condizioni, mostri, tattiche, fonti
+                         talenti, opzioni di classe, incantesimi (623 + 66 schede), condizioni, mostri, modelli, tattiche, fonti
 tools/data/              validate.py, monster_kit.py e batches/ (uno script per lotto di schede mostro)
 narrator/                prompt di sistema versionato, casi di prova
 packages/engine/         regole in TypeScript (nessuna dipendenza da browser o server)
 apps/game/               client Phaser          apps/server/   server di gioco
-apps/sheet/              scheda del personaggio temporanea (HTML + JS, legge data/) per esplorare i dati
 apps/sheet/              scheda del personaggio temporanea (HTML + JS, legge data/), per esplorare i dati
 ```
 

@@ -58,7 +58,7 @@ Il riassunto di uno scontro parte insieme allo spostamento successivo (`previous
 
 Ogni mostro è una scheda di numeri pronti per i calcoli; il testo serve solo alla descrizione. Distanze in esagoni.
 Le schede sono in `data/monsters.json`: l'indice del Bestiary 1 fino a GS 5 (190 voci, `"detail": "index"`) e le
-schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`; 124 per ora, GS da 1/8 a 3). Esempio reale:
+schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`; tutte le 190, GS da 1/8 a 5). Esempio reale:
 
 ```json
 {
@@ -175,7 +175,7 @@ robots.txt). L'AI converte ogni scheda nel formato del gioco e un test controlla
 
 Si separa il testo (mostrato al giocatore) dagli effetti (eseguiti dal motore). Gli incantesimi sono in
 `data/spells.json`: l'indice dei 623 del Core Rulebook (scuola e livello per classe, `"detail": "index"`)
-e 64 schede complete per l'MVP (`"detail": "full"`). `name.it` arriva dopo.
+e 66 schede complete per l'MVP (`"detail": "full"`). `name.it` arriva dopo.
 
 ```json
 {
@@ -258,9 +258,9 @@ Linguaggio comune a incantesimi, poteri, talenti, tratti e capacità dei mostri:
 | `rule` | regola speciale descritta a testo, da implementare a mano |
 | `area` | (in arrivo) numero fisso di bersagli; la forma sugli esagoni arriva con la mappa tattica |
 | `movement` | (in arrivo) spinta o teletrasporto di una creatura |
-| `summon` | (in arrivo) crea una creatura alleata per qualche round |
+| `summon` | evoca una creatura alleata scelta da `options` (id del mostro e modelli applicabili, `celestial` o `fiendish` da `data/templates.json`) |
 
-Le 64 schede dell'MVP usano le prime otto; `tools/data/validate.py` rifiuta primitive sconosciute.
+Le 66 schede dell'MVP usano le prime nove; `tools/data/validate.py` rifiuta primitive sconosciute.
 
 ## Database poteri e capacità
 

@@ -367,16 +367,16 @@
     $('mlist').innerHTML = ms.map((m) => {
       if (m.detail !== 'full') return `<details><summary><b>${nm(m)}</b> <span class="muted">CR ${esc(m.cr)} · ${esc(m.type)}</span> <span class="tag">index</span></summary><p class="muted">Index entry only.</p></details>`;
       const t = D.tacticsById[m.tactic];
-      const atk = m.attacks.map((a) => `${esc(a.count ? `${a.count} ` : '')}${esc(a.name)} ${a.bonus === null ? '(auto)' : sign(a.bonus)} ${esc(a.damage ?? 'no damage')}${a.damageType ? ` ${esc(a.damageType)}` : ''}${(a.extraDamage || []).map((x) => ` plus ${esc(x.dice)} ${esc(x.damageType)}`).join('')}${a.special ? ` <span class="muted">(${esc(a.special)})</span>` : ''}`).join('; ');
+      const atk = m.attacks.map((a) => `${esc(a.count ? `${a.count} ` : '')}${esc(a.name)} ${a.bonus === null ? '(auto)' : sign(a.bonus)} ${esc(a.damage ?? 'no damage')}${a.damageType ? ` ${esc(a.damageType)}` : ''}${(a.extraDamage || []).map((x) => ` plus ${esc(x.dice)} ${esc(x.damageType)}`).join('')}${(a.abilityDamage || []).map((x) => ` plus ${esc(x.dice)} ${esc(x.ability.toUpperCase())} ${x.drain ? 'drain' : 'damage'}`).join('')}${a.special ? ` <span class="muted">(${esc(a.special)})</span>` : ''}`).join('; ');
       return `<details><summary><b>${nm(m)}</b> <span class="muted">CR ${esc(m.cr)} · ${esc(m.size)} ${esc(m.type)} · floors ${esc(m.floors.join('–'))}</span></summary>
         <div class="mini"><span>AC ${m.ac.normal} (touch ${m.ac.touch}, flat ${m.ac.flatFooted})</span><span>HP ${m.hp.average} (${esc(m.hp.dice)})</span><span>Init ${sign(m.initiative)} · Perception ${sign(m.perception)}</span>
         <span>Fort ${sign(m.saves.fortitude)} · Ref ${sign(m.saves.reflex)} · Will ${sign(m.saves.will)}</span><span>Speed ${esc(Object.entries(m.speed).map(([k, v]) => `${k} ${v}`).join(', '))}${m.flyManeuverability ? ` (${esc(m.flyManeuverability)})` : ''}</span>
         <span>BAB ${sign(m.bab)} · CMB ${m.cmb ?? '—'} · CMD ${m.cmd ?? '—'}</span><span>${ABS.map((a) => `${a.toUpperCase()} ${m.abilityScores[a] ?? '—'}`).join(' ')}</span></div>
-        <p>Attacks: ${atk}</p>
+        <p>Attacks: ${atk || "none"}</p>
         ${m.feats.length ? `<p class="muted">Feats: ${esc(m.feats.join(', '))}</p>` : ''}
         ${['defenses', 'immunities', 'specialAttacks', 'specialAbilities'].filter((k) => m[k]?.length).map((k) => `<p class="muted">${k}: ${list(m[k])}</p>`).join('')}
         ${(m.spellLikeAbilities || []).length ? `<p class="muted">Spell-like: ${m.spellLikeAbilities.map((s) => `${esc(D.spellsById[s.spell]?.name.en ?? s.spell)} ${esc(s.uses)}`).join(', ')}</p>` : ''}
-        ${['poisons', 'diseases'].filter((k) => m[k]?.length).map((k) => `<p class="muted">${k}: ${m[k].map((p) => `${esc(p.effect)} (Fort DC ${p.save.dc}, cure ${p.cure})`).join('; ')}</p>`).join('')}
+        ${['poisons', 'diseases'].filter((k) => m[k]?.length).map((k) => `<p class="muted">${k}: ${m[k].map((p) => `${esc(p.effect)} (Fort DC ${p.save.dc}, cure ${p.cure === null ? "only after the curse is removed" : `${p.cure} saves`})`).join('; ')}</p>`).join('')}
         ${t ? `<p class="muted">Tactic ${esc(t.id)}: ${esc(t.rules.join('; '))}</p>` : ''}</details>`;
     }).join('');
   }

@@ -15,9 +15,72 @@
       "xp": 50,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "diminutive",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "blindsense": 4,
+        "lowLightVision": true
+      },
+      "perception": 6,
+      "ac": {
+        "normal": 16,
+        "touch": 16,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "1d8-2",
+        "average": 2
+      },
+      "saves": {
+        "fortitude": 0,
+        "reflex": 4,
+        "will": 2
+      },
+      "speed": {
+        "land": 1,
+        "fly": 8
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d3-5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 1,
+        "dex": 15,
+        "con": 6,
+        "int": 2,
+        "wis": 14,
+        "cha": 5
+      },
+      "bab": 0,
+      "cmb": -2,
+      "cmd": 3,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "fly": 16,
+        "perception": 6
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "flyManeuverability": "good"
     },
     {
       "id": "lizard-familiar",
@@ -29,9 +92,74 @@
       "xp": 65,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "tiny",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 1,
+      "ac": {
+        "normal": 14,
+        "touch": 14,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "1d8-1",
+        "average": 3
+      },
+      "saves": {
+        "fortitude": 1,
+        "reflex": 4,
+        "will": 1
+      },
+      "speed": {
+        "land": 4,
+        "climb": 4
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d4-4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 3,
+        "dex": 15,
+        "con": 8,
+        "int": 1,
+        "wis": 12,
+        "cha": 2
+      },
+      "bab": 0,
+      "cmb": 0,
+      "cmd": 6,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "acrobatics": 10,
+        "climb": 10,
+        "stealth": 14
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "cmdVs": {
+        "trip": 10
+      }
     },
     {
       "id": "monkey-familiar",
@@ -39,13 +167,75 @@
         "en": "Monkey (familiar)",
         "it": null
       },
-      "cr": "1/6",
-      "xp": 65,
+      "cr": "1/4",
+      "xp": 100,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "tiny",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 5,
+      "ac": {
+        "normal": 14,
+        "touch": 14,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "1d8",
+        "average": 4
+      },
+      "saves": {
+        "fortitude": 2,
+        "reflex": 4,
+        "will": 1
+      },
+      "speed": {
+        "land": 6,
+        "climb": 6
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d3-4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 3,
+        "dex": 15,
+        "con": 10,
+        "int": 2,
+        "wis": 12,
+        "cha": 5
+      },
+      "bab": 0,
+      "cmb": 0,
+      "cmd": 6,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "acrobatics": 10,
+        "climb": 10,
+        "perception": 5
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ]
     },
     {
       "id": "raven-familiar",
@@ -57,9 +247,72 @@
       "xp": 65,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "tiny",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 6,
+      "ac": {
+        "normal": 14,
+        "touch": 14,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "1d8-1",
+        "average": 3
+      },
+      "saves": {
+        "fortitude": 1,
+        "reflex": 4,
+        "will": 2
+      },
+      "speed": {
+        "land": 2,
+        "fly": 8
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d3-4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 2,
+        "dex": 15,
+        "con": 8,
+        "int": 2,
+        "wis": 15,
+        "cha": 7
+      },
+      "bab": 0,
+      "cmb": 0,
+      "cmd": 6,
+      "feats": [
+        "skill-focus:perception",
+        "weapon-finesse"
+      ],
+      "skills": {
+        "fly": 6,
+        "perception": 6
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "flyManeuverability": "average"
     },
     {
       "id": "cat-familiar",
@@ -71,9 +324,85 @@
       "xp": 100,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "tiny",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 5,
+      "ac": {
+        "normal": 14,
+        "touch": 14,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "1d8-1",
+        "average": 3
+      },
+      "saves": {
+        "fortitude": 1,
+        "reflex": 4,
+        "will": 1
+      },
+      "speed": {
+        "land": 6
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d2-4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        },
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d3-4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 3,
+        "dex": 15,
+        "con": 8,
+        "int": 2,
+        "wis": 12,
+        "cha": 7
+      },
+      "bab": 0,
+      "cmb": 0,
+      "cmd": 6,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "climb": 6,
+        "perception": 5,
+        "stealth": 14
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "cmdVs": {
+        "trip": 10
+      }
     },
     {
       "id": "owl-familiar",
@@ -81,13 +410,77 @@
         "en": "Owl (familiar)",
         "it": null
       },
-      "cr": "1/4",
-      "xp": 100,
+      "cr": "1/3",
+      "xp": 135,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "tiny",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 3,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 15,
+        "touch": 15,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "1d8",
+        "average": 4
+      },
+      "saves": {
+        "fortitude": 2,
+        "reflex": 5,
+        "will": 2
+      },
+      "speed": {
+        "land": 2,
+        "fly": 12
+      },
+      "attacks": [
+        {
+          "name": "talon",
+          "type": "melee",
+          "bonus": 5,
+          "damage": "1d4-2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 6,
+        "dex": 17,
+        "con": 11,
+        "int": 2,
+        "wis": 15,
+        "cha": 6
+      },
+      "bab": 0,
+      "cmb": 1,
+      "cmd": 9,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "fly": 7,
+        "perception": 10,
+        "stealth": 15
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "flyManeuverability": "average"
     },
     {
       "id": "rat-familiar",
@@ -99,9 +492,76 @@
       "xp": 100,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "tiny",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 1,
+      "ac": {
+        "normal": 14,
+        "touch": 14,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "1d8",
+        "average": 4
+      },
+      "saves": {
+        "fortitude": 2,
+        "reflex": 4,
+        "will": 1
+      },
+      "speed": {
+        "land": 3,
+        "climb": 3,
+        "swim": 3
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d3-4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 2,
+        "dex": 15,
+        "con": 11,
+        "int": 2,
+        "wis": 13,
+        "cha": 2
+      },
+      "bab": 0,
+      "cmb": 0,
+      "cmd": 6,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "climb": 10,
+        "stealth": 18,
+        "swim": 10
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "cmdVs": {
+        "trip": 10
+      }
     },
     {
       "id": "toad-familiar",
@@ -109,13 +569,66 @@
         "en": "Toad (familiar)",
         "it": null
       },
-      "cr": "1/4",
-      "xp": 100,
+      "cr": "1/8",
+      "xp": 50,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "diminutive",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 1,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 5,
+      "ac": {
+        "normal": 15,
+        "touch": 15,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "1d8-2",
+        "average": 2
+      },
+      "saves": {
+        "fortitude": 0,
+        "reflex": 3,
+        "will": 2
+      },
+      "speed": {
+        "land": 1
+      },
+      "attacks": [],
+      "abilityScores": {
+        "str": 1,
+        "dex": 12,
+        "con": 6,
+        "int": 1,
+        "wis": 15,
+        "cha": 4
+      },
+      "bab": 0,
+      "cmb": -3,
+      "cmd": 2,
+      "feats": [
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "perception": 5,
+        "stealth": 21
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "cmdVs": {
+        "trip": 6
+      }
     },
     {
       "id": "kobold",
@@ -792,9 +1305,72 @@
       "xp": 135,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "tiny",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 3,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 14,
+      "ac": {
+        "normal": 15,
+        "touch": 15,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "1d8",
+        "average": 4
+      },
+      "saves": {
+        "fortitude": 2,
+        "reflex": 5,
+        "will": 2
+      },
+      "speed": {
+        "land": 2,
+        "fly": 12
+      },
+      "attacks": [
+        {
+          "name": "talon",
+          "type": "melee",
+          "bonus": 5,
+          "damage": "1d4-2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 6,
+        "dex": 17,
+        "con": 11,
+        "int": 2,
+        "wis": 14,
+        "cha": 7
+      },
+      "bab": 0,
+      "cmb": 1,
+      "cmd": 9,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "fly": 7,
+        "perception": 14
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "flyManeuverability": "average"
     },
     {
       "id": "fire-beetle",
@@ -1285,8 +1861,72 @@
       "xp": 200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "blindsight": 24,
+        "lowLightVision": true
+      },
+      "perception": 9,
+      "ac": {
+        "normal": 13,
+        "touch": 12,
+        "flatFooted": 11
+      },
+      "hp": {
+        "dice": "2d8+2",
+        "average": 11
+      },
+      "saves": {
+        "fortitude": 4,
+        "reflex": 5,
+        "will": 1
+      },
+      "speed": {
+        "swim": 16
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 3,
+          "damage": "1d4+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 12,
+        "dex": 15,
+        "con": 13,
+        "int": 2,
+        "wis": 13,
+        "cha": 6
+      },
+      "bab": 1,
+      "cmb": 2,
+      "cmd": 14,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "perception": 9,
+        "swim": 13
+      },
+      "tactic": "aggressive",
+      "floors": [
+        1,
+        3
+      ],
+      "specialAbilities": [
+        "hold breath: 6 x Con minutes"
+      ]
     },
     {
       "id": "eagle",
@@ -1298,8 +1938,81 @@
       "xp": 200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "small",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 14,
+        "touch": 13,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "1d8+1",
+        "average": 5
+      },
+      "saves": {
+        "fortitude": 3,
+        "reflex": 4,
+        "will": 2
+      },
+      "speed": {
+        "land": 2,
+        "fly": 16
+      },
+      "attacks": [
+        {
+          "name": "talon",
+          "type": "melee",
+          "bonus": 3,
+          "damage": "1d4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        },
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 3,
+          "damage": "1d4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 10,
+        "dex": 15,
+        "con": 12,
+        "int": 2,
+        "wis": 15,
+        "cha": 7
+      },
+      "bab": 0,
+      "cmb": -1,
+      "cmd": 11,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "fly": 8,
+        "perception": 10
+      },
+      "tactic": "predator",
+      "floors": [
+        1,
+        3
+      ],
+      "flyManeuverability": "average"
     },
     {
       "id": "viper-familiar",
@@ -1311,9 +2024,100 @@
       "xp": 200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "tiny",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 3,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 9,
+      "ac": {
+        "normal": 16,
+        "touch": 15,
+        "flatFooted": 13
+      },
+      "hp": {
+        "dice": "1d8-1",
+        "average": 3
+      },
+      "saves": {
+        "fortitude": 1,
+        "reflex": 5,
+        "will": 1
+      },
+      "speed": {
+        "land": 4,
+        "climb": 4,
+        "swim": 4
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 5,
+          "damage": "1d2-2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "poison"
+        }
+      ],
+      "abilityScores": {
+        "str": 4,
+        "dex": 17,
+        "con": 8,
+        "int": 1,
+        "wis": 13,
+        "cha": 2
+      },
+      "bab": 0,
+      "cmb": 1,
+      "cmd": 8,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "climb": 11,
+        "perception": 9,
+        "stealth": 15,
+        "swim": 11
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "cannotBeTripped": true,
+      "poisons": [
+        {
+          "save": {
+            "type": "fortitude",
+            "dc": 9
+          },
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
+          "effect": "1d2 Con damage",
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d2"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "weasel-familiar",
@@ -1325,9 +2129,80 @@
       "xp": 200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "familiar"
+      "verified": true,
+      "detail": "full",
+      "note": "familiar",
+      "size": "tiny",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 1,
+      "ac": {
+        "normal": 15,
+        "touch": 14,
+        "flatFooted": 13
+      },
+      "hp": {
+        "dice": "1d8",
+        "average": 4
+      },
+      "saves": {
+        "fortitude": 2,
+        "reflex": 4,
+        "will": 1
+      },
+      "speed": {
+        "land": 4,
+        "climb": 4
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d3-4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "attach"
+        }
+      ],
+      "abilityScores": {
+        "str": 3,
+        "dex": 15,
+        "con": 10,
+        "int": 2,
+        "wis": 12,
+        "cha": 5
+      },
+      "bab": 0,
+      "cmb": 0,
+      "cmd": 6,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "acrobatics": 10,
+        "climb": 10,
+        "escape-artist": 3,
+        "stealth": 14
+      },
+      "tactic": "predator",
+      "floors": [
+        1,
+        3
+      ],
+      "cmdVs": {
+        "trip": 10
+      },
+      "specialAttacks": [
+        "attach: when its bite hits, it grapples the foe automatically and deals bite damage each round"
+      ]
     },
     {
       "id": "giant-centipede",
@@ -1613,12 +2488,90 @@
         "en": "Merfolk",
         "it": null
       },
-      "cr": "1/2",
-      "xp": 200,
-      "type": "monstrous-humanoid",
+      "cr": "1/3",
+      "xp": 135,
+      "type": "humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "aquatic"
+      ],
+      "alignment": "n",
+      "initiative": 1,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 3,
+      "ac": {
+        "normal": 13,
+        "touch": 11,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "1d10+2",
+        "average": 7
+      },
+      "saves": {
+        "fortitude": 4,
+        "reflex": 1,
+        "will": -1
+      },
+      "speed": {
+        "land": 1,
+        "swim": 10
+      },
+      "attacks": [
+        {
+          "name": "trident",
+          "type": "melee",
+          "bonus": 2,
+          "damage": "1d8+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "heavy crossbow",
+          "type": "ranged",
+          "bonus": 2,
+          "damage": "1d10",
+          "critical": {
+            "from": 19,
+            "x": 2
+          },
+          "rangeIncrement": 24
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 13,
+        "con": 14,
+        "int": 10,
+        "wis": 9,
+        "cha": 10
+      },
+      "bab": 1,
+      "cmb": 2,
+      "cmd": 13,
+      "feats": [
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "perception": 3,
+        "swim": 13
+      },
+      "tactic": "archer",
+      "floors": [
+        1,
+        3
+      ],
+      "cannotBeTripped": true,
+      "specialAbilities": [
+        "amphibious"
+      ]
     },
     {
       "id": "poison-frog",
@@ -3309,8 +4262,119 @@
       "xp": 400,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "small",
+      "subtypes": [
+        "aquatic"
+      ],
+      "alignment": "n",
+      "initiative": 3,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 1,
+      "ac": {
+        "normal": 15,
+        "touch": 14,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "2d8+4",
+        "average": 13
+      },
+      "saves": {
+        "fortitude": 5,
+        "reflex": 6,
+        "will": 1
+      },
+      "speed": {
+        "land": 4,
+        "swim": 6
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 5,
+          "damage": "1d3+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "poison"
+        },
+        {
+          "name": "tentacles",
+          "type": "melee",
+          "bonus": 3,
+          "damage": null,
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "grab",
+          "secondary": true
+        }
+      ],
+      "abilityScores": {
+        "str": 12,
+        "dex": 17,
+        "con": 14,
+        "int": 2,
+        "wis": 13,
+        "cha": 3
+      },
+      "bab": 1,
+      "cmb": 1,
+      "cmd": 14,
+      "feats": [
+        "multiattack",
+        "weapon-finesse"
+      ],
+      "skills": {
+        "escape-artist": 13,
+        "stealth": 20,
+        "swim": 9
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "cmbGrapple": 5,
+      "cannotBeTripped": true,
+      "defenses": [
+        "ink-cloud"
+      ],
+      "specialAbilities": [
+        "ink cloud: once per minute, free action, a 2-hex-radius sphere of ink",
+        "jet: full-round action, moves 40 hexes backward in a straight line without provoking"
+      ],
+      "poisons": [
+        {
+          "save": {
+            "type": "fortitude",
+            "dc": 13
+          },
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
+          "effect": "1 Str damage",
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": 1
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pseudodragon",
@@ -3973,8 +5037,92 @@
       "xp": 400,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "aquatic"
+      ],
+      "alignment": "n",
+      "initiative": 6,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 7,
+      "ac": {
+        "normal": 13,
+        "touch": 12,
+        "flatFooted": 11
+      },
+      "hp": {
+        "dice": "3d8",
+        "average": 13
+      },
+      "saves": {
+        "fortitude": 3,
+        "reflex": 7,
+        "will": 2
+      },
+      "speed": {
+        "swim": 12
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d3+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "tentacles",
+          "type": "melee",
+          "bonus": 2,
+          "damage": "1d4+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "grab",
+          "secondary": true
+        }
+      ],
+      "abilityScores": {
+        "str": 15,
+        "dex": 15,
+        "con": 11,
+        "int": 2,
+        "wis": 12,
+        "cha": 2
+      },
+      "bab": 2,
+      "cmb": 4,
+      "cmd": 16,
+      "feats": [
+        "improved-initiative",
+        "lightning-reflexes",
+        "multiattack"
+      ],
+      "skills": {
+        "perception": 7,
+        "swim": 10
+      },
+      "tactic": "coward",
+      "floors": [
+        1,
+        3
+      ],
+      "cmbGrapple": 8,
+      "defenses": [
+        "ink-cloud"
+      ],
+      "specialAbilities": [
+        "ink cloud: once per minute underwater, free action, a 1-hex-radius cloud of total concealment for 1 minute",
+        "jet: full-round action, moves 48 hexes in a straight line without provoking"
+      ]
     },
     {
       "id": "svirfneblin",
@@ -12354,11 +13502,10 @@
             "from": 20,
             "x": 2
           },
-          "effects": [
+          "abilityDamage": [
             {
-              "type": "ability-damage",
-              "stat": "str",
-              "value": "1d6"
+              "dice": "1d6",
+              "ability": "str"
             }
           ]
         }
@@ -12947,8 +14094,137 @@
       "xp": 1200,
       "type": "outsider",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "evil",
+        "extraplanar",
+        "lawful",
+        "shapechanger"
+      ],
+      "alignment": "le",
+      "initiative": 6,
+      "senses": {
+        "darkvision": 12,
+        "scent": true
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 17,
+        "touch": 12,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "6d10+12",
+        "average": 45
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 7,
+        "will": 7
+      },
+      "speed": {
+        "land": 6
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "1d6+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "1d4+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 15,
+        "con": 15,
+        "int": 14,
+        "wis": 14,
+        "cha": 14
+      },
+      "bab": 6,
+      "cmb": 10,
+      "cmd": 22,
+      "feats": [
+        "combat-reflexes",
+        "improved-initiative",
+        "great-fortitude"
+      ],
+      "skills": {
+        "acrobatics": 11,
+        "bluff": 11,
+        "diplomacy": 11,
+        "intimidate": 11,
+        "perception": 11,
+        "sense-motive": 11,
+        "stealth": 11,
+        "survival": 11
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "cmdVs": {
+        "trip": 24
+      },
+      "damageReduction": "5/magic",
+      "specialAttacks": [
+        "feed: once per month it eats the corpse of a nonevil humanoid for a growth point (+1 on attacks, CMB, saves and skills, +5 maximum hp); 4 points make it a greater barghest"
+      ],
+      "spellLikeAbilities": [
+        {
+          "spell": "blink",
+          "uses": "at-will",
+          "casterLevel": 6
+        },
+        {
+          "spell": "levitate",
+          "uses": "at-will",
+          "casterLevel": 6
+        },
+        {
+          "spell": "misdirection",
+          "uses": "at-will",
+          "casterLevel": 6
+        },
+        {
+          "spell": "charm-monster",
+          "uses": "1/day",
+          "casterLevel": 6,
+          "dc": 16
+        },
+        {
+          "spell": "crushing-despair",
+          "uses": "1/day",
+          "casterLevel": 6,
+          "dc": 16
+        },
+        {
+          "spell": "dimension-door",
+          "uses": "1/day",
+          "casterLevel": 6
+        }
+      ],
+      "specialAbilities": [
+        "change shape: goblin or wolf (polymorph)"
+      ]
     },
     {
       "id": "bison",
@@ -12960,8 +14236,77 @@
       "xp": 1200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 0,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 8,
+      "ac": {
+        "normal": 17,
+        "touch": 9,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "5d8+20",
+        "average": 42
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 4,
+        "will": 1
+      },
+      "speed": {
+        "land": 8
+      },
+      "attacks": [
+        {
+          "name": "gore",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "2d6+12",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 27,
+        "dex": 10,
+        "con": 19,
+        "int": 2,
+        "wis": 11,
+        "cha": 4
+      },
+      "bab": 3,
+      "cmb": 12,
+      "cmd": 22,
+      "feats": [
+        "endurance",
+        "improved-bull-rush",
+        "power-attack"
+      ],
+      "skills": {
+        "perception": 8
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "cmdVs": {
+        "trip": 26
+      },
+      "specialAttacks": [
+        "stampede: three or more adjacent creatures with stampede trample together; they can trample foes of their size or smaller and the DC rises by 2",
+        "trample: 2d6+12, Reflex DC 20 for half"
+      ]
     },
     {
       "id": "centipede-swarm",
@@ -12973,8 +14318,106 @@
       "xp": 1200,
       "type": "vermin",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "diminutive",
+      "subtypes": [
+        "swarm"
+      ],
+      "alignment": "n",
+      "initiative": 4,
+      "senses": {
+        "darkvision": 12,
+        "tremorsense": 6
+      },
+      "perception": 4,
+      "ac": {
+        "normal": 18,
+        "touch": 18,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "9d8-9",
+        "average": 31
+      },
+      "saves": {
+        "fortitude": 5,
+        "reflex": 7,
+        "will": 3
+      },
+      "speed": {
+        "land": 6,
+        "climb": 6
+      },
+      "attacks": [
+        {
+          "name": "swarm",
+          "type": "swarm",
+          "bonus": null,
+          "damage": "2d6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "poison and distraction"
+        }
+      ],
+      "abilityScores": {
+        "str": 1,
+        "dex": 19,
+        "con": 8,
+        "int": null,
+        "wis": 10,
+        "cha": 2
+      },
+      "bab": 6,
+      "cmb": null,
+      "cmd": null,
+      "feats": [
+        "weapon-finesse"
+      ],
+      "skills": {
+        "climb": 12,
+        "perception": 4
+      },
+      "tactic": "mindless",
+      "floors": [
+        4,
+        6
+      ],
+      "defenses": [
+        "swarm-traits"
+      ],
+      "immunities": [
+        "weapon-damage"
+      ],
+      "specialAttacks": [
+        "distraction: Fortitude DC 13 or nauseated for 1 round"
+      ],
+      "poisons": [
+        {
+          "save": {
+            "type": "fortitude",
+            "dc": 13
+          },
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
+          "effect": "1d4 Dex damage",
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d4"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "crab-swarm",
@@ -12986,8 +14429,80 @@
       "xp": 1200,
       "type": "vermin",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "diminutive",
+      "subtypes": [
+        "aquatic",
+        "swarm"
+      ],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 0,
+      "ac": {
+        "normal": 18,
+        "touch": 16,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "7d8+7",
+        "average": 38
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 4,
+        "will": 2
+      },
+      "speed": {
+        "land": 6,
+        "swim": 4
+      },
+      "attacks": [
+        {
+          "name": "swarm",
+          "type": "swarm",
+          "bonus": null,
+          "damage": "2d6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "distraction"
+        }
+      ],
+      "abilityScores": {
+        "str": 1,
+        "dex": 14,
+        "con": 13,
+        "int": null,
+        "wis": 10,
+        "cha": 2
+      },
+      "bab": 5,
+      "cmb": null,
+      "cmd": null,
+      "feats": [],
+      "skills": {
+        "swim": 10
+      },
+      "tactic": "mindless",
+      "floors": [
+        4,
+        6
+      ],
+      "defenses": [
+        "swarm-traits"
+      ],
+      "immunities": [
+        "mind-affecting",
+        "weapon-damage"
+      ],
+      "specialAttacks": [
+        "distraction: Fortitude DC 14 or nauseated for 1 round"
+      ]
     },
     {
       "id": "dark-stalker",
@@ -12999,8 +14514,132 @@
       "xp": 1200,
       "type": "humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "dark-folk"
+      ],
+      "alignment": "cn",
+      "initiative": 4,
+      "senses": {
+        "seeInDarkness": true
+      },
+      "perception": 8,
+      "ac": {
+        "normal": 18,
+        "touch": 14,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "6d8+12",
+        "average": 39
+      },
+      "saves": {
+        "fortitude": 4,
+        "reflex": 9,
+        "will": 2
+      },
+      "speed": {
+        "land": 6
+      },
+      "attacks": [
+        {
+          "name": "short sword",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d6+2",
+          "critical": {
+            "from": 19,
+            "x": 2
+          },
+          "count": 2,
+          "special": "poison"
+        }
+      ],
+      "abilityScores": {
+        "str": 14,
+        "dex": 18,
+        "con": 14,
+        "int": 9,
+        "wis": 11,
+        "cha": 13
+      },
+      "bab": 4,
+      "cmb": 6,
+      "cmd": 20,
+      "feats": [
+        "double-slice",
+        "two-weapon-fighting",
+        "weapon-finesse"
+      ],
+      "skills": {
+        "climb": 10,
+        "perception": 8,
+        "sleight-of-hand": 5,
+        "stealth": 8
+      },
+      "tactic": "predator",
+      "floors": [
+        4,
+        6
+      ],
+      "weaknesses": [
+        "light-blindness"
+      ],
+      "specialAttacks": [
+        "sneak attack +3d6",
+        "death throes: when slain, 4-hex burst, 3d6 fire, Reflex DC 15 half"
+      ],
+      "spellLikeAbilities": [
+        {
+          "spell": "deeper-darkness",
+          "uses": "at-will",
+          "casterLevel": 6
+        },
+        {
+          "spell": "detect-magic",
+          "uses": "at-will",
+          "casterLevel": 6
+        },
+        {
+          "spell": "fog-cloud",
+          "uses": "at-will",
+          "casterLevel": 6
+        }
+      ],
+      "poisons": [
+        {
+          "save": {
+            "type": "fortitude",
+            "dc": 15
+          },
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
+          "effect": "1d2 Str damage",
+          "cure": 1,
+          "id": "black-smear",
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d2"
+            }
+          ]
+        }
+      ],
+      "specialAbilities": [
+        "poison use"
+      ],
+      "equipment": [
+        "leather-armor",
+        "short-sword"
+      ]
     },
     {
       "id": "dire-boar",
@@ -13012,8 +14651,73 @@
       "xp": 1200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 4,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 12,
+      "ac": {
+        "normal": 15,
+        "touch": 9,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "5d8+20",
+        "average": 42
+      },
+      "saves": {
+        "fortitude": 7,
+        "reflex": 4,
+        "will": 2
+      },
+      "speed": {
+        "land": 8
+      },
+      "attacks": [
+        {
+          "name": "gore",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "2d6+9",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 23,
+        "dex": 10,
+        "con": 17,
+        "int": 2,
+        "wis": 13,
+        "cha": 8
+      },
+      "bab": 3,
+      "cmb": 10,
+      "cmd": 20,
+      "feats": [
+        "improved-initiative",
+        "skill-focus:perception",
+        "toughness"
+      ],
+      "skills": {
+        "perception": 12
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "defenses": [
+        "ferocity"
+      ]
     },
     {
       "id": "dire-wolverine",
@@ -13025,8 +14729,89 @@
       "xp": 1200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 7,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 12,
+      "ac": {
+        "normal": 16,
+        "touch": 12,
+        "flatFooted": 13
+      },
+      "hp": {
+        "dice": "5d8+20",
+        "average": 42
+      },
+      "saves": {
+        "fortitude": 7,
+        "reflex": 7,
+        "will": 2
+      },
+      "speed": {
+        "land": 6,
+        "climb": 2
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d8+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        },
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d6+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 17,
+        "con": 17,
+        "int": 2,
+        "wis": 12,
+        "cha": 10
+      },
+      "bab": 3,
+      "cmb": 8,
+      "cmd": 21,
+      "feats": [
+        "improved-initiative",
+        "skill-focus:perception",
+        "toughness"
+      ],
+      "skills": {
+        "climb": 12,
+        "perception": 12
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "cmdVs": {
+        "trip": 25
+      },
+      "specialAttacks": [
+        "rage: after taking damage, +4 Str and Con and -2 AC until it or its foe is dead"
+      ]
     },
     {
       "id": "gargoyle",
@@ -13038,8 +14823,100 @@
       "xp": 1200,
       "type": "monstrous-humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "earth"
+      ],
+      "alignment": "ce",
+      "initiative": 6,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 5,
+      "ac": {
+        "normal": 16,
+        "touch": 12,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "5d10+15",
+        "average": 42
+      },
+      "saves": {
+        "fortitude": 4,
+        "reflex": 6,
+        "will": 4
+      },
+      "speed": {
+        "land": 8,
+        "fly": 12
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d6+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        },
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d4+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "gore",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d4+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 15,
+        "dex": 14,
+        "con": 16,
+        "int": 6,
+        "wis": 11,
+        "cha": 7
+      },
+      "bab": 5,
+      "cmb": 7,
+      "cmd": 19,
+      "feats": [
+        "hover",
+        "improved-initiative",
+        "skill-focus:fly"
+      ],
+      "skills": {
+        "fly": 12,
+        "perception": 5,
+        "stealth": 11
+      },
+      "tactic": "predator",
+      "floors": [
+        4,
+        6
+      ],
+      "damageReduction": "10/magic",
+      "specialAbilities": [
+        "freeze: stands still as a statue and takes 20 on Stealth to hide in plain sight"
+      ],
+      "flyManeuverability": "average"
     },
     {
       "id": "giant-stag-beetle",
@@ -13051,8 +14928,76 @@
       "xp": 1200,
       "type": "vermin",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 0,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 0,
+      "ac": {
+        "normal": 17,
+        "touch": 9,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "7d8+14",
+        "average": 45
+      },
+      "saves": {
+        "fortitude": 7,
+        "reflex": 2,
+        "will": 2
+      },
+      "speed": {
+        "land": 4,
+        "fly": 4
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "2d8+6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 10,
+        "con": 15,
+        "int": null,
+        "wis": 10,
+        "cha": 9
+      },
+      "bab": 5,
+      "cmb": 10,
+      "cmd": 20,
+      "feats": [],
+      "skills": {
+        "fly": -6
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "cmdVs": {
+        "trip": 28
+      },
+      "immunities": [
+        "mind-affecting"
+      ],
+      "specialAttacks": [
+        "trample: 1d6+6, Reflex DC 17 for half"
+      ],
+      "flyManeuverability": "poor"
     },
     {
       "id": "gray-ooze",
@@ -13064,8 +15009,84 @@
       "xp": 1200,
       "type": "ooze",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": -5,
+      "senses": {
+        "blindsight": 12
+      },
+      "perception": -5,
+      "ac": {
+        "normal": 5,
+        "touch": 5,
+        "flatFooted": 5
+      },
+      "hp": {
+        "dice": "4d8+32",
+        "average": 50
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": -4,
+        "will": -4
+      },
+      "speed": {
+        "land": 2
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d6+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "grab",
+          "extraDamage": [
+            {
+              "dice": "1d6",
+              "damageType": "acid"
+            }
+          ]
+        }
+      ],
+      "abilityScores": {
+        "str": 16,
+        "dex": 1,
+        "con": 26,
+        "int": null,
+        "wis": 1,
+        "cha": 1
+      },
+      "bab": 3,
+      "cmb": 6,
+      "cmd": 11,
+      "feats": [],
+      "skills": {},
+      "tactic": "mindless",
+      "floors": [
+        4,
+        6
+      ],
+      "cmbGrapple": 10,
+      "cannotBeTripped": true,
+      "immunities": [
+        "cold",
+        "fire",
+        "ooze-traits"
+      ],
+      "specialAttacks": [
+        "constrict 1d6+1 plus 1d6 acid",
+        "acid: the armor or clothing of a grappled creature takes the acid damage unless Reflex DC 20; a wooden or metal weapon that hits it takes 1d6 acid unless Reflex DC 20; 12 acid per round to wooden or metal objects it touches for a full round"
+      ],
+      "specialAbilities": [
+        "transparent: DC 15 Perception to notice it; a creature that walks into it takes slam damage and is grabbed"
+      ]
     },
     {
       "id": "griffon",
@@ -13077,8 +15098,93 @@
       "xp": 1200,
       "type": "magical-beast",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "darkvision": 12,
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 12,
+      "ac": {
+        "normal": 17,
+        "touch": 11,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "5d10+15",
+        "average": 42
+      },
+      "saves": {
+        "fortitude": 7,
+        "reflex": 6,
+        "will": 4
+      },
+      "speed": {
+        "land": 6,
+        "fly": 16
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d6+3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "talon",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d6+3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 16,
+        "dex": 15,
+        "con": 16,
+        "int": 5,
+        "wis": 13,
+        "cha": 8
+      },
+      "bab": 5,
+      "cmb": 9,
+      "cmd": 21,
+      "feats": [
+        "iron-will",
+        "skill-focus:perception",
+        "weapon-focus:bite"
+      ],
+      "skills": {
+        "acrobatics": 10,
+        "fly": 6,
+        "perception": 12
+      },
+      "tactic": "predator",
+      "floors": [
+        4,
+        6
+      ],
+      "cmdVs": {
+        "trip": 25
+      },
+      "specialAttacks": [
+        "pounce",
+        "rake: 2 claws +7, 1d4+3"
+      ],
+      "flyManeuverability": "average"
     },
     {
       "id": "grizzly-bear",
@@ -13090,8 +15196,88 @@
       "xp": 1200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 1,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 6,
+      "ac": {
+        "normal": 16,
+        "touch": 10,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "5d8+20",
+        "average": 42
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 5,
+        "will": 2
+      },
+      "speed": {
+        "land": 8
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d6+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "special": "grab"
+        },
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d6+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 21,
+        "dex": 13,
+        "con": 19,
+        "int": 2,
+        "wis": 12,
+        "cha": 6
+      },
+      "bab": 3,
+      "cmb": 9,
+      "cmd": 20,
+      "feats": [
+        "endurance",
+        "run",
+        "skill-focus:survival"
+      ],
+      "skills": {
+        "perception": 6,
+        "survival": 5,
+        "swim": 14
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "cmbGrapple": 13,
+      "cmdVs": {
+        "trip": 24
+      }
     },
     {
       "id": "harpy",
@@ -13103,8 +15289,94 @@
       "xp": 1200,
       "type": "monstrous-humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [],
+      "alignment": "ce",
+      "initiative": 2,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 7,
+      "ac": {
+        "normal": 16,
+        "touch": 13,
+        "flatFooted": 13
+      },
+      "hp": {
+        "dice": "7d10",
+        "average": 38
+      },
+      "saves": {
+        "fortitude": 4,
+        "reflex": 7,
+        "will": 6
+      },
+      "speed": {
+        "land": 4,
+        "fly": 16
+      },
+      "attacks": [
+        {
+          "name": "morningstar",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d8+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "talon",
+          "type": "melee",
+          "bonus": 3,
+          "damage": "1d6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "secondary": true
+        }
+      ],
+      "abilityScores": {
+        "str": 12,
+        "dex": 15,
+        "con": 10,
+        "int": 7,
+        "wis": 12,
+        "cha": 17
+      },
+      "bab": 7,
+      "cmb": 8,
+      "cmd": 21,
+      "feats": [
+        "dodge",
+        "flyby-attack",
+        "great-fortitude",
+        "skill-focus:bluff"
+      ],
+      "skills": {
+        "bluff": 7,
+        "fly": 12,
+        "intimidate": 7,
+        "perception": 7,
+        "perform": 5
+      },
+      "tactic": "caster",
+      "floors": [
+        4,
+        6
+      ],
+      "specialAttacks": [
+        "captivating song: creatures within 60 hexes (except harpies), Will DC 16 or captivated: they move toward the harpy and only defend themselves, while she sings and 1 round more; a success grants immunity for 24 hours"
+      ],
+      "equipment": [
+        "leather-armor"
+      ],
+      "flyManeuverability": "average"
     },
     {
       "id": "hound-archon",
@@ -13116,8 +15388,182 @@
       "xp": 1200,
       "type": "outsider",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "archon",
+        "extraplanar",
+        "good",
+        "lawful"
+      ],
+      "alignment": "lg",
+      "initiative": 4,
+      "senses": {
+        "darkvision": 12,
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 19,
+        "touch": 10,
+        "flatFooted": 19
+      },
+      "hp": {
+        "dice": "6d10+6",
+        "average": 39
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 5,
+        "will": 5
+      },
+      "speed": {
+        "land": 8
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d8+3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d4+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 15,
+        "dex": 10,
+        "con": 13,
+        "int": 10,
+        "wis": 13,
+        "cha": 12
+      },
+      "bab": 6,
+      "cmb": 8,
+      "cmd": 18,
+      "feats": [
+        "improved-initiative",
+        "iron-will",
+        "power-attack"
+      ],
+      "skills": {
+        "acrobatics": 9,
+        "intimidate": 10,
+        "perception": 10,
+        "sense-motive": 10,
+        "stealth": 13,
+        "survival": 14
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "alternateAttacks": [
+        [
+          {
+            "name": "greatsword",
+            "type": "melee",
+            "bonus": 9,
+            "damage": "2d6+3",
+            "critical": {
+              "from": 19,
+              "x": 2
+            },
+            "special": "masterwork"
+          },
+          {
+            "name": "bite",
+            "type": "melee",
+            "bonus": 3,
+            "damage": "1d8+2",
+            "critical": {
+              "from": 20,
+              "x": 2
+            },
+            "secondary": true
+          }
+        ]
+      ],
+      "damageReduction": "10/evil",
+      "immunities": [
+        "electricity",
+        "petrification"
+      ],
+      "spellResistance": 15,
+      "savesVs": {
+        "poison": 4
+      },
+      "defenses": [
+        "protection-from-evil"
+      ],
+      "auras": [
+        {
+          "id": "aura-of-menace",
+          "radius": 4,
+          "save": {
+            "type": "will",
+            "dc": 16
+          },
+          "effect": "-2 on attacks, AC and saves for 24 hours or until it hits the archon"
+        },
+        {
+          "id": "magic-circle-against-evil",
+          "radius": 2,
+          "effect": "+2 deflection to AC and +2 resistance on saves against evil"
+        }
+      ],
+      "spellLikeAbilities": [
+        {
+          "spell": "detect-evil",
+          "uses": "constant",
+          "casterLevel": 6
+        },
+        {
+          "spell": "magic-circle-against-evil",
+          "uses": "constant",
+          "casterLevel": 6
+        },
+        {
+          "spell": "aid",
+          "uses": "at-will",
+          "casterLevel": 6
+        },
+        {
+          "spell": "continual-flame",
+          "uses": "at-will",
+          "casterLevel": 6
+        },
+        {
+          "spell": "teleport-greater",
+          "uses": "at-will",
+          "casterLevel": 6,
+          "limit": "self plus 50 lb of objects"
+        },
+        {
+          "spell": "message",
+          "uses": "at-will",
+          "casterLevel": 6
+        }
+      ],
+      "specialAbilities": [
+        "change shape: any canine form from Small to Large (beast shape II)",
+        "truespeech"
+      ]
     },
     {
       "id": "hydra",
@@ -13129,9 +15575,89 @@
       "xp": 1200,
       "type": "magical-beast",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index",
-      "note": "five heads"
+      "verified": true,
+      "detail": "full",
+      "note": "five heads",
+      "size": "huge",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 1,
+      "senses": {
+        "darkvision": 12,
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 15,
+        "touch": 9,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "5d10+20",
+        "average": 47
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 7,
+        "will": 3
+      },
+      "speed": {
+        "land": 4,
+        "swim": 4
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d8+3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 5,
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 17,
+        "dex": 12,
+        "con": 18,
+        "int": 2,
+        "wis": 11,
+        "cha": 9
+      },
+      "bab": 5,
+      "cmb": 10,
+      "cmd": 21,
+      "feats": [
+        "combat-reflexes",
+        "iron-will",
+        "lightning-reflexes"
+      ],
+      "skills": {
+        "perception": 10,
+        "swim": 11
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "heads": 5,
+      "cannotBeTripped": true,
+      "defenses": [
+        "fast-healing:5"
+      ],
+      "specialAttacks": [
+        "pounce"
+      ],
+      "specialAbilities": [
+        "fast healing: equal to its number of heads, body damage only",
+        "hydra traits: dies when all heads are severed or the body is slain; only sunder attempts with slashing weapons target heads; a severed head deals damage to the body equal to its HD",
+        "regenerate head: a destroyed head regrows as two in 1d4 rounds (at most twice the original number) unless the stump takes 5 acid or fire damage"
+      ]
     },
     {
       "id": "leech-swarm",
@@ -13143,8 +15669,109 @@
       "xp": 1200,
       "type": "vermin",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "diminutive",
+      "subtypes": [
+        "aquatic",
+        "swarm"
+      ],
+      "alignment": "n",
+      "initiative": 4,
+      "senses": {
+        "blindsight": 6
+      },
+      "perception": 0,
+      "ac": {
+        "normal": 18,
+        "touch": 18,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "6d8+12",
+        "average": 39
+      },
+      "saves": {
+        "fortitude": 7,
+        "reflex": 6,
+        "will": 2
+      },
+      "speed": {
+        "land": 1,
+        "swim": 6
+      },
+      "attacks": [
+        {
+          "name": "swarm",
+          "type": "swarm",
+          "bonus": null,
+          "damage": "2d6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "poison"
+        }
+      ],
+      "abilityScores": {
+        "str": 1,
+        "dex": 18,
+        "con": 15,
+        "int": null,
+        "wis": 10,
+        "cha": 2
+      },
+      "bab": 4,
+      "cmb": null,
+      "cmd": null,
+      "feats": [],
+      "skills": {
+        "stealth": 16,
+        "swim": 12
+      },
+      "tactic": "mindless",
+      "floors": [
+        4,
+        6
+      ],
+      "defenses": [
+        "swarm-traits"
+      ],
+      "immunities": [
+        "mind-affecting",
+        "weapon-damage"
+      ],
+      "weaknesses": [
+        "salt: 1d6 damage per handful"
+      ],
+      "specialAttacks": [
+        "blood drain: a living creature that starts its turn in the swarm takes 1d3 Str and 1d3 Con damage",
+        "distraction: Fortitude DC 15 or nauseated for 1 round"
+      ],
+      "poisons": [
+        {
+          "save": {
+            "type": "fortitude",
+            "dc": 15
+          },
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 2
+            }
+          },
+          "effect": "1d4 Dex drain",
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d4"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "mimic",
@@ -13156,8 +15783,87 @@
       "xp": 1200,
       "type": "aberration",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "shapechanger"
+      ],
+      "alignment": "n",
+      "initiative": 5,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 14,
+      "ac": {
+        "normal": 16,
+        "touch": 11,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "7d8+21",
+        "average": 52
+      },
+      "saves": {
+        "fortitude": 5,
+        "reflex": 5,
+        "will": 6
+      },
+      "speed": {
+        "land": 2
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "1d8+6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "adhesive"
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 12,
+        "con": 17,
+        "int": 10,
+        "wis": 13,
+        "cha": 10
+      },
+      "bab": 5,
+      "cmb": 9,
+      "cmd": 20,
+      "feats": [
+        "improved-initiative",
+        "lightning-reflexes",
+        "skill-focus:perception",
+        "weapon-focus:slam"
+      ],
+      "skills": {
+        "climb": 14,
+        "disguise": 10,
+        "knowledge-dungeoneering": 10,
+        "perception": 14
+      },
+      "tactic": "predator",
+      "floors": [
+        4,
+        6
+      ],
+      "cannotBeTripped": true,
+      "immunities": [
+        "acid"
+      ],
+      "specialAttacks": [
+        "constrict 1d8+6",
+        "adhesive: a creature hit by the slam is grappled and cannot escape while the mimic lives; a weapon that hits it sticks unless Reflex DC 17 (Strength DC 17 to pull it free); strong alcohol or universal solvent dissolves the glue"
+      ],
+      "specialAbilities": [
+        "mimic object: takes the shape of a Medium object such as a chest or a door, +20 on Disguise while doing so"
+      ]
     },
     {
       "id": "minotaur",
@@ -13169,8 +15875,97 @@
       "xp": 1200,
       "type": "monstrous-humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "ce",
+      "initiative": 0,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 14,
+        "touch": 9,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "6d10+12",
+        "average": 45
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 5,
+        "will": 5
+      },
+      "speed": {
+        "land": 6
+      },
+      "attacks": [
+        {
+          "name": "greataxe",
+          "type": "melee",
+          "bonus": 9,
+          "damage": "3d6+6",
+          "critical": {
+            "from": 20,
+            "x": 3
+          },
+          "reach": 2
+        },
+        {
+          "name": "gore",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d6+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "secondary": true,
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 10,
+        "con": 15,
+        "int": 7,
+        "wis": 10,
+        "cha": 8
+      },
+      "bab": 6,
+      "cmb": 11,
+      "cmd": 21,
+      "feats": [
+        "great-fortitude",
+        "improved-bull-rush",
+        "power-attack"
+      ],
+      "skills": {
+        "intimidate": 5,
+        "perception": 10,
+        "stealth": 2,
+        "survival": 10
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "defenses": [
+        "natural-cunning"
+      ],
+      "specialAbilities": [
+        "natural cunning: immune to maze, never lost, never flat-footed"
+      ],
+      "specialAttacks": [
+        "powerful charge: gore +11, 2d6+6"
+      ],
+      "equipment": [
+        "greataxe"
+      ]
     },
     {
       "id": "otyugh",
@@ -13182,8 +15977,127 @@
       "xp": 1200,
       "type": "aberration",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 0,
+      "senses": {
+        "darkvision": 12,
+        "scent": true
+      },
+      "perception": 9,
+      "ac": {
+        "normal": 17,
+        "touch": 9,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "6d8+12",
+        "average": 39
+      },
+      "saves": {
+        "fortitude": 3,
+        "reflex": 2,
+        "will": 6
+      },
+      "speed": {
+        "land": 4
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d8+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "disease",
+          "reach": 2
+        },
+        {
+          "name": "tentacle",
+          "type": "melee",
+          "bonus": 3,
+          "damage": "1d6+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "special": "grab",
+          "secondary": true,
+          "reach": 3
+        }
+      ],
+      "abilityScores": {
+        "str": 18,
+        "dex": 10,
+        "con": 13,
+        "int": 5,
+        "wis": 13,
+        "cha": 6
+      },
+      "bab": 4,
+      "cmb": 9,
+      "cmd": 19,
+      "feats": [
+        "alertness",
+        "toughness",
+        "weapon-focus:tentacle"
+      ],
+      "skills": {
+        "perception": 9,
+        "stealth": 2
+      },
+      "tactic": "predator",
+      "floors": [
+        4,
+        6
+      ],
+      "cmbGrapple": 13,
+      "cmdVs": {
+        "trip": 21
+      },
+      "immunities": [
+        "disease"
+      ],
+      "specialAttacks": [
+        "constrict: tentacle, 1d6+2"
+      ],
+      "diseases": [
+        {
+          "id": "filth-fever",
+          "save": {
+            "type": "fortitude",
+            "dc": 14
+          },
+          "onset": {
+            "unit": "days",
+            "value": "1d3"
+          },
+          "frequency": {
+            "per": "day"
+          },
+          "effect": "1d3 Dex and 1d3 Con damage",
+          "cure": 2,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d3"
+            },
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d3"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "owlbear",
@@ -13195,8 +16109,87 @@
       "xp": 1200,
       "type": "magical-beast",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 5,
+      "senses": {
+        "darkvision": 12,
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 12,
+      "ac": {
+        "normal": 15,
+        "touch": 10,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "5d10+20",
+        "average": 47
+      },
+      "saves": {
+        "fortitude": 10,
+        "reflex": 5,
+        "will": 2
+      },
+      "speed": {
+        "land": 6
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d6+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "special": "grab"
+        },
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d6+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 12,
+        "con": 18,
+        "int": 2,
+        "wis": 12,
+        "cha": 10
+      },
+      "bab": 5,
+      "cmb": 10,
+      "cmd": 21,
+      "feats": [
+        "improved-initiative",
+        "great-fortitude",
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "perception": 12
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "cmbGrapple": 14,
+      "cmdVs": {
+        "trip": 25
+      }
     },
     {
       "id": "pixie",
@@ -13208,8 +16201,158 @@
       "xp": 1200,
       "type": "fey",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "small",
+      "subtypes": [],
+      "alignment": "ng",
+      "initiative": 5,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 9,
+      "ac": {
+        "normal": 18,
+        "touch": 17,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "4d6+4",
+        "average": 18
+      },
+      "saves": {
+        "fortitude": 2,
+        "reflex": 9,
+        "will": 6
+      },
+      "speed": {
+        "land": 4,
+        "fly": 12
+      },
+      "attacks": [
+        {
+          "name": "short sword",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d4-2",
+          "critical": {
+            "from": 19,
+            "x": 2
+          }
+        },
+        {
+          "name": "longbow",
+          "type": "ranged",
+          "bonus": 8,
+          "damage": "1d6-2",
+          "critical": {
+            "from": 20,
+            "x": 3
+          },
+          "rangeIncrement": 20
+        }
+      ],
+      "abilityScores": {
+        "str": 7,
+        "dex": 21,
+        "con": 12,
+        "int": 16,
+        "wis": 15,
+        "cha": 16
+      },
+      "bab": 2,
+      "cmb": -1,
+      "cmd": 15,
+      "feats": [
+        "dodge",
+        "weapon-finesse"
+      ],
+      "skills": {
+        "acrobatics": 12,
+        "bluff": 10,
+        "escape-artist": 12,
+        "fly": 18,
+        "knowledge-nature": 10,
+        "perception": 9,
+        "sense-motive": 9,
+        "stealth": 16,
+        "use-magic-device": 10
+      },
+      "tactic": "archer",
+      "floors": [
+        4,
+        6
+      ],
+      "defenses": [
+        "invisibility"
+      ],
+      "damageReduction": "10/cold iron",
+      "spellResistance": 15,
+      "specialAttacks": [
+        "special arrows: free action, 16 uses per day; the arrow deals no damage and applies one effect: charm (Will DC 15, charm monster for 10 minutes), memory loss (Will DC 15, modify memory of the last 5 minutes) or sleep (Will DC 15, asleep for 5 minutes)"
+      ],
+      "spellLikeAbilities": [
+        {
+          "spell": "detect-chaos",
+          "uses": "constant",
+          "casterLevel": 8
+        },
+        {
+          "spell": "detect-evil",
+          "uses": "constant",
+          "casterLevel": 8
+        },
+        {
+          "spell": "detect-good",
+          "uses": "constant",
+          "casterLevel": 8
+        },
+        {
+          "spell": "detect-law",
+          "uses": "constant",
+          "casterLevel": 8
+        },
+        {
+          "spell": "dancing-lights",
+          "uses": "1/day",
+          "casterLevel": 8
+        },
+        {
+          "spell": "detect-thoughts",
+          "uses": "1/day",
+          "casterLevel": 8,
+          "dc": 15
+        },
+        {
+          "spell": "dispel-magic",
+          "uses": "1/day",
+          "casterLevel": 8
+        },
+        {
+          "spell": "entangle",
+          "uses": "1/day",
+          "casterLevel": 8,
+          "dc": 14
+        },
+        {
+          "spell": "confusion-lesser",
+          "uses": "1/day",
+          "casterLevel": 8,
+          "dc": 14
+        },
+        {
+          "spell": "permanent-image",
+          "uses": "1/day",
+          "casterLevel": 8,
+          "dc": 19
+        },
+        {
+          "spell": "shield",
+          "uses": "1/day",
+          "casterLevel": 8
+        }
+      ],
+      "flyManeuverability": "good"
     },
     {
       "id": "rhinoceros",
@@ -13221,8 +16364,75 @@
       "xp": 1200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 0,
+      "senses": {
+        "scent": true
+      },
+      "perception": 12,
+      "ac": {
+        "normal": 16,
+        "touch": 9,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "5d8+20",
+        "average": 42
+      },
+      "saves": {
+        "fortitude": 10,
+        "reflex": 4,
+        "will": 2
+      },
+      "speed": {
+        "land": 8
+      },
+      "attacks": [
+        {
+          "name": "gore",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "2d6+9",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 22,
+        "dex": 10,
+        "con": 19,
+        "int": 2,
+        "wis": 13,
+        "cha": 5
+      },
+      "bab": 3,
+      "cmb": 10,
+      "cmd": 20,
+      "feats": [
+        "endurance",
+        "great-fortitude",
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "perception": 12
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "cmdVs": {
+        "trip": 24
+      },
+      "specialAttacks": [
+        "powerful charge: gore 4d6+12"
+      ]
     },
     {
       "id": "satyr",
@@ -13234,8 +16444,151 @@
       "xp": 1200,
       "type": "fey",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [],
+      "alignment": "cn",
+      "initiative": 2,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 18,
+      "ac": {
+        "normal": 18,
+        "touch": 13,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "8d6+16",
+        "average": 44
+      },
+      "saves": {
+        "fortitude": 4,
+        "reflex": 8,
+        "will": 8
+      },
+      "speed": {
+        "land": 8
+      },
+      "attacks": [
+        {
+          "name": "dagger",
+          "type": "melee",
+          "bonus": 6,
+          "damage": "1d4+2",
+          "critical": {
+            "from": 19,
+            "x": 2
+          }
+        },
+        {
+          "name": "horns",
+          "type": "melee",
+          "bonus": 1,
+          "damage": "1d6+1",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "secondary": true
+        },
+        {
+          "name": "shortbow",
+          "type": "ranged",
+          "bonus": 6,
+          "damage": "1d6",
+          "critical": {
+            "from": 20,
+            "x": 3
+          },
+          "rangeIncrement": 12
+        }
+      ],
+      "abilityScores": {
+        "str": 14,
+        "dex": 15,
+        "con": 15,
+        "int": 12,
+        "wis": 14,
+        "cha": 19
+      },
+      "bab": 4,
+      "cmb": 6,
+      "cmd": 18,
+      "feats": [
+        "dodge",
+        "mobility",
+        "skill-focus:perception",
+        "weapon-finesse"
+      ],
+      "skills": {
+        "bluff": 15,
+        "diplomacy": 15,
+        "disguise": 9,
+        "intimidate": 9,
+        "knowledge-nature": 10,
+        "perception": 18,
+        "perform": 19,
+        "stealth": 17,
+        "survival": 7
+      },
+      "tactic": "caster",
+      "floors": [
+        4,
+        6
+      ],
+      "damageReduction": "5/cold iron",
+      "specialAttacks": [
+        "pipes: creatures within 12 hexes, Will DC 18 or charm person, fear, sleep or suggestion (its choice); a success grants immunity to those pipes for 24 hours"
+      ],
+      "spellLikeAbilities": [
+        {
+          "spell": "charm-person",
+          "uses": "at-will",
+          "casterLevel": 8,
+          "dc": 15
+        },
+        {
+          "spell": "dancing-lights",
+          "uses": "at-will",
+          "casterLevel": 8
+        },
+        {
+          "spell": "ghost-sound",
+          "uses": "at-will",
+          "casterLevel": 8,
+          "dc": 14
+        },
+        {
+          "spell": "sleep",
+          "uses": "at-will",
+          "casterLevel": 8,
+          "dc": 15
+        },
+        {
+          "spell": "suggestion",
+          "uses": "at-will",
+          "casterLevel": 8,
+          "dc": 17
+        },
+        {
+          "spell": "fear",
+          "uses": "1/day",
+          "casterLevel": 8,
+          "dc": 18
+        },
+        {
+          "spell": "summon-natures-ally-iii",
+          "uses": "1/day",
+          "casterLevel": 8
+        }
+      ],
+      "equipment": [
+        "dagger",
+        "shortbow",
+        "arrows"
+      ]
     },
     {
       "id": "sea-hag",
@@ -13247,8 +16600,93 @@
       "xp": 1200,
       "type": "monstrous-humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "aquatic"
+      ],
+      "alignment": "ce",
+      "initiative": 3,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 16,
+        "touch": 13,
+        "flatFooted": 13
+      },
+      "hp": {
+        "dice": "4d10+16",
+        "average": 38
+      },
+      "saves": {
+        "fortitude": 5,
+        "reflex": 7,
+        "will": 5
+      },
+      "speed": {
+        "land": 6,
+        "swim": 8
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d6+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 16,
+        "con": 18,
+        "int": 12,
+        "wis": 13,
+        "cha": 15
+      },
+      "bab": 4,
+      "cmb": 8,
+      "cmd": 21,
+      "feats": [
+        "skill-focus:bluff",
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "bluff": 9,
+        "perception": 11,
+        "stealth": 10,
+        "swim": 19
+      },
+      "tactic": "caster",
+      "floors": [
+        4,
+        6
+      ],
+      "spellResistance": 15,
+      "auras": [
+        {
+          "id": "horrific-appearance",
+          "radius": 12,
+          "save": {
+            "type": "fortitude",
+            "dc": 14
+          },
+          "effect": "1d6 Str damage; immune to that hag for 24 hours afterwards"
+        }
+      ],
+      "specialAttacks": [
+        "evil eye: 3/day, one creature within 6 hexes, Will DC 14 or staggered; a creature already cursed makes a Fortitude DC 14 save or falls comatose for 3 days, then a Fortitude DC 14 save each day or dies"
+      ],
+      "specialAbilities": [
+        "amphibious"
+      ]
     },
     {
       "id": "tiger",
@@ -13260,8 +16698,94 @@
       "xp": 1200,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 6,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 8,
+      "ac": {
+        "normal": 14,
+        "touch": 11,
+        "flatFooted": 12
+      },
+      "hp": {
+        "dice": "6d8+18",
+        "average": 45
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 7,
+        "will": 3
+      },
+      "speed": {
+        "land": 8
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "1d8+6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "special": "grab"
+        },
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 9,
+          "damage": "2d6+6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "grab"
+        }
+      ],
+      "abilityScores": {
+        "str": 23,
+        "dex": 15,
+        "con": 17,
+        "int": 2,
+        "wis": 12,
+        "cha": 6
+      },
+      "bab": 4,
+      "cmb": 11,
+      "cmd": 23,
+      "feats": [
+        "improved-initiative",
+        "skill-focus:perception",
+        "weapon-focus:claw"
+      ],
+      "skills": {
+        "acrobatics": 10,
+        "perception": 8,
+        "stealth": 7,
+        "swim": 11
+      },
+      "tactic": "predator",
+      "floors": [
+        4,
+        6
+      ],
+      "cmbGrapple": 15,
+      "cmdVs": {
+        "trip": 27
+      },
+      "specialAttacks": [
+        "pounce",
+        "rake: 2 claws +10, 1d8+6"
+      ]
     },
     {
       "id": "yeti",
@@ -13273,8 +16797,95 @@
       "xp": 1200,
       "type": "monstrous-humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "cold"
+      ],
+      "alignment": "n",
+      "initiative": 1,
+      "senses": {
+        "darkvision": 12,
+        "scent": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 17,
+        "touch": 10,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "6d10+12",
+        "average": 45
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 6,
+        "will": 6
+      },
+      "speed": {
+        "land": 8,
+        "climb": 6
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 9,
+          "damage": "1d6+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "reach": 2,
+          "extraDamage": [
+            {
+              "dice": "1d6",
+              "damageType": "cold"
+            }
+          ]
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 12,
+        "con": 15,
+        "int": 9,
+        "wis": 12,
+        "cha": 10
+      },
+      "bab": 6,
+      "cmb": 11,
+      "cmd": 22,
+      "feats": [
+        "cleave",
+        "great-fortitude",
+        "power-attack"
+      ],
+      "skills": {
+        "climb": 21,
+        "intimidate": 9,
+        "perception": 10,
+        "stealth": 1
+      },
+      "tactic": "aggressive",
+      "floors": [
+        4,
+        6
+      ],
+      "immunities": [
+        "cold"
+      ],
+      "weaknesses": [
+        "vulnerability-to-fire"
+      ],
+      "specialAttacks": [
+        "frightful gaze: 6 hexes, Will DC 13 or paralyzed with fear for 1 round; a success grants immunity for 1 day",
+        "rend: 2 claws, 1d6+6 plus 1d6 cold",
+        "cold: a creature touching it with a natural attack or unarmed strike takes 1d6 cold"
+      ]
     },
     {
       "id": "army-ant-swarm",
@@ -13286,8 +16897,82 @@
       "xp": 1600,
       "type": "vermin",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "fine",
+      "subtypes": [
+        "swarm"
+      ],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "darkvision": 12,
+        "scent": true
+      },
+      "perception": 4,
+      "ac": {
+        "normal": 20,
+        "touch": 20,
+        "flatFooted": 18
+      },
+      "hp": {
+        "dice": "11d8",
+        "average": 49
+      },
+      "saves": {
+        "fortitude": 7,
+        "reflex": 5,
+        "will": 3
+      },
+      "speed": {
+        "land": 6,
+        "climb": 6
+      },
+      "attacks": [
+        {
+          "name": "swarm",
+          "type": "swarm",
+          "bonus": null,
+          "damage": "3d6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "distraction"
+        }
+      ],
+      "abilityScores": {
+        "str": 1,
+        "dex": 15,
+        "con": 10,
+        "int": null,
+        "wis": 10,
+        "cha": 2
+      },
+      "bab": 8,
+      "cmb": null,
+      "cmd": null,
+      "feats": [],
+      "skills": {
+        "climb": 10,
+        "perception": 4
+      },
+      "tactic": "mindless",
+      "floors": [
+        5,
+        7
+      ],
+      "defenses": [
+        "swarm-traits"
+      ],
+      "immunities": [
+        "weapon-damage"
+      ],
+      "specialAttacks": [
+        "cling: a creature leaving the swarm's hex deals 1d6 damage to the swarm and carries ants away; they deal 3d6 at the end of each of its turns until a full-round action and a Reflex DC 17 save remove them; high wind or any area damage destroys them",
+        "consume: 6d6 damage against helpless or nauseated creatures",
+        "distraction: Fortitude DC 15 or nauseated for 1 round"
+      ]
     },
     {
       "id": "basidirond",
@@ -13299,8 +16984,107 @@
       "xp": 1600,
       "type": "plant",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 1,
+      "senses": {
+        "lowLightVision": true,
+        "tremorsense": true
+      },
+      "perception": 0,
+      "ac": {
+        "normal": 18,
+        "touch": 11,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "7d8+21",
+        "average": 52
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 3,
+        "will": 2
+      },
+      "speed": {
+        "land": 4
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "1d8+7",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "spores"
+        }
+      ],
+      "abilityScores": {
+        "str": 20,
+        "dex": 13,
+        "con": 16,
+        "int": null,
+        "wis": 11,
+        "cha": 1
+      },
+      "bab": 5,
+      "cmb": 10,
+      "cmd": 21,
+      "feats": [],
+      "skills": {},
+      "tactic": "mindless",
+      "floors": [
+        5,
+        7
+      ],
+      "cmdVs": {
+        "trip": 25
+      },
+      "immunities": [
+        "cold",
+        "plant-traits"
+      ],
+      "weaknesses": [
+        "cold-lethargy"
+      ],
+      "specialAttacks": [
+        "hallucination cloud: once per minute, 4-hex radius for 5 rounds, Fortitude DC 16 or it hallucinates while inside and for 1d4 rounds after; each round roll 1d6: falls prone, attacks the floor, drops what it holds and flees, holds its breath, or takes no actions (5-6)",
+        "spores: a creature hit makes a Fortitude DC 16 save or is infected"
+      ],
+      "diseases": [
+        {
+          "id": "basidirond-spores",
+          "save": {
+            "type": "fortitude",
+            "dc": 16
+          },
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
+          "effect": "1d2 Con damage",
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d2"
+            }
+          ]
+        }
+      ],
+      "specialAbilities": [
+        "cold lethargy: any cold effect slows it for 1d4 rounds, and meanwhile it cannot use hallucination cloud or spores"
+      ]
     },
     {
       "id": "basilisk",
@@ -13312,8 +17096,78 @@
       "xp": 1600,
       "type": "magical-beast",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": -1,
+      "senses": {
+        "darkvision": 12,
+        "lowLightVision": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 17,
+        "touch": 9,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "7d10+14",
+        "average": 52
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 4,
+        "will": 5
+      },
+      "speed": {
+        "land": 4
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "1d8+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        }
+      ],
+      "abilityScores": {
+        "str": 16,
+        "dex": 8,
+        "con": 15,
+        "int": 2,
+        "wis": 13,
+        "cha": 11
+      },
+      "bab": 7,
+      "cmb": 10,
+      "cmd": 19,
+      "feats": [
+        "blind-fight",
+        "great-fortitude",
+        "iron-will",
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "perception": 10,
+        "stealth": 10
+      },
+      "tactic": "predator",
+      "floors": [
+        5,
+        7
+      ],
+      "cmdVs": {
+        "trip": 31
+      },
+      "specialAttacks": [
+        "petrifying gaze: 6 hexes, Fortitude DC 15 or turned to stone permanently; fresh basilisk blood restores the victim"
+      ]
     },
     {
       "id": "bearded-devil",
@@ -13325,8 +17179,148 @@
       "xp": 1600,
       "type": "outsider",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "devil",
+        "evil",
+        "extraplanar",
+        "lawful"
+      ],
+      "alignment": "le",
+      "initiative": 6,
+      "senses": {
+        "darkvision": 12,
+        "seeInDarkness": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 19,
+        "touch": 12,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "6d10+24",
+        "average": 57
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 7,
+        "will": 3
+      },
+      "speed": {
+        "land": 8
+      },
+      "attacks": [
+        {
+          "name": "glaive",
+          "type": "melee",
+          "bonus": 11,
+          "damage": "1d10+6",
+          "critical": {
+            "from": 20,
+            "x": 3
+          },
+          "special": "infernal wound",
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 15,
+        "con": 19,
+        "int": 6,
+        "wis": 12,
+        "cha": 10
+      },
+      "bab": 6,
+      "cmb": 10,
+      "cmd": 22,
+      "feats": [
+        "improved-initiative",
+        "power-attack",
+        "weapon-focus:glaive"
+      ],
+      "skills": {
+        "climb": 13,
+        "intimidate": 7,
+        "perception": 10,
+        "sense-motive": 6,
+        "stealth": 11
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "alternateAttacks": [
+        [
+          {
+            "name": "claw",
+            "type": "melee",
+            "bonus": 10,
+            "damage": "1d6+4",
+            "critical": {
+              "from": 20,
+              "x": 2
+            },
+            "count": 2
+          }
+        ]
+      ],
+      "damageReduction": "5/good or silver",
+      "immunities": [
+        "fire",
+        "poison"
+      ],
+      "resistances": {
+        "acid": 10,
+        "cold": 10
+      },
+      "spellResistance": 16,
+      "specialAttacks": [
+        "beard: when both claws hit one foe, the beard deals 1d8+2 and the foe makes a Fortitude DC 17 save or contracts devil chills",
+        "infernal wound: glaive damage causes 2 bleed; a DC 17 Heal check stops it; healing the creature needs a DC 16 caster level check"
+      ],
+      "diseases": [
+        {
+          "id": "devil-chills",
+          "save": {
+            "type": "fortitude",
+            "dc": 17
+          },
+          "onset": {
+            "unit": "days",
+            "value": "1d4"
+          },
+          "frequency": {
+            "per": "day"
+          },
+          "effect": "1d4 Str damage",
+          "cure": 3,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d4"
+            }
+          ]
+        }
+      ],
+      "spellLikeAbilities": [
+        {
+          "spell": "teleport-greater",
+          "uses": "at-will",
+          "casterLevel": 12,
+          "limit": "self plus 50 lb of objects"
+        }
+      ],
+      "specialAbilities": [
+        "summon (level 3): 1 bearded devil or 6 lemures, 50%, once per day",
+        "telepathy 20 hexes"
+      ],
+      "equipment": []
     },
     {
       "id": "cloaker",
@@ -13338,8 +17332,99 @@
       "xp": 1600,
       "type": "aberration",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "cn",
+      "initiative": 7,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 14,
+      "ac": {
+        "normal": 19,
+        "touch": 12,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "6d8+24",
+        "average": 51
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 5,
+        "will": 7
+      },
+      "speed": {
+        "land": 2,
+        "fly": 8
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d6+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "tail slap",
+          "type": "melee",
+          "bonus": 3,
+          "damage": "1d8+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "secondary": true,
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 21,
+        "dex": 16,
+        "con": 19,
+        "int": 14,
+        "wis": 15,
+        "cha": 14
+      },
+      "bab": 4,
+      "cmb": 10,
+      "cmd": 23,
+      "feats": [
+        "combat-reflexes",
+        "improved-initiative",
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "disguise": 8,
+        "fly": 10,
+        "knowledge-religion": 11,
+        "perception": 14,
+        "sense-motive": 8,
+        "stealth": 8
+      },
+      "tactic": "predator",
+      "floors": [
+        5,
+        7
+      ],
+      "cannotBeTripped": true,
+      "defenses": [
+        "shadow-shift"
+      ],
+      "specialAbilities": [
+        "shadow shift: in dim light, free action: blur on itself for 1d4 rounds, mirror image or silent image (DC 15), caster level 6"
+      ],
+      "specialAttacks": [
+        "engulf: standard action against a Medium or smaller creature, without provoking; it bites the engulfed creature at +4 and can still use its tail; attacks that hit it deal half damage to the victim",
+        "moan: standard action, DC 15, one effect: fear (6-hex spread, Will negates, panicked for 2 rounds), nausea (6-hex cone, Fortitude negates, prone and nauseated for 1d4+1 rounds), stupor (one creature within 6 hexes, Will negates, as hold monster for 5 rounds) or unnerve (12-hex spread, -2 on attack and damage rolls; after 6 rounds Will negates or helpless trance); a success grants immunity for 24 hours"
+      ],
+      "flyManeuverability": "average"
     },
     {
       "id": "cyclops",
@@ -13351,8 +17436,99 @@
       "xp": 1600,
       "type": "humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "giant"
+      ],
+      "alignment": "ne",
+      "initiative": -1,
+      "senses": {
+        "lowLightVision": true
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 19,
+        "touch": 8,
+        "flatFooted": 19
+      },
+      "hp": {
+        "dice": "10d8+20",
+        "average": 65
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 2,
+        "will": 4
+      },
+      "speed": {
+        "land": 6
+      },
+      "attacks": [
+        {
+          "name": "greataxe",
+          "type": "melee",
+          "bonus": 11,
+          "damage": "3d6+7",
+          "critical": {
+            "from": 20,
+            "x": 3
+          },
+          "reach": 2
+        },
+        {
+          "name": "heavy crossbow",
+          "type": "ranged",
+          "bonus": 5,
+          "damage": "2d8",
+          "critical": {
+            "from": 19,
+            "x": 2
+          },
+          "rangeIncrement": 24
+        }
+      ],
+      "abilityScores": {
+        "str": 21,
+        "dex": 8,
+        "con": 15,
+        "int": 10,
+        "wis": 13,
+        "cha": 8
+      },
+      "bab": 7,
+      "cmb": 13,
+      "cmd": 22,
+      "feats": [
+        "alertness",
+        "cleave",
+        "great-cleave",
+        "improved-bull-rush",
+        "power-attack"
+      ],
+      "skills": {
+        "intimidate": 9,
+        "perception": 11,
+        "profession": 10,
+        "sense-motive": 5,
+        "survival": 6
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "defenses": [
+        "ferocity"
+      ],
+      "specialAbilities": [
+        "flash of insight: once per day, immediate action, it chooses the result of one of its own die rolls before rolling"
+      ],
+      "equipment": [
+        "hide-armor",
+        "greataxe"
+      ]
     },
     {
       "id": "dire-lion",
@@ -13364,8 +17540,93 @@
       "xp": 1600,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 6,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 15,
+        "touch": 11,
+        "flatFooted": 13
+      },
+      "hp": {
+        "dice": "8d8+24",
+        "average": 60
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 8,
+        "will": 3
+      },
+      "speed": {
+        "land": 8
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 12,
+          "damage": "1d8+7",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "grab"
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 13,
+          "damage": "1d6+7",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 25,
+        "dex": 15,
+        "con": 17,
+        "int": 2,
+        "wis": 12,
+        "cha": 10
+      },
+      "bab": 6,
+      "cmb": 14,
+      "cmd": 26,
+      "feats": [
+        "improved-initiative",
+        "run",
+        "skill-focus:perception",
+        "weapon-focus:claw"
+      ],
+      "skills": {
+        "acrobatics": 11,
+        "perception": 11,
+        "stealth": 7
+      },
+      "tactic": "predator",
+      "floors": [
+        5,
+        7
+      ],
+      "cmbGrapple": 18,
+      "cmdVs": {
+        "trip": 30
+      },
+      "specialAttacks": [
+        "pounce",
+        "rake: 2 claws +13, 1d6+7"
+      ]
     },
     {
       "id": "giant-frilled-lizard",
@@ -13377,8 +17638,91 @@
       "xp": 1600,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 5,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 18,
+        "touch": 10,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "7d8+28",
+        "average": 59
+      },
+      "saves": {
+        "fortitude": 11,
+        "reflex": 8,
+        "will": 4
+      },
+      "speed": {
+        "land": 6,
+        "climb": 6
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 9,
+          "damage": "2d6+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "tail",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d8+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "secondary": true
+        }
+      ],
+      "abilityScores": {
+        "str": 21,
+        "dex": 13,
+        "con": 19,
+        "int": 2,
+        "wis": 14,
+        "cha": 10
+      },
+      "bab": 5,
+      "cmb": 11,
+      "cmd": 22,
+      "feats": [
+        "great-fortitude",
+        "improved-initiative",
+        "lightning-reflexes",
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "climb": 13,
+        "perception": 11,
+        "stealth": 8
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "cmdVs": {
+        "trip": 26
+      },
+      "specialAttacks": [
+        "intimidating charge: when it charges its speed is 10 hexes for that round and the target makes a Will DC 13 save or is shaken for 1d6 rounds"
+      ]
     },
     {
       "id": "giant-moray-eel",
@@ -13390,8 +17734,83 @@
       "xp": 1600,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "aquatic"
+      ],
+      "alignment": "n",
+      "initiative": 6,
+      "senses": {
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 7,
+      "ac": {
+        "normal": 19,
+        "touch": 11,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "7d8+21",
+        "average": 52
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 9,
+        "will": 3
+      },
+      "speed": {
+        "swim": 6
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 11,
+          "damage": "2d6+9",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "grab",
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 22,
+        "dex": 14,
+        "con": 16,
+        "int": 1,
+        "wis": 12,
+        "cha": 8
+      },
+      "bab": 5,
+      "cmb": 12,
+      "cmd": 24,
+      "feats": [
+        "improved-initiative",
+        "lightning-reflexes",
+        "skill-focus:stealth",
+        "weapon-focus:bite"
+      ],
+      "skills": {
+        "escape-artist": 10,
+        "perception": 7,
+        "stealth": 8,
+        "swim": 14
+      },
+      "tactic": "predator",
+      "floors": [
+        5,
+        7
+      ],
+      "cmbGrapple": 16,
+      "cannotBeTripped": true,
+      "specialAttacks": [
+        "gnaw: if it starts its turn grappling a foe, it deals bite damage automatically and can bite it a second time (+11, 1d6+3)"
+      ]
     },
     {
       "id": "gibbering-mouther",
@@ -13403,8 +17822,102 @@
       "xp": 1600,
       "type": "aberration",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 3,
+      "senses": {
+        "allAroundVision": true,
+        "darkvision": 12
+      },
+      "perception": 12,
+      "ac": {
+        "normal": 19,
+        "touch": 13,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "4d8+28",
+        "average": 46
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 4,
+        "will": 5
+      },
+      "speed": {
+        "land": 2,
+        "swim": 4
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 7,
+          "damage": "1d4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 6,
+          "special": "grab"
+        },
+        {
+          "name": "spittle",
+          "type": "ranged-touch",
+          "bonus": 6,
+          "damage": null,
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "spittle",
+          "maxRange": 6
+        }
+      ],
+      "abilityScores": {
+        "str": 10,
+        "dex": 17,
+        "con": 24,
+        "int": 4,
+        "wis": 13,
+        "cha": 12
+      },
+      "bab": 3,
+      "cmb": 3,
+      "cmd": 16,
+      "feats": [
+        "weapon-finesse",
+        "weapon-focus:bite"
+      ],
+      "skills": {
+        "perception": 12,
+        "swim": 8
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "cmbGrapple": 7,
+      "cannotBeTripped": true,
+      "defenses": [
+        "amorphous"
+      ],
+      "damageReduction": "5/bludgeoning",
+      "immunities": [
+        "critical-hits",
+        "precision"
+      ],
+      "specialAttacks": [
+        "blood drain: each round it keeps a grapple, 1d4 bite damage and 1 Con damage",
+        "engulf: one foe of its size or smaller, 6d4 damage plus 2 Con damage, AC 13, 4 hp to cut free",
+        "gibbering: free action, 12-hex radius, Will DC 13 or confused for 1 round; a success grants immunity for 24 hours",
+        "ground manipulation: at will, the ground under it turns to mud (difficult terrain) for 1 minute",
+        "spittle: free action, ranged touch within 6 hexes, Fortitude DC 18 or blinded for 1d4 rounds"
+      ]
     },
     {
       "id": "green-hag",
@@ -13416,8 +17929,142 @@
       "xp": 1600,
       "type": "monstrous-humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [],
+      "alignment": "ce",
+      "initiative": 1,
+      "senses": {
+        "darkvision": 18
+      },
+      "perception": 15,
+      "ac": {
+        "normal": 19,
+        "touch": 11,
+        "flatFooted": 18
+      },
+      "hp": {
+        "dice": "9d10+9",
+        "average": 58
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 7,
+        "will": 7
+      },
+      "speed": {
+        "land": 6,
+        "swim": 6
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 13,
+          "damage": "1d4+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "special": "weakness"
+        }
+      ],
+      "abilityScores": {
+        "str": 19,
+        "dex": 12,
+        "con": 12,
+        "int": 15,
+        "wis": 13,
+        "cha": 14
+      },
+      "bab": 9,
+      "cmb": 13,
+      "cmd": 24,
+      "feats": [
+        "alertness",
+        "blind-fight",
+        "combat-casting",
+        "deceitful",
+        "great-fortitude"
+      ],
+      "skills": {
+        "bluff": 13,
+        "disguise": 13,
+        "knowledge-arcana": 11,
+        "perception": 15,
+        "sense-motive": 9,
+        "stealth": 13,
+        "swim": 18
+      },
+      "tactic": "caster",
+      "floors": [
+        5,
+        7
+      ],
+      "spellResistance": 16,
+      "specialAttacks": [
+        "weakness: each claw hit deals 2 Str damage unless Fortitude DC 16; as a standard action instead of claws, a touch deals 2d4 Str damage unless Fortitude DC 16"
+      ],
+      "spellLikeAbilities": [
+        {
+          "spell": "pass-without-trace",
+          "uses": "constant",
+          "casterLevel": 9
+        },
+        {
+          "spell": "tongues",
+          "uses": "constant",
+          "casterLevel": 9
+        },
+        {
+          "spell": "water-breathing",
+          "uses": "constant",
+          "casterLevel": 9
+        },
+        {
+          "spell": "alter-self",
+          "uses": "at-will",
+          "casterLevel": 9
+        },
+        {
+          "spell": "dancing-lights",
+          "uses": "at-will",
+          "casterLevel": 9
+        },
+        {
+          "spell": "ghost-sound",
+          "uses": "at-will",
+          "casterLevel": 9,
+          "dc": 12
+        },
+        {
+          "spell": "invisibility",
+          "uses": "at-will",
+          "casterLevel": 9
+        },
+        {
+          "spell": "pyrotechnics",
+          "uses": "at-will",
+          "casterLevel": 9,
+          "dc": 14
+        },
+        {
+          "spell": "tree-shape",
+          "uses": "at-will",
+          "casterLevel": 9
+        },
+        {
+          "spell": "whispering-wind",
+          "uses": "at-will",
+          "casterLevel": 9
+        }
+      ],
+      "specialAbilities": [
+        "mimicry: imitates the sounds of animals near its lair",
+        "coven spell-like abilities (three hags within 2 hexes, full-round action): animate dead, baleful polymorph (DC 18), blight (DC 17), bestow curse (DC 17), clairaudience/clairvoyance, charm monster (DC 17), commune, control weather, dream, forcecage, mind blank, mirage arcana (DC 18), reincarnate, speak with dead, veil (DC 19), vision"
+      ]
     },
     {
       "id": "large-air-elemental",
@@ -13429,8 +18076,92 @@
       "xp": 1600,
       "type": "outsider",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "air",
+        "elemental",
+        "extraplanar"
+      ],
+      "alignment": "n",
+      "initiative": 11,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 21,
+        "touch": 17,
+        "flatFooted": 13
+      },
+      "hp": {
+        "dice": "8d10+24",
+        "average": 68
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 13,
+        "will": 2
+      },
+      "speed": {
+        "fly": 20
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 14,
+          "damage": "1d8+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 18,
+        "dex": 25,
+        "con": 16,
+        "int": 6,
+        "wis": 11,
+        "cha": 11
+      },
+      "bab": 8,
+      "cmb": 13,
+      "cmd": 31,
+      "feats": [
+        "combat-reflexes",
+        "dodge",
+        "flyby-attack",
+        "improved-initiative",
+        "mobility",
+        "weapon-finesse"
+      ],
+      "skills": {
+        "acrobatics": 15,
+        "escape-artist": 15,
+        "fly": 21,
+        "knowledge-planes": 5,
+        "perception": 11,
+        "stealth": 11
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "damageReduction": "5/-",
+      "immunities": [
+        "elemental-traits"
+      ],
+      "specialAttacks": [
+        "air mastery",
+        "whirlwind: Reflex DC 18, 2-8 hexes high"
+      ],
+      "flyManeuverability": "perfect"
     },
     {
       "id": "large-earth-elemental",
@@ -13442,8 +18173,92 @@
       "xp": 1600,
       "type": "outsider",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "earth",
+        "elemental",
+        "extraplanar"
+      ],
+      "alignment": "n",
+      "initiative": -1,
+      "senses": {
+        "darkvision": 12,
+        "tremorsense": 12
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 18,
+        "touch": 8,
+        "flatFooted": 18
+      },
+      "hp": {
+        "dice": "8d10+24",
+        "average": 68
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 1,
+        "will": 6
+      },
+      "speed": {
+        "land": 4,
+        "burrow": 4
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 14,
+          "damage": "2d6+7",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 24,
+        "dex": 8,
+        "con": 17,
+        "int": 6,
+        "wis": 11,
+        "cha": 11
+      },
+      "bab": 8,
+      "cmb": 16,
+      "cmd": 25,
+      "feats": [
+        "cleave",
+        "greater-bull-rush",
+        "improved-bull-rush",
+        "improved-overrun",
+        "power-attack"
+      ],
+      "skills": {
+        "appraise": 6,
+        "climb": 15,
+        "knowledge-dungeoneering": 3,
+        "knowledge-planes": 6,
+        "perception": 11,
+        "stealth": 5
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "damageReduction": "5/-",
+      "immunities": [
+        "elemental-traits"
+      ],
+      "specialAttacks": [
+        "earth mastery",
+        "earth glide"
+      ]
     },
     {
       "id": "large-fire-elemental",
@@ -13455,8 +18270,95 @@
       "xp": 1600,
       "type": "outsider",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "elemental",
+        "extraplanar",
+        "fire"
+      ],
+      "alignment": "n",
+      "initiative": 9,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 19,
+        "touch": 15,
+        "flatFooted": 13
+      },
+      "hp": {
+        "dice": "8d10+16",
+        "average": 60
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 11,
+        "will": 4
+      },
+      "speed": {
+        "land": 10
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 12,
+          "damage": "1d8+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "special": "burn",
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 14,
+        "dex": 21,
+        "con": 14,
+        "int": 6,
+        "wis": 11,
+        "cha": 11
+      },
+      "bab": 8,
+      "cmb": 11,
+      "cmd": 27,
+      "feats": [
+        "dodge",
+        "improved-initiative",
+        "iron-will",
+        "mobility",
+        "spring-attack",
+        "weapon-finesse"
+      ],
+      "skills": {
+        "acrobatics": 14,
+        "climb": 9,
+        "escape-artist": 12,
+        "intimidate": 9,
+        "knowledge-planes": 5,
+        "perception": 11
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "damageReduction": "5/-",
+      "immunities": [
+        "elemental-traits",
+        "fire"
+      ],
+      "weaknesses": [
+        "vulnerability-to-cold"
+      ],
+      "specialAttacks": [
+        "burn: 1d8 fire, Reflex DC 16 or catch fire"
+      ]
     },
     {
       "id": "large-water-elemental",
@@ -13468,8 +18370,91 @@
       "xp": 1600,
       "type": "outsider",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "elemental",
+        "extraplanar",
+        "water"
+      ],
+      "alignment": "n",
+      "initiative": 2,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 9,
+      "ac": {
+        "normal": 18,
+        "touch": 12,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "8d10+24",
+        "average": 68
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 8,
+        "will": 2
+      },
+      "speed": {
+        "land": 4,
+        "swim": 18
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 12,
+          "damage": "1d8+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 20,
+        "dex": 14,
+        "con": 17,
+        "int": 6,
+        "wis": 11,
+        "cha": 11
+      },
+      "bab": 8,
+      "cmb": 14,
+      "cmd": 27,
+      "feats": [
+        "cleave",
+        "dodge",
+        "great-cleave",
+        "power-attack"
+      ],
+      "skills": {
+        "acrobatics": 9,
+        "escape-artist": 11,
+        "knowledge-planes": 5,
+        "perception": 9,
+        "stealth": 5,
+        "swim": 24
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "damageReduction": "5/-",
+      "immunities": [
+        "elemental-traits"
+      ],
+      "specialAttacks": [
+        "drench",
+        "vortex: Reflex DC 19, 2-8 hexes high",
+        "water mastery"
+      ]
     },
     {
       "id": "manticore",
@@ -13481,8 +18466,104 @@
       "xp": 1600,
       "type": "magical-beast",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "le",
+      "initiative": 2,
+      "senses": {
+        "darkvision": 12,
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 9,
+      "ac": {
+        "normal": 17,
+        "touch": 11,
+        "flatFooted": 15
+      },
+      "hp": {
+        "dice": "6d10+24",
+        "average": 57
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 7,
+        "will": 3
+      },
+      "speed": {
+        "land": 6,
+        "fly": 10
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "1d8+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "2d4+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2
+        },
+        {
+          "name": "spikes",
+          "type": "ranged",
+          "bonus": 8,
+          "damage": "1d6+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 4,
+          "maxRange": 36
+        }
+      ],
+      "abilityScores": {
+        "str": 20,
+        "dex": 15,
+        "con": 18,
+        "int": 7,
+        "wis": 12,
+        "cha": 9
+      },
+      "bab": 6,
+      "cmb": 12,
+      "cmd": 24,
+      "feats": [
+        "flyby-attack",
+        "hover",
+        "weapon-focus:spikes"
+      ],
+      "skills": {
+        "fly": -3,
+        "perception": 9,
+        "survival": 4
+      },
+      "tactic": "archer",
+      "floors": [
+        5,
+        7
+      ],
+      "cmdVs": {
+        "trip": 28
+      },
+      "specialAttacks": [
+        "spikes: standard action, a volley of 4 spikes up to 36 hexes with no range increment, all targets within 6 hexes of each other; 24 spikes per day"
+      ],
+      "flyManeuverability": "clumsy"
     },
     {
       "id": "mummy",
@@ -13494,8 +18575,124 @@
       "xp": 1600,
       "type": "undead",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [],
+      "alignment": "le",
+      "initiative": 0,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 16,
+      "ac": {
+        "normal": 20,
+        "touch": 10,
+        "flatFooted": 20
+      },
+      "hp": {
+        "dice": "8d8+24",
+        "average": 60
+      },
+      "saves": {
+        "fortitude": 4,
+        "reflex": 2,
+        "will": 8
+      },
+      "speed": {
+        "land": 4
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 14,
+          "damage": "1d8+10",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "mummy rot"
+        }
+      ],
+      "abilityScores": {
+        "str": 24,
+        "dex": 10,
+        "con": null,
+        "int": 6,
+        "wis": 15,
+        "cha": 15
+      },
+      "bab": 6,
+      "cmb": 13,
+      "cmd": 23,
+      "feats": [
+        "power-attack",
+        "toughness",
+        "skill-focus:perception",
+        "weapon-focus:slam"
+      ],
+      "skills": {
+        "perception": 16,
+        "stealth": 11
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "damageReduction": "5/-",
+      "immunities": [
+        "undead-traits"
+      ],
+      "weaknesses": [
+        "vulnerability-to-fire"
+      ],
+      "auras": [
+        {
+          "id": "despair",
+          "radius": 6,
+          "save": {
+            "type": "will",
+            "dc": 16
+          },
+          "effect": "paralyzed by fear for 1d4 rounds; immune to that mummy's despair for 24 hours afterwards"
+        }
+      ],
+      "diseases": [
+        {
+          "id": "mummy-rot",
+          "save": {
+            "type": "fortitude",
+            "dc": 16
+          },
+          "onset": {
+            "unit": "minutes",
+            "value": 1
+          },
+          "frequency": {
+            "per": "day"
+          },
+          "effect": "1d6 Con and 1d6 Cha damage",
+          "cure": null,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d6"
+            },
+            {
+              "type": "ability-damage",
+              "stat": "cha",
+              "value": "1d6"
+            },
+            {
+              "type": "rule",
+              "id": "cured-only-after-curse-removed"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "nightmare",
@@ -13507,8 +18704,112 @@
       "xp": 1600,
       "type": "outsider",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "evil",
+        "extraplanar"
+      ],
+      "alignment": "ne",
+      "initiative": 6,
+      "senses": {
+        "darkvision": 12
+      },
+      "perception": 12,
+      "ac": {
+        "normal": 19,
+        "touch": 11,
+        "flatFooted": 17
+      },
+      "hp": {
+        "dice": "6d10+18",
+        "average": 51
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 7,
+        "will": 3
+      },
+      "speed": {
+        "land": 8,
+        "fly": 18
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 9,
+          "damage": "1d4+4",
+          "critical": {
+            "from": 20,
+            "x": 2
+          }
+        },
+        {
+          "name": "hoof",
+          "type": "melee",
+          "bonus": 4,
+          "damage": "1d6+2",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "secondary": true,
+          "extraDamage": [
+            {
+              "dice": "1d4",
+              "damageType": "fire"
+            }
+          ]
+        }
+      ],
+      "abilityScores": {
+        "str": 18,
+        "dex": 15,
+        "con": 16,
+        "int": 13,
+        "wis": 13,
+        "cha": 12
+      },
+      "bab": 6,
+      "cmb": 11,
+      "cmd": 23,
+      "feats": [
+        "alertness",
+        "improved-initiative",
+        "run"
+      ],
+      "skills": {
+        "fly": 13,
+        "intimidate": 10,
+        "knowledge-planes": 10,
+        "perception": 12,
+        "sense-motive": 12,
+        "stealth": 7,
+        "survival": 10
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "cmdVs": {
+        "trip": 27
+      },
+      "specialAttacks": [
+        "smoke: free action each round, 3-hex cone, Fortitude DC 16 or sickened until 1d6 minutes after leaving it; the smoke grants concealment like obscuring mist for 1 round"
+      ],
+      "spellLikeAbilities": [
+        {
+          "spell": "plane-shift",
+          "uses": "1/day",
+          "casterLevel": 6,
+          "limit": "self and 1 rider"
+        }
+      ],
+      "flyManeuverability": "good"
     },
     {
       "id": "ochre-jelly",
@@ -13520,8 +18821,90 @@
       "xp": 1600,
       "type": "ooze",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": -5,
+      "senses": {
+        "blindsight": 12
+      },
+      "perception": -5,
+      "ac": {
+        "normal": 4,
+        "touch": 4,
+        "flatFooted": 4
+      },
+      "hp": {
+        "dice": "6d8+36",
+        "average": 63
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": -3,
+        "will": -3
+      },
+      "speed": {
+        "land": 2,
+        "climb": 2
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "bonus": 5,
+          "damage": "2d4+3",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "grab",
+          "extraDamage": [
+            {
+              "dice": "1d4",
+              "damageType": "acid"
+            }
+          ]
+        }
+      ],
+      "abilityScores": {
+        "str": 14,
+        "dex": 1,
+        "con": 22,
+        "int": null,
+        "wis": 1,
+        "cha": 1
+      },
+      "bab": 4,
+      "cmb": 7,
+      "cmd": 12,
+      "feats": [],
+      "skills": {},
+      "tactic": "mindless",
+      "floors": [
+        5,
+        7
+      ],
+      "cmbGrapple": 11,
+      "cannotBeTripped": true,
+      "immunities": [
+        "electricity",
+        "mind-affecting",
+        "ooze-traits",
+        "piercing",
+        "slashing"
+      ],
+      "defenses": [
+        "split"
+      ],
+      "specialAbilities": [
+        "split: slashing or piercing weapons and electricity deal no damage and split it into two jellies with half its hp each; a jelly with 10 hp or less cannot split"
+      ],
+      "specialAttacks": [
+        "constrict 2d4+3 plus 1d4 acid",
+        "acid: dissolves flesh only; creatures not made of flesh are immune"
+      ]
     },
     {
       "id": "orca",
@@ -13533,8 +18916,77 @@
       "xp": 1600,
       "type": "animal",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "huge",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 6,
+      "senses": {
+        "blindsight": 24,
+        "lowLightVision": true
+      },
+      "perception": 19,
+      "ac": {
+        "normal": 16,
+        "touch": 10,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "9d8+27",
+        "average": 67
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 8,
+        "will": 5
+      },
+      "speed": {
+        "swim": 16
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 13,
+          "damage": "2d6+12",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 27,
+        "dex": 15,
+        "con": 16,
+        "int": 2,
+        "wis": 15,
+        "cha": 6
+      },
+      "bab": 6,
+      "cmb": 16,
+      "cmd": 28,
+      "feats": [
+        "endurance",
+        "improved-initiative",
+        "skill-focus:perception",
+        "skill-focus:swim",
+        "weapon-focus:bite"
+      ],
+      "skills": {
+        "perception": 19,
+        "swim": 28
+      },
+      "tactic": "predator",
+      "floors": [
+        5,
+        7
+      ],
+      "specialAbilities": [
+        "hold breath"
+      ]
     },
     {
       "id": "phase-spider",
@@ -13546,8 +18998,111 @@
       "xp": 1600,
       "type": "magical-beast",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [],
+      "alignment": "n",
+      "initiative": 7,
+      "senses": {
+        "darkvision": 12,
+        "lowLightVision": true
+      },
+      "perception": 6,
+      "ac": {
+        "normal": 17,
+        "touch": 12,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "6d10+18",
+        "average": 51
+      },
+      "saves": {
+        "fortitude": 8,
+        "reflex": 8,
+        "will": 3
+      },
+      "speed": {
+        "land": 8,
+        "climb": 4
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "2d6+7",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "poison and grab"
+        }
+      ],
+      "abilityScores": {
+        "str": 20,
+        "dex": 17,
+        "con": 16,
+        "int": 7,
+        "wis": 13,
+        "cha": 10
+      },
+      "bab": 6,
+      "cmb": 12,
+      "cmd": 25,
+      "feats": [
+        "ability-focus:poison",
+        "improved-initiative",
+        "skill-focus:stealth"
+      ],
+      "skills": {
+        "climb": 18,
+        "perception": 6,
+        "stealth": 7
+      },
+      "tactic": "predator",
+      "floors": [
+        5,
+        7
+      ],
+      "cmbGrapple": 16,
+      "cmdVs": {
+        "trip": 37
+      },
+      "defenses": [
+        "ethereal-jaunt"
+      ],
+      "specialAbilities": [
+        "ethereal jaunt: shifts to the Material Plane as a free action and back as a move action (ethereal jaunt, caster level 15)"
+      ],
+      "specialAttacks": [
+        "ethereal ambush: if it starts combat by phasing in, it acts with a full round in the surprise round"
+      ],
+      "poisons": [
+        {
+          "save": {
+            "type": "fortitude",
+            "dc": 18
+          },
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 8
+            }
+          },
+          "effect": "1d2 Con damage",
+          "cure": 2,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d2"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "troll",
@@ -13559,8 +19114,96 @@
       "xp": 1600,
       "type": "humanoid",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "giant"
+      ],
+      "alignment": "ce",
+      "initiative": 2,
+      "senses": {
+        "darkvision": 12,
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 8,
+      "ac": {
+        "normal": 16,
+        "touch": 11,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "6d8+36",
+        "average": 63
+      },
+      "saves": {
+        "fortitude": 11,
+        "reflex": 4,
+        "will": 3
+      },
+      "speed": {
+        "land": 6
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d8+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "reach": 2
+        },
+        {
+          "name": "claw",
+          "type": "melee",
+          "bonus": 8,
+          "damage": "1d6+5",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "count": 2,
+          "reach": 2
+        }
+      ],
+      "abilityScores": {
+        "str": 21,
+        "dex": 14,
+        "con": 23,
+        "int": 6,
+        "wis": 9,
+        "cha": 6
+      },
+      "bab": 4,
+      "cmb": 10,
+      "cmd": 22,
+      "feats": [
+        "intimidating-prowess",
+        "iron-will",
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "intimidate": 9,
+        "perception": 8
+      },
+      "tactic": "aggressive",
+      "floors": [
+        5,
+        7
+      ],
+      "defenses": [
+        "regeneration:5"
+      ],
+      "specialAbilities": [
+        "regeneration: acid or fire damage stops it for 1 round"
+      ],
+      "specialAttacks": [
+        "rend: 2 claws, 1d6+7"
+      ]
     },
     {
       "id": "winter-wolf",
@@ -13572,8 +19215,94 @@
       "xp": 1600,
       "type": "magical-beast",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "large",
+      "subtypes": [
+        "cold"
+      ],
+      "alignment": "ne",
+      "initiative": 5,
+      "senses": {
+        "darkvision": 12,
+        "lowLightVision": true,
+        "scent": true
+      },
+      "perception": 11,
+      "ac": {
+        "normal": 17,
+        "touch": 10,
+        "flatFooted": 16
+      },
+      "hp": {
+        "dice": "6d10+24",
+        "average": 57
+      },
+      "saves": {
+        "fortitude": 9,
+        "reflex": 6,
+        "will": 3
+      },
+      "speed": {
+        "land": 10
+      },
+      "attacks": [
+        {
+          "name": "bite",
+          "type": "melee",
+          "bonus": 10,
+          "damage": "1d8+7",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "special": "trip",
+          "extraDamage": [
+            {
+              "dice": "1d6",
+              "damageType": "cold"
+            }
+          ]
+        }
+      ],
+      "abilityScores": {
+        "str": 20,
+        "dex": 13,
+        "con": 18,
+        "int": 9,
+        "wis": 13,
+        "cha": 10
+      },
+      "bab": 6,
+      "cmb": 12,
+      "cmd": 23,
+      "feats": [
+        "improved-initiative",
+        "run",
+        "skill-focus:perception"
+      ],
+      "skills": {
+        "perception": 11,
+        "stealth": 4,
+        "survival": 5
+      },
+      "tactic": "pack",
+      "floors": [
+        5,
+        7
+      ],
+      "cmdVs": {
+        "trip": 27
+      },
+      "immunities": [
+        "cold"
+      ],
+      "weaknesses": [
+        "vulnerability-to-fire"
+      ],
+      "specialAttacks": [
+        "breath weapon: every 1d4 rounds, 3-hex cone, 6d6 cold, Reflex DC 17 half"
+      ]
     },
     {
       "id": "wraith",
@@ -13585,8 +19314,111 @@
       "xp": 1600,
       "type": "undead",
       "source": "pf1-bestiary",
-      "verified": false,
-      "detail": "index"
+      "verified": true,
+      "detail": "full",
+      "size": "medium",
+      "subtypes": [
+        "incorporeal"
+      ],
+      "alignment": "le",
+      "initiative": 7,
+      "senses": {
+        "darkvision": 12,
+        "lifesense": true
+      },
+      "perception": 10,
+      "ac": {
+        "normal": 18,
+        "touch": 18,
+        "flatFooted": 14
+      },
+      "hp": {
+        "dice": "5d8+25",
+        "average": 47
+      },
+      "saves": {
+        "fortitude": 6,
+        "reflex": 4,
+        "will": 6
+      },
+      "speed": {
+        "fly": 12
+      },
+      "attacks": [
+        {
+          "name": "incorporeal touch",
+          "type": "melee-touch",
+          "bonus": 6,
+          "damage": "1d6",
+          "critical": {
+            "from": 20,
+            "x": 2
+          },
+          "damageType": "negative-energy",
+          "abilityDamage": [
+            {
+              "dice": "1d6",
+              "ability": "con",
+              "drain": true
+            }
+          ]
+        }
+      ],
+      "abilityScores": {
+        "str": null,
+        "dex": 16,
+        "con": null,
+        "int": 14,
+        "wis": 14,
+        "cha": 21
+      },
+      "bab": 3,
+      "cmb": 6,
+      "cmd": 21,
+      "feats": [
+        "blind-fight",
+        "combat-reflexes",
+        "improved-initiative"
+      ],
+      "skills": {
+        "diplomacy": 10,
+        "fly": 7,
+        "intimidate": 13,
+        "knowledge-planes": 7,
+        "perception": 10,
+        "sense-motive": 10,
+        "stealth": 11
+      },
+      "tactic": "predator",
+      "floors": [
+        5,
+        7
+      ],
+      "defenses": [
+        "channel-resistance:2",
+        "incorporeal"
+      ],
+      "immunities": [
+        "undead-traits"
+      ],
+      "weaknesses": [
+        "sunlight-powerlessness"
+      ],
+      "auras": [
+        {
+          "id": "unnatural-aura",
+          "radius": 6,
+          "effect": "animals do not willingly come closer"
+        }
+      ],
+      "specialAttacks": [
+        "con drain: Fortitude DC 17 negates",
+        "create spawn"
+      ],
+      "specialAbilities": [
+        "sunlight powerlessness: in sunlight it cannot attack and is staggered"
+      ],
+      "flyManeuverability": "good"
     }
   ]
 }

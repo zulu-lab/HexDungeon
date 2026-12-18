@@ -291,10 +291,10 @@ MVP = ["guidance", "resistance", "stabilize", "light", "detect-magic", "virtue",
        "shocking-grasp", "color-spray", "sleep", "grease", "ray-of-enfeeblement", "chill-touch", "mage-armor", "shield",
        "enlarge-person", "true-strike", "expeditious-retreat", "identify", "scorching-ray", "acid-arrow", "flaming-sphere",
        "glitterdust", "web", "hideous-laughter", "scare", "blindness-deafness", "mirror-image", "blur", "invisibility",
-       "false-life", "protection-from-arrows", "cats-grace", "knock"]
+       "false-life", "protection-from-arrows", "cats-grace", "knock", "summon-monster-i", "summon-monster-ii"]
 full_spells = {s["id"]: s for s in spells if s.get("detail") == "full"}
 check(set(full_spells) == set(MVP), f"full spell records differ from the MVP list: {set(full_spells) ^ set(MVP)}")
-PRIMITIVES = {"modifier", "damage", "heal", "condition", "rule", "temp-hp", "immunity", "ability-damage"}
+PRIMITIVES = {"modifier", "damage", "heal", "condition", "rule", "temp-hp", "immunity", "ability-damage", "summon"}
 SAVES = {"fortitude", "reflex", "will"}
 for sid, s in full_spells.items():
     for field in ("castingTime", "components", "range", "targets", "duration", "spellResistance", "effects", "text"):
@@ -379,7 +379,8 @@ for m in full_monsters:
 # ---------------------------------------------------------------- shared vocabularies
 # One spelling per concept across files. A numeric field holds a number or a formula: numbers, dice (1d6), the
 # variables below, + - * /, parentheses and floor/min/max.
-FORMULA_VARS = {"level", "hitDice", "hitDie", "score", "bab", "classRanks", "spellLevel", "opponentCmb", "strMod", "dexMod", "conMod", "intMod", "wisMod", "chaMod"}
+FORMULA_VARS = {"level", "hitDice", "hitDie", "score", "bab", "classRanks", "spellLevel", "opponentCmb", "strMod", "dexMod",
+                "conMod", "intMod", "wisMod", "chaMod", "cr"}
 FORMULA_TOKEN = re.compile(r"\s*(\d+d\d+|\d+|[A-Za-z]+|[-+*/(),])")
 
 
@@ -408,7 +409,10 @@ SIZES = set(rules["sizes"])
 ID_WITH_VALUE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9+-]+)?")
 IMMUNITIES = {"acid", "cold", "electricity", "fire", "sonic", "disease", "poison", "sleep", "paralysis", "petrification",
               "mind-affecting", "phantasms", "weapon-damage", "construct-traits", "elemental-traits", "plant-traits",
-              "undead-traits", "ooze-traits", "magic-missile", "charm", "compulsion", "confusion", "insanity"}
+              "undead-traits", "ooze-traits", "magic-missile", "charm", "compulsion", "confusion", "insanity",
+              "critical-hits", "precision", "piercing", "slashing"}
+ABILITIES = {"str", "dex", "con", "int", "wis", "cha"}
+DICE_IN_TEXT = re.compile(r"\b\d+d\d+\b(?!\s*(rounds?|minutes?|hours?|days?)\b)")  # a duration may stay in special
 
 
 def check_attack(a, where, needs_bonus=True):
@@ -423,9 +427,14 @@ def check_attack(a, where, needs_bonus=True):
               f"{where}: attack {a.get('name')} bonus is null only for swarms")
     check("range" not in a, f"{where}: attack {a.get('name')} uses range (rangeIncrement or maxRange)")
     for x in a.get("extraDamage", []):
-        check(bool(DICE_ONLY.fullmatch(x.get("dice", ""))) and x.get("damageType") in DAMAGE_TYPES,
-              f"{where}: attack {a.get('name')} extra damage {x}")
-    check(not re.match(r"\d+d\d+", a.get("special") or ""), f"{where}: attack {a.get('name')} has damage in special")
+        check(set(x) == {"dice", "damageType"} and (isinstance(x["dice"], int) or DICE_ONLY.fullmatch(str(x["dice"])))
+              and x["damageType"] in DAMAGE_TYPES, f"{where}: attack {a.get('name')} extraDamage {x}")
+    for x in a.get("abilityDamage", []):
+        check(set(x) <= {"dice", "ability", "drain"} and x.get("ability") in ABILITIES
+              and (isinstance(x.get("dice"), int) or DICE_ONLY.fullmatch(str(x.get("dice")))),
+              f"{where}: attack {a.get('name')} abilityDamage {x}")
+    check(not DICE_IN_TEXT.search(a.get("special") or ""),
+          f"{where}: attack {a.get('name')} has damage dice in special (use extraDamage or abilityDamage)")
 
 
 def walk_attacks(lst):
@@ -464,6 +473,45 @@ def immunity_ids(x):
 for label, coll in [("races", races), ("spells", spells), ("classes", classes), ("feats", feats)]:
     for i in immunity_ids(coll):
         check(i in IMMUNITIES, f"{label}: immunity {i} (add it to IMMUNITIES if it is new, not a second spelling)")
+
+# ---------------------------------------------------------------- templates
+templates = load("templates.json")["templates"]
+template_ids = {t["id"] for t in templates}
+check(len(template_ids) == len(templates), "templates: duplicate ids")
+for t in templates:
+    where = f"template {t['id']}"
+    check(t["source"] in source_ids and set(t["name"]) == {"en", "it"}, f"{where}: source or name")
+    for k in ("crIncrease", "spellResistance"):
+        check(formula_ok(t[k]), f"{where}: {k} {t[k]!r} is not a number or formula")
+    expected_min = 1
+    for band in t["byHitDice"]:
+        check(band["minHitDice"] == expected_min, f"{where}: hit dice bands leave a gap at {expected_min}")
+        expected_min = (band["maxHitDice"] or 0) + 1
+        for e, v in band["resistances"].items():
+            check(e in DAMAGE_TYPES and isinstance(v, int), f"{where}: resistance {e} {v}")
+        dr = band["damageReduction"]
+        check(dr is None or re.fullmatch(r"\d+/[a-z -]+", dr), f"{where}: damage reduction {dr!r}")
+    check(t["byHitDice"][-1]["maxHitDice"] is None, f"{where}: the last hit dice band must be open")
+    for sa in t["specialAttacks"]:
+        for e in sa["effects"]:
+            check(e["type"] in PRIMITIVES, f"{where}: unknown primitive {e['type']}")
+            if e["type"] == "modifier":
+                check(formula_ok(e["value"]), f"{where}: value {e['value']!r} is not a number or formula")
+
+# summon: each option summons `count` creatures of one kind chosen from `creatures`, which must be in monsters.json;
+# `templates` lists the templates.json ids the creature can get (one of them)
+monster_ids = {m["id"] for m in monsters}
+for sid, s in full_spells.items():
+    for e in s["effects"]:
+        if e["type"] != "summon":
+            continue
+        for opt in e["options"]:
+            check(formula_ok(opt["count"]), f"spell {sid}: summon count {opt['count']!r}")
+            for c in opt["creatures"]:
+                check(c["id"] in monster_ids, f"spell {sid}: summoned creature {c['id']} not in monsters.json")
+                for tid in c.get("templates", []):
+                    check(tid in template_ids, f"spell {sid}: template {tid} not in templates.json")
+                check("template" not in c, f"spell {sid}: {c['id']} uses template (templates is a list)")
 
 SPELL_ATTACKS = {"melee", "ranged", "melee-touch", "ranged-touch"}
 FORMULA_KEYS = {"value", "bonus", "attackBonus", "images", "absorbMax", "extraRounds"}
@@ -520,7 +568,9 @@ for m in full_monsters:
     where = f"monster {m['id']}"
     for key in ("poisons", "diseases"):
         for p in m.get(key, []):
-            check(isinstance(p.get("cure"), int), f"{where}: {key} cure {p.get('cure')!r} (number of consecutive saves)")
+            check(isinstance(p.get("cure"), int) or (p.get("cure") is None and any(
+                e.get("id") == "cured-only-after-curse-removed" for e in p.get("effects", []))),
+                f"{where}: {key} cure {p.get('cure')!r} (number of consecutive saves)")
             check(bool(p.get("effects")), f"{where}: {key} without effects")
             if "onset" in p:
                 check(duration_ok(p["onset"]), f"{where}: {key} onset {p['onset']!r}")
@@ -594,4 +644,4 @@ print(f"All good: {len(skills)} skills, {len(races)} races, {len(classes)} class
       f"{len(feats)} feats {types}, {len(domains['domains'])} domains, {len(bloodlines)} bloodlines, {len(schools)} schools, "
       f"{len(rage_powers)} rage powers, {len(rogue_talents)} rogue talents, {len(companions['companions'])} companions, "
       f"{len(familiars['familiars'])} familiars, {len(spells)} spells ({len(full_spells)} full), {len(conditions)} conditions, "
-      f"{len(monsters)} monsters ({len(full_monsters)} full)")
+      f"{len(monsters)} monsters ({len(full_monsters)} full), {len(templates)} templates")

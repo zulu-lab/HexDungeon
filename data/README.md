@@ -11,13 +11,14 @@ di verità: li consegna l'agent dei dati, il Master li integra (procedura in `CL
 | `races.json` | 7 razze base con tratti ed effetti |
 | `classes.json` | 11 classi base, livelli 1–20: progressioni, capacità, incantesimi al giorno e conosciuti |
 | `equipment.json`, `kits.json` | Oggetti dei kit e kit iniziale fisso per classe |
-| `feats.json` | 174 talenti del Core Rulebook più 3 del Bestiary usati dai mostri (Multiattack, Flyby Attack, Ability Focus) |
+| `feats.json` | 174 talenti del Core Rulebook più 4 del Bestiary usati dai mostri (Multiattack, Flyby Attack, Ability Focus, Hover) |
 | `domains.json`, `bloodlines.json`, `arcane-schools.json` | Domini, stirpi, scuole arcane |
 | `rage-powers.json`, `rogue-talents.json` | Poteri d'ira, talenti del ladro e talenti avanzati |
 | `animal-companions.json`, `familiars.json` | Compagni animali e famigli con le loro tabelle |
-| `spells.json` | Indice dei 623 incantesimi del Core Rulebook; 64 schede complete dell'MVP |
+| `spells.json` | Indice dei 623 incantesimi del Core Rulebook; 66 schede complete dell'MVP (con Evocazione mostri I e II) |
 | `conditions.json` | 35 condizioni con effetti |
-| `monsters.json` | Indice del Bestiary 1 fino a GS 5; schede complete verificate pagina per pagina |
+| `monsters.json` | Indice del Bestiary 1 fino a GS 5; tutte le 190 schede complete, verificate pagina per pagina |
+| `templates.json` | Modelli di creatura celestiale e immonda, applicati dalle evocazioni |
 | `tactics.json` | Profili tattici di mostri e compagno |
 | `sources.json` | Fonti, testo della Section 15 dell'OGL, esclusioni e piano dei blocchi |
 

@@ -9973,7 +9973,115 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "detail": "index"
+      "detail": "full",
+      "castingTime": "1-round",
+      "components": [
+        "V",
+        "S",
+        "F/DF"
+      ],
+      "range": {
+        "type": "close",
+        "base": 5,
+        "perTwoLevels": 1
+      },
+      "duration": {
+        "unit": "rounds",
+        "value": 1,
+        "perLevel": true,
+        "dismissible": true
+      },
+      "savingThrow": null,
+      "spellResistance": false,
+      "descriptors": [],
+      "targets": {
+        "type": "effect",
+        "name": "one summoned creature"
+      },
+      "effects": [
+        {
+          "type": "summon",
+          "options": [
+            {
+              "count": 1,
+              "creatures": [
+                {
+                  "id": "dire-rat",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "dog",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "dolphin",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "eagle",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "fire-beetle",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "poison-frog",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "pony",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "venomous-snake",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "rule",
+          "id": "summon-template",
+          "text": "A creature with templates gets celestial if you are good, fiendish if evil, your choice if neutral"
+        },
+        {
+          "type": "rule",
+          "id": "summoned-creature",
+          "text": "Appears where you choose and acts at once on your turn, attacking your foes; it cannot summon, teleport or travel between planes"
+        },
+        {
+          "type": "rule",
+          "id": "summon-descriptor",
+          "text": "The spell takes the alignment or elemental subtype of the creature summoned"
+        }
+      ],
+      "text": "Summons one creature from the 1st-level list for 1 round per level; it attacks your foes."
     },
     {
       "id": "summon-monster-ii",
@@ -9989,7 +10097,205 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "detail": "index"
+      "detail": "full",
+      "castingTime": "1-round",
+      "components": [
+        "V",
+        "S",
+        "F/DF"
+      ],
+      "range": {
+        "type": "close",
+        "base": 5,
+        "perTwoLevels": 1
+      },
+      "duration": {
+        "unit": "rounds",
+        "value": 1,
+        "perLevel": true,
+        "dismissible": true
+      },
+      "savingThrow": null,
+      "spellResistance": false,
+      "descriptors": [],
+      "targets": {
+        "type": "effect",
+        "name": "one or more summoned creatures"
+      },
+      "effects": [
+        {
+          "type": "summon",
+          "options": [
+            {
+              "count": 1,
+              "creatures": [
+                {
+                  "id": "giant-ant",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "small-air-elemental"
+                },
+                {
+                  "id": "small-earth-elemental"
+                },
+                {
+                  "id": "small-fire-elemental"
+                },
+                {
+                  "id": "small-water-elemental"
+                },
+                {
+                  "id": "giant-centipede",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "giant-frog",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "giant-spider",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "goblin-dog",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "horse",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "hyena",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "lemure"
+                },
+                {
+                  "id": "octopus",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "squid",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "wolf",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                }
+              ]
+            },
+            {
+              "count": "1d3",
+              "creatures": [
+                {
+                  "id": "dire-rat",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "dog",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "dolphin",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "eagle",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "fire-beetle",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "poison-frog",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "pony",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                },
+                {
+                  "id": "venomous-snake",
+                  "templates": [
+                    "celestial",
+                    "fiendish"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "rule",
+          "id": "summon-template",
+          "text": "A creature with templates gets celestial if you are good, fiendish if evil, your choice if neutral"
+        },
+        {
+          "type": "rule",
+          "id": "summoned-creature",
+          "text": "Appears where you choose and acts at once on your turn, attacking your foes; it cannot summon, teleport or travel between planes"
+        },
+        {
+          "type": "rule",
+          "id": "summon-descriptor",
+          "text": "The spell takes the alignment or elemental subtype of the creature summoned"
+        }
+      ],
+      "text": "Summons one 2nd-level creature, or 1d3 of one kind from the 1st-level list, for 1 round per level."
     },
     {
       "id": "summon-monster-iii",

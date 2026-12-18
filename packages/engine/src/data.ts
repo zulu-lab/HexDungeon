@@ -9,6 +9,7 @@ import spellsJson from '../../../data/spells.json' with { type: 'json' };
 import conditionsJson from '../../../data/conditions.json' with { type: 'json' };
 import monstersJson from '../../../data/monsters.json' with { type: 'json' };
 import tacticsJson from '../../../data/tactics.json' with { type: 'json' };
+import templatesJson from '../../../data/templates.json' with { type: 'json' };
 
 export type AbilityId = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 /** English name plus the Italian one (null until translated). */
@@ -104,7 +105,9 @@ export interface MonsterAttack {
   damageType?: string;
   /** Damage added to a hit, such as "plus 1d6 fire". */
   extraDamage?: { dice: string; damageType: string }[];
-  /** Other effects of a hit, with the primitives (ability damage…). */
+  /** Ability damage of a hit (shadow: 1d6 Str); drain: true for ability drain (wraith). */
+  abilityDamage?: { dice: string; ability: AbilityId; drain?: boolean }[];
+  /** Other effects of a hit, with the primitives. */
   effects?: Effect[];
   critical?: { from: number; x: number };
   count?: number;
@@ -156,6 +159,26 @@ export interface Tactic {
   rules: string[];
 }
 
+/** A creature template (celestial, fiendish) applied to a monster, for example by a summoning spell. */
+export interface Template {
+  id: string;
+  name: Name;
+  simple: boolean;
+  usableWithSummons: boolean;
+  /** Formula on hitDice: how much the CR grows. */
+  crIncrease: string;
+  senses?: Record<string, number>;
+  /** Formula on cr. */
+  spellResistance?: string;
+  byHitDice: {
+    minHitDice: number;
+    maxHitDice: number | null;
+    resistances: Record<string, number>;
+    damageReduction: string | null;
+  }[];
+  specialAttacks?: { id: string; uses: string; effects: Effect[]; [field: string]: unknown }[];
+}
+
 export const rules = rulesJson as unknown as Rules;
 export const classes = classesJson as unknown as CharacterClass[];
 export const races = racesJson as unknown as Race[];
@@ -163,6 +186,7 @@ export const spells = (spellsJson as unknown as { spells: Spell[] }).spells;
 export const conditions = conditionsJson as unknown as Condition[];
 export const monsters = (monstersJson as unknown as { monsters: Monster[] }).monsters;
 export const tactics = tacticsJson as unknown as Tactic[];
+export const templates = (templatesJson as unknown as { templates: Template[] }).templates;
 
 /** The 4 MVP classes (docs/piano.md). */
 export const MVP_CLASSES = ['fighter', 'rogue', 'cleric', 'wizard'] as const;
@@ -180,6 +204,7 @@ export const spell = (id: string): Spell => find(spells, id, 'spell');
 export const condition = (id: string): Condition => find(conditions, id, 'condition');
 export const monster = (id: string): Monster => find(monsters, id, 'monster');
 export const tactic = (id: string): Tactic => find(tactics, id, 'tactic');
+export const template = (id: string): Template => find(templates, id, 'template');
 
 /** Spells with a full record that a class can cast at the given spell level. */
 export function playableSpells(classId: string, level: number): Spell[] {

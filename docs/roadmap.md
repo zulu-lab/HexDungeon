@@ -24,10 +24,11 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       con effetti nelle primitive (`data/spells.json`)
 - [ ] Evocazioni dell'MVP (in attesa del database mostri)
 - [x] 35 condizioni con effetti (`data/conditions.json`) e 8 profili tattici (`data/tactics.json`)
-- [x] Indice del Bestiary 1 fino a GS 5 (190 voci: i mefiti divisi nei 10 tipi) e 124 schede complete verificate (fino a GS 3, esclusi famigli, delfino, aquila, tritone, polpo e calamaro) (`data/monsters.json`), con test
+- [x] Indice del Bestiary 1 fino a GS 5 (190 voci: i mefiti divisi nei 10 tipi) e tutte le 190 schede complete verificate (fino a GS 5, famigli e animali acquatici compresi) (`data/monsters.json`), con test
 - [x] Vocabolario unico tra i file (attacchi, danni, difese, immunità, taglie) e formule al posto delle frasi,
       controllati da `validate.py`; formule calcolate dal motore (`evaluateFormula`)
-- [ ] Altre schede mostro fino a GS 5, draghi giovani, evocazioni (blocco M-B)
+- [x] Evocazione mostri I e II (primitiva `summon`) con i modelli celestiale e immondo (`data/templates.json`)
+- [ ] Draghi giovani (categorie d'età fino a GS 5)
 - [ ] Schema dei poteri (capacità di classe, tratti, poteri dei mostri) con test
 - [ ] Profili tattici come regole eseguibili dal motore, non solo frasi
 - [x] Scheda del personaggio temporanea per esplorare i dati (`apps/sheet/`)
@@ -50,10 +51,10 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | 10 | Unchained, Ultimate Intrigue, Ultimate Wilderness e altri: classi rivedute, vigilante, shifter | Da fare |
 | 11 | Classi di prestigio Paizo, senza nomi di Golarion | Da fare |
 | I-A | Indice di tutti gli incantesimi del Core Rulebook: scuola e livello per classe | Fatto |
-| I-B | Statistiche ed effetti dei 64 incantesimi dell'MVP (evocazioni in attesa dei mostri) | Fatto |
+| I-B | Statistiche ed effetti dei 66 incantesimi dell'MVP, evocazioni comprese | Fatto |
 | C | Condizioni del Core Rulebook con effetti | Fatto |
 | M-A | Indice dei mostri del Bestiary 1 fino a GS 5 | Fatto |
-| M-B | Schede complete dei mostri fino a GS 5, verificate pagina per pagina; draghi giovani; evocazioni | In corso (124: fino a GS 3) |
+| M-B | Schede complete dei mostri fino a GS 5, verificate pagina per pagina; draghi giovani; evocazioni | Fatto per le 190 voci; restano i draghi giovani |
 | I-C | Statistiche ed effetti degli altri incantesimi del Core Rulebook; nomi italiani | Da fare |
 
 Lo stato autorevole dei blocchi è anche in `data/sources.json`.
