@@ -379,7 +379,7 @@ for m in full_monsters:
 # ---------------------------------------------------------------- shared vocabularies
 # One spelling per concept across files. A numeric field holds a number or a formula: numbers, dice (1d6), the
 # variables below, + - * /, parentheses and floor/min/max.
-FORMULA_VARS = {"level", "hitDice", "bab", "classRanks", "spellLevel", "opponentCmb", "strMod", "dexMod", "conMod", "intMod", "wisMod", "chaMod"}
+FORMULA_VARS = {"level", "hitDice", "hitDie", "score", "bab", "classRanks", "spellLevel", "opponentCmb", "strMod", "dexMod", "conMod", "intMod", "wisMod", "chaMod"}
 FORMULA_TOKEN = re.compile(r"\s*(\d+d\d+|\d+|[A-Za-z]+|[-+*/(),])")
 
 
@@ -541,6 +541,16 @@ for x in rage_powers:
     for t in x.get("prerequisites", {}).get("ragePowers", []):
         check(t in {y["id"] for y in rage_powers}, f"rage power {x['id']}: prerequisite {t}")
     check("requires" not in x, f"rage power {x['id']}: requires (use prerequisites)")
+
+# rules: every formula is a formula
+for path, f in [("abilityScores.modifier", rules["abilityScores"]["modifier"]),
+                ("hitPoints.firstLevel", rules["hitPoints"]["firstLevel"]),
+                ("hitPoints.laterLevels", rules["hitPoints"]["laterLevels"]),
+                ("skills.ranksPerLevel", rules["skills"]["ranksPerLevel"]), ("skills.maxRanks", rules["skills"]["maxRanks"])] + \
+        [(f"progressions.{k}.{n}", v) for k in ("bab", "saves") for n, v in rules["progressions"][k].items()]:
+    check(formula_ok(f), f"rules {path}: {f!r} is not a formula")
+for big, small in rules["smallWeaponDamage"].items():
+    check(isinstance(small, int) or bool(DICE_ONLY.fullmatch(small)), f"rules smallWeaponDamage {big}: {small!r}")
 
 # ---------------------------------------------------------------- English only (name.it is the one exception)
 ITALIAN = re.compile(

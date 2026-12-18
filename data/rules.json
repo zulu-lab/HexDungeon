@@ -87,7 +87,7 @@
     }
   },
   "hitPoints": {
-    "firstLevel": "maximum hit die",
+    "firstLevel": "hitDie",
     "laterLevels": "hitDie / 2 + 1",
     "addConMod": true,
     "minPerLevel": 1
@@ -121,8 +121,8 @@
     ]
   },
   "skills": {
-    "ranksPerLevel": "classRanks + intMod, minimum 1",
-    "maxRanks": "total hit dice",
+    "ranksPerLevel": "max(1, classRanks + intMod)",
+    "maxRanks": "hitDice",
     "classSkillBonus": 3
   },
   "progressions": {
@@ -135,7 +135,12 @@
       "good": "2 + floor(level / 2)",
       "poor": "floor(level / 3)"
     },
-    "iterativeAttacks": "one extra attack for every 5 points of BAB beyond +5, each at a cumulative -5"
+    "iterativeAttacks": {
+      "fromBab": 6,
+      "everyBab": 5,
+      "penalty": -5,
+      "maxAttacks": 4
+    }
   },
   "alignments": [
     {
@@ -322,7 +327,7 @@
     }
   },
   "smallWeaponDamage": {
-    "1d2": "1",
+    "1d2": 1,
     "1d3": "1d2",
     "1d4": "1d3",
     "1d6": "1d4",

@@ -7866,7 +7866,14 @@
             "dc": 12
           },
           "effect": "bite damage can be healed by magic only with a DC 20 caster level check",
-          "cure": 1
+          "cure": 1,
+          "effects": [
+            {
+              "type": "rule",
+              "id": "magical-healing-needs-caster-level-check",
+              "dc": 20
+            }
+          ]
         }
       ],
       "specialAttacks": [

@@ -225,7 +225,8 @@ monster("vargouille", "2", "small", "outsider", "ne", 1, DARKVISION, 7, (15, 12,
         {"fly": 6, "maneuverability": "good"}, [atk("bite", "melee", 5, "1d4", special="poison")],
         abilities(10, 13, 13, 5, 12, 8), 3, 2, 13, ["skill-focus:stealth", "weapon-finesse"],
         {"fly": 13, "intimidate": 5, "perception": 7, "stealth": 8}, "predator", ["evil", "extraplanar"],
-        poisons=[poison(12, "bite damage can be healed by magic only with a DC 20 caster level check")],
+        poisons=[poison(12, "bite damage can be healed by magic only with a DC 20 caster level check",
+                       effects=[{"type": "rule", "id": "magical-healing-needs-caster-level-check", "dc": 20}])],
         specialAttacks=["shriek: creatures within 12 hexes that hear and see it, Fortitude DC 12 or paralyzed for 2d4 rounds; "
                         "a success grants immunity for 24 hours",
                         "kiss: melee touch against a helpless target, Fortitude DC 16 or it turns into a vargouille within 24 hours (disease)"])
