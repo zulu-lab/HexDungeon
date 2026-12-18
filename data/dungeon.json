@@ -1,0 +1,104 @@
+{
+  "note": "House rules for the hex dungeon, described in docs/motore-e-dati.md. Formulas may use depth, the floor number from 1.",
+  "source": "nethrune",
+  "floor": {
+    "cells": "min(40, 28 + 2 * depth)",
+    "lastFloor": 7,
+    "restOnDescent": "4 * level",
+    "restNote": "Going down the stairs the hero rests for a moment and recovers this many hit points"
+  },
+  "events": {
+    "weights": {
+      "encounter": 30,
+      "treasure": 25,
+      "trap": 10,
+      "chance-encounter": 25,
+      "mishap": 10
+    },
+    "revisit": "A visited cell keeps its event: entering it again triggers nothing new"
+  },
+  "encounter": {
+    "xpBudget": "100 * depth",
+    "maxCreatures": 4,
+    "excludedCreatures": [
+      "bat-familiar", "cat-familiar", "hawk-familiar", "lizard-familiar", "monkey-familiar", "owl-familiar",
+      "rat-familiar", "raven-familiar", "toad-familiar", "viper-familiar", "weasel-familiar"
+    ],
+    "note": "A quarter of the budget of an average encounter for four heroes, while the hero explores alone (phase 2). One kind of creature among the full records whose floors include the depth and whose XP fits the budget; as many as the budget allows, at most maxCreatures"
+  },
+  "treasure": {
+    "coinsCp": "1d6 * 100 * depth",
+    "items": [
+      { "id": "potion-of-cure-light-wounds", "chance": 40 }
+    ]
+  },
+  "traps": [
+    {
+      "id": "pit-trap",
+      "name": { "en": "pit trap", "it": "trappola a fossa" },
+      "perceptionDc": "15 + depth",
+      "save": { "type": "reflex", "dc": "15 + depth", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(5, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
+    },
+    {
+      "id": "arrow-trap",
+      "name": { "en": "arrow trap", "it": "trappola a frecce" },
+      "perceptionDc": "15 + depth",
+      "save": { "type": "reflex", "dc": "14 + depth", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d8", "bonus": "floor((depth - 1) / 2)", "damageType": "piercing" }]
+    },
+    {
+      "id": "fire-rune",
+      "name": { "en": "fire rune", "it": "runa di fuoco" },
+      "perceptionDc": "18 + depth",
+      "save": { "type": "reflex", "dc": "12 + depth", "outcome": "half" },
+      "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(5, floor((depth + 1) / 2))", "damageType": "fire" }]
+    }
+  ],
+  "mishaps": [
+    {
+      "id": "loose-stones",
+      "name": { "en": "loose stones", "it": "pietre instabili" },
+      "text": "The floor gives way under your feet and you fall hard",
+      "effects": [{ "type": "damage", "dice": "1d3", "damageType": "bludgeoning" }]
+    },
+    {
+      "id": "falling-debris",
+      "name": { "en": "falling debris", "it": "detriti dal soffitto" },
+      "text": "Part of the ceiling comes down",
+      "save": { "type": "reflex", "dc": "10 + depth", "outcome": "half" },
+      "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(3, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
+    },
+    {
+      "id": "torn-pouch",
+      "name": { "en": "torn pouch", "it": "borsa strappata" },
+      "text": "Your coin pouch snags on a jagged edge and spills into a crack",
+      "effects": [{ "type": "rule", "id": "lose-coins", "value": "1d6 * 10 * depth" }]
+    }
+  ],
+  "chanceEncounters": {
+    "creatures": [
+      { "id": "lost-explorer", "name": { "en": "lost explorer", "it": "esploratore smarrito" } },
+      { "id": "hermit", "name": { "en": "hermit", "it": "eremita" } },
+      { "id": "wandering-peddler", "name": { "en": "wandering peddler", "it": "venditore ambulante" } },
+      { "id": "frightened-prisoner", "name": { "en": "frightened prisoner", "it": "prigioniero spaventato" } }
+    ],
+    "attitudes": { "friendly": 3, "indifferent": 4, "unfriendly": 2 },
+    "friendly": {
+      "text": "Shares food and bandages",
+      "effects": [{ "type": "heal", "dice": "1d8" }]
+    }
+  },
+  "cells": {
+    "terrains": [
+      "crumbling hall", "flooded crypt", "collapsed guardroom", "narrow tunnel", "fungus cave", "old shrine",
+      "bone-strewn den", "flooded cistern", "carved stairwell", "rubble-filled chamber", "dripping grotto",
+      "abandoned barracks", "root-choked passage", "cold vault"
+    ],
+    "lights": [
+      { "id": "torchlit", "weight": "max(1, 6 - depth)" },
+      { "id": "dim", "weight": 3 },
+      { "id": "dark", "weight": "depth" }
+    ]
+  }
+}

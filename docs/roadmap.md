@@ -6,7 +6,7 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | Fase | Mesi | Contenuto | Verifica per andare avanti | Stato |
 | --- | --- | --- | --- | --- |
 | 1 · Fondamenta e dati | 1–3 | Nome, dominio, strumenti; schema dei dati; schermata Licenze (OGL + Section 15); 4 classi, mostri e incantesimi fino al 2° livello in JSON | I dati passano i test e il prompt del narratore regge una settimana | **In corso** |
-| 2 · Mappa del dungeon ed eventi | 3–5 | Piani a esagoni sempre più difficili; ogni casella con i suoi eventi (scontro, tesoro, trappola, incontro fortuito, imprevisto); salvataggio a ogni spostamento | 5 piani di fila esplorati senza errori, con scontri semplificati | Da fare |
+| 2 · Mappa del dungeon ed eventi | 3–5 | Piani a esagoni sempre più difficili; ogni casella con i suoi eventi (scontro, tesoro, trappola, incontro fortuito, imprevisto); salvataggio a ogni spostamento | 5 piani di fila esplorati senza errori, con scontri semplificati | **In corso** (insieme alla fine della fase 1) |
 | 3 · Scontri in stile retrò | 5–7 | Schermata di scontro a turni: iniziativa, attacchi, incantesimi fino al 2° livello, condizioni; mostri e compagno con regole scritte; esperienza dai mostri, PF pieni al nuovo livello | 100 scontri simulati senza errori di regole | Da fare |
 | 4 · Narratore AI | 7–8 | Descrizioni di caselle ed eventi, riassunti di fine scontro, dialoghi del compagno; moderazione; costo per sessione | 20 sessioni coerenti e costo sotto budget | Da fare |
 | 5 · Pixel art e beta | 8–11 | Sprite e tileset 8-bit, UI retrò, chiptune, app web installabile; beta chiusa in inglese | 10 tester arrivano al piano 3 e tornano dopo una settimana | Da fare |
@@ -22,7 +22,6 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [ ] Settimana di test del prompt su Llama 3.3 70B (vedi `docs/narratore.md`)
 - [x] Indice dei 623 incantesimi del Core Rulebook e 66 schede complete per l'MVP (livelli 0–2 di chierico e mago, evocazioni comprese),
       con effetti nelle primitive (`data/spells.json`)
-- [ ] Evocazioni dell'MVP (in attesa del database mostri)
 - [x] 35 condizioni con effetti (`data/conditions.json`) e 8 profili tattici (`data/tactics.json`)
 - [x] Indice del Bestiary 1 fino a GS 5 (190 voci: i mefiti divisi nei 10 tipi) e tutte le 190 schede complete verificate (fino a GS 5, famigli e animali acquatici compresi) (`data/monsters.json`), con test
 - [x] Vocabolario unico tra i file (attacchi, danni, difese, immunità, taglie) e formule al posto delle frasi,
@@ -37,6 +36,17 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
   iron cobra, yellow musk creeper, yeti, basidirond); `validate.py` le richiede
 - [ ] Testo completo dell'OGL 1.0a e schermata Licenze
 - [ ] Dominio e marchio
+
+## Fase 2 – lavori
+
+- [x] Coordinate esagonali, generatore di piani con seme, eventi delle caselle (`packages/engine/src/hex.ts`,
+      `dungeon.ts`), tabelle in `data/dungeon.json`
+- [x] Partita come stato puro e salvabile: spostamenti, eventi con tiri visibili, scontri semplificati, pozioni,
+      discesa, esperienza e livelli fino al 4° (`run.ts`); fatti per il narratore (`narratorFacts`)
+- [x] Test della verifica: 5 piani esplorati casella per casella senza errori, su 10 semi
+- [x] Prototipo temporaneo nel browser (`apps/map/`, `npm run map`)
+- [ ] Server: una chiamata per spostamento, verifica della mossa col seme, punto di ripresa (`apps/server/`)
+- [ ] Bilanciamento con compagno e incantesimi (insieme alla fase 3)
 
 ## Piano dei blocchi di dati del personaggio
 

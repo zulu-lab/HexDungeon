@@ -38,6 +38,38 @@ Una chiamata al server per spostamento; gli eventi si giocano nel browser.
 
 Il riassunto di uno scontro parte insieme allo spostamento successivo (`previous_event` nei fatti del narratore).
 
+## Mappa del dungeon
+
+Codice in `packages/engine/src/` (`hex.ts`, `dungeon.ts`, `run.ts`), tabelle in `data/dungeon.json` (regole della casa,
+fonte `nethrune`): un evento o una trappola nuovi sono dati, non codice.
+
+- **Esagoni:** coordinate assiali `(q, r)`, esagoni a punta in su; la chiave di una casella è `"q,r"`. Ci si sposta
+  solo in una casella vicina.
+- **Piani dal seme:** `generateFloor(seme, piano)` fa crescere il piano dall'ingresso una casella alla volta,
+  preferendo le caselle con pochi vicini: corridoi che si ramificano, non una macchia tonda. Le caselle sono
+  `min(40, 28 + 2 * depth)`. La scala sta lontano dall'ingresso (almeno il 70% della distanza massima) e si trova
+  esplorando. Ogni casella ha un id per il narratore (`f2-c14`, numerate per distanza dall'ingresso), un terreno e una
+  luce (più buio scendendo). Stesso seme, stesso piano, nel browser e sul server.
+- **Eventi:** `cellEvent` sceglie l'evento di una casella dal seme della partita, dal piano e dalla casella: ricaricare
+  non lo cambia. L'ingresso non ne ha; ogni altra casella nuova ne ha uno (scontro, tesoro, trappola, incontro
+  fortuito, imprevisto); una casella già visitata non ne ha. Gli scontri prendono un tipo di creatura tra le schede
+  complete il cui `floors` include il piano, entro un budget di XP (`100 * depth`, un quarto di quello di un gruppo di
+  quattro, finché l'eroe è solo), escludendo i famigli.
+- **Esito:** `resolveEvent` tira i dadi da un flusso dedicato al turno (`seedFrom(seme, "turn", turno)`) e restituisce
+  un registro in cui ogni riga porta i suoi tiri. Lo scontro è semplificato per la fase 2: l'eroe attacca per primo,
+  poi ogni creatura fa i suoi attacchi in mischia (quelli a distanza solo se non ne ha), fino alla caduta di una
+  parte. La schermata di scontro vera arriva in fase 3.
+- **Partita e salvataggio:** `RunState` è il file di salvataggio (seme, piano, turno, posizione, caselle visitate,
+  eroe, ultimi due eventi); il piano non si salva, si rigenera dal seme. Le funzioni sono pure (`moveTo`, `descend`,
+  `usePotion`): il server può rigiocare una mossa e confrontarla. Scendendo le scale l'eroe recupera `4 * level` punti
+  ferita; oltre l'ultimo piano (`lastFloor`, 7) la partita è vinta.
+- **Narratore:** `narratorFacts(stato)` costruisce l'oggetto FACTS del prompt v1 (piano, casella, evento, evento
+  precedente con esito, condizione dell'eroe a parole). Il prompt v1 scrive `chance_encounter` con il trattino basso:
+  i dati usano `chance-encounter`, e la conversione sta solo lì, finché il prompt passa alla v2.
+- **Bilanciamento provvisorio:** un eroe solo, senza incantesimi né compagno, di rado supera il terzo piano. Si
+  ribilancia in fase 3 con il compagno e gli incantesimi; il test `phase 2 check` esplora 5 piani casella per casella
+  con un eroe che non cade, per controllare le regole e non la difficoltà.
+
 ## Combattimento senza il modello
 
 | Opzione | Come funziona | Vantaggi | Svantaggi |

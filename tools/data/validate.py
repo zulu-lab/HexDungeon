@@ -380,7 +380,7 @@ for m in full_monsters:
 # One spelling per concept across files. A numeric field holds a number or a formula: numbers, dice (1d6), the
 # variables below, + - * /, parentheses and floor/min/max.
 FORMULA_VARS = {"level", "hitDice", "hitDie", "score", "bab", "classRanks", "spellLevel", "opponentCmb", "strMod", "dexMod",
-                "conMod", "intMod", "wisMod", "chaMod", "cr"}
+                "conMod", "intMod", "wisMod", "chaMod", "cr", "depth"}
 FORMULA_TOKEN = re.compile(r"\s*(\d+d\d+|\d+|[A-Za-z]+|[-+*/(),])")
 
 
@@ -776,6 +776,46 @@ for m in monsters:
         check(m["id"] in credits, f"monster {m['id']}: Tome of Horrors creature without its Section 15 line in sources.json")
 for src in sources["sources"]:
     check("section15" in src, f"source {src['id']}: section15 missing (null for house rules)")
+
+# ---------------------------------------------------------------- hex dungeon (house rules)
+dungeon = load("dungeon.json")
+check(dungeon["source"] in source_ids, "dungeon: source")
+EVENT_TYPES = {"encounter", "treasure", "trap", "chance-encounter", "mishap"}
+check(set(dungeon["events"]["weights"]) == EVENT_TYPES, f"dungeon: event weights {sorted(dungeon['events']['weights'])}")
+check(all(isinstance(w, int) and w > 0 for w in dungeon["events"]["weights"].values()), "dungeon: event weights are positive")
+for path, f in [("floor.cells", dungeon["floor"]["cells"]), ("floor.restOnDescent", dungeon["floor"]["restOnDescent"]),
+                ("encounter.xpBudget", dungeon["encounter"]["xpBudget"]), ("treasure.coinsCp", dungeon["treasure"]["coinsCp"])] + \
+        [(f"cells.lights.{l['id']}", l["weight"]) for l in dungeon["cells"]["lights"]]:
+    check(formula_ok(f), f"dungeon {path}: {f!r} is not a number or formula")
+check(isinstance(dungeon["floor"]["lastFloor"], int), "dungeon: lastFloor")
+for mid in dungeon["encounter"]["excludedCreatures"]:
+    check(mid in {m["id"] for m in monsters}, f"dungeon: excluded creature {mid} not in monsters.json")
+for t in dungeon["treasure"]["items"]:
+    check(t["id"] in items and 0 < t["chance"] <= 100, f"dungeon: treasure item {t}")
+for kind in ("traps", "mishaps"):
+    ids = [x["id"] for x in dungeon[kind]]
+    check(len(ids) == len(set(ids)), f"dungeon: duplicate {kind} ids")
+    for x in dungeon[kind]:
+        where = f"dungeon {kind[:-1]} {x['id']}"
+        check(bool(KEBAB.fullmatch(x["id"])) and set(x["name"]) == {"en", "it"}, f"{where}: id or name")
+        if "perceptionDc" in x:
+            check(formula_ok(x["perceptionDc"]), f"{where}: perceptionDc")
+        if "save" in x:
+            check(x["save"]["type"] in SAVES and formula_ok(x["save"]["dc"]) and x["save"]["outcome"] in {"negates", "half"},
+                  f"{where}: save {x['save']}")
+        for e in x["effects"]:
+            if e["type"] == "damage":
+                check(e["damageType"] in DAMAGE_TYPES and bool(DICE_ONLY.fullmatch(e["dice"]))
+                      and all(formula_ok(e[k]) for k in ("diceCount", "bonus") if k in e), f"{where}: damage {e}")
+            elif e["type"] == "rule":
+                check(e.get("id") == "lose-coins" and formula_ok(e["value"]), f"{where}: rule {e} (the engine knows lose-coins)")
+            else:
+                check(False, f"{where}: effect {e['type']} is not handled by the dungeon engine")
+ce = dungeon["chanceEncounters"]
+check(all(bool(KEBAB.fullmatch(c["id"])) and set(c["name"]) == {"en", "it"} for c in ce["creatures"]), "dungeon: chance encounter ids")
+check("friendly" in ce["attitudes"] and all(e["type"] in {"heal", "damage"} for e in ce["friendly"]["effects"]),
+      "dungeon: friendly strangers")
+check(all(isinstance(t, str) and t for t in dungeon["cells"]["terrains"]), "dungeon: terrains")
 
 # ---------------------------------------------------------------- English only (name.it is the one exception)
 ITALIAN = re.compile(

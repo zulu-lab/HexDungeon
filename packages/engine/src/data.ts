@@ -10,6 +10,8 @@ import conditionsJson from '../../../data/conditions.json' with { type: 'json' }
 import monstersJson from '../../../data/monsters.json' with { type: 'json' };
 import tacticsJson from '../../../data/tactics.json' with { type: 'json' };
 import templatesJson from '../../../data/templates.json' with { type: 'json' };
+import equipmentJson from '../../../data/equipment.json' with { type: 'json' };
+import dungeonJson from '../../../data/dungeon.json' with { type: 'json' };
 
 export type AbilityId = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 /** English name plus the Italian one (null until translated). */
@@ -21,6 +23,8 @@ export interface Rules {
     increases: { levels: number[]; value: number };
   };
   feats: { levels: number[] };
+  /** XP needed to reach each level, per track. */
+  experience: { track: string; tracks: Record<string, number[]> };
   /** Size modifiers; space and reach in hexes. */
   sizes: Record<string, {
     ac: number; attack: number; cmbCmd: number; fly: number; stealth: number; gearWeightMultiplier: number;
@@ -181,6 +185,49 @@ export interface Template {
   specialAttacks?: { id: string; uses: string; effects: Effect[]; [field: string]: unknown }[];
 }
 
+/** An item of the starting equipment (weapons, armor, shields, gear). */
+export interface Item {
+  id: string;
+  name: Name;
+  category: 'weapon' | 'armor' | 'shield' | 'item';
+  costCp: number;
+  /** Weapons: */
+  type?: string;
+  handling?: string;
+  damage?: string;
+  critical?: { from: number; x: number };
+  damageType?: string[];
+  rangeIncrement?: number;
+  /** Armor and shields: */
+  acBonus?: number;
+  maxDex?: number | null;
+  effects?: Effect[];
+}
+
+/** A save in house-rule data: the dc is a formula on depth. */
+export interface DungeonSave {
+  type: 'fortitude' | 'reflex' | 'will';
+  dc: string | number;
+  outcome: 'negates' | 'half';
+}
+
+/** The hex dungeon's house rules (data/dungeon.json). */
+export interface DungeonRules {
+  floor: { cells: string | number; lastFloor: number; restOnDescent: string | number };
+  events: { weights: Record<string, number> };
+  encounter: { xpBudget: string | number; maxCreatures: number; excludedCreatures: string[] };
+  treasure: { coinsCp: string | number; items: { id: string; chance: number }[] };
+  traps: { id: string; name: Name; perceptionDc: string | number; save: DungeonSave; effects: Effect[] }[];
+  mishaps: { id: string; name: Name; text: string; save?: DungeonSave; effects: Effect[] }[];
+  chanceEncounters: {
+    creatures: { id: string; name: Name }[];
+    attitudes: Record<string, number>;
+    /** What a friendly stranger does for the hero. */
+    friendly: { text: string; effects: Effect[] };
+  };
+  cells: { terrains: string[]; lights: { id: string; weight: string | number }[] };
+}
+
 export const rules = rulesJson as unknown as Rules;
 export const classes = classesJson as unknown as CharacterClass[];
 export const races = racesJson as unknown as Race[];
@@ -189,6 +236,8 @@ export const conditions = conditionsJson as unknown as Condition[];
 export const monsters = (monstersJson as unknown as { monsters: Monster[] }).monsters;
 export const tactics = tacticsJson as unknown as Tactic[];
 export const templates = (templatesJson as unknown as { templates: Template[] }).templates;
+export const equipment = equipmentJson as unknown as Item[];
+export const dungeonRules = dungeonJson as unknown as DungeonRules;
 
 /** The 4 MVP classes (docs/piano.md). */
 export const MVP_CLASSES = ['fighter', 'rogue', 'cleric', 'wizard'] as const;
@@ -207,6 +256,7 @@ export const condition = (id: string): Condition => find(conditions, id, 'condit
 export const monster = (id: string): Monster => find(monsters, id, 'monster');
 export const tactic = (id: string): Tactic => find(tactics, id, 'tactic');
 export const template = (id: string): Template => find(templates, id, 'template');
+export const item = (id: string): Item => find(equipment, id, 'item');
 
 /** Spells with a full record that a class can cast at the given spell level. */
 export function playableSpells(classId: string, level: number): Spell[] {

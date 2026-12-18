@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nethrune map prototype</title>
+<meta name="claude:search" content="A temporary prototype of a retro hex dungeon crawler: a hero moves from hex to hex across procedurally generated floors, each new cell triggers an encounter, treasure, trap, stranger or mishap with every dice roll shown, and stairs lead deeper. Pixel-art styling on dark stone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17130f;--panel:#241d16;--line:#4a3b2b;--ink:#efe3c8;--dim:#bba98a;--red:#e0483e;--gold:#e8b04a;--blue:#6fa8dc;--green:#7cbf6a;--px:"Press Start 2P",ui-monospace,monospace;--tx:"Pixelify Sans",system-ui,sans-serif;
+  --torchlit:#6b4a2a;--dimlit:#3f3326;--dark:#2a231c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--tx);overflow-x:clip}
+h1,h2{font-family:var(--px);font-weight:400;line-height:1.3;margin:0}
+h1{font-size:clamp(16px,3vw,24px)}
+h2{font-size:12px;color:var(--gold);margin:0 0 10px}
+header{padding:20px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+header p{margin:6px 0 0;color:var(--dim);font-size:15px;max-width:60ch}
+main{padding:16px max(4vw,16px) 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start;max-width:1400px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:2px solid var(--line);padding:14px;box-shadow:4px 4px 0 #0006}
+.side{display:grid;gap:16px}
+button,input,select{font:16px var(--tx);color:var(--ink);background:var(--bg);border:2px solid var(--line);min-height:44px;padding:6px 10px;border-radius:0}
+button{cursor:pointer;font-family:var(--px);font-size:11px}
+button.go{border-color:var(--gold);color:var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+label.check{display:flex;gap:8px;align-items:center;color:var(--ink)}
+label.check input{min-height:0;width:20px;height:20px}
+#map{width:100%;height:auto;display:block;max-height:72vh}
+#map .cell{stroke:var(--line);stroke-width:2}
+#map .seen{fill:var(--bg);stroke-dasharray:4 3}
+#map .move{cursor:pointer;stroke:var(--gold)}
+#map .move:hover{fill:#4a3b2b}
+#map [data-key]:focus{outline:none}
+#map [data-key]:focus-visible{fill:#4a3b2b;stroke:var(--ink);stroke-width:3}
+#map .here{stroke:var(--gold);stroke-width:3}
+#map text{font-family:var(--px);pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.bar{height:14px;border:2px solid var(--line);background:var(--bg);margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--green)}
+.bar.low i{background:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr));gap:6px;margin-bottom:10px}
+.stat{border:2px solid var(--line);background:var(--bg);padding:6px;text-align:center}
+.stat b{display:block;font-family:var(--px);font-size:14px;color:var(--gold);margin:2px 0}
+.stat span{font-size:12px;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.muted{color:var(--dim);font-size:14px}
+.log{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto;font-size:15px}
+.log li{padding:4px 0;border-bottom:1px solid var(--line)}
+.log li.round{color:var(--dim);font-size:12px;font-family:var(--px);padding-top:8px}
+.die{display:inline-block;font-family:var(--px);font-size:10px;border:1px solid var(--gold);color:var(--gold);padding:1px 4px;margin:0 0 0 6px;white-space:nowrap}
+.ev{font-family:var(--px);font-size:11px;color:var(--gold)}
+details summary{cursor:pointer;min-height:32px;font-size:14px;color:var(--dim)}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);border:1px solid var(--line);padding:8px;margin:6px 0 0}
+dialog{background:var(--panel);color:var(--ink);border:2px solid var(--gold);padding:20px;max-width:min(92vw,460px);box-shadow:6px 6px 0 #000a}
+dialog::backdrop{background:#000a}
+dialog form{display:grid;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--dim);margin-top:8px}
+.banner{font-family:var(--px);font-size:12px;padding:10px;border:2px solid var(--red);color:var(--red);margin-bottom:10px}
+.banner.won{border-color:var(--gold);color:var(--gold)}
+footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Nethrune · map prototype</h1>
+    <p>Temporary prototype for phase 2. Move to a neighbouring hex; every new cell triggers an event, and every roll is shown. Find the stairs to go deeper. Fights are simplified until the combat screen arrives.</p>
+  </div>
+  <div class="row"><button id="newRun" type="button">New run</button></div>
+</header>
+<main>
+  <section class="box" aria-labelledby="mapTitle">
+    <h2 id="mapTitle">Floor <span id="depth">1</span></h2>
+    <svg id="map" role="group" aria-label="Dungeon floor"></svg>
+    <div class="legend" aria-hidden="true"><span>◆ you</span><span>? unexplored</span><span>▼ stairs</span><span>⚔ fight</span><span>✦ treasure</span><span>▲ trap</span><span>☺ stranger</span><span>✶ mishap</span></div>
+  </section>
+  <div class="side">
+    <section class="box" aria-labelledby="heroTitle">
+      <h2 id="heroTitle">Hero</h2>
+      <div id="hero"></div>
+    </section>
+    <section class="box" aria-labelledby="cellTitle" aria-live="polite">
+      <h2 id="cellTitle">This cell</h2>
+      <div id="cell"></div>
+      <ul class="log" id="log"></ul>
+      <details><summary>Facts for the narrator</summary><pre id="facts"></pre></details>
+    </section>
+  </div>
+</main>
+<footer>Rules are Open Game Content under the OGL 1.0a; sources and Section 15 are in the game data (sources.json). Progress is saved in this browser at every move.</footer>
+
+<dialog id="setup">
+  <form method="dialog" id="setupForm">
+    <h2>New run</h2>
+    <label>Hero name <input name="name" value="Hero" maxlength="20" required></label>
+    <label>Class
+      <select name="cls">
+        <option value="fighter">Fighter</option><option value="rogue">Rogue</option>
+        <option value="cleric">Cleric</option><option value="wizard">Wizard</option>
+      </select>
+    </label>
+    <label>Seed (same seed, same dungeon) <input name="seed" inputmode="numeric" pattern="[0-9]+"></label>
+    <label class="check"><input type="checkbox" name="test"> Test mode: the hero cannot fall</label>
+    <p class="muted">Spells and the companion arrive with the combat screen: for now a lone hero fights with a weapon, so the dungeon is hard.</p>
+    <button class="go" value="start">Descend</button>
+  </form>
+</dialog>
+<script type="module" src="map.js"></script>
+</body>
+</html>
