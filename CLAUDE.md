@@ -31,6 +31,9 @@ non concordano, si chiede a Federico prima di agire.
   che rimanda a `data/sources.json` (Section 15).
 - **Esclusi:** contenuti di terze parti, Product Identity di Paizo (divinità, luoghi, organizzazioni e personaggi di
   Golarion), logo e grafica di d20pfsrd. I chierici servono un ideale, non una divinità con un nome.
+- La Section 15 sta in `data/sources.json`, nell'ordine delle fonti: OGL, System Reference Document, PRD, manuali, e
+  le righe `section15ByMonster` delle creature prese dal Tome of Horrors (un mostro nuovo di quell'elenco porta la
+  sua riga, e `validate.py` lo controlla).
 - La parola «Pathfinder» e qualsiasi dichiarazione di compatibilità **non compaiono nell'app né nel marketing**
   (compaiono solo nella Section 15, come richiesto dall'OGL).
 - Il narratore non inventa nomi propri, non cita sistemi di gioco, marchi, luoghi o persone reali.
@@ -61,18 +64,25 @@ non concordano, si chiede a Federico prima di agire.
 - **Un campo numerico contiene un numero o una formula**, mai una frase: numeri, dadi (`1d4`), variabili `level`,
   `hitDice`, `bab`, `classRanks`, `spellLevel`, `opponentCmb`, `cr`, `strMod`…`chaMod`, operatori `+ - * /`, parentesi e `floor`/`min`/`max`
   (`"min(5, floor(level / 3))"`, `"bab + wisMod"`, `"2d8+1d10+3"`). Il motore le calcola con `evaluateFormula`.
+  Anche la crescita col livello è una formula, mai una tabella di chiavi: gittata `"hexes": "5 + floor(level / 2)"`,
+  durata `"value": "level"`, cure `"bonus": "min(5, level)"`, dadi per livello `"diceCount": "min(5, level)"`,
+  proiettili o raggi `"count"`, danni a ogni round `"repeats": "every-round"`.
+- **Vocabolari chiusi** in `validate.py`: oltre a immunità, tipi di danno e attacchi, la `stat` dei `modifier`
+  (`STATS`: caratteristiche, abilità, tiri salvezza e poche altre come `ac`, `attack`, `saves`), i `bonusType`
+  (`BONUS_TYPES`) e i materiali che superano la riduzione del danno (`DR_BYPASS`). `when` è un id in kebab-case.
 - **Un concetto, un solo id in tutti i file:** immunità (`sleep`, non `magic-sleep`), tipi di danno, condizioni.
   `validate.py` tiene gli elenchi chiusi (`IMMUNITIES`, `DAMAGE_TYPES`, `ATTACK_TYPES`): un id nuovo si aggiunge lì,
   una seconda grafia no.
 - **Attacchi** (mostri e compagni): `type` tra `melee`, `ranged`, `melee-touch`, `ranged-touch`, `swarm`; `bonus`
   è `null` solo per gli sciami; `damage` sono dadi, un intero per il danno fisso o `null`, con il tipo in
   `damageType` e gli effetti in `special`; gittata in `rangeIncrement` o `maxRange`, portata in `reach`; danni alle
-  caratteristiche di un colpo in `abilityDamage` (`[{ "dice": "1d6", "ability": "str" }]`, `"drain": true` per il
-  risucchio).
+  caratteristiche di un colpo in `abilityDamage` (vedi Mostri).
 - **Mostri:** `speed` contiene solo esagoni (classe di volo in `flyManeuverability`); `defenses` sono id, con un
   valore scritto `id:valore` (`channel-resistance:2`, `fast-healing:2`); ogni `size` esiste in `rules.sizes`
   (tutte e nove le taglie, con spazio e portata in esagoni). Danni aggiuntivi in `extraDamage`
-  (`[{ "dice": "1d6", "damageType": "acid" }]`), danni alle caratteristiche di un colpo in `abilityDamage`.
+  (`[{ "dice": "1d6", "damageType": "acid" }]`), danni alle caratteristiche di un colpo in `abilityDamage` con le chiavi della
+  primitiva (`[{ "stat": "con", "value": "1d6", "drain": true }]`). Riduzione del danno `"5/cold-iron"`,
+  `"5/good or silver"` (id in kebab-case; `-` se niente la supera).
 - **Effetti:** in ogni file `type` è una primitiva; ciò che non lo è diventa `rule` con un `id`
   (`{ "type": "rule", "id": "bonus-feat", "feat": "skill-focus" }`).
 - **Durate** come negli incantesimi: `{ "unit": "rounds", "value": "1d4+1" }`. Veleni e malattie: `onset` è una

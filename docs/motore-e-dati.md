@@ -57,8 +57,9 @@ Il riassunto di uno scontro parte insieme allo spostamento successivo (`previous
 ## Database mostri
 
 Ogni mostro è una scheda di numeri pronti per i calcoli; il testo serve solo alla descrizione. Distanze in esagoni.
-Le schede sono in `data/monsters.json`: l'indice del Bestiary 1 fino a GS 5 (190 voci, `"detail": "index"`) e le
-schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`; tutte le 190, GS da 1/8 a 5). Esempio reale:
+Le schede sono in `data/monsters.json`: l'indice del Bestiary 1 fino a GS 5 (190 voci) e le
+schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`): oggi lo sono tutte e 190, GS da
+1/8 a 5; una voce ancora da completare ha `"detail": "index"`. Esempio reale:
 
 ```json
 {
@@ -199,8 +200,7 @@ e 66 schede complete per l'MVP (`"detail": "full"`). `name.it` arriva dopo.
   ],
   "range": {
     "type": "medium",
-    "base": 20,
-    "perLevel": 2
+    "hexes": "20 + 2 * level"
   },
   "targets": {
     "type": "creatures",
@@ -218,12 +218,7 @@ e 66 schede complete per l'MVP (`"detail": "full"`). `name.it` arriva dopo.
       "dice": "1d4+1",
       "damageType": "force",
       "alwaysHits": true,
-      "repetitions": {
-        "base": 1,
-        "everyLevels": 2,
-        "afterLevel": 1,
-        "max": 5
-      }
+      "count": "max(1, min(5, 1 + floor((level - 1) / 2)))"
     }
   ],
   "text": "Missiles that never miss: 1d4+1 force each; one missile, +1 every two levels beyond 1st (max 5).",
@@ -233,14 +228,20 @@ e 66 schede complete per l'MVP (`"detail": "full"`). `name.it` arriva dopo.
 }
 ```
 
-- `range.type`: touch, personal, close, medium, long, fixed. `duration` è un oggetto (`unit`, `value`, `perLevel`,
-  `dismissible`). `savingThrow`: `{ type, outcome, harmless }` oppure `null`. `text` al massimo 160 caratteri.
+- `range.type`: touch, personal, close, medium, long, fixed; le ultime quattro hanno `hexes`, un numero o una formula
+  (vicino `"5 + floor(level / 2)"`, medio `"20 + 2 * level"`, lungo `"80 + 8 * level"`). `duration` è un oggetto
+  (`unit`, `value` numero o formula come `"level"` o `"10 * level"`, `dismissible`, `dischargeable`; la concentrazione
+  può avere `max`, a sua volta una durata). `savingThrow`: `{ type, outcome, harmless }` oppure `null`. `text` al massimo 160 caratteri.
 - **Aree:** colpiscono un numero fisso di bersagli (raggio di 2 esagoni = 3; cono di 3 esagoni o quadrato 2x2 = 2;
   solo alleati o solo nemici = tutti). La forma originale resta in `targets.originalForm` per la mappa tattica v2.
-- I valori che crescono con il livello sono formule (`"value": "min(5, 2 + floor(level / 6))"` in shield of
-  faith, `"targets": { "max": "level" }` in chill touch); `attack` è sempre un tipo d'attacco e il bonus calcolato
+- Tutto ciò che cresce con il livello è una formula, mai una tabella di chiavi: `"value": "min(5, 2 + floor(level / 6))"`
+  in shield of faith, `"targets": { "max": "level" }` in chill touch, `"bonus": "min(5, level)"` in cure light wounds
+  (1d8 + 1 per livello, massimo +5), `"diceCount": "min(5, level)"` in burning hands (1d4 per livello, massimo 5d4),
+  `"count": …` per i proiettili di magic missile e i raggi di scorching ray, `"repeats": "every-round"` per i danni che
+  tornano a ogni round (acid arrow, flaming sphere). `validate.py` rifiuta le vecchie chiavi (`perLevel`, `maxBonus`,
+  `dicePerLevel`, `maxDice`, `repetitions`, `ongoing`); `attack` è sempre un tipo d'attacco e il bonus calcolato
   va in `attackBonus` (`"bab + wisMod"` in spiritual weapon).
-- Le evocazioni dell'MVP aspettano il database mostri.
+- Le evocazioni (summon monster I e II) usano la primitiva `summon` e i modelli di `data/templates.json`.
 
 ### Primitive di effetto
 
@@ -248,19 +249,19 @@ Linguaggio comune a incantesimi, poteri, talenti, tratti e capacità dei mostri:
 
 | Primitiva | Significato |
 | --- | --- |
-| `damage` | dadi, tipo di danno, scala con il livello |
-| `heal` | dadi, scala con il livello |
+| `damage` | dadi, tipo di danno; la crescita col livello è una formula (`bonus`, `diceCount`, `count`) |
+| `heal` | dadi più un `bonus` che può essere una formula |
 | `condition` | applica o rimuove uno stato (frightened, prone, blinded…) con durata |
 | `modifier` | bonus o penalità a CA, tiri per colpire, tiri salvezza… per una durata |
 | `temp-hp` | punti ferita temporanei |
-| `ability-damage` | danno o penalità a un punteggio di caratteristica |
+| `ability-damage` | danno o risucchio di caratteristica: `stat` e `value` (le stesse chiavi in `abilityDamage` degli attacchi dei mostri) |
 | `immunity` | immunità a condizioni, danni o effetti |
 | `rule` | regola speciale descritta a testo, da implementare a mano |
+| `summon` | evoca una creatura alleata scelta da `options` (id del mostro e modelli applicabili, `celestial` o `fiendish` da `data/templates.json`) |
 | `area` | (in arrivo) numero fisso di bersagli; la forma sugli esagoni arriva con la mappa tattica |
 | `movement` | (in arrivo) spinta o teletrasporto di una creatura |
-| `summon` | evoca una creatura alleata scelta da `options` (id del mostro e modelli applicabili, `celestial` o `fiendish` da `data/templates.json`) |
 
-Le 66 schede dell'MVP usano le prime nove; `tools/data/validate.py` rifiuta primitive sconosciute.
+Le 66 schede dell'MVP usano le prime nove (tutte tranne `area` e `movement`); `tools/data/validate.py` rifiuta primitive sconosciute.
 
 ## Database poteri e capacità
 
@@ -279,17 +280,17 @@ Capacità di classe, talenti, tratti razziali e poteri dei mostri usano le stess
   },
   "effects": [
     { "type": "damage", "dice": "1d6", "damageType": "precision",
-      "scaling": { "everyLevels": 2, "add": "1d6" }, "multipliesOnCritical": false }
+      "diceCount": "floor((level + 1) / 2)", "multipliesOnCritical": false }
   ],
-  "immune": ["elemental", "ooze", "incorporeal"],
-  "uses": "unlimited",
+  "immune": ["elemental-traits", "ooze-traits", "precision"],
+  "uses": "at-will",
   "source": "pf1-core"
 }
 ```
 
 Campi: `origin` (chi e quando), `category` (class, race, feat, monster, item), `kind` (extraordinary, spell-like,
 supernatural: conta nelle zone antimagia), `activation` (passive, standard, move, reaction), `conditions`, `effects`,
-`immune`, `uses` (unlimited, per day, per encounter), `prerequisites`.
+`immune` (id di `IMMUNITIES`), `uses` (`at-will`, `constant`, `N/day`… come nel resto dei dati), `prerequisites`.
 
 ## Profili tattici
 
@@ -301,7 +302,7 @@ con i loro effetti nelle primitive.
 ## Database creazione del personaggio
 
 Blocchi 1–3 e incantesimi pronti e controllati in `data/`, in inglese (vedi `CLAUDE.md`):
-regole, 26 abilità (Conoscenze divisa in 10), 7 razze, 11 classi base 1–20 con kit, 174 talenti (più 3 del Bestiary usati dai mostri), domini, stirpi,
+regole, 26 abilità (Conoscenze divisa in 10), 7 razze, 11 classi base 1–20 con kit, 174 talenti (più 4 del Bestiary usati dai mostri), domini, stirpi,
 scuole arcane, poteri d'ira, talenti del ladro, compagni animali e famigli. Le pagine delle classi su d20pfsrd mostrano
 anche regole di altri manuali: restano fuori e arrivano con il loro blocco.
 

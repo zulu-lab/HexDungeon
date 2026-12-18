@@ -16,8 +16,11 @@ the current format:
   a condition in brackets moves to specialAbilities ("fast healing: only underwater");
 - immunities are ids, with a limit written as id:qualifier ("petrification:cockatrice");
 - extra damage in `special` ("1d6 fire", "1d4 acid and grab") moves to `extraDamage`
-  ([{"dice": "1d4", "damageType": "acid"}]) and ability damage ("1d6 Str damage", "1d6 Con drain") to `abilityDamage`
-  ([{"dice": "1d6", "ability": "con", "drain": true}]); the rest stays in `special` ("grab");
+  ([{"dice": "1d4", "damageType": "acid"}]) and ability damage ("1d6 Str damage", "1d6 Con drain") to `abilityDamage`,
+  with the keys of the ability-damage primitive ([{"stat": "con", "value": "1d6", "drain": true}]); the rest stays in
+  `special` ("grab");
+- damage reduction is "amount/bypass" with kebab-case bypass ids ("5/cold-iron", "5/good or silver");
+- keys of option tables are kebab-case ("additional-attack");
 - poisons, diseases and paralysis use structured durations like spells: "1d4+1 rounds" becomes
   {"unit": "rounds", "value": "1d4+1"}, "1/round for 6 rounds" becomes {"per": "round", "for": {...}}, "1 save" and
   "2 consecutive saves" become the number of consecutive saves; the effect text stays in `effect` and its ability
@@ -71,10 +74,15 @@ def normalize_attack(a):
             if d != "none":
                 a["special"] = f"{d}; {a['special']}" if a.get("special") else d
     for e in [e for e in a.get("effects", []) if e.get("type") == "ability-damage"]:
-        a.setdefault("abilityDamage", []).append({"dice": e["value"], "ability": e["stat"]})
+        a.setdefault("abilityDamage", []).append({"stat": e["stat"], "value": e["value"]})
         a["effects"].remove(e)
     if a.get("effects") == []:
         del a["effects"]
+    # older form {"dice", "ability"}: the same keys as the ability-damage primitive
+    a["abilityDamage"] = [{"stat": x["ability"], "value": x["dice"], **({"drain": True} if x.get("drain") else {})}
+                          if "ability" in x else x for x in a.get("abilityDamage", [])] or None
+    if a["abilityDamage"] is None:
+        del a["abilityDamage"]
     if isinstance(a.get("special"), str):
         rest = []
         for part in re.split(r"\s+and\s+|;\s*", a["special"].strip()):
@@ -82,7 +90,7 @@ def normalize_attack(a):
             if e:
                 a.setdefault("extraDamage", []).append({"dice": e.group(1), "damageType": e.group(2)})
             elif ab:
-                dmg = {"dice": int(ab.group(1)) if ab.group(1).isdigit() else ab.group(1), "ability": ab.group(2).lower()}
+                dmg = {"stat": ab.group(2).lower(), "value": int(ab.group(1)) if ab.group(1).isdigit() else ab.group(1)}
                 if ab.group(3).lower() == "drain":
                     dmg["drain"] = True
                 a.setdefault("abilityDamage", []).append(dmg)
@@ -195,6 +203,14 @@ def normalize_monster(m):
             sla_["uses"] = "at-will"
     if "immunities" in m:
         m["immunities"] = [IMMUNITY_ALIASES.get(i, i) for i in m["immunities"]]
+    for holder in (m, m.get("hybridForm") or {}):
+        if isinstance(holder.get("damageReduction"), str):
+            amount, _, bypass = holder["damageReduction"].partition("/")
+            bypass = " or ".join(w.strip().replace(" ", "-") for w in bypass.split(" or "))
+            holder["damageReduction"] = f"{amount.strip()}/{bypass}"
+    for holder in (m.get("constructionPoints") or {},):
+        if isinstance(holder.get("options"), dict):
+            holder["options"] = {k.replace(" ", "-"): v for k, v in holder["options"].items()}
     return m
 
 
@@ -218,7 +234,7 @@ def plus(dice, damage_type):
 
 def ability_damage(dice, ability, drain=False):
     """Ability damage or drain on a hit: atk(..., abilityDamage=[ability_damage("1d6", "con", drain=True)])."""
-    d = {"dice": dice, "ability": ability}
+    d = {"stat": ability, "value": dice}
     if drain:
         d["drain"] = True
     return d

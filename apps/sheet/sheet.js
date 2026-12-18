@@ -9,6 +9,13 @@
   const STORE = 'nethrune-sheet-v1';
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  // "level" → "1 minute/level", "10 * level" → "10 minutes/level"; other formulas as written
+  const durationText = (d) => {
+    const per = typeof d.value === 'string' && d.value.match(/^(?:(\d+) \* )?level$/);
+    const unit = per && !per[1] ? d.unit.replace(/s$/, '') : d.unit;
+    const main = d.value === undefined ? d.unit : per ? `${per[1] ?? 1} ${unit}/level` : `${d.value} ${d.unit}`;
+    return d.max ? `${main}, up to ${durationText(d.max)}` : main;
+  };
   const sign = (n) => (n >= 0 ? '+' : '') + n;
   const mod = (s) => Math.floor((s - 10) / 2);
   const nm = (x) => esc(x?.name?.en ?? x?.id ?? '');
@@ -354,7 +361,7 @@
       && (lv === '' || (cl ? s.levels[cl] === Number(lv) : Object.values(s.levels).includes(Number(lv)))) && (!full || s.detail === 'full'));
     $('scount').textContent = `${list.length} spells`;
     $('slist').innerHTML = list.slice(0, 300).map((s) => `<details><summary><b>${nm(s)}</b> <span class="muted">${esc(s.school)} · ${Object.entries(s.levels).map(([k, v]) => `${k} ${v}`).join(', ')}</span> ${s.detail === 'full' ? '<span class="tag full">full</span>' : ''}</summary>
-      ${s.detail === 'full' ? `<p>${esc(s.text)}</p><div class="mini"><span>Casting: ${esc(s.castingTime)}</span><span>Components: ${esc(s.components.join(' '))}</span><span>Range: ${esc(s.range.type)}${s.range.base ? ` (${s.range.base}${s.range.perLevel ? ` + ${s.range.perLevel}/level` : ''} hex)` : ''}</span><span>Duration: ${esc(s.duration.value ?? '')} ${esc(s.duration.unit)}${s.duration.perLevel ? '/level' : ''}</span><span>Save: ${s.savingThrow ? esc(`${s.savingThrow.type} ${s.savingThrow.outcome}`) : 'none'}</span><span>Spell resistance: ${s.spellResistance ? 'yes' : 'no'}</span></div>
+      ${s.detail === 'full' ? `<p>${esc(s.text)}</p><div class="mini"><span>Casting: ${esc(s.castingTime)}</span><span>Components: ${esc(s.components.join(' '))}</span><span>Range: ${esc(s.range.type)}${s.range.hexes !== undefined ? ` (${esc(s.range.hexes)} hexes)` : ''}</span><span>Duration: ${esc(durationText(s.duration))}</span><span>Save: ${s.savingThrow ? esc(`${s.savingThrow.type} ${s.savingThrow.outcome}`) : 'none'}</span><span>Spell resistance: ${s.spellResistance ? 'yes' : 'no'}</span></div>
         <p class="muted">Effects: ${s.effects.map((e) => esc(JSON.stringify(e))).join('<br>')}</p>` : '<p class="muted">Index entry only: full record arrives with a later data block.</p>'}</details>`).join('') + (list.length > 300 ? '<p class="muted">Showing the first 300: refine the search.</p>' : '');
   }
   function crValue(cr) { const [a, b] = String(cr).split('/'); return b ? Number(a) / Number(b) : Number(a); }
@@ -367,7 +374,7 @@
     $('mlist').innerHTML = ms.map((m) => {
       if (m.detail !== 'full') return `<details><summary><b>${nm(m)}</b> <span class="muted">CR ${esc(m.cr)} · ${esc(m.type)}</span> <span class="tag">index</span></summary><p class="muted">Index entry only.</p></details>`;
       const t = D.tacticsById[m.tactic];
-      const atk = m.attacks.map((a) => `${esc(a.count ? `${a.count} ` : '')}${esc(a.name)} ${a.bonus === null ? '(auto)' : sign(a.bonus)} ${esc(a.damage ?? 'no damage')}${a.damageType ? ` ${esc(a.damageType)}` : ''}${(a.extraDamage || []).map((x) => ` plus ${esc(x.dice)} ${esc(x.damageType)}`).join('')}${(a.abilityDamage || []).map((x) => ` plus ${esc(x.dice)} ${esc(x.ability.toUpperCase())} ${x.drain ? 'drain' : 'damage'}`).join('')}${a.special ? ` <span class="muted">(${esc(a.special)})</span>` : ''}`).join('; ');
+      const atk = m.attacks.map((a) => `${esc(a.count ? `${a.count} ` : '')}${esc(a.name)} ${a.bonus === null ? '(auto)' : sign(a.bonus)} ${esc(a.damage ?? 'no damage')}${a.damageType ? ` ${esc(a.damageType)}` : ''}${(a.extraDamage || []).map((x) => ` plus ${esc(x.dice)} ${esc(x.damageType)}`).join('')}${(a.abilityDamage || []).map((x) => ` plus ${esc(x.value)} ${esc(x.stat.toUpperCase())} ${x.drain ? 'drain' : 'damage'}`).join('')}${a.special ? ` <span class="muted">(${esc(a.special)})</span>` : ''}`).join('; ');
       return `<details><summary><b>${nm(m)}</b> <span class="muted">CR ${esc(m.cr)} · ${esc(m.size)} ${esc(m.type)} · floors ${esc(m.floors.join('–'))}</span></summary>
         <div class="mini"><span>AC ${m.ac.normal} (touch ${m.ac.touch}, flat ${m.ac.flatFooted})</span><span>HP ${m.hp.average} (${esc(m.hp.dice)})</span><span>Init ${sign(m.initiative)} · Perception ${sign(m.perception)}</span>
         <span>Fort ${sign(m.saves.fortitude)} · Ref ${sign(m.saves.reflex)} · Will ${sign(m.saves.will)}</span><span>Speed ${esc(Object.entries(m.speed).map(([k, v]) => `${k} ${v}`).join(', '))}${m.flyManeuverability ? ` (${esc(m.flyManeuverability)})` : ''}</span>

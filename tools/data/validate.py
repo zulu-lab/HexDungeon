@@ -412,6 +412,16 @@ IMMUNITIES = {"acid", "cold", "electricity", "fire", "sonic", "disease", "poison
               "undead-traits", "ooze-traits", "magic-missile", "charm", "compulsion", "confusion", "insanity",
               "critical-hits", "precision", "piercing", "slashing"}
 ABILITIES = {"str", "dex", "con", "int", "wis", "cha"}
+DR_BYPASS = {"-", "magic", "cold-iron", "silver", "adamantine", "good", "evil", "lawful", "chaotic", "bludgeoning",
+             "piercing", "slashing", "epic"}
+BONUS_TYPES = {"alchemical", "armor", "circumstance", "competence", "deflection", "dodge", "enhancement", "insight",
+               "luck", "morale", "natural-armor", "profane", "racial", "resistance", "sacred", "shield", "size", "trait",
+               "untyped", "penalty"}
+
+
+def dr_ok(dr):
+    amount, _, bypass = dr.partition("/")
+    return amount.isdigit() and bool(bypass) and all(b in DR_BYPASS for b in bypass.split(" or "))
 DICE_IN_TEXT = re.compile(r"\b\d+d\d+\b(?!\s*(rounds?|minutes?|hours?|days?)\b)")  # a duration may stay in special
 
 
@@ -430,9 +440,10 @@ def check_attack(a, where, needs_bonus=True):
         check(set(x) == {"dice", "damageType"} and (isinstance(x["dice"], int) or DICE_ONLY.fullmatch(str(x["dice"])))
               and x["damageType"] in DAMAGE_TYPES, f"{where}: attack {a.get('name')} extraDamage {x}")
     for x in a.get("abilityDamage", []):
-        check(set(x) <= {"dice", "ability", "drain"} and x.get("ability") in ABILITIES
-              and (isinstance(x.get("dice"), int) or DICE_ONLY.fullmatch(str(x.get("dice")))),
-              f"{where}: attack {a.get('name')} abilityDamage {x}")
+        # the keys of the ability-damage primitive
+        check(set(x) <= {"stat", "value", "drain"} and x.get("stat") in ABILITIES
+              and (isinstance(x.get("value"), int) or DICE_ONLY.fullmatch(str(x.get("value")))),
+              f"{where}: attack {a.get('name')} abilityDamage {x} (stat, value, drain)")
     check(not DICE_IN_TEXT.search(a.get("special") or ""),
           f"{where}: attack {a.get('name')} has damage dice in special (use extraDamage or abilityDamage)")
 
@@ -490,7 +501,7 @@ for t in templates:
         for e, v in band["resistances"].items():
             check(e in DAMAGE_TYPES and isinstance(v, int), f"{where}: resistance {e} {v}")
         dr = band["damageReduction"]
-        check(dr is None or re.fullmatch(r"\d+/[a-z -]+", dr), f"{where}: damage reduction {dr!r}")
+        check(dr is None or dr_ok(dr), f"{where}: damage reduction {dr!r}")
     check(t["byHitDice"][-1]["maxHitDice"] is None, f"{where}: the last hit dice band must be open")
     for sa in t["specialAttacks"]:
         for e in sa["effects"]:
@@ -514,24 +525,33 @@ for sid, s in full_spells.items():
                 check("template" not in c, f"spell {sid}: {c['id']} uses template (templates is a list)")
 
 SPELL_ATTACKS = {"melee", "ranged", "melee-touch", "ranged-touch"}
-FORMULA_KEYS = {"value", "bonus", "attackBonus", "images", "absorbMax", "extraRounds"}
+FORMULA_KEYS = {"value", "bonus", "attackBonus", "images", "absorbMax", "diceCount", "count"}
+# level scaling is written only as formulas: these older keys are refused
+OLD_SCALING = {"perLevel", "perTwoLevels", "base", "maxBonus", "dicePerLevel", "maxDice", "repetitions", "ongoing",
+               "extraRounds"}
+RANGE_HEXES = {"close", "medium", "long", "fixed"}
+DURATION_UNITS = {"instantaneous", "rounds", "minutes", "hours", "days", "weeks", "permanent", "concentration", "special"}
 for sid, s in full_spells.items():
     t = s["targets"]
     if isinstance(t, dict) and "max" in t:
         check(formula_ok(t["max"]), f"spell {sid}: targets.max {t['max']!r} is not a number or formula")
     if isinstance(t, dict) and "count" in t:
         check(t["count"] == "all" or formula_ok(t["count"]), f"spell {sid}: targets.count {t['count']!r}")
+    r, d = s["range"], s["duration"]
+    check(not OLD_SCALING & set(r) and (r["type"] not in RANGE_HEXES or formula_ok(r.get("hexes"))),
+          f"spell {sid}: range {r} (type and hexes, a number or formula)")
+    check(not OLD_SCALING & set(d) and d.get("unit") in DURATION_UNITS and formula_ok(d.get("value", 0))
+          and ("max" not in d or formula_ok(d["max"].get("value"))), f"spell {sid}: duration {d} (unit and value formula)")
     for e in s["effects"]:
+        check(not OLD_SCALING & set(e), f"spell {sid}: effect uses {sorted(OLD_SCALING & set(e))} (write a formula)")
         if "attack" in e:
             check(e["attack"] in SPELL_ATTACKS, f"spell {sid}: attack {e['attack']!r}")
-        for holder in (e, e.get("ongoing") or {}):
-            for k in FORMULA_KEYS & set(holder):
-                if e["type"] in ("modifier", "damage") or k != "value":
-                    check(formula_ok(holder[k]), f"spell {sid}: {k} {holder[k]!r} is not a number or formula")
+        for k in FORMULA_KEYS & set(e):
+            if e["type"] in ("modifier", "damage") or k != "value":
+                check(formula_ok(e[k]), f"spell {sid}: {k} {e[k]!r} is not a number or formula")
 
 # effects everywhere use the primitives; uses, DCs and afflictions are structured
 USES = re.compile(r"(at-will|constant|\d+/(round|minute|hour|day|week))")
-DURATION_UNITS = {"instantaneous", "rounds", "minutes", "hours", "days", "weeks", "permanent", "concentration", "special"}
 
 
 def all_effects(x, where):
@@ -602,6 +622,161 @@ for path, f in [("abilityScores.modifier", rules["abilityScores"]["modifier"]),
 for big, small in rules["smallWeaponDamage"].items():
     check(isinstance(small, int) or bool(DICE_ONLY.fullmatch(small)), f"rules smallWeaponDamage {big}: {small!r}")
 
+# ---------------------------------------------------------------- shared vocabularies of effects
+# A modifier's stat: an ability, a skill, a save or one of these. A new stat is added here, never a second spelling.
+STATS = ABILITIES | SAVES | skill_ids | {
+    "ac", "attack", "melee-attack", "next-attack", "cmd", "initiative", "speed", "saves", "weapon-damage",
+    "ability-checks", "skill-checks", "str-dex-checks", "reactive-checks", "caster-level-check", "concentration",
+    "critical-confirmation", "channel-dc", "chosen-school-dc", "chosen-skill", "chosen-special-attack-dc",
+    "chosen-weapon-attack", "chosen-weapon-damage", "chosen-craft-or-profession", "chosen-roll", "illusion-spell-dc",
+    "opposed-perception", "sight-perception", "ranged-attack-and-damage", "shield-ac", "target-save"}
+KEBAB = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+for fn in sorted(os.listdir(D)):
+    if not fn.endswith(".json"):
+        continue
+    for e, where in all_effects(load(fn), fn):
+        if e.get("type") == "modifier":
+            check(e.get("stat") in STATS, f"{where}: modifier stat {e.get('stat')!r} (add it to STATS if it is new)")
+            check(e.get("bonusType") in BONUS_TYPES, f"{where}: bonus type {e.get('bonusType')!r}")
+        if "when" in e:
+            check(bool(KEBAB.fullmatch(e["when"])), f"{where}: when {e['when']!r} is not a kebab-case id")
+        if e.get("type") == "immunity":
+            check(e.get("stat") in IMMUNITIES, f"{where}: immunity {e.get('stat')!r}")
+        if e.get("type") == "ability-damage":
+            check(e.get("stat") in ABILITIES and formula_ok(e.get("value")), f"{where}: ability damage {e}")
+
+# damage reduction: "amount/bypass", bypass ids joined by " or " ("5/good or silver"); "-" means nothing bypasses it
+for m in full_monsters:
+    for holder in (m, m.get("hybridForm") or {}):
+        if holder.get("damageReduction") is not None:
+            check(dr_ok(holder["damageReduction"]), f"monster {m['id']}: damage reduction {holder['damageReduction']!r}")
+    for k in (m.get("constructionPoints") or {}).get("options", {}):
+        check(bool(KEBAB.fullmatch(k)), f"monster {m['id']}: construction option {k!r} is not kebab-case")
+
+# Section 15: every monster that comes from the Tome of Horrors carries its credit line
+TOME_OF_HORRORS = {
+    'Adherer',
+    'Aerial Servant',
+    'Amphisbaena',
+    'Angel, Monadic Deva',
+    'Angel, Movanic Deva',
+    'Animal Lord',
+    'Ascomid',
+    'Atomie',
+    'Aurumvorax',
+    'Axe Beak',
+    'Baphomet',
+    'Basidirond',
+    'Bat, Mobat',
+    'Beetle, Slicer',
+    'Blindheim',
+    'Brownie',
+    'Bunyip',
+    'Carbuncle',
+    'Caryatid Column',
+    'Cave Fisher',
+    'Crypt Thing',
+    'Crystal Ooze',
+    'Daemon, Ceustodaemon (Guardian Daemon)',
+    'Daemon, Derghodaemon',
+    'Daemon, Guardian',
+    'Daemon, Hydrodaemon',
+    'Daemon, Piscodaemon',
+    'Dark Creeper',
+    'Dark Stalker',
+    'Death Dog',
+    'Death Worm',
+    'Decapus',
+    'Demodand, Shaggy',
+    'Demodand, Slimy',
+    'Demodand, Tarry',
+    'Demon Lord, Kostchtchie',
+    'Demon Lord, Pazuzu',
+    'Demon, Nabasu',
+    'Demon, Shadow',
+    'Dire Corby',
+    'Disenchanter',
+    'Dracolisk',
+    'Dragon Horse',
+    'Dragon, Faerie',
+    'Dust Digger',
+    "Executioner's Hood",
+    'Flail Snail',
+    'Flind and Flindbar',
+    'Flumph',
+    'Foo Creature',
+    'Forlarren',
+    'Froghemoth',
+    'Genie, Marid',
+    'Giant Slug',
+    'Giant, Wood',
+    'Gloomwing',
+    'Grippli',
+    'Gryph',
+    'Hangman Tree',
+    'Hippocampus',
+    'Huecuva',
+    'Ice Golem',
+    'Iron Cobra',
+    'Jackalwere',
+    'Jubilex',
+    'Kamadan',
+    'Kech',
+    'Kelpie',
+    'Korred',
+    'Leprechaun',
+    'Lurker Above',
+    'Magma ooze',
+    'Marid',
+    'Mihstu',
+    'Mite',
+    'Mongrelman',
+    'Moon Dog',
+    'Muckdweller',
+    'Nabasu Demon',
+    'Necrophidius',
+    'Nereid',
+    'Pech',
+    'Phycomid',
+    'Poltergeist',
+    'Quickling',
+    'Quickwood',
+    'Rot Grub',
+    'Russet Mold',
+    'Sandman',
+    'Scarecrow',
+    'Shadow Demon',
+    'Skulk',
+    'Slime Mold',
+    'Slithering Tracker',
+    'Soul Eater',
+    'Spriggan',
+    'Tenebrous Worm',
+    'Tentamort',
+    'Tick, Giant & Dragon',
+    'Trapper',
+    'Troll, Ice',
+    'Troll, Rock',
+    'Vegepygmy',
+    "Wolf-In-Sheep's-Clothing",
+    'Wood Golem',
+    'Yellow Musk Creeper',
+    'Yellow Musk Zombie',
+    'Yeti',
+    'Zombie, Juju',
+}
+credits = {}
+for src in sources["sources"]:
+    credits.update(src.get("section15ByMonster", {}))
+for mid in credits:
+    check(mid in {m["id"] for m in monsters}, f"sources: section15ByMonster names {mid}, not in monsters.json")
+for m in monsters:
+    en = m["name"]["en"].lower()
+    if any(en == n.lower() or en == n.lower().split(" (")[0] for n in TOME_OF_HORRORS):
+        check(m["id"] in credits, f"monster {m['id']}: Tome of Horrors creature without its Section 15 line in sources.json")
+for src in sources["sources"]:
+    check("section15" in src, f"source {src['id']}: section15 missing (null for house rules)")
+
 # ---------------------------------------------------------------- English only (name.it is the one exception)
 ITALIAN = re.compile(
     r"\b(di|del|della|delle|dei|degli|il|gli|una|che|ogni|livello|livelli|esagoni|alleati|nemici|bersaglio|"
@@ -619,7 +794,7 @@ def english_only(x, path):
         for k, v in x.items():
             if ITALIAN.search(k.replace("-", " ")):
                 errors.append(f"{path}: Italian key {k}")
-            if k in ("it", "section15"):
+            if k in ("it", "section15", "section15ByMonster"):
                 continue
             english_only(v, f"{path}.{k}")
     elif isinstance(x, list):

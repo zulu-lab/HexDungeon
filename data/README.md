@@ -20,7 +20,7 @@ di verità: li consegna l'agent dei dati, il Master li integra (procedura in `CL
 | `monsters.json` | Indice del Bestiary 1 fino a GS 5; tutte le 190 schede complete, verificate pagina per pagina |
 | `templates.json` | Modelli di creatura celestiale e immonda, applicati dalle evocazioni |
 | `tactics.json` | Profili tattici di mostri e compagno |
-| `sources.json` | Fonti, testo della Section 15 dell'OGL, esclusioni e piano dei blocchi |
+| `sources.json` | Fonti con la loro riga della Section 15 (OGL, SRD, PRD, manuali, creature del Tome of Horrors), esclusioni e piano dei blocchi |
 
 Nuove schede mostro: un lotto in `tools/data/batches/` (esempio `monsters_cr2.py`) che importa `tools/data/monster_kit.py`, dichiara ogni scheda verificata con
 `monster(...)` e chiama `save()`; si ferma se GS o tipo non corrispondono all'indice.

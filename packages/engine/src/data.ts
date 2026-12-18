@@ -79,8 +79,10 @@ export interface Spell {
   /** Full records only: */
   castingTime?: string;
   components?: string[];
-  range?: { type: string; base?: number; perLevel?: number };
-  duration?: { unit: string; value?: number; perLevel?: boolean };
+  /** Close, medium, long and fixed ranges carry hexes: a number or a formula on level ("5 + floor(level / 2)"). */
+  range?: { type: string; hexes?: number | string };
+  /** value is a number or a formula on level ("level", "10 * level"); concentration may carry a max duration. */
+  duration?: { unit: string; value?: number | string; max?: { unit: string; value: number | string }; dismissible?: boolean };
   savingThrow?: { type: 'fortitude' | 'reflex' | 'will'; outcome: string; harmless?: boolean } | null;
   spellResistance?: boolean;
   effects?: Effect[];
@@ -105,8 +107,8 @@ export interface MonsterAttack {
   damageType?: string;
   /** Damage added to a hit, such as "plus 1d6 fire". */
   extraDamage?: { dice: string; damageType: string }[];
-  /** Ability damage of a hit (shadow: 1d6 Str); drain: true for ability drain (wraith). */
-  abilityDamage?: { dice: string; ability: AbilityId; drain?: boolean }[];
+  /** Ability damage of a hit, with the keys of the ability-damage primitive (shadow: 1d6 Str); drain: true for ability drain (wraith). */
+  abilityDamage?: { stat: AbilityId; value: string | number; drain?: boolean }[];
   /** Other effects of a hit, with the primitives. */
   effects?: Effect[];
   critical?: { from: number; x: number };

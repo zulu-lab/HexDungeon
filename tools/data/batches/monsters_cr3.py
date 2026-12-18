@@ -29,7 +29,7 @@ monster("animated-object", "3", "medium", "construct", "n", 0, {"darkvision": 12
         3, 5, 15, [], {}, "mindless",
         note="Medium sample; CR by size: Tiny 1/2, Small 2, Medium 3, Large 5, Huge 7, Gargantuan 9, Colossal 11",
         immunities=["construct-traits"], hardness=5,
-        constructionPoints={"points": 2, "options": {"additional attack": 1, "additional movement": 1, "constrict": 1,
+        constructionPoints={"points": 2, "options": {"additional-attack": 1, "additional-movement": 1, "constrict": 1,
                                                      "faster": 1, "grab": 1, "stone": 1, "metal": 2, "trample": 2}})
 monster("ankheg", "3", "large", "magical-beast", "n", 0, {"darkvision": 12, "lowLightVision": True, "tremorsense": 12}, 8,
         (16, 9, 16), ("3d10+12", 28), (6, 3, 2), {"land": 6, "burrow": 4},
@@ -103,7 +103,7 @@ monster("dryad", "3", "medium", "fey", "cg", 4, {"lowLightVision": True}, 11, (1
                                                                    special="masterwork")],
         abilities(10, 19, 13, 14, 15, 18), 3, 3, 17, ["great-fortitude", "stealthy", "weapon-finesse"],
         {"climb": 9, "craft": 11, "escape-artist": 15, "handle-animal": 10, "knowledge-nature": 11, "perception": 11,
-         "stealth": 15, "survival": 8}, "caster", damageReduction="5/cold iron",
+         "stealth": 15, "survival": 8}, "caster", damageReduction="5/cold-iron",
         spellLikeAbilities=[sla("speak-with-plants", "constant", 6), sla("entangle", "at will", 6, 15),
                             sla("tree-shape", "at will", 6), sla("wood-shape", "at will", 6, limit="1 lb only"),
                             sla("charm-person", "3/day", 6, 15), sla("deep-slumber", "3/day", 6, 17),

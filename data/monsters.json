@@ -817,7 +817,7 @@
         1,
         3
       ],
-      "damageReduction": "2/cold iron",
+      "damageReduction": "2/cold-iron",
       "weaknesses": [
         "light-sensitivity"
       ],
@@ -6766,7 +6766,7 @@
         2,
         4
       ],
-      "damageReduction": "5/cold iron or good",
+      "damageReduction": "5/cold-iron or good",
       "immunities": [
         "electricity",
         "poison"
@@ -8225,7 +8225,7 @@
       "defenses": [
         "fast-healing:2"
       ],
-      "damageReduction": "5/cold iron or good",
+      "damageReduction": "5/cold-iron or good",
       "immunities": [
         "electricity",
         "poison"
@@ -9642,8 +9642,8 @@
       "constructionPoints": {
         "points": 2,
         "options": {
-          "additional attack": 1,
-          "additional movement": 1,
+          "additional-attack": 1,
+          "additional-movement": 1,
           "constrict": 1,
           "faster": 1,
           "grab": 1,
@@ -10745,7 +10745,7 @@
         3,
         5
       ],
-      "damageReduction": "5/cold iron",
+      "damageReduction": "5/cold-iron",
       "spellLikeAbilities": [
         {
           "spell": "speak-with-plants",
@@ -13504,8 +13504,8 @@
           },
           "abilityDamage": [
             {
-              "dice": "1d6",
-              "ability": "str"
+              "stat": "str",
+              "value": "1d6"
             }
           ]
         }
@@ -16286,7 +16286,7 @@
       "defenses": [
         "invisibility"
       ],
-      "damageReduction": "10/cold iron",
+      "damageReduction": "10/cold-iron",
       "spellResistance": 15,
       "specialAttacks": [
         "special arrows: free action, 16 uses per day; the arrow deals no damage and applies one effect: charm (Will DC 15, charm monster for 10 minutes), memory loss (Will DC 15, modify memory of the last 5 minutes) or sleep (Will DC 15, asleep for 5 minutes)"
@@ -16538,7 +16538,7 @@
         4,
         6
       ],
-      "damageReduction": "5/cold iron",
+      "damageReduction": "5/cold-iron",
       "specialAttacks": [
         "pipes: creatures within 12 hexes, Will DC 18 or charm person, fear, sleep or suggestion (its choice); a success grants immunity to those pipes for 24 hours"
       ],
@@ -19357,8 +19357,8 @@
           "damageType": "negative-energy",
           "abilityDamage": [
             {
-              "dice": "1d6",
-              "ability": "con",
+              "stat": "con",
+              "value": "1d6",
               "drain": true
             }
           ]

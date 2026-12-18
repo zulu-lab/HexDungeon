@@ -20,7 +20,7 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [x] Prompt del narratore v1 e casi di prova (`narrator/`)
 - [x] Scheletro del motore: dadi con seme e caricamento dei dati (`packages/engine/`)
 - [ ] Settimana di test del prompt su Llama 3.3 70B (vedi `docs/narratore.md`)
-- [x] Indice dei 623 incantesimi del Core Rulebook e 64 schede complete per l'MVP (livelli 0–2 di chierico e mago),
+- [x] Indice dei 623 incantesimi del Core Rulebook e 66 schede complete per l'MVP (livelli 0–2 di chierico e mago, evocazioni comprese),
       con effetti nelle primitive (`data/spells.json`)
 - [ ] Evocazioni dell'MVP (in attesa del database mostri)
 - [x] 35 condizioni con effetti (`data/conditions.json`) e 8 profili tattici (`data/tactics.json`)
@@ -32,6 +32,9 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [ ] Schema dei poteri (capacità di classe, tratti, poteri dei mostri) con test
 - [ ] Profili tattici come regole eseguibili dal motore, non solo frasi
 - [x] Scheda del personaggio temporanea per esplorare i dati (`apps/sheet/`)
+- [x] Section 15 completa in `data/sources.json`: OGL, System Reference Document, PRD, Core Rulebook, Bestiary e le righe
+  delle 9 creature del Tome of Horrors presenti nei dati (mite, vegepygmy, cave fisher, dark creeper, dark stalker,
+  iron cobra, yellow musk creeper, yeti, basidirond); `validate.py` le richiede
 - [ ] Testo completo dell'OGL 1.0a e schermata Licenze
 - [ ] Dominio e marchio
 
@@ -54,7 +57,7 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | I-B | Statistiche ed effetti dei 66 incantesimi dell'MVP, evocazioni comprese | Fatto |
 | C | Condizioni del Core Rulebook con effetti | Fatto |
 | M-A | Indice dei mostri del Bestiary 1 fino a GS 5 | Fatto |
-| M-B | Schede complete dei mostri fino a GS 5, verificate pagina per pagina; draghi giovani; evocazioni | Fatto per le 190 voci; restano i draghi giovani |
+| M-B | Schede complete dei mostri fino a GS 5, verificate pagina per pagina; draghi giovani; evocazioni | In corso: fatti i 190 mostri e le evocazioni, restano i draghi giovani |
 | I-C | Statistiche ed effetti degli altri incantesimi del Core Rulebook; nomi italiani | Da fare |
 
 Lo stato autorevole dei blocchi è anche in `data/sources.json`.

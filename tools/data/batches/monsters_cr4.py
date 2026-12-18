@@ -186,7 +186,7 @@ monster("pixie", "4", "small", "fey", "ng", 5, {"lowLightVision": True}, 9, (18,
         abilities(7, 21, 12, 16, 15, 16), 2, -1, 15, ["dodge", "weapon-finesse"],
         {"acrobatics": 12, "bluff": 10, "escape-artist": 12, "fly": 18, "knowledge-nature": 10, "perception": 9,
          "sense-motive": 9, "stealth": 16, "use-magic-device": 10}, "archer",
-        defenses=["invisibility"], damageReduction="10/cold iron", spellResistance=15,
+        defenses=["invisibility"], damageReduction="10/cold-iron", spellResistance=15,
         specialAttacks=["special arrows: free action, 16 uses per day; the arrow deals no damage and applies one effect: "
                         "charm (Will DC 15, charm monster for 10 minutes), memory loss (Will DC 15, modify memory of the "
                         "last 5 minutes) or sleep (Will DC 15, asleep for 5 minutes)"],
@@ -206,7 +206,7 @@ monster("satyr", "4", "medium", "fey", "cn", 2, {"lowLightVision": True}, 18, (1
          atk("shortbow", "ranged", 6, "1d6", (20, 3), 12)],
         abilities(14, 15, 15, 12, 14, 19), 4, 6, 18, ["dodge", "mobility", "skill-focus:perception", "weapon-finesse"],
         {"bluff": 15, "diplomacy": 15, "disguise": 9, "intimidate": 9, "knowledge-nature": 10, "perception": 18,
-         "perform": 19, "stealth": 17, "survival": 7}, "caster", damageReduction="5/cold iron",
+         "perform": 19, "stealth": 17, "survival": 7}, "caster", damageReduction="5/cold-iron",
         specialAttacks=["pipes: creatures within 12 hexes, Will DC 18 or charm person, fear, sleep or suggestion (its "
                         "choice); a success grants immunity to those pipes for 24 hours"],
         spellLikeAbilities=[sla("charm-person", "at will", 8, 15), sla("dancing-lights", "at will", 8),

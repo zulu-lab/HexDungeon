@@ -28,8 +28,8 @@ TEMPLATES = {"type": "rule", "id": "summon-template",
              "text": "A creature with templates gets celestial if you are good, fiendish if evil, your choice if neutral"}
 DESCRIPTOR = {"type": "rule", "id": "summon-descriptor",
               "text": "The spell takes the alignment or elemental subtype of the creature summoned"}
-COMMON = {"castingTime": "1-round", "components": ["V", "S", "F/DF"], "range": {"type": "close", "base": 5, "perTwoLevels": 1},
-          "duration": {"unit": "rounds", "value": 1, "perLevel": True, "dismissible": True}, "savingThrow": None,
+COMMON = {"castingTime": "1-round", "components": ["V", "S", "F/DF"], "range": {"type": "close", "hexes": "5 + floor(level / 2)"},
+          "duration": {"unit": "rounds", "value": "level", "dismissible": True}, "savingThrow": None,
           "spellResistance": False, "descriptors": [], "detail": "full"}
 
 RECORDS = {

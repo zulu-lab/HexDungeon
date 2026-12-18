@@ -22,8 +22,7 @@
       ],
       "range": {
         "type": "long",
-        "base": 80,
-        "perLevel": 8
+        "hexes": "80 + 8 * level"
       },
       "targets": {
         "type": "effect",
@@ -31,8 +30,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "note": "+1 round per 3 levels (max 6 extra rounds)"
+        "value": "1 + min(6, floor(level / 3))"
       },
       "savingThrow": null,
       "spellResistance": false,
@@ -42,10 +40,7 @@
           "dice": "2d4",
           "damageType": "acid",
           "attack": "ranged-touch",
-          "ongoing": {
-            "extraRounds": "floor(level / 3)",
-            "max": 6
-          }
+          "repeats": "every-round"
         }
       ],
       "text": "Ranged touch: 2d4 acid now and 2d4 each following round (1 extra round per 3 levels, max 6).",
@@ -88,8 +83,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "effect",
@@ -142,8 +136,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": null,
       "spellResistance": true,
@@ -164,8 +157,7 @@
         {
           "type": "temp-hp",
           "dice": "1d8",
-          "perLevel": 1,
-          "maxBonus": 10
+          "bonus": "min(10, level)"
         }
       ],
       "text": "+1 morale on attacks and saves against fear, plus 1d8 + caster level temporary hp (max +10).",
@@ -589,8 +581,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -685,8 +676,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -892,8 +882,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": null,
       "spellResistance": true,
@@ -986,8 +975,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "creature",
@@ -995,8 +983,7 @@
         "filter": "living"
       },
       "duration": {
-        "unit": "permanent",
-        "value": 1
+        "unit": "permanent"
       },
       "savingThrow": {
         "type": "fortitude",
@@ -1066,8 +1053,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": {
@@ -1148,8 +1134,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -1225,8 +1210,7 @@
           "type": "damage",
           "dice": "1d4",
           "damageType": "fire",
-          "dicePerLevel": true,
-          "maxDice": 5
+          "diceCount": "min(5, level)"
         }
       ],
       "text": "1d4 fire damage per caster level (max 5d4); Reflex half.",
@@ -1319,8 +1303,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -1695,8 +1678,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "creature",
@@ -2172,8 +2154,7 @@
         {
           "type": "heal",
           "dice": "1d8",
-          "perLevel": 1,
-          "maxBonus": 5
+          "bonus": "min(5, level)"
         },
         {
           "type": "rule",
@@ -2241,8 +2222,7 @@
         {
           "type": "heal",
           "dice": "2d8",
-          "perLevel": 1,
-          "maxBonus": 10
+          "bonus": "min(10, level)"
         },
         {
           "type": "rule",
@@ -2399,8 +2379,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "creature",
@@ -2555,8 +2534,7 @@
       },
       "duration": {
         "unit": "hours",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "fortitude",
@@ -2726,10 +2704,11 @@
       },
       "duration": {
         "unit": "concentration",
-        "value": 1,
-        "perLevel": true,
-        "dismissible": true,
-        "maxUnit": "minutes"
+        "max": {
+          "unit": "minutes",
+          "value": "level"
+        },
+        "dismissible": true
       },
       "savingThrow": null,
       "spellResistance": false,
@@ -3105,8 +3084,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "effect",
@@ -3278,8 +3256,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "creature",
@@ -3288,8 +3265,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -3508,8 +3484,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "creature",
@@ -3518,8 +3493,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": {
@@ -3689,8 +3663,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": null,
@@ -3789,8 +3762,7 @@
       },
       "duration": {
         "unit": "hours",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dischargeable": true
       },
       "savingThrow": null,
@@ -3799,8 +3771,7 @@
         {
           "type": "temp-hp",
           "dice": "1d10",
-          "perLevel": 1,
-          "maxBonus": 10
+          "bonus": "min(10, level)"
         }
       ],
       "text": "1d10 + caster level temporary hit points (max +10).",
@@ -3905,8 +3876,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": null,
       "spellResistance": false,
@@ -4075,8 +4045,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "effect",
@@ -4084,8 +4053,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "reflex",
@@ -4131,8 +4099,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "creature",
@@ -4572,8 +4539,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "area",
@@ -4583,8 +4549,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -4730,8 +4695,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "area-or-object",
@@ -4741,8 +4705,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": {
@@ -5074,8 +5037,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "creature",
@@ -5083,8 +5045,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -5185,8 +5146,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "creature",
@@ -5195,8 +5155,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": {
@@ -5390,8 +5349,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 3,
-        "perLevel": true,
+        "value": "3 * level",
         "dismissible": true
       },
       "savingThrow": null,
@@ -5557,10 +5515,9 @@
         {
           "type": "damage",
           "dice": "1d8",
-          "perLevel": 1,
-          "maxBonus": 5,
           "damageType": "negative-energy",
-          "attack": "melee-touch"
+          "attack": "melee-touch",
+          "bonus": "min(5, level)"
         },
         {
           "type": "rule",
@@ -5620,10 +5577,9 @@
         {
           "type": "damage",
           "dice": "2d8",
-          "perLevel": 1,
-          "maxBonus": 10,
           "damageType": "negative-energy",
-          "attack": "melee-touch"
+          "attack": "melee-touch",
+          "bonus": "min(10, level)"
         },
         {
           "type": "rule",
@@ -5759,8 +5715,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": {
@@ -5932,8 +5887,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "object",
@@ -6028,8 +5982,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 10,
-        "perLevel": true
+        "value": "10 * level"
       },
       "savingThrow": null,
       "spellResistance": false,
@@ -6174,8 +6127,7 @@
       },
       "duration": {
         "unit": "hours",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": {
@@ -6436,8 +6388,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "creatures",
@@ -6455,12 +6406,7 @@
           "dice": "1d4+1",
           "damageType": "force",
           "alwaysHits": true,
-          "repetitions": {
-            "base": 1,
-            "everyLevels": 2,
-            "afterLevel": 1,
-            "max": 5
-          }
+          "count": "max(1, min(5, 1 + floor((level - 1) / 2)))"
         }
       ],
       "text": "Missiles that never miss: 1d4+1 force each; one missile, +1 every two levels beyond 1st (max 5).",
@@ -6787,8 +6733,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": null,
       "spellResistance": false,
@@ -7594,8 +7539,7 @@
       },
       "duration": {
         "unit": "hours",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dischargeable": true
       },
       "savingThrow": {
@@ -7679,8 +7623,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": {
@@ -7895,8 +7838,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "effect",
@@ -7904,8 +7846,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "fortitude",
@@ -7959,8 +7900,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "effect",
@@ -8153,8 +8093,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "creatures",
@@ -8308,8 +8247,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 10,
-        "perLevel": true
+        "value": "10 * level"
       },
       "savingThrow": {
         "type": "fortitude",
@@ -8556,8 +8494,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -8596,8 +8533,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "creatures",
@@ -8607,8 +8543,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -8672,8 +8607,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "effect",
@@ -8690,12 +8624,7 @@
           "dice": "4d6",
           "damageType": "fire",
           "attack": "ranged-touch",
-          "repetitions": {
-            "base": 1,
-            "everyLevels": 4,
-            "afterLevel": 3,
-            "max": 3
-          }
+          "count": "max(1, min(3, 1 + floor((level - 3) / 4)))"
         }
       ],
       "text": "Ranged touch rays of 4d6 fire each: one ray, two at 7th level, three at 11th.",
@@ -9052,8 +8981,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": null,
@@ -9102,8 +9030,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -9197,9 +9124,8 @@
           "type": "damage",
           "dice": "1d6",
           "damageType": "electricity",
-          "dicePerLevel": true,
-          "maxDice": 5,
-          "attack": "melee-touch"
+          "attack": "melee-touch",
+          "diceCount": "min(5, level)"
         },
         {
           "type": "modifier",
@@ -9336,8 +9262,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "area",
@@ -9350,8 +9275,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "will",
@@ -9495,8 +9419,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "area",
@@ -9718,8 +9641,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "effect",
@@ -9727,8 +9649,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": null,
@@ -9774,8 +9695,7 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "targets": {
         "type": "creature",
@@ -9982,13 +9902,11 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": null,
@@ -10106,13 +10024,11 @@
       ],
       "range": {
         "type": "close",
-        "base": 5,
-        "perTwoLevels": 1
+        "hexes": "5 + floor(level / 2)"
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true,
+        "value": "level",
         "dismissible": true
       },
       "savingThrow": null,
@@ -10903,8 +10819,7 @@
       },
       "duration": {
         "unit": "rounds",
-        "value": 1,
-        "perLevel": true
+        "value": "level"
       },
       "savingThrow": {
         "type": "fortitude",
@@ -11102,7 +11017,6 @@
       },
       "duration": {
         "unit": "special",
-        "value": 1,
         "note": "until the first attack before the end of the next round"
       },
       "savingThrow": null,
@@ -11499,8 +11413,7 @@
       ],
       "range": {
         "type": "medium",
-        "base": 20,
-        "perLevel": 2
+        "hexes": "20 + 2 * level"
       },
       "targets": {
         "type": "area",
@@ -11510,8 +11423,7 @@
       },
       "duration": {
         "unit": "minutes",
-        "value": 10,
-        "perLevel": true,
+        "value": "10 * level",
         "dismissible": true
       },
       "savingThrow": {

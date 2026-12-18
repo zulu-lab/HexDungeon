@@ -1,6 +1,25 @@
 {
   "sources": [
     {
+      "id": "ogl-1.0a",
+      "title": "Open Game License v 1.0a",
+      "section15": "Open Game License v 1.0a Copyright 2000, Wizards of the Coast, Inc."
+    },
+    {
+      "id": "srd",
+      "title": "System Reference Document",
+      "section15": "System Reference Document. Copyright 2000, Wizards of the Coast, Inc.; Authors Jonathan Tweet, Monte Cook, Skip Williams, based on material by E. Gary Gygax and Dave Arneson."
+    },
+    {
+      "id": "pf1-prd",
+      "title": "Pathfinder Roleplaying Game Reference Document",
+      "section15": "Pathfinder Roleplaying Game Reference Document. © 2011, Paizo Publishing, LLC; Author: Paizo Publishing, LLC.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-18"
+    },
+    {
       "id": "pf1-core",
       "title": "Pathfinder Roleplaying Game Core Rulebook",
       "section15": "Pathfinder Roleplaying Game Core Rulebook. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn, based on material by Jonathan Tweet, Monte Cook, and Skip Williams.",
@@ -18,6 +37,24 @@
         "legacy.aonprd.com (official Paizo PRD)"
       ],
       "readDate": "2026-12-17"
+    },
+    {
+      "id": "tome-of-horrors",
+      "title": "Tome of Horrors creatures reprinted in the Bestiary",
+      "section15": null,
+      "section15ByMonster": {
+        "basidirond": "Basidirond from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Gary Gygax.",
+        "cave-fisher": "Cave Fisher from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Lawrence Schick.",
+        "dark-creeper": "Dark Creeper from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Rik Shepard.",
+        "dark-stalker": "Dark Stalker from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Simon Muth.",
+        "iron-cobra": "Iron Cobra from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Philip Masters.",
+        "mite": "Mite from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Ian Livingstone and Mark Barnes.",
+        "vegepygmy": "Vegepygmy from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Gary Gygax.",
+        "yellow-musk-creeper": "Yellow Musk Creeper from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Albie Fiore.",
+        "yeti": "Yeti from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Gary Gygax."
+      },
+      "note": "Each line goes in Section 15 while the monster is in monsters.json; text from the Section 15 of the PRD",
+      "readDate": "2026-12-18"
     },
     {
       "id": "nethrune",
@@ -95,7 +132,7 @@
     },
     {
       "n": "I-B",
-      "content": "Stats and effects of the MVP spells, verified page by page (64; summons wait for the monster database)",
+      "content": "Stats and effects of the MVP spells, verified page by page (66, summons included)",
       "status": "done"
     },
     {
@@ -110,13 +147,14 @@
     },
     {
       "n": "M-B",
-      "content": "Full monster records up to CR 5, verified page by page; young dragons; summons",
-      "status": "to-do"
+      "content": "Full monster records up to CR 5, verified page by page (190 done); young dragons; summons (done)",
+      "status": "in-progress"
     },
     {
       "n": "I-C",
       "content": "Stats and effects of the other Core Rulebook spells; Italian names",
       "status": "to-do"
     }
-  ]
+  ],
+  "section15Order": "The licence screen prints section15 of each source in this order, then the section15ByMonster lines of the monsters in the game"
 }
