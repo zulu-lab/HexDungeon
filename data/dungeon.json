@@ -24,7 +24,7 @@
       "bat-familiar", "cat-familiar", "hawk-familiar", "lizard-familiar", "monkey-familiar", "owl-familiar",
       "rat-familiar", "raven-familiar", "toad-familiar", "viper-familiar", "weasel-familiar"
     ],
-    "note": "A quarter of the budget of an average encounter for four heroes, while the hero explores alone (phase 2). One kind of creature among the full records whose floors include the depth and whose XP fits the budget; as many as the budget allows, at most maxCreatures"
+    "note": "A quarter of the budget of an average encounter for four heroes. Provisional: it does not grow with the companion yet (the formula may use partySize, 1 alone and 2 with the companion), and the XP of a fight is split among the heroes. One kind of creature among the full records whose floors include the depth and whose XP fits the budget; as many as the budget allows, at most maxCreatures"
   },
   "treasure": {
     "coinsCp": "1d6 * 100 * depth",
@@ -100,6 +100,14 @@
       { "id": "dim", "weight": 3 },
       { "id": "dark", "weight": "depth" }
     ]
+  },
+  "companion": {
+    "note": "The AI companion: a second hero of the MVP classes, built on the sheet or ready-made, that plays its turns from the legal actions with a tactical profile. A companion down at the end of a fight gets back up with recoverHp hit points; the run ends only when the hero falls.",
+    "tactics": ["defender", "healer", "archer"],
+    "defaultTactic": { "fighter": "defender", "rogue": "archer", "cleric": "healer", "wizard": "archer" },
+    "defaultClass": { "fighter": "cleric", "rogue": "fighter", "cleric": "fighter", "wizard": "fighter" },
+    "personalities": ["nervous, devout, dry humour", "gruff, loyal, few words", "cheerful, curious, reckless", "cold, precise, quietly kind"],
+    "recoverHp": 1
   },
   "combat": {
     "note": "The combat screen puts everyone on one line, without a grid: positions and distances are in hexes. Foes start startDistance hexes away (rangedStartDistance when they would rather shoot); a side that gets escapeDistance hexes away from every foe leaves the fight; after maxRounds the foes withdraw.",

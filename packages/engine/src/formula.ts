@@ -6,7 +6,7 @@
 import type { Roll } from './dice.ts';
 
 export const FORMULA_VARIABLES = [
-  'level', 'hitDice', 'hitDie', 'score', 'bab', 'classRanks', 'spellLevel', 'opponentCmb', 'strMod', 'dexMod', 'conMod', 'intMod', 'wisMod', 'chaMod', 'cr', 'depth',
+  'level', 'hitDice', 'hitDie', 'score', 'bab', 'classRanks', 'spellLevel', 'opponentCmb', 'strMod', 'dexMod', 'conMod', 'intMod', 'wisMod', 'chaMod', 'cr', 'depth', 'partySize',
 ] as const;
 export type FormulaVariable = (typeof FORMULA_VARIABLES)[number];
 export type FormulaVariables = Partial<Record<FormulaVariable, number>>;

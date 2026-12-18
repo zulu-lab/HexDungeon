@@ -18,6 +18,9 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
   uno degli eroi pronti per le 4 classi dell'MVP. Ha il kit della classe (`data/kits.json`) e i numeri della scheda;
   un eroe con errori di regola o fuori dai limiti dell'MVP non parte. Le partite salvate prima della schermata di
   scontro (versioni 1 e 2) non si riprendono.
+- **Compagno AI:** nella finestra «New run» si sceglie il compagno (pronto, dalla scheda, da un codice o nessuno),
+  il nome, il profilo in combattimento (difensore, guaritore, arciere) e il carattere per il narratore. Gioca i suoi
+  turni da solo; nel riquadro «Party» ha i suoi PF, le sue pozioni, i suoi incantesimi e le sue scelte di livello.
 - **Modalità di prova:** l'eroe non cade, per esplorare tutti i piani (la verifica della fase 2).
 - **Fatti per il narratore:** l'oggetto FACTS della casella attuale, da usare nella settimana di prova del prompt.
 - **Schermata di scontro:** la linea con le pedine (esagoni numerati, PF sopra ogni pedina), l'ordine di
@@ -26,7 +29,8 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
   per un'azione.
 - **Passaggio di livello:** talenti per gli slot nuovi, aumenti di caratteristica e gradi di abilità; si può
   lasciare una scelta per dopo (pulsante «Level-up choices» nel riquadro dell'eroe).
-- **Arena di prova** («Practice fight»): l'eroe della partita (a PF pieni), quello della scheda o uno pronto contro
+- **Arena di prova** («Practice fight»): l'eroe della partita (a PF pieni), quello della scheda o uno pronto, con o
+  senza compagno, contro
   1–4 creature di qualsiasi scheda completa, ordinate per GS. Ha un suo salvataggio e non tocca la partita.
 - Gli sprite pixel delle classi e delle creature stanno in `apps/shared/sprites.js`, in comune con la scheda.
-- Senza compagno l'eroe da solo fatica: il bilanciamento arriva con il compagno.
+- Il bilanciamento è ancora provvisorio: anche con il compagno nessuno arriva in fondo (`docs/motore-e-dati.md`).

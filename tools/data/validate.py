@@ -379,7 +379,7 @@ for m in full_monsters:
 # ---------------------------------------------------------------- shared vocabularies
 # One spelling per concept across files. A numeric field holds a number or a formula: numbers, dice (1d6), the
 # variables below, + - * /, parentheses and floor/min/max.
-FORMULA_VARS = {"level", "hitDice", "hitDie", "score", "bab", "classRanks", "spellLevel", "opponentCmb", "strMod", "dexMod",
+FORMULA_VARS = {"partySize", "level", "hitDice", "hitDie", "score", "bab", "classRanks", "spellLevel", "opponentCmb", "strMod", "dexMod",
                 "conMod", "intMod", "wisMod", "chaMod", "cr", "depth"}
 FORMULA_TOKEN = re.compile(r"\s*(\d+d\d+|\d+|[A-Za-z]+|[-+*/(),])")
 
@@ -788,6 +788,14 @@ for path, f in [("floor.cells", dungeon["floor"]["cells"]), ("floor.restOnDescen
         [(f"cells.lights.{l['id']}", l["weight"]) for l in dungeon["cells"]["lights"]]:
     check(formula_ok(f), f"dungeon {path}: {f!r} is not a number or formula")
 check(isinstance(dungeon["floor"]["lastFloor"], int), "dungeon: lastFloor")
+cp = dungeon["companion"]
+check(set(cp["tactics"]) <= tactics, f"dungeon: companion tactics {cp['tactics']}")
+for k in ("defaultTactic", "defaultClass"):
+    check(set(cp[k]) == {"fighter", "rogue", "cleric", "wizard"}, f"dungeon: companion.{k} covers the MVP classes")
+check(set(cp["defaultTactic"].values()) <= set(cp["tactics"]), "dungeon: companion.defaultTactic")
+check(set(cp["defaultClass"].values()) <= {"fighter", "rogue", "cleric", "wizard"}, "dungeon: companion.defaultClass")
+check(all(isinstance(p, str) and p for p in cp["personalities"]), "dungeon: companion.personalities")
+check(isinstance(cp["recoverHp"], int) and cp["recoverHp"] > 0, "dungeon: companion.recoverHp")
 cb = dungeon["combat"]
 for k in ("startDistance", "rangedStartDistance"):
     check(formula_ok(cb[k]), f"dungeon combat.{k}: {cb[k]!r} is not a number or formula")

@@ -6,7 +6,7 @@
 import {
   buildProblems, deriveCharacter, pendingChoices, playProblems, type AbilityScores, type CharacterBuild, type CharacterSheet,
 } from './character.ts';
-import { MVP_MAX_LEVEL, rules, type AbilityId } from './data.ts';
+import { dungeonRules, MVP_MAX_LEVEL, rules, type AbilityId, type CompanionTactic } from './data.ts';
 
 export interface Hero {
   name: string;
@@ -24,6 +24,23 @@ export interface Hero {
   items: string[];
   /** Spells cast since the last rest, by spell level ("1": 2). Cantrips are not counted. */
   spellsUsed: Record<string, number>;
+}
+
+/**
+ * The AI companion: a hero like the player's, plus the tactical profile it follows in a fight and the personality the
+ * narrator gives its lines. It plays only the legal actions of the combat screen (combat.ts).
+ */
+export interface Companion extends Hero {
+  tactic: CompanionTactic;
+  personality: string;
+}
+
+/** A companion from a build; the profile and personality default to the class's (data/dungeon.json). */
+export function createCompanion(build: CharacterBuild, tactic?: CompanionTactic, personality?: string): Companion {
+  const cfg = dungeonRules.companion;
+  const t = tactic ?? cfg.defaultTactic[build.classId] ?? 'defender';
+  if (!cfg.tactics.includes(t)) throw new Error(`Unknown companion profile ${t}`);
+  return { ...createHero(build), tactic: t, personality: personality ?? cfg.personalities[0]! };
 }
 
 /** XP a hero has on reaching a level of the medium track. */
@@ -83,7 +100,7 @@ export function heroCondition(h: Hero): string {
 }
 
 /** Adds XP; a new level (up to the MVP cap) gives its hit points and fills them. Its choices stay open (levelUpChoices). */
-export function gainXp(h: Hero, xp: number): { hero: Hero; levelUp: boolean } {
+export function gainXp<H extends Hero>(h: H, xp: number): { hero: H; levelUp: boolean } {
   const track = rules.experience.tracks[rules.experience.track]!;
   const total = h.xp + xp;
   let level = h.level;
@@ -108,7 +125,7 @@ export interface LevelChoices {
  * Applies the choices of the level-up screen. The build must still follow the rules at the hero's level; the hit
  * points follow the new sheet (a Constitution increase or Toughness adds to both the current and the maximum).
  */
-export function applyLevelChoices(h: Hero, choices: LevelChoices): Hero {
+export function applyLevelChoices<H extends Hero>(h: H, choices: LevelChoices): H {
   const build: CharacterBuild = {
     ...h.build,
     feats: { ...h.build.feats, ...(choices.feats ?? {}) },

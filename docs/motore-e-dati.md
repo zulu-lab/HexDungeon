@@ -64,12 +64,16 @@ fonte `nethrune`): un evento o una trappola nuovi sono dati, non codice.
   `usePotion`): il server può rigiocare una mossa e confrontarla. Scendendo le scale l'eroe recupera `4 * level` punti
   ferita e gli incantesimi del giorno; oltre l'ultimo piano (`lastFloor`, 7) la partita è vinta.
 - **Narratore:** `narratorFacts(stato)` costruisce l'oggetto FACTS del prompt v1 (piano, casella, evento, evento
-  precedente con esito, condizione dell'eroe a parole). Il prompt v1 scrive `chance_encounter` con il trattino basso:
+  precedente con esito, condizione dell'eroe a parole; con il compagno anche nome, classe, carattere, condizione e
+  `speak`). Il prompt v1 scrive `chance_encounter` con il trattino basso:
   i dati usano `chance-encounter`, e la conversione sta solo lì, finché il prompt passa alla v2.
-- **Bilanciamento provvisorio:** su 200 semi per classe, con l'autopilota e senza compagno, nessun eroe arriva in
-  fondo: il guerriero cade quasi sempre tra il 2° e il 4° piano, il mago quasi sempre al 1°. Si ribilancia con il
-  compagno; il test `phase 2 check` esplora 5 piani casella per casella con un eroe che non cade, per controllare le
-  regole e non la difficoltà.
+- **Bilanciamento provvisorio:** su 200 semi per classe, con l'autopilota, nessun eroe arriva in fondo, con o senza
+  compagno. Il compagno (quello predefinito per la classe) riduce molto le cadute al 1° piano: ladro da 74 a 29, chierico
+  da 40 a 11, mago da 179 a 52. Il guerriero resta simile, perché divide i PE e sale di livello più piano. Il limite
+  vero è l'usura: circa 9 scontri per piano senza riposo, e il livello medio a fine partita resta sotto 1,4. Il budget
+  degli scontri per ora non cresce con il compagno: raddoppiandolo, la partita diventava più dura che da soli. Il
+  test `phase 2 check` esplora 5 piani casella per casella con un eroe che non cade, per controllare le regole e non
+  la difficoltà.
 
 ## Schermata di scontro
 
@@ -98,16 +102,54 @@ seme dà gli stessi tiri nel browser e sul server.
   tabella della classe con i bonus della caratteristica; i trucchetti sono a volontà.
 - **Mostri:** seguono il loro profilo tattico (vedi «Profili tattici»): l'arciere tiene la distanza e si ritira, il
   codardo fugge ferito, il branco punta il più debole, il predatore carica. `caster` per ora gioca come `aggressive`.
-- **Fine:** vittoria (XP dei mostri; con un nuovo livello PF pieni e scelte sulla schermata di passaggio di livello),
-  sconfitta (l'eroe a 0 PF cade e la partita finisce), fuga (dopo una ritirata, quando tutti i nemici sono ad almeno
-  12 esagoni).
+  Il bersaglio dipende dal profilo, tra chi il mostro può raggiungere in questo turno: il predatore punta chi ha
+  meno PF, il codardo il più ferito, il branco chi i suoi alleati stanno già attaccando, gli altri il più vicino. A
+  parità decide un dado.
+- **La linea fa da fronte:** nessuno supera un nemico, quindi chi sta dietro l'eroe non si raggiunge in mischia
+  finché l'eroe resiste. Si può tirare oltre, ma tirare a un nemico che ha accanto un alleato del tiratore costa −4
+  (tiro nella mischia), salvo il talento Tiro Preciso.
+- **Fine:** vittoria (XP dei mostri, divisi fra gli eroi; con un nuovo livello PF pieni e scelte sulla schermata di
+  passaggio di livello), sconfitta (l'eroe a 0 PF cade e la partita finisce), fuga (dopo una ritirata, quando tutti i
+  nemici sono ad almeno 12 esagoni; il compagno fugge con l'eroe).
 - **Semplificazioni della prima versione:** i lanciatori preparati lanciano qualsiasi incantesimo lanciabile della
   lista con gli slot del giorno (niente slot di dominio o di scuola); gli effetti durano al massimo fino alla fine
   dello scontro; nessuna regola del morente; niente incantesimi che si ripetono a ogni round, evocazioni, ragnatela
   e simili; le capacità magiche, i veleni, le malattie e i danni alle caratteristiche dei mostri non colpiscono
   ancora l'eroe; munizioni e ricariche ignorate; un solo attacco per round per l'eroe (BAB sotto +6 nell'MVP).
-- **Arena di prova:** `startPractice(seme, eroe, gruppi)` apre lo stesso scontro fuori dal dungeon, contro qualsiasi
-  creatura con scheda completa (nel prototipo, pulsante «Practice fight»).
+- **Arena di prova:** `startPractice(seme, eroe, gruppi, compagno)` apre lo stesso scontro fuori dal dungeon, contro
+  qualsiasi creatura con scheda completa (nel prototipo, pulsante «Practice fight»).
+
+### Compagno AI
+
+Il compagno (`Companion` in `hero.ts`, `createCompanion`) è un eroe come quello del giocatore, di una delle 4 classi
+dell'MVP, costruito nella scheda o pronto, con un profilo tattico e un carattere per il narratore. Regole e
+impostazioni stanno in `data/dungeon.json` (`companion`) e in `data/tactics.json`. In ordine di priorità:
+
+| Profilo | Regole |
+| --- | --- |
+| `defender` | Colpisce il nemico che minaccia l'eroe; carica o avanza per raggiungerlo; sotto il 35% dei PF beve una pozione |
+| `healer` | Cura l'alleato più ferito sotto il 50%; resta entro 1 esagono dall'eroe (dietro, dove i nemici non arrivano); tiene gli slot per le cure; se nessuno è ferito benedice il gruppo e attacca da dove sta |
+| `archer` | Esce dalla mischia con un passo di 1,5 m e tira; senza armi a distanza lancia incantesimi o fa il difensore |
+
+- **Solo azioni legali:** il compagno sceglie (`companionAction`) dalla stessa lista che il motore calcola per
+  l'eroe (`memberActions`), e il motore rifiuta qualsiasi altra mossa. È il principio 2 di CLAUDE.md, applicato già
+  alle regole scritte.
+- **Sulla linea:** il difensore parte accanto all'eroe, il guaritore e l'arciere un esagono dietro. Gioca i suoi turni
+  da solo, in ordine di iniziativa.
+- **Incantesimi sugli alleati:** cure e protezioni (`Cure Light Wounds`, `Shield of Faith`…) vanno su chi si
+  sceglie entro la gittata (contatto = esagono accanto o stesso esagono); gli incantesimi «solo alleati»
+  (`Bless`) prendono tutto il gruppo.
+- **Partita:** PE divisi in parti uguali; ognuno ha le sue pozioni (`usePotion(stato, "companion")`), i suoi
+  incantesimi del giorno e il suo passaggio di livello (`chooseLevelUp(stato, scelte, "companion")`). Riposa con
+  l'eroe sulle scale.
+- **Se cade:** è fuori dallo scontro; alla fine si rialza con `recoverHp` PF (1; regola della casa, perché manca la
+  regola del morente). La partita finisce solo se cade l'eroe.
+- **Narratore:** `speak` è vero dopo uno scontro e quando il compagno è gravemente ferito, così non commenta ogni
+  casella. Il carattere si sceglie da `companion.personalities`.
+- **Predefiniti:** la classe del compagno segue quella dell'eroe (`defaultClass`: guerriero → chierico, ladro, chierico e
+  mago → guerriero), il profilo segue la classe (`defaultTactic`).
+- **Lasciato per dopo:** le trappole e gli imprevisti colpiscono solo l'eroe; il compagno non incanala energia e
+  non porge pozioni ad altri.
 
 ### Schermata di passaggio di livello
 
@@ -374,8 +416,8 @@ supernatural: conta nelle zone antimagia), `activation` (passive, standard, move
 ## Profili tattici
 
 `data/tactics.json`: per ogni profilo un elenco breve di regole in ordine di priorità, condiviso tra mostri e
-compagno (`aggressive`, `archer`, `coward`, `cowardly-archer`, `pack`, `predator`, `mindless`, `caster`). Per ora le
-regole sono frasi; il motore le traduce in scelte. `data/conditions.json` contiene le 35 condizioni del Core Rulebook
+compagno (`aggressive`, `archer`, `coward`, `cowardly-archer`, `pack`, `predator`, `mindless`, `caster`, e per il
+compagno `defender` e `healer`). Le regole sono frasi; il motore le traduce in scelte (`combat.ts`). `data/conditions.json` contiene le 35 condizioni del Core Rulebook
 con i loro effetti nelle primitive.
 
 ## Database creazione del personaggio

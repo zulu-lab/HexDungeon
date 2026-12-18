@@ -76,6 +76,8 @@ button.aimBtn.on{border-color:var(--red);color:var(--red)}
 #fightLine .hp{fill:var(--green)}
 #fightLine .hplow{fill:var(--red)}
 .order{list-style:none;margin:10px 0;padding:0;font-size:15px}
+.companion{border-top:2px solid var(--line);margin-top:12px;padding-top:10px}
+dialog{max-height:92vh;overflow:auto}
 .order li{padding:3px 6px;border-left:3px solid transparent}
 .order li.now{border-left-color:var(--gold);background:#0003}
 .order li.out{opacity:.45;text-decoration:line-through}
@@ -128,7 +130,7 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
   </section>
   <div class="side">
     <section class="box" aria-labelledby="heroTitle">
-      <h2 id="heroTitle">Hero</h2>
+      <h2 id="heroTitle">Party</h2>
       <div id="hero"></div>
     </section>
     <section class="box" aria-labelledby="cellTitle" aria-live="polite">
@@ -155,15 +157,41 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
     <label id="nameWrap">Hero name <input name="name" id="heroName" value="Hero" maxlength="20"></label>
     <label id="codeWrap" hidden>Hero code (Copy hero code on the sheet) <textarea name="code" id="heroCode" rows="3" spellcheck="false"></textarea></label>
     <p class="muted" id="setupInfo" aria-live="polite"></p>
+    <fieldset>
+      <legend>AI companion</legend>
+      <div style="display:grid;gap:10px">
+        <label>Companion
+          <select name="cSource">
+            <option value="cleric">Ready-made cleric</option><option value="fighter">Ready-made fighter</option>
+            <option value="rogue">Ready-made rogue</option><option value="wizard">Ready-made wizard</option>
+            <option value="sheet">From the character sheet</option><option value="code">Paste a hero code</option>
+            <option value="none">No companion</option>
+          </select>
+        </label>
+        <label id="cNameWrap">Companion name <input name="cName" value="Companion" maxlength="20"></label>
+        <label id="cCodeWrap" hidden>Companion code <textarea name="cCode" rows="3" spellcheck="false"></textarea></label>
+        <div id="cMore" style="display:grid;gap:10px">
+          <label>In a fight
+            <select name="cTactic">
+              <option value="defender">Defender: strikes whoever threatens the hero</option>
+              <option value="healer">Healer: heals the wounded, stays behind the hero</option>
+              <option value="archer">Archer: keeps out of melee and shoots</option>
+            </select>
+          </label>
+          <label>Personality (for the narrator) <select name="cPersonality"></select></label>
+        </div>
+        <p class="muted" id="companionInfo" aria-live="polite"></p>
+      </div>
+    </fieldset>
     <label>Seed (same seed, same dungeon) <input name="seed" id="seed" inputmode="numeric" pattern="[0-9]+"></label>
     <label class="check"><input type="checkbox" name="test" id="testMode"> Test mode: the hero cannot fall</label>
-    <p class="muted">The companion arrives later: for now the hero fights alone, so the dungeon is hard.</p>
+    <p class="muted">The companion plays its own turns from the same legal actions as the hero, following its profile.</p>
     <button class="go" value="start">Descend</button>
   </form>
 </dialog>
 <dialog id="levelUp" class="wide">
   <form method="dialog" id="levelUpForm">
-    <h2>Level up</h2>
+    <h2 id="levelUpTitle">Level up</h2>
     <div id="levelUpBody" style="display:grid;gap:10px"></div>
     <p class="bad" id="levelUpError" aria-live="assertive"></p>
     <div class="row"><button class="go" value="apply">Apply</button><button value="later">Later</button></div>
@@ -180,10 +208,17 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
         <option value="cleric">Ready-made cleric</option><option value="wizard">Ready-made wizard</option>
       </select>
     </label>
+    <label>Companion
+      <select name="pCompanion">
+        <option value="none">No companion</option><option value="run">The run's companion</option>
+        <option value="fighter">Ready-made fighter</option><option value="rogue">Ready-made rogue</option>
+        <option value="cleric">Ready-made cleric</option><option value="wizard">Ready-made wizard</option>
+      </select>
+    </label>
     <label>Foe <select name="creature"></select></label>
     <label>How many <select name="count"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
     <label>Seed (same seed, same fight) <input name="seed" inputmode="numeric" pattern="[0-9]+"></label>
-    <p class="muted">The hero starts at full health; the run is kept apart and nothing done here changes it.</p>
+    <p class="muted">The heroes start at full health; the run is kept apart and nothing done here changes it.</p>
     <div class="row"><button class="go" value="fight">Fight</button><button value="cancel" formnovalidate>Cancel</button></div>
   </form>
 </dialog>

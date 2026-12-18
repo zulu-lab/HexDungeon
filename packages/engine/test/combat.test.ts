@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   MVP_CLASSES, autoFight, autoHeroAction, beginFight, castableSpells, cellEvent, chooseLevelUp, createHero, generateFloor, heroAct,
   heroActions, levelUpChoices, monster, pregeneratedBuild, spell, spellSupport, startRun, gainXp, type Fight,
+  companionAction, createCompanion, dungeonRules, fightAction, fightOf, memberActions, moveTo, narratorFacts, startPractice,
+  autoResolveFight, usePotion, descend, type RunState,
 } from '../src/index.ts';
 
 const hero = (cls: string) => createHero(pregeneratedBuild(cls, 'Test'));
@@ -132,4 +134,77 @@ test('level-up screen: the new feat slot opens and the choice follows the rules'
   assert.deepEqual(levelUpChoices(s.hero).increases, [4]);
   const up = chooseLevelUp(s, { increases: { 4: 'str' } });
   assert.equal(up.hero.build.increases['4'], 'str');
+});
+
+const companion = (cls: string, tactic?: 'defender' | 'healer' | 'archer') => createCompanion(pregeneratedBuild(cls, 'Pal'), tactic);
+
+test('companion: 100 simulated fights, every profile and class, only legal actions', () => {
+  const tactics = ['defender', 'healer', 'archer'] as const;
+  let fights = 0;
+  const results: Record<string, number> = {};
+  for (let seed = 1; fights < 100; seed++) {
+    for (let depth = 1; depth <= 5 && fights < 100; depth++) {
+      const floor = generateFloor(seed, depth);
+      const enc = Object.keys(floor.cells).map((k) => cellEvent(floor, k, seed)).find((e) => e?.type === 'encounter');
+      if (!enc || enc.type !== 'encounter') continue;
+      const pal = companion(MVP_CLASSES[(fights + 1) % 4]!, tactics[fights % 3]);
+      let f: Fight = beginFight(seed * 10 + depth, hero(MVP_CLASSES[fights % 4]!), [{ creature: enc.creature, count: enc.count }], pal);
+      assert.equal(f.combat.fighters.filter((x) => x.side === 'hero').length, 2);
+      // the companion's choice is always one of its legal actions (checked again inside the engine on its turns)
+      f = autoFight(f);
+      assert.notEqual(f.combat.status, 'active');
+      assert.ok(f.companion!.hp >= 0 && f.companion!.hp <= f.companion!.maxHp);
+      assert.equal(f.companion!.tactic, pal.tactic);
+      results[f.combat.status] = (results[f.combat.status] ?? 0) + 1;
+      fights++;
+    }
+  }
+  assert.ok(results.victory! > 0, JSON.stringify(results));
+});
+
+test('companion: takes its turns on its own; the player only sees the hero\'s actions', () => {
+  const f = beginFight(8, hero('fighter'), [{ creature: 'goblin', count: 3 }], companion('cleric'));
+  assert.equal(f.combat.order[f.combat.current], 'hero');
+  assert.deepEqual(memberActions(f, 'companion'), []);
+  assert.ok(f.combat.log.some((l) => l.text.startsWith('Initiative: Pal')));
+  const after = heroAct(f, { type: 'end-turn' });
+  if (after.combat.status === 'active') assert.ok(after.combat.log.slice(f.combat.log.length).some((l) => l.text.startsWith('Pal')), 'the companion acted');
+  assert.deepEqual(companionAction(f), { type: 'end-turn' }, 'not the companion\'s turn: nothing to pick from');
+});
+
+test('companion: the healer heals a wounded hero', () => {
+  let f = beginFight(3, hero('fighter'), [{ creature: 'goblin', count: 1 }], companion('cleric', 'healer'));
+  const h = f.combat.fighters.find((x) => x.id === 'hero')!;
+  h.hp = 3;
+  f = { ...f, hero: { ...f.hero, hp: 3 } };
+  f = heroAct(f, { type: 'end-turn' });
+  assert.ok(f.combat.log.some((l) => /^Pal casts Cure/.test(l.text)), f.combat.log.map((l) => l.text).join('\n'));
+});
+
+test('run with a companion: XP split, the companion gets back up, the narrator hears of it', () => {
+  const pal = companion('cleric');
+  let s: RunState = startPractice(12, hero('fighter'), [{ creature: 'goblin', count: 2 }], pal);
+  assert.equal(s.version, 4);
+  s = autoResolveFight(s);
+  if (s.last!.outcome.result === 'victory') {
+    assert.equal(s.last!.outcome.xpGained, monster('goblin').xp); // 2 goblins split between 2 heroes
+    assert.equal(s.hero.xp - hero('fighter').xp, monster('goblin').xp);
+    assert.equal(s.companion!.xp - pal.xp, monster('goblin').xp);
+    assert.ok(s.companion!.hp >= dungeonRules.companion.recoverHp);
+    const facts = narratorFacts(s) as { companion: { name: string; personality: string; speak: boolean } };
+    assert.equal(facts.companion.name, 'Pal');
+    assert.equal(facts.companion.personality, dungeonRules.companion.personalities[0]);
+    assert.equal(facts.companion.speak, true, 'the companion speaks after a fight');
+  }
+  // a companion down at the end of a fight gets back up
+  let t = startPractice(5, hero('fighter'), [{ creature: 'goblin', count: 1 }], pal);
+  t = { ...t, companion: { ...t.companion!, hp: 0 }, combat: { ...t.combat!, fighters: t.combat!.fighters.map((x) => (x.id === 'companion' ? { ...x, hp: 0, out: 'dead' as const } : x)) } };
+  t = autoResolveFight(t);
+  if (t.status === 'exploring') assert.equal(t.companion!.hp, dungeonRules.companion.recoverHp);
+  // its own potion, its own rest on the stairs
+  const u = startRun(1, hero('cleric'), companion('fighter'));
+  const hurt = { ...u, companion: { ...u.companion!, hp: 1 } };
+  const drunk = usePotion(hurt, 'companion');
+  assert.ok(drunk.companion!.hp > 1 && drunk.companion!.items.length === u.companion!.items.length - 1 && drunk.hero.items.length === u.hero.items.length);
+  void descend; void moveTo; void fightAction; void fightOf;
 });

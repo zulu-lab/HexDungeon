@@ -137,7 +137,7 @@ export const monstersForDepth = (depth: number): Monster[] =>
  * The event of a cell: fixed by the run seed, the depth and the cell, so reloading or the server get the same one.
  * The entrance has none: the hero arrives there. Dice of the outcome are rolled later (run.ts).
  */
-export function cellEvent(floor: Floor, key: string, runSeed: number): CellEvent | null {
+export function cellEvent(floor: Floor, key: string, runSeed: number, partySize = 1): CellEvent | null {
   const cell = floor.cells[key];
   if (!cell) throw new Error(`No cell ${key} on floor ${floor.depth}`);
   if (cell.kind === 'entrance') return null;
@@ -146,7 +146,7 @@ export function cellEvent(floor: Floor, key: string, runSeed: number): CellEvent
   const type = weightedPick(Object.entries(dungeonRules.events.weights), rng) as EventType;
   switch (type) {
     case 'encounter': {
-      const budget = evaluateFormula(dungeonRules.encounter.xpBudget, { depth }).value;
+      const budget = evaluateFormula(dungeonRules.encounter.xpBudget, { depth, partySize }).value;
       const fitting = monstersForDepth(depth).filter((m) => m.xp <= budget);
       const pool = fitting.length ? fitting : monstersForDepth(depth).sort((a, b) => a.xp - b.xp).slice(0, 1);
       const m = pick(pool, rng);

@@ -1,6 +1,6 @@
 // Temporary map prototype: draws the engine's floors and plays its moves. All rules live in the engine.
 import {
-  ABILITIES, autoHeroAction, canMoveTo, cellEvent, characterClass, chooseLevelUp, condition, createHero, currentFloor, decodeBuild,
+  ABILITIES, autoHeroAction, canMoveTo, cellEvent, characterClass, chooseLevelUp, condition, createCompanion, createHero, currentFloor, decodeBuild, partySize,
   descend, dungeonRules, featOptions, fightAction, fightOf, heroActions, heroCondition, heroSheet, heroStats, hexToPixel, isOnStairs,
   item, levelUpChoices, monster, monsters, moveTo, narratorFacts, normalizeBuild, playProblems, pregeneratedBuild, race,
   revealedCells, rules, skills, spellSlots, spellsLeft, startPractice, startRun, usePotion,
@@ -30,7 +30,12 @@ let save = null; // { state, test, practice?: { groups, seed, hero } }
 const key = () => (save?.practice ? PRACTICE_STORE : STORE);
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const persist = () => { try { localStorage.setItem(key(), JSON.stringify(save)); } catch { /* private mode */ } };
-const validRun = (v) => (v?.state?.version === 3 ? v : null); // older saves had simplified fights or no character sheet
+/** Saves of version 4, or 3 (before the companion: they go on without one); older ones had simplified fights. */
+function validRun(v) {
+  if (v?.state?.version === 3) return { ...v, state: { ...v.state, version: 4, companion: null } };
+  return v?.state?.version === 4 ? v : null;
+}
+const memberOf = (s, who) => (who === 'companion' ? s.companion : s.hero);
 
 /** Test mode keeps the hero standing, also after a new level resets the class hit points. */
 function apply(state) {
@@ -39,9 +44,15 @@ function apply(state) {
   save = { ...save, state };
   persist();
   render();
-  // a new level opens the level-up screen as soon as the fight is over
-  if (before && state.hero.level > before.hero.level && state.status === 'exploring' && hasChoices(state.hero)) openLevelUp();
+  // a new level opens the level-up screen as soon as the fight is over: the hero's first, then the companion's
+  if (before && state.status === 'exploring') {
+    levelQueue = ['hero', 'companion'].filter((w) => memberOf(state, w) && memberOf(before, w)
+      && memberOf(state, w).level > memberOf(before, w).level && hasChoices(memberOf(state, w)));
+    nextLevelUp();
+  }
 }
+let levelQueue = [];
+function nextLevelUp() { const w = levelQueue.shift(); if (w) openLevelUp(w); }
 /** Runs an engine call and shows its error instead of breaking the page. */
 function attempt(fn) {
   try { apply(fn(save.state)); } catch (err) { alert(err.message); }
@@ -83,7 +94,7 @@ function renderMap(s) {
     let glyph = '', color = 'var(--dim)';
     if (here) { glyph = '◆'; color = 'var(--gold)'; }
     else if (c.kind === 'stairs') { glyph = '▼'; color = 'var(--blue)'; }
-    else if (visited) glyph = ICON[cellEvent(floor, key, s.seed)?.type] ?? ''; // events are fixed by the seed
+    else if (visited) glyph = ICON[cellEvent(floor, key, s.seed, partySize(s))?.type] ?? ''; // events are fixed by the seed
     else glyph = '?';
     if (glyph) parts.push(`<text x="${x}" y="${y}" font-size="${here ? 14 : 11}" fill="${color}">${glyph}</text>`);
   }
@@ -154,11 +165,13 @@ function render() {
       ${save.practice ? '' : `<button type="button" class="go" id="descend" ${isOnStairs(s) && s.status === 'exploring' ? '' : 'disabled'}>Go down the stairs</button>`}
     </div>
     ${spellNote(s.hero)}
-    ${pendingNote(s.hero)}
+    ${pendingNote(s.hero, 'hero')}
+    ${s.companion ? companionPanel(s) : ''}
     <p class="muted">Explored ${s.visited.length} of ${Object.keys(floor.cells).length} cells.</p>`;
-  $('potion').onclick = () => attempt(usePotion);
+  $('potion').onclick = () => attempt((x) => usePotion(x, 'hero'));
+  $('companionPotion')?.addEventListener('click', () => attempt((x) => usePotion(x, 'companion')));
   $('descend')?.addEventListener('click', () => attempt(descend));
-  $('levelUpOpen')?.addEventListener('click', openLevelUp);
+  for (const b of $('hero').querySelectorAll('[data-levelup]')) b.addEventListener('click', () => openLevelUp(b.dataset.levelup));
 
   const c = floor.cells[s.position];
   const here = !s.revisit && s.last && s.last.cell === s.position ? s.last : null;
@@ -171,6 +184,22 @@ function render() {
   $('facts').textContent = JSON.stringify(narratorFacts(s), null, 2);
 }
 
+/** The companion under the hero: its profile, hit points, potions, spells and open choices. */
+function companionPanel(s) {
+  const k = s.companion;
+  const ratio = Math.max(0, k.hp / k.maxHp);
+  const potions = k.items.filter((i) => i === POTION).length;
+  const st = heroStats(k);
+  return `<div class="companion">
+    <div><b>${esc(k.name)}</b> <span class="muted">companion · level ${k.level} ${esc(race(k.build.race).name.en.toLowerCase())} ${esc(k.classId)} · ${esc(k.tactic)} · ${esc(heroCondition(k))}</span></div>
+    <div class="muted">Hit points ${k.hp} / ${k.maxHp} · AC ${st.ac} · attack ${st.attackBonus >= 0 ? '+' : ''}${st.attackBonus} (${esc(st.damage)}) · XP ${k.xp} · <i>${esc(k.personality)}</i></div>
+    <div class="bar ${ratio < 0.34 ? 'low' : ''}" role="img" aria-label="Companion hit points ${k.hp} of ${k.maxHp}"><i style="width:${(ratio * 100).toFixed(0)}%"></i></div>
+    <div class="row"><button type="button" id="companionPotion" ${potions && s.status === 'exploring' && k.hp < k.maxHp ? '' : 'disabled'}>${esc(k.name)}: potion (${potions})</button></div>
+    ${spellNote(k)}
+    ${pendingNote(k, 'companion')}
+  </div>`;
+}
+
 /** Spells left today, for casters. */
 function spellNote(hero) {
   const slots = Object.entries(spellSlots(hero)).filter(([l]) => l !== '0');
@@ -181,14 +210,14 @@ function spellNote(hero) {
 const hasChoices = (hero) => { const p = levelUpChoices(hero); return p.feats.length > 0 || p.increases.length > 0 || p.ranks > 0; };
 
 /** New feats, ability increases and skill ranks: chosen on the level-up screen, between fights. */
-function pendingNote(hero) {
+function pendingNote(hero, who) {
   const p = levelUpChoices(hero);
   const parts = [p.feats.length && `${p.feats.length} feat${p.feats.length > 1 ? 's' : ''}`,
     p.increases.length && `+1 ability at level ${p.increases.join(', ')}`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''}`].filter(Boolean);
   if (!parts.length) return '';
   const can = save.state.status === 'exploring';
-  return `<p class="muted">Choices still open: ${esc(parts.join(', '))}. The numbers above count only what is chosen.</p>
-    <button type="button" class="go" id="levelUpOpen" ${can ? '' : 'disabled'}>Level-up choices</button>`;
+  return `<p class="muted">Choices still open${who === 'companion' ? ` for ${esc(hero.name)}` : ''}: ${esc(parts.join(', '))}. The numbers count only what is chosen.</p>
+    <button type="button" class="go" data-levelup="${who}" ${can ? '' : 'disabled'}>Level-up choices${who === 'companion' ? `: ${esc(hero.name)}` : ''}</button>`;
 }
 
 // ---------------------------------------------------------------- combat screen
@@ -204,7 +233,7 @@ let target = null; // the foe the actions aim at: chosen in the initiative list,
 const conditionName = (id) => { try { return condition(id).name.en; } catch { return id; } };
 
 /** The fighters on the line: positions in hexes, a column of tokens where several stand on the same hex. */
-function renderLine(c, heroClass, aim) {
+function renderLine(c, classes, aim) {
   const shown = c.fighters.filter((f) => !f.out);
   const pos = shown.map((f) => f.pos);
   const lo = Math.min(...pos) - 1, hi = Math.max(...pos) + 1;
@@ -224,7 +253,7 @@ function renderLine(c, heroClass, aim) {
   for (const { f, row } of tokens) {
     const x = (f.pos - lo) * HEX, y = h - 22 - (row + 1) * rowH;
     const m = f.monster ? monster(f.monster) : null;
-    const art = (f.side === 'hero' ? sprite(heroClass) : monsterSprite(m.type, f.name))
+    const art = (f.side === 'hero' ? sprite(classes[f.id]) : monsterSprite(m.type, f.name))
       .replace('<svg ', `<svg x="${x + 4}" y="${y + 18}" width="${HEX - 8}" height="${HEX + 4}" `);
     const ratio = Math.max(0, f.hp / f.maxHp);
     parts.push(`<g class="token${f.id === current ? ' current' : ''}${f.side === 'hero' ? ' me' : ''}">
@@ -244,17 +273,17 @@ function renderFight(s) {
   const hero = c.fighters.find((f) => f.id === 'hero');
   const living = c.fighters.filter((f) => f.side === 'foe' && !f.out).sort((a, b) => Math.abs(a.pos - hero.pos) - Math.abs(b.pos - hero.pos));
   if (!living.some((f) => f.id === target)) target = living[0]?.id ?? null;
-  $('fightLine').innerHTML = renderLine(c, s.hero.classId, target);
+  $('fightLine').innerHTML = renderLine(c, { hero: s.hero.classId, companion: s.companion?.classId }, target);
   // every fighter, in initiative order: hit points, distance from the hero, conditions; a click on a foe aims at it
   $('fightOrder').innerHTML = c.order.map((id, i) => {
     const f = c.fighters.find((x) => x.id === id);
     const conds = f.conditions.map((x) => `<span class="chip">${esc(conditionName(x.id))}${x.rounds != null ? ` ${x.rounds}` : ''}</span>`);
     const buffs = f.buffs.map((b) => `<span class="chip buff">${esc(b.source)}</span>`);
     const d = Math.abs(f.pos - hero.pos);
-    const state = f.out === 'dead' ? ' · down' : f.out === 'fled' ? ' · fled' : ` · ${f.hp} / ${f.maxHp} hp${f.id !== 'hero' ? ` · ${d} ${d === 1 ? 'hex' : 'hexes'} away` : ''}`;
+    const state = f.out === 'dead' ? ' · down' : f.out === 'fled' ? ' · fled' : ` · ${f.hp} / ${f.maxHp} hp${f.id === 'hero' ? '' : f.side === 'hero' ? ` · ${d === 0 ? 'beside you' : `${d} ${d === 1 ? 'hex' : 'hexes'} from you`}` : ` · ${d} ${d === 1 ? 'hex' : 'hexes'} away`}`;
     const who = f.side === 'foe' && !f.out
       ? `<button type="button" class="aimBtn${f.id === target ? ' on' : ''}" data-aim="${f.id}" aria-pressed="${f.id === target}">${f.id === target ? '▲ ' : ''}${esc(f.name)}</button>`
-      : esc(f.name);
+      : `${esc(f.name)}${f.id === 'companion' ? ` <span class="muted">(companion, ${esc(s.companion.tactic)})</span>` : ''}`;
     return `<li class="${i === c.current ? 'now' : ''}${f.out ? ' out' : ''}"><b>${f.initiative}</b> ${who}<span class="muted">${state}${!f.acted && !f.out ? ' · flat-footed' : ''}</span> ${conds.join('')}${buffs.join('')}</li>`;
   }).join('');
   const t = c.turn;
@@ -285,8 +314,11 @@ $('fightAuto').addEventListener('click', () => attempt((s) => fightAction(s, aut
 // ---------------------------------------------------------------- level-up screen
 const abilityName = (a) => ({ str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' })[a];
 
-function openLevelUp() {
-  const hero = save.state.hero;
+function openLevelUp(who = 'hero') {
+  const hero = memberOf(save.state, who);
+  if (!hero) return;
+  $('levelUp').dataset.who = who;
+  $('levelUpTitle').textContent = `Level up: ${hero.name}`;
   const sheet = heroSheet(hero);
   const p = levelUpChoices(hero);
   const taken = new Set(Object.values(hero.build.feats));
@@ -308,7 +340,7 @@ function openLevelUp() {
       return `<label class="rank"><span>${esc(sk.name.en)}${line.classSkill ? ' ★' : ''} <span class="muted">${line.ranks} → </span></span>
         <input type="number" min="0" max="${Math.max(0, room)}" value="0" data-rank="${sk.id}" ${room > 0 ? '' : 'disabled'} aria-label="New ranks in ${esc(sk.name.en)}"></label>`;
     }).join('')}</div><p class="muted">★ class skill (+3 once it has a rank)</p></fieldset>` : '';
-  $('levelUpBody').innerHTML = `<p class="muted">${esc(hero.name)}, level ${hero.level} ${esc(hero.classId)}. What you leave for later stays open.</p>
+  $('levelUpBody').innerHTML = `<p class="muted">${esc(hero.name)}, level ${hero.level} ${esc(hero.classId)}${who === 'companion' ? ' (your companion)' : ''}. What you leave for later stays open.</p>
     ${feats.join('')}${increases.join('')}${ranks}`;
   $('levelUpError').textContent = '';
   $('levelUpBody').oninput = () => {
@@ -319,7 +351,7 @@ function openLevelUp() {
 }
 
 $('levelUpForm').addEventListener('submit', (e) => {
-  if (e.submitter?.value !== 'apply') return;
+  if (e.submitter?.value !== 'apply') { setTimeout(nextLevelUp); return; }
   e.preventDefault();
   const body = $('levelUpBody');
   const choices = { feats: {}, increases: {}, ranks: {} };
@@ -327,9 +359,10 @@ $('levelUpForm').addEventListener('submit', (e) => {
   for (const el of body.querySelectorAll('[data-increase]')) if (el.value) choices.increases[el.dataset.increase] = el.value;
   for (const el of body.querySelectorAll('[data-rank]')) if (Number(el.value) > 0) choices.ranks[el.dataset.rank] = Number(el.value);
   try {
-    const next = chooseLevelUp(save.state, choices);
+    const next = chooseLevelUp(save.state, choices, $('levelUp').dataset.who);
     $('levelUp').close();
     apply(next);
+    nextLevelUp();
   } catch (err) {
     $('levelUpError').textContent = err.message;
   }
@@ -356,6 +389,10 @@ function openPractice() {
   so.hidden = so.disabled = !(sb && !playProblems(sb).length);
   if (!so.disabled) so.textContent = `From the character sheet: ${describe(sb)}`;
   f.pHero.value = !opt.disabled ? 'run' : !so.disabled ? 'sheet' : 'fighter';
+  const co = f.pCompanion.querySelector('option[value="run"]');
+  co.hidden = co.disabled = !(run?.state.companion && run.state.status !== 'dead');
+  if (!co.disabled) co.textContent = `The run's companion: ${run.state.companion.name}, ${run.state.companion.classId} ${run.state.companion.level}`;
+  f.pCompanion.value = !co.disabled ? 'run' : 'none';
   $('practice').showModal();
 }
 
@@ -368,9 +405,19 @@ function practiceHero(v) {
   return createHero(v === 'sheet' ? sheetBuild() : pregeneratedBuild(v, 'Hero'));
 }
 
-function startArena(hero, groups, seed) {
+/** The companion of a practice fight: none, a copy of the run's at full health, or a ready-made one. */
+function practiceCompanion(v) {
+  if (v === 'none') return null;
+  if (v === 'run') {
+    const k = validRun(save?.practice ? runSave : save).state.companion;
+    return { ...k, hp: k.maxHp, spellsUsed: {} };
+  }
+  return createCompanion(pregeneratedBuild(v, 'Companion'));
+}
+
+function startArena(hero, groups, seed, companion = null) {
   if (!save?.practice) runSave = validRun(save);
-  save = { state: startPractice(seed, hero, groups), test: false, practice: { groups, seed, hero } };
+  save = { state: startPractice(seed, hero, groups, companion), test: false, practice: { groups, seed, hero, companion } };
   persist();
   render();
 }
@@ -379,7 +426,7 @@ $('practiceForm').addEventListener('submit', (e) => {
   if (e.submitter?.value !== 'fight') return;
   const f = $('practiceForm');
   const groups = [{ creature: f.creature.value, count: Number(f.count.value) }];
-  startArena(practiceHero(f.pHero.value), groups, Number(f.seed.value) >>> 0);
+  startArena(practiceHero(f.pHero.value), groups, Number(f.seed.value) >>> 0, practiceCompanion(f.pCompanion.value));
 });
 
 function renderPracticeEnd(s) {
@@ -390,7 +437,7 @@ function renderPracticeEnd(s) {
 
 $('practiceAgain').addEventListener('click', () => {
   const p = save.practice;
-  startArena(p.hero, p.groups, (p.seed + 1) >>> 0);
+  startArena(p.hero, p.groups, (p.seed + 1) >>> 0, p.companion ?? null);
 });
 $('practiceNew').addEventListener('click', openPractice);
 function backToRun() {
@@ -413,7 +460,12 @@ function newRun() {
   opt.disabled = !b;
   if (b) opt.textContent = `From the character sheet: ${describe(b)}`;
   f.source.value = b ? 'sheet' : 'fighter';
-  sourceChanged();
+  const cs = f.cSource.querySelector('option[value="sheet"]');
+  cs.hidden = cs.disabled = !b;
+  if (b) cs.textContent = `From the character sheet: ${describe(b)}`;
+  f.cPersonality.innerHTML = dungeonRules.companion.personalities.map((p) => `<option>${esc(p)}</option>`).join('');
+  f.cPersonality.selectedIndex = Math.floor(Math.random() * dungeonRules.companion.personalities.length);
+  sourceChanged(true);
   $('setup').showModal();
 }
 
@@ -429,7 +481,23 @@ function chosenBuild() {
     return { problems: [v === 'code' && !f.code.value.trim() ? 'Paste the code from the sheet' : err.message] };
   }
 }
-function sourceChanged() {
+/** The companion the dialog points at (or none), with the reasons it cannot play. */
+function chosenCompanion() {
+  const f = $('setupForm');
+  const v = f.cSource.value;
+  if (v === 'none') return { companion: null, problems: [] };
+  try {
+    const b = v === 'sheet' ? sheetBuild() : v === 'code' ? decodeBuild(f.cCode.value) : pregeneratedBuild(v, f.cName.value.trim() || 'Companion');
+    if (!b) return { problems: ['No hero saved in the character sheet'] };
+    const problems = playProblems(b);
+    return problems.length ? { problems } : { companion: createCompanion(b, f.cTactic.value, f.cPersonality.value), problems };
+  } catch (err) {
+    return { problems: [v === 'code' && !f.cCode.value.trim() ? 'Paste the code from the sheet' : err.message] };
+  }
+}
+
+/** `heroChanged`: the hero's class changed, so the companion's class and profile go back to the ones that suit it. */
+function sourceChanged(heroChanged = false) {
   const f = $('setupForm');
   const v = f.source.value;
   $('nameWrap').hidden = v === 'sheet' || v === 'code';
@@ -438,9 +506,24 @@ function sourceChanged() {
   $('setupInfo').innerHTML = problems.length
     ? `<span class="bad">${problems.map(esc).join('<br>')}</span>${v === 'sheet' ? `<br><a href="${SHEET_URL}">Open the sheet to fix it</a>` : ''}`
     : esc(describe(build));
-  f.querySelector('button.go').disabled = problems.length > 0;
+  const cfg = dungeonRules.companion;
+  if (heroChanged && build) f.cSource.value = cfg.defaultClass[build.classId] ?? 'fighter';
+  const cv = f.cSource.value;
+  if (heroChanged || f.cSource.dataset.last !== cv) {
+    const cb = cv === 'sheet' ? sheetBuild() : ['fighter', 'rogue', 'cleric', 'wizard'].includes(cv) ? { classId: cv } : null;
+    if (cb) f.cTactic.value = cfg.defaultTactic[cb.classId] ?? 'defender';
+    f.cSource.dataset.last = cv;
+  }
+  $('cNameWrap').hidden = !['fighter', 'rogue', 'cleric', 'wizard'].includes(cv);
+  $('cCodeWrap').hidden = cv !== 'code';
+  $('cMore').hidden = cv === 'none';
+  const k = chosenCompanion();
+  $('companionInfo').innerHTML = k.problems.length ? `<span class="bad">${k.problems.map(esc).join('<br>')}</span>`
+    : k.companion ? esc(`${k.companion.name}, ${k.companion.classId} ${k.companion.level}: ${k.companion.tactic}`) : 'The hero goes alone: the dungeon is much harder.';
+  f.querySelector('button.go').disabled = problems.length > 0 || k.problems.length > 0;
 }
-for (const n of ['source', 'name', 'code']) $('setupForm')[n].addEventListener('input', sourceChanged);
+for (const n of ['name', 'code', 'cSource', 'cName', 'cCode', 'cTactic', 'cPersonality']) $('setupForm')[n].addEventListener('input', () => sourceChanged());
+$('setupForm').source.addEventListener('input', () => sourceChanged(true));
 $('setupForm').addEventListener('submit', (e) => {
   const f = $('setupForm');
   const { build, problems } = chosenBuild();
@@ -448,7 +531,7 @@ $('setupForm').addEventListener('submit', (e) => {
   const seed = Number(f.seed.value) >>> 0;
   if (save?.practice) { try { localStorage.removeItem(PRACTICE_STORE); } catch { /* private mode */ } }
   runSave = null;
-  save = { state: startRun(seed, createHero(build)), test: f.test.checked };
+  save = { state: startRun(seed, createHero(build), chosenCompanion().companion ?? null), test: f.test.checked };
   apply(save.state);
 });
 $('newRun').addEventListener('click', newRun);

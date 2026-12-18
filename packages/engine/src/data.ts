@@ -191,6 +191,9 @@ export interface Monster {
   floors?: [number, number];
 }
 
+/** The profiles a companion can follow (data/dungeon.json companion.tactics). */
+export type CompanionTactic = 'defender' | 'healer' | 'archer';
+
 /** A tactical profile: plain-language rules the engine turns into choices (docs/motore-e-dati.md). */
 export interface Tactic {
   id: string;
@@ -301,6 +304,14 @@ export interface DungeonRules {
     friendly: { text: string; effects: Effect[] };
   };
   cells: { terrains: string[]; lights: { id: string; weight: string | number }[] };
+  /** The AI companion (run.ts, combat.ts). */
+  companion: {
+    tactics: CompanionTactic[];
+    defaultTactic: Record<string, CompanionTactic>;
+    defaultClass: Record<string, string>;
+    personalities: string[];
+    recoverHp: number;
+  };
   /** The combat screen's line (combat.ts): distances in hexes. */
   combat: { startDistance: string | number; rangedStartDistance: string | number; escapeDistance: number; maxRounds: number };
 }

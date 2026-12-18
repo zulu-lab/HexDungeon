@@ -15,7 +15,7 @@ import {
 } from './data.ts';
 import { seedFrom } from './dungeon.ts';
 import { evaluateFormula } from './formula.ts';
-import { heroSheet, spellsLeft, type Hero } from './hero.ts';
+import { heroSheet, spellsLeft, type Companion, type Hero } from './hero.ts';
 import type { LogEntry } from './log.ts';
 
 // ---------------------------------------------------------------- state
@@ -43,7 +43,7 @@ export interface Fighter {
   name: string;
   /** Monster id, for foes. */
   monster?: string;
-  /** Position on the line, in hexes. The hero starts at 0, foes on the positive side. */
+  /** Position on the line, in hexes. The hero starts at 0 (the companion next to it or 1 hex behind), foes on the positive side. */
   pos: number;
   hp: number;
   maxHp: number;
@@ -83,10 +83,21 @@ export interface Combat {
   notable: string[];
 }
 
-/** A fight goes with the hero, whose spells and potions it uses up. */
+/** A fight goes with the heroes, whose spells and potions it uses up: the player's hero and the AI companion. */
 export interface Fight {
   combat: Combat;
   hero: Hero;
+  companion: Companion | null;
+}
+
+/** The heroes of a fight by fighter id: "hero" (the player) and "companion". */
+type Party = Record<string, Hero>;
+const partyOf = (fight: Fight): Party => (fight.companion ? { hero: fight.hero, companion: fight.companion } : { hero: fight.hero });
+/** Back from the party to the fight, with the hit points of the line. */
+function fightFrom(c: Combat, party: Party): Fight {
+  const hp = (id: string) => Math.max(0, fighter(c, id).hp);
+  const companion = party.companion ? { ...(party.companion as Companion), hp: hp('companion') } : null;
+  return { combat: c, hero: { ...party.hero!, hp: hp('hero') }, companion };
 }
 
 export type HeroAction =
@@ -199,11 +210,11 @@ function abilityShift(f: Fighter, a: AbilityId, sheet: CharacterSheet | null): n
  * Armor class against an attack. A creature denied its Dex bonus (flat-footed, stunned, blinded) loses Dex and
  * dodge bonuses; a helpless one counts Dex 0. Touch attacks ignore armor, shield and natural armor.
  */
-function armorClass(f: Fighter, hero: Hero, kind: 'melee' | 'ranged', touch: boolean): number {
+function armorClass(f: Fighter, party: Party, kind: 'melee' | 'ranged', touch: boolean): number {
   const noDex = losesDex(f);
   let ac: number;
   if (f.side === 'hero') {
-    const s = heroSheet(hero);
+    const s = heroSheet(party[f.id]!);
     ac = noDex ? (touch ? s.touchAc - (s.ac - s.flatFootedAc) : s.flatFootedAc) : touch ? s.touchAc : s.ac;
     if (!noDex) ac += abilityShift(f, 'dex', s);
   } else {
@@ -216,15 +227,15 @@ function armorClass(f: Fighter, hero: Hero, kind: 'melee' | 'ranged', touch: boo
   return ac + modifier(f, 'ac', [kind === 'melee' ? 'vs-melee' : 'vs-ranged'], exclude);
 }
 
-function saveBonus(f: Fighter, hero: Hero, type: SaveType): number {
-  const sheet = f.side === 'hero' ? heroSheet(hero) : null;
+function saveBonus(f: Fighter, party: Party, type: SaveType): number {
+  const sheet = f.side === 'hero' ? heroSheet(party[f.id]!) : null;
   const base = sheet ? sheet.saves[type] : mon(f)!.saves![type];
   const shift = type === 'reflex' ? abilityShift(f, 'dex', sheet) : 0;
   return base + shift + modifier(f, 'saves');
 }
 
-function speedOf(f: Fighter, hero: Hero): number {
-  const base = f.side === 'hero' ? heroSheet(hero).speed : Math.max(...Object.values(mon(f)!.speed ?? { land: 6 }), 1);
+function speedOf(f: Fighter, party: Party): number {
+  const base = f.side === 'hero' ? heroSheet(party[f.id]!).speed : Math.max(...Object.values(mon(f)!.speed ?? { land: 6 }), 1);
   return Math.max(1, base + Math.floor(modifier(f, 'speed') / 5));
 }
 
@@ -317,8 +328,8 @@ interface AttackSpec {
   damageBonus?: number;
 }
 
-function attack(c: Combat, hero: Hero, att: Fighter, target: Fighter, a: AttackSpec, rng: () => number): boolean {
-  const ac = armorClass(target, hero, a.kind, a.touch);
+function attack(c: Combat, party: Party, att: Fighter, target: Fighter, a: AttackSpec, rng: () => number): boolean {
+  const ac = armorClass(target, party, a.kind, a.touch);
   let bonus = a.bonus + modifier(att, 'attack') + (a.kind === 'melee' ? modifier(att, 'melee-attack') : 0);
   const next = att.buffs.find((b) => b.effects.some((e) => e.stat === 'next-attack'));
   if (next) {
@@ -425,20 +436,26 @@ function swarmDamage(c: Combat, f: Fighter, target: Fighter, a: MonsterAttack, r
   log(c, `${f.name}: the swarm deals ${dealt} to ${target.name}`, d.rolls);
 }
 
+/** The melee weapon line a hero strikes with: its own weapon, else the first melee one. */
+function meleeLine(h: Hero) {
+  const sheet = heroSheet(h);
+  return sheet.attacks.find((x) => x.weapon === h.weapon && x.mode === 'melee') ?? sheet.attacks.find((x) => x.mode === 'melee');
+}
+
 /** Attacks of opportunity against a creature that moves away, casts or shoots next to its foes. */
-function provoke(c: Combat, hero: Hero, mover: Fighter, why: string, rng: () => number) {
+function provoke(c: Combat, party: Party, mover: Fighter, why: string, rng: () => number) {
   for (const f of foesOf(c, mover)) {
     if (!alive(mover) || f.aooUsed || !threatens(f, mover)) continue;
     f.aooUsed = true;
     log(c, `${mover.name} ${why}: attack of opportunity from ${f.name}`);
     if (f.side === 'hero') {
-      const sheet = heroSheet(hero);
-      const melee = sheet.attacks.find((x) => x.weapon === hero.weapon && x.mode === 'melee') ?? sheet.attacks.find((x) => x.mode === 'melee');
-      if (melee) attack(c, hero, f, mover, heroAttackSpec(hero, f, melee.weapon, 'melee', dist(f, mover)), rng);
+      const member = party[f.id]!;
+      const melee = meleeLine(member);
+      if (melee) attack(c, party, f, mover, heroAttackSpec(member, f, melee.weapon, 'melee', dist(f, mover)), rng);
     } else {
       const a = meleeAttacks(mon(f)!)[0]!;
       if (a.type === 'swarm') swarmDamage(c, f, mover, a, rng);
-      else attack(c, hero, f, mover, monsterAttackSpec(mon(f)!, f, a), rng);
+      else attack(c, party, f, mover, monsterAttackSpec(mon(f)!, f, a), rng);
     }
   }
 }
@@ -466,19 +483,21 @@ const nearest = (c: Combat, f: Fighter) => foesOf(c, f).sort((a, b) => dist(f, a
 export interface FoeGroup { creature: string; count: number }
 
 /** Starts a fight: foes at a distance from the seed, initiative rolled for everyone. */
-export function startCombat(seed: number, hero: Hero, groups: FoeGroup[]): Combat {
+export function startCombat(seed: number, hero: Hero, groups: FoeGroup[], companion: Companion | null = null): Combat {
   const c: Combat = {
     version: 1, seed, step: 0, round: 1, order: [], current: 0, fighters: [],
     turn: { standard: true, move: true, moved: false, stepped: false }, log: [], status: 'active', xp: 0, notable: [],
   };
   const rng = rngFor(c);
   c.step++;
-  const sheet = heroSheet(hero);
-  const heroF: Fighter = {
-    id: 'hero', side: 'hero', name: hero.name, pos: 0, hp: hero.hp, maxHp: hero.maxHp, tempHp: 0,
-    initiative: 0, acted: false, aooUsed: false, conditions: [], buffs: [], out: null,
-  };
-  c.fighters.push(heroF);
+  const party: Party = companion ? { hero, companion } : { hero };
+  const member = (id: string, h: Hero, pos: number): Fighter => ({
+    id, side: 'hero', name: h.name, pos, hp: h.hp, maxHp: h.maxHp, tempHp: 0,
+    initiative: 0, acted: false, aooUsed: false, conditions: [], buffs: [], out: h.hp > 0 ? null : 'dead',
+  });
+  c.fighters.push(member('hero', hero, 0));
+  // the defender stands next to the hero; the healer and the archer 1 hex behind
+  if (companion) c.fighters.push(member('companion', companion, companion.tactic === 'defender' ? 0 : -1));
   const shooters = groups.every((g) => ['archer', 'cowardly-archer'].includes(monsterById(g.creature).tactic ?? ''));
   const start = evaluateFormula(shooters ? cfg().rangedStartDistance : cfg().startDistance, {}, rng);
   log(c, `The foes are ${start.value} hexes away`, start.rolls);
@@ -493,21 +512,22 @@ export function startCombat(seed: number, hero: Hero, groups: FoeGroup[]): Comba
       });
     }
   }
+  const bonusOf = (f: Fighter) => (f.side === 'hero' ? heroSheet(party[f.id]!).initiative : mon(f)!.initiative ?? 0);
   for (const f of c.fighters) {
-    const bonus = f.side === 'hero' ? sheet.initiative : mon(f)!.initiative ?? 0;
+    if (!alive(f)) continue;
     const r = d20(rng);
-    f.initiative = r.total + bonus;
-    log(c, `Initiative: ${f.name} ${r.total}${signed(bonus)} = ${f.initiative}`, [r]);
+    f.initiative = r.total + bonusOf(f);
+    log(c, `Initiative: ${f.name} ${r.total}${signed(bonusOf(f))} = ${f.initiative}`, [r]);
   }
-  // ties: higher bonus first, then the hero
-  const bonusOf = (f: Fighter) => (f.side === 'hero' ? sheet.initiative + 0.5 : mon(f)!.initiative ?? 0);
-  c.order = [...c.fighters].sort((a, b) => b.initiative - a.initiative || bonusOf(b) - bonusOf(a)).map((f) => f.id);
+  // ties: higher bonus first, then the hero, then the companion
+  const tie = (f: Fighter) => bonusOf(f) + (f.id === 'hero' ? 0.5 : f.id === 'companion' ? 0.25 : 0);
+  c.order = [...c.fighters].sort((a, b) => b.initiative - a.initiative || tie(b) - tie(a)).map((f) => f.id);
   return c;
 }
 
-/** Starts the fight and plays the foes that act before the hero. */
-export function beginFight(seed: number, hero: Hero, groups: FoeGroup[]): Fight {
-  const fight = { combat: startCombat(seed, hero, groups), hero };
+/** Starts the fight and plays the turns that come before the hero's (foes, and the companion). */
+export function beginFight(seed: number, hero: Hero, groups: FoeGroup[], companion: Companion | null = null): Fight {
+  const fight = { combat: startCombat(seed, hero, groups, companion), hero, companion };
   return advance(fight, true);
 }
 
@@ -517,7 +537,7 @@ const fighter = (c: Combat, id: string) => c.fighters.find((f) => f.id === id)!;
 const heroOf = (c: Combat) => fighter(c, 'hero');
 
 /** Start of a creature's turn: conditions and spells run down, new saves, total defense and charge end. */
-function beginTurn(c: Combat, f: Fighter, hero: Hero, rng: () => number) {
+function beginTurn(c: Combat, f: Fighter, party: Party, rng: () => number) {
   f.acted = true;
   f.aooUsed = false;
   f.buffs = f.buffs.filter((b) => b.source !== 'total-defense' && b.source !== 'charge');
@@ -526,7 +546,7 @@ function beginTurn(c: Combat, f: Fighter, hero: Hero, rng: () => number) {
   for (const x of f.conditions) {
     if (x.save) {
       const r = d20(rng);
-      const bonus = saveBonus(f, hero, x.save.type);
+      const bonus = saveBonus(f, party, x.save.type);
       const ok = r.total + bonus >= x.save.dc;
       log(c, `${f.name} tries to shake off ${x.id}: ${x.save.type} ${r.total}${signed(bonus)} = ${r.total + bonus} vs DC ${x.save.dc}${ok ? ', free' : ''}`, [r]);
       if (ok) x.rounds = 0;
@@ -538,7 +558,9 @@ function beginTurn(c: Combat, f: Fighter, hero: Hero, rng: () => number) {
   for (const x of ended) log(c, `${f.name} is no longer ${x.id}`);
 }
 
+/** The fight ends when the hero falls (the companion may fall and get up later) or no foe is left. */
 function checkEnd(c: Combat) {
+  if (c.status !== 'active') return;
   const hero = heroOf(c);
   if (!alive(hero)) { c.status = 'defeat'; return; }
   if (!c.fighters.some((f) => f.side === 'foe' && alive(f))) {
@@ -563,10 +585,16 @@ function nextTurn(c: Combat) {
   }
 }
 
-/** Plays monster turns until the hero can act or the fight ends. `first`: the fight just began. */
+/** The action budget of a new turn. */
+function freshTurn(f: Fighter): HeroTurn {
+  const staggered = [...conditionRules(f)].includes('single-action');
+  return { standard: true, move: !staggered, moved: false, stepped: false };
+}
+
+/** Plays the turns of the foes and the companion until the hero can act or the fight ends. `first`: the fight just began. */
 function advance(fight: Fight, first = false): Fight {
   const c = structuredClone(fight.combat);
-  const hero = fight.hero;
+  const party = structuredClone(partyOf(fight));
   if (first) log(c, 'Round 1');
   else nextTurn(c);
   for (let guard = 0; guard < 500 && c.status === 'active'; guard++) {
@@ -574,34 +602,59 @@ function advance(fight: Fight, first = false): Fight {
     if (!alive(f)) { nextTurn(c); continue; }
     const rng = rngFor(c);
     c.step++;
-    beginTurn(c, f, hero, rng);
-    if (f.side === 'hero') {
-      if (!canAct(f)) {
-        log(c, `${f.name} cannot act (${f.conditions.map((x) => x.id).join(', ')})`);
-        nextTurn(c);
-        continue;
-      }
-      const staggered = [...conditionRules(f)].includes('single-action');
-      c.turn = { standard: true, move: !staggered, moved: false, stepped: false };
-      return { combat: c, hero: { ...hero, hp: Math.max(0, f.hp) } };
+    beginTurn(c, f, party, rng);
+    if (!canAct(f)) {
+      log(c, `${f.name} cannot act (${f.conditions.map((x) => x.id).join(', ')})`);
+    } else if (f.id === 'hero') {
+      c.turn = freshTurn(f);
+      return fightFrom(c, party);
+    } else if (f.side === 'hero') {
+      companionTurn(c, party, f.id);
+    } else {
+      monsterTurn(c, f, party, rng);
     }
-    if (!canAct(f)) log(c, `${f.name} cannot act (${f.conditions.map((x) => x.id).join(', ')})`);
-    else monsterTurn(c, f, hero, rng);
     checkEnd(c);
     if (c.status !== 'active') break;
     nextTurn(c);
   }
-  return { combat: c, hero: { ...hero, hp: Math.max(0, heroOf(c).hp) } };
+  return fightFrom(c, party);
 }
 
 // ---------------------------------------------------------------- monsters
 
+/**
+ * Whom a monster goes for, by its profile: the predator the foe with the fewest hit points, the coward the most
+ * wounded one, the pack the one its allies already fight; the others the nearest. Only foes it can reach this turn
+ * count (on the line nobody gets past the front), and a tie is settled by a die.
+ */
+function targetFor(c: Combat, f: Fighter, tactic: string, party: Party, rng: () => number): Fighter | undefined {
+  const foes = foesOf(c, f);
+  if (!foes.length) return undefined;
+  const nearestDist = Math.min(...foes.map((x) => dist(f, x)));
+  const reach = Math.max(reachOf(f), nearestDist) + speedOf(f, party);
+  const reachable = foes.filter((x) => dist(f, x) <= reach && !blocked(c, f, x));
+  const pool = reachable.length ? reachable : foes;
+  const score = (x: Fighter): number => {
+    if (tactic === 'predator') return x.hp;
+    if (tactic === 'coward') return x.hp / x.maxHp;
+    if (tactic === 'pack') return -c.fighters.filter((a) => a.side === f.side && a !== f && alive(a) && dist(a, x) <= 1).length * 100 + dist(f, x);
+    return dist(f, x);
+  };
+  const best = Math.min(...pool.map(score));
+  const tied = pool.filter((x) => score(x) === best);
+  return tied.length === 1 ? tied[0] : tied[Math.min(tied.length - 1, Math.floor(rng() * tied.length))];
+}
+
+/** Whether a foe of the mover stands between it and the target (the line has no way around). */
+const blocked = (c: Combat, f: Fighter, x: Fighter) =>
+  foesOf(c, f).some((e) => e !== x && (e.pos - f.pos) * (x.pos - f.pos) > 0 && Math.abs(e.pos - f.pos) < Math.abs(x.pos - f.pos));
+
 /** A monster's turn from its tactical profile (data/tactics.json), turned into rules. */
-function monsterTurn(c: Combat, f: Fighter, hero: Hero, rng: () => number) {
+function monsterTurn(c: Combat, f: Fighter, party: Party, rng: () => number) {
   const m = mon(f)!;
-  const target = nearest(c, f);
-  if (!target) return;
   const tactic = m.tactic ?? 'aggressive';
+  const target = targetFor(c, f, tactic, party, rng);
+  if (!target) return;
   const ratio = f.hp / f.maxHp;
   const alone = c.fighters.filter((x) => x.side === f.side && alive(x)).length === 1;
   const flees = has(f, 'frightened')
@@ -609,76 +662,79 @@ function monsterTurn(c: Combat, f: Fighter, hero: Hero, rng: () => number) {
     || (tactic === 'predator' && ratio < 0.25)
     || (tactic === 'pack' && alone && ratio < 0.5);
   const away = (towards(f, target) * -1) as 1 | -1;
-  const speed = speedOf(f, hero);
+  const speed = speedOf(f, party);
   if (flees) {
     // withdraw: the first hex out of a threatened square does not provoke
     const moved = moveOnLine(c, f, away, speed * 2);
     log(c, `${f.name} flees (${moved} hexes)`);
-    if (alive(f) && dist(f, target) >= cfg().escapeDistance) { f.out = 'fled'; log(c, `${f.name} escapes`); }
+    if (alive(f) && foesOf(c, f).every((x) => dist(f, x) >= cfg().escapeDistance)) { f.out = 'fled'; log(c, `${f.name} escapes`); }
     return;
   }
   const melee = meleeAttacks(m);
   const ranged = rangedAttacks(m);
   const reach = reachOf(f);
   const archer = (tactic === 'archer' || tactic === 'cowardly-archer') && ranged.length > 0;
+  const close = nearest(c, f)!;
   if (archer) {
-    if (dist(f, target) <= reach && threatens(target, f)) {
+    if (dist(f, close) <= reachOf(close) && threatens(close, f)) {
       const moved = moveOnLine(c, f, away, speed * 2);
       log(c, `${f.name} withdraws ${moved} hexes`);
       return;
     }
-    if (dist(f, target) < 4) {
-      const moved = moveOnLine(c, f, away, Math.min(speed, 4 - dist(f, target)));
+    if (dist(f, close) < 4) {
+      const moved = moveOnLine(c, f, away, Math.min(speed, 4 - dist(f, close)));
       if (moved) log(c, `${f.name} backs off ${moved} hexes`);
-      return shootAt(c, hero, f, target, ranged.slice(0, 1), rng);
+      return shootAt(c, party, f, target, ranged.slice(0, 1), rng);
     }
-    return shootAt(c, hero, f, target, ranged, rng);
+    return shootAt(c, party, f, target, ranged, rng);
   }
   if (!melee.length) {
-    if (ranged.length) return shootAt(c, hero, f, target, ranged, rng);
+    if (ranged.length) return shootAt(c, party, f, target, ranged, rng);
     log(c, `${f.name} has no way to attack`);
     return;
   }
-  if (dist(f, target) <= reach) return fullAttack(c, hero, f, target, melee, rng);
-  // charge in a straight line when the target is between 2 hexes and twice its speed away
+  if (dist(f, target) <= reach) return fullAttack(c, party, f, target, melee, rng);
+  // charge in a straight line when the target is between 2 hexes and twice its speed away, with nobody in the way
   const gap = dist(f, target) - reach;
-  if (tactic !== 'mindless' && gap >= 1 && dist(f, target) >= 2 && gap <= speed * 2 && !has(f, 'fatigued') && melee[0]!.type !== 'swarm') {
+  if (tactic !== 'mindless' && gap >= 1 && dist(f, target) >= 2 && gap <= speed * 2 && !has(f, 'fatigued') && melee[0]!.type !== 'swarm' && !blocked(c, f, target)) {
     moveOnLine(c, f, towards(f, target), gap);
     f.buffs.push({ source: 'charge', rounds: null, effects: [{ type: 'modifier', stat: 'ac', value: -2, bonusType: 'penalty' }] });
-    log(c, `${f.name} charges`);
+    log(c, `${f.name} charges ${target.name}`);
     const spec = monsterAttackSpec(m, f, melee[0]!);
-    attack(c, hero, f, target, { ...spec, bonus: spec.bonus + 2 }, rng);
+    attack(c, party, f, target, { ...spec, bonus: spec.bonus + 2 }, rng);
     return;
   }
-  if (ranged.length && gap > speed) return shootAt(c, hero, f, target, ranged.slice(0, 1), rng);
+  if (ranged.length && gap > speed) return shootAt(c, party, f, target, ranged.slice(0, 1), rng);
   const moved = moveOnLine(c, f, towards(f, target), Math.min(speed, gap));
   log(c, `${f.name} moves ${moved} hexes`);
-  if (dist(f, target) <= reach) {
+  // after moving, a single attack on whoever is in reach: the target, else the foe in its way
+  const inReach = dist(f, target) <= reach ? target : foesOf(c, f).find((x) => dist(f, x) <= reach);
+  if (inReach) {
     const a = melee[0]!;
-    if (a.type === 'swarm') swarmDamage(c, f, target, a, rng);
-    else attack(c, hero, f, target, monsterAttackSpec(m, f, a), rng);
+    if (a.type === 'swarm') swarmDamage(c, f, inReach, a, rng);
+    else attack(c, party, f, inReach, monsterAttackSpec(m, f, a), rng);
   }
 }
 
-function fullAttack(c: Combat, hero: Hero, f: Fighter, target: Fighter, attacks: MonsterAttack[], rng: () => number) {
+function fullAttack(c: Combat, party: Party, f: Fighter, target: Fighter, attacks: MonsterAttack[], rng: () => number) {
   for (const a of attacks) {
     for (let n = 0; n < (a.count ?? 1); n++) {
       if (!alive(target) || !alive(f)) return;
       if (a.type === 'swarm') swarmDamage(c, f, target, a, rng);
-      else attack(c, hero, f, target, monsterAttackSpec(mon(f)!, f, a), rng);
+      else attack(c, party, f, target, monsterAttackSpec(mon(f)!, f, a), rng);
     }
   }
 }
 
-function shootAt(c: Combat, hero: Hero, f: Fighter, target: Fighter, attacks: MonsterAttack[], rng: () => number) {
-  if (threatens(target, f)) provoke(c, hero, f, 'shoots in melee', rng);
+function shootAt(c: Combat, party: Party, f: Fighter, target: Fighter, attacks: MonsterAttack[], rng: () => number) {
+  if (foesOf(c, f).some((x) => threatens(x, f))) provoke(c, party, f, 'shoots in melee', rng);
   for (const a of attacks) {
     for (let n = 0; n < (a.count ?? 1); n++) {
       if (!alive(target) || !alive(f)) return;
       const inc = a.rangeIncrement ?? a.maxRange ?? 10;
       const increments = a.rangeIncrement ? Math.max(0, Math.ceil(dist(f, target) / inc) - 1) : 0;
       const spec = monsterAttackSpec(mon(f)!, f, a);
-      attack(c, hero, f, target, { ...spec, bonus: spec.bonus - 2 * increments }, rng);
+      attack(c, party, f, target, { ...spec, bonus: spec.bonus - 2 * increments + intoMelee(c, f, target, mon(f)!.feats ?? []) }, rng);
     }
   }
 }
@@ -753,9 +809,10 @@ function passesFilter(filter: string | undefined, f: Fighter): boolean {
   return true;
 }
 
-/** Spells the hero can cast now, with slots left, and whether each needs a target. */
-export function castableSpells(fight: Fight): { spell: Spell; level: number; support: SpellSupport }[] {
-  const { hero } = fight;
+/** Spells a hero of the party ("hero" or "companion") can cast now, with slots left. */
+export function castableSpells(fight: Fight, id = 'hero'): { spell: Spell; level: number; support: SpellSupport }[] {
+  const hero = partyOf(fight)[id];
+  if (!hero) return [];
   const sheet = heroSheet(hero);
   if (!sheet.cls.spells) return [];
   return allSpells
@@ -765,9 +822,8 @@ export function castableSpells(fight: Fight): { spell: Spell; level: number; sup
     .sort((a, b) => a.level - b.level || a.spell.name.en.localeCompare(b.spell.name.en));
 }
 
-/** Targets a harmful spell can reach from the hero. */
-function spellTargets(c: Combat, s: Spell, level: number): Fighter[] {
-  const h = heroOf(c);
+/** Targets a harmful spell can reach from its caster. */
+function spellTargets(c: Combat, h: Fighter, s: Spell, level: number): Fighter[] {
   const range = spellRange(s, level);
   const negative = (s.effects ?? []).some((e) => e.type === 'damage' && e.damageType === 'negative-energy');
   return foesOf(c, h).filter((f) => dist(h, f) <= Math.max(range, 1) && passesFilter(s.targets?.filter, f)
@@ -786,9 +842,16 @@ function durationRounds(d: Spell['duration'] | undefined, level: number): number
   }
 }
 
-function castSpell(c: Combat, fight: Fight, s: Spell, spellLevel: number, targetId: string | undefined, rng: () => number) {
-  const hero = fight.hero;
-  const h = heroOf(c);
+/** Allies (the caster included) a beneficial spell can reach: itself only if personal, the ones next to it if touch. */
+function allyTargets(c: Combat, h: Fighter, s: Spell, level: number): Fighter[] {
+  if (s.range?.type === 'personal') return [h];
+  const range = Math.max(spellRange(s, level), 1);
+  return c.fighters.filter((f) => f.side === h.side && alive(f) && dist(h, f) <= range);
+}
+
+function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLevel: number, targetId: string | undefined, rng: () => number) {
+  const hero = party[casterId]!;
+  const h = fighter(c, casterId);
   const sheet = heroSheet(hero);
   const sp = sheet.cls.spells!;
   const casterLevel = evaluateFormula(sp.casterLevel, { level: hero.level }).value;
@@ -807,33 +870,37 @@ function castSpell(c: Combat, fight: Fight, s: Spell, spellLevel: number, target
   }
   const time = durationRounds(s.duration, casterLevel);
 
-  if (beneficial(s) && !(healing(s) && targetId)) {
-    // on the hero: heal, temporary hit points, modifiers
+  const ally = targetId ? fighter(c, targetId) : h;
+  if (beneficial(s) && ally.side === h.side) {
+    // on allies: the chosen one (the caster by default), or all of them for a spell on allies (bless)
+    const who = s.targets?.who === 'allies' ? allyTargets(c, h, s, casterLevel) : [ally];
     const buff: Effect[] = [];
-    for (const e of s.effects ?? []) {
-      if (e.type === 'heal') {
-        const r = rollExpr(`${String(e.dice)}${e.bonus === undefined ? '' : `+${evaluateFormula(e.bonus as string, vars).value}`}`, rng);
-        const before = h.hp;
-        h.hp = Math.min(h.maxHp, h.hp + r.total);
-        log(c, `${h.name} heals ${h.hp - before}`, r.rolls);
-      } else if (e.type === 'temp-hp') {
-        const base = e.dice ? rollExpr(String(e.dice), rng) : { total: evaluateFormula(e.value as string, vars).value, rolls: [] };
-        const bonus = e.bonus === undefined ? 0 : evaluateFormula(e.bonus as string, vars).value;
-        h.tempHp = Math.max(h.tempHp, base.total + bonus);
-        log(c, `${h.name} gains ${base.total + bonus} temporary hit points`, base.rolls);
-      } else if (e.type === 'modifier' && !e.when && MODIFIER_STATS.has(String(e.stat))) {
-        buff.push({ ...e, value: evaluateFormula(e.value as string, vars).value });
+    for (const e of s.effects ?? []) if (e.type === 'modifier' && !e.when && MODIFIER_STATS.has(String(e.stat))) buff.push({ ...e, value: evaluateFormula(e.value as string, vars).value });
+    for (const t of who) {
+      for (const e of s.effects ?? []) {
+        if (e.type === 'heal') {
+          const r = rollExpr(`${String(e.dice)}${e.bonus === undefined ? '' : `+${evaluateFormula(e.bonus as string, vars).value}`}`, rng);
+          const before = t.hp;
+          t.hp = Math.min(t.maxHp, t.hp + r.total);
+          log(c, `${t.name} heals ${t.hp - before}`, r.rolls);
+        } else if (e.type === 'temp-hp') {
+          const base = e.dice ? rollExpr(String(e.dice), rng) : { total: evaluateFormula(e.value as string, vars).value, rolls: [] };
+          const bonus = e.bonus === undefined ? 0 : evaluateFormula(e.bonus as string, vars).value;
+          t.tempHp = Math.max(t.tempHp, base.total + bonus);
+          log(c, `${t.name} gains ${base.total + bonus} temporary hit points`, base.rolls);
+        }
       }
-    }
-    if (buff.length) {
-      h.buffs.push({ source: s.id, effects: buff, rounds: s.effects?.some((e) => e.stat === 'next-attack') ? 2 : time });
-      log(c, `${s.name.en}: ${buff.map((e) => `${String(e.stat)} ${signed(Number(e.value))}`).join(', ')}${time ? ` for ${time} rounds` : ''}`);
+      if (buff.length) {
+        t.buffs = t.buffs.filter((b) => b.source !== s.id);
+        t.buffs.push({ source: s.id, effects: buff, rounds: s.effects?.some((e) => e.stat === 'next-attack') ? 2 : time });
+        log(c, `${s.name.en} on ${t.name}: ${buff.map((e) => `${String(e.stat)} ${signed(Number(e.value))}`).join(', ')}${time ? ` for ${time} rounds` : ''}`);
+      }
     }
     return;
   }
 
   // harmful: the chosen target first, then others the spell reaches
-  const all = spellTargets(c, s, casterLevel);
+  const all = spellTargets(c, h, s, casterLevel);
   const primary = all.find((f) => f.id === targetId) ?? all[0];
   if (!primary) { log(c, 'No target in reach: the spell fizzles'); return; }
   const t = s.targets ?? { type: 'creature' };
@@ -867,7 +934,7 @@ function castSpell(c: Combat, fight: Fight, s: Spell, spellLevel: number, target
     const rollSave = () => {
       if (!save || saved !== null) return;
       const r = d20(rng);
-      const bonus = saveBonus(target, hero, save.type);
+      const bonus = saveBonus(target, party, save.type);
       saved = r.total + bonus >= dc;
       log(c, `${target.name}: ${save.type} save ${r.total}${signed(bonus)} = ${r.total + bonus} vs DC ${dc}${saved ? ', success' : ', failure'}`, [r]);
     };
@@ -877,10 +944,10 @@ function castSpell(c: Combat, fight: Fight, s: Spell, spellLevel: number, target
       if (e.type === 'heal') {
         // positive energy harms undead: a melee touch, Will half
         const bonus = sheet.bab[0]! + sheet.modifiers.str;
-        if (!attack(c, hero, h, target, { name: s.name.en, bonus, damage: null, damageTypes: [], critical: { from: 20, x: 2 }, kind: 'melee', touch: true, weapon: false }, rng)) break;
+        if (!attack(c, party, h, target, { name: s.name.en, bonus, damage: null, damageTypes: [], critical: { from: 20, x: 2 }, kind: 'melee', touch: true, weapon: false }, rng)) break;
         const r = rollExpr(`${String(e.dice)}${e.bonus === undefined ? '' : `+${evaluateFormula(e.bonus as string, vars).value}`}`, rng);
         const r2 = d20(rng);
-        const sb = saveBonus(target, hero, 'will');
+        const sb = saveBonus(target, party, 'will');
         const half = r2.total + sb >= dc;
         const dealt = hurt(c, target, half ? Math.floor(r.total / 2) : r.total, 'positive-energy');
         log(c, `${target.name}: will save ${r2.total}${signed(sb)} = ${r2.total + sb} vs DC ${dc}; ${s.name.en} burns it for ${dealt}${half ? ' (half)' : ''}`, [...r.rolls, r2]);
@@ -891,7 +958,7 @@ function castSpell(c: Combat, fight: Fight, s: Spell, spellLevel: number, target
           if (e.attack && !e.alwaysHits) {
             const kind = String(e.attack).startsWith('melee') ? 'melee' : 'ranged';
             const bonus = sheet.bab[0]! + (kind === 'melee' ? sheet.modifiers.str : sheet.modifiers.dex);
-            const ok = attack(c, hero, h, target, { name: s.name.en, bonus, damage: null, damageTypes: [], critical: { from: 20, x: 2 }, kind, touch: true, weapon: false }, rng);
+            const ok = attack(c, party, h, target, { name: s.name.en, bonus, damage: null, damageTypes: [], critical: { from: 20, x: 2 }, kind, touch: true, weapon: false }, rng);
             if (!ok) continue;
           }
           hitOnce = true;
@@ -912,7 +979,7 @@ function castSpell(c: Combat, fight: Fight, s: Spell, spellLevel: number, target
         if (e.attack && !hitOnce) {
           const kind = String(e.attack).startsWith('melee') ? 'melee' : 'ranged';
           const bonus = sheet.bab[0]! + (kind === 'melee' ? sheet.modifiers.str : sheet.modifiers.dex);
-          if (!attack(c, hero, h, target, { name: s.name.en, bonus, damage: null, damageTypes: [], critical: { from: 20, x: 2 }, kind, touch: true, weapon: false }, rng)) continue;
+          if (!attack(c, party, h, target, { name: s.name.en, bonus, damage: null, damageTypes: [], critical: { from: 20, x: 2 }, kind, touch: true, weapon: false }, rng)) continue;
           hitOnce = true;
         }
         if (CONDITION_IMMUNITY[id] && imm.has(CONDITION_IMMUNITY[id]!)) { log(c, `${target.name} is immune to being ${id}`); continue; }
@@ -929,7 +996,7 @@ function castSpell(c: Combat, fight: Fight, s: Spell, spellLevel: number, target
         if (e.attack && !hitOnce) {
           const kind = String(e.attack).startsWith('melee') ? 'melee' : 'ranged';
           const bonus = sheet.bab[0]! + (kind === 'melee' ? sheet.modifiers.str : sheet.modifiers.dex);
-          if (!attack(c, hero, h, target, { name: s.name.en, bonus, damage: null, damageTypes: [], critical: { from: 20, x: 2 }, kind, touch: true, weapon: false }, rng)) continue;
+          if (!attack(c, party, h, target, { name: s.name.en, bonus, damage: null, damageTypes: [], critical: { from: 20, x: 2 }, kind, touch: true, weapon: false }, rng)) continue;
           hitOnce = true;
         }
         rollSave();
@@ -942,7 +1009,7 @@ function castSpell(c: Combat, fight: Fight, s: Spell, spellLevel: number, target
       } else if (e.type === 'ability-damage') {
         if (e.saveNegates) {
           const r = d20(rng);
-          const bonus = saveBonus(target, hero, e.saveNegates as SaveType);
+          const bonus = saveBonus(target, party, e.saveNegates as SaveType);
           if (r.total + bonus >= dc) { log(c, `${target.name}: ${String(e.saveNegates)} save ${r.total + bonus} vs DC ${dc}, no ${String(e.stat)} damage`, [r]); continue; }
         }
         const v = evaluateFormula(e.value as string, vars, rng).value;
@@ -953,30 +1020,43 @@ function castSpell(c: Combat, fight: Fight, s: Spell, spellLevel: number, target
   }
 }
 
-// ---------------------------------------------------------------- the hero's actions
+// ---------------------------------------------------------------- the heroes' actions
 
-/** Every action the hero can take now, each with its targets. The screen shows only these. */
-export function heroActions(fight: Fight): ActionOption[] {
+/** Shooting at a foe that stands next to an ally of the shooter: -4, unless it has Precise Shot. */
+function intoMelee(c: Combat, att: Fighter, target: Fighter, feats: string[]): number {
+  if (feats.includes('precise-shot')) return 0;
+  return c.fighters.some((x) => x.side === att.side && x !== att && alive(x) && dist(x, target) <= 1) ? -4 : 0;
+}
+
+/**
+ * Every action a hero of the party ("hero" or "companion") can take now, each with its targets. The screen shows
+ * only these, and the companion picks only among them.
+ */
+export function memberActions(fight: Fight, id: string): ActionOption[] {
   const c = fight.combat;
-  if (c.status !== 'active' || c.order[c.current] !== 'hero') return [];
-  const hero = fight.hero;
-  const h = heroOf(c);
+  if (c.status !== 'active' || c.order[c.current] !== id) return [];
+  const party = partyOf(fight);
+  const hero = party[id];
+  if (!hero) return [];
+  const h = fighter(c, id);
   const sheet = heroSheet(hero);
   const t = c.turn;
   const out: ActionOption[] = [];
   const foes = foesOf(c, h);
   const threatened = foes.some((f) => threatens(f, h));
-  const speed = speedOf(h, hero);
+  const speed = speedOf(h, party);
   const fullRound = t.standard && t.move && !t.moved && !t.stepped;
   if (t.standard) {
     for (const f of foes) {
       for (const a of sheet.attacks) {
         const d = dist(h, f);
         if (a.mode === 'melee' ? d > 1 : !a.rangeIncrement || d > a.rangeIncrement * (a.mode === 'thrown' ? 5 : 10) || d < 1) continue;
+        if (blocked(c, h, f) && a.mode === 'melee') continue;
         const spec = heroAttackSpec(hero, h, a.weapon, a.mode, d);
+        const bonus = spec.bonus + (a.mode === 'melee' ? 0 : intoMelee(c, h, f, sheet.featIds));
         out.push({
           action: { type: 'attack', target: f.id, weapon: a.weapon, mode: a.mode },
-          label: `${a.mode === 'thrown' ? 'Throw' : a.mode === 'ranged' ? 'Shoot' : 'Attack'} ${f.name} with the ${spec.name} (${signed(spec.bonus)})`,
+          label: `${a.mode === 'thrown' ? 'Throw' : a.mode === 'ranged' ? 'Shoot' : 'Attack'} ${f.name} with the ${spec.name} (${signed(bonus)})`,
           cost: 'standard', ...(a.mode !== 'melee' && threatened ? { note: 'provokes attacks of opportunity' } : {}),
         });
       }
@@ -985,24 +1065,33 @@ export function heroActions(fight: Fight): ActionOption[] {
       out.push({ action: { type: 'potion' }, label: 'Drink a potion of cure light wounds', cost: 'standard', ...(threatened ? { note: 'provokes attacks of opportunity' } : {}) });
     }
     out.push({ action: { type: 'total-defense' }, label: 'Total defense (+4 AC until your next turn)', cost: 'standard' });
-    for (const x of castableSpells(fight)) {
+    const casterLevel = sheet.cls.spells ? evaluateFormula(sheet.cls.spells.casterLevel, { level: hero.level }).value : 0;
+    for (const x of castableSpells(fight, id)) {
       const full = x.spell.castingTime === 'full-round';
       if (full && !fullRound) continue;
       const cost = full ? 'full-round' : 'standard';
       const note = [threatened ? 'cast defensively' : '', x.support.ignored.length ? `not applied yet: ${x.support.ignored.join(', ')}` : ''].filter(Boolean).join('; ') || undefined;
       const lvl = x.level === 0 ? 'cantrip' : `level ${x.level}, ${spellsLeft(hero, x.level)} left`;
-      const casterLevel = evaluateFormula(sheet.cls.spells!.casterLevel, { level: hero.level }).value;
+      const extra = note ? { note } : {};
       if (beneficial(x.spell)) {
-        out.push({ action: { type: 'cast', spell: x.spell.id }, label: `Cast ${x.spell.name.en} (${lvl})`, cost, ...(note ? { note } : {}) });
+        if (x.spell.targets?.who === 'allies') {
+          out.push({ action: { type: 'cast', spell: x.spell.id }, label: `Cast ${x.spell.name.en} on the party (${lvl})`, cost, ...extra });
+        } else {
+          for (const a of allyTargets(c, h, x.spell, casterLevel)) {
+            out.push(a === h
+              ? { action: { type: 'cast', spell: x.spell.id }, label: `Cast ${x.spell.name.en}${c.fighters.some((f) => f.side === h.side && f !== h) ? ' on yourself' : ''} (${lvl})`, cost, ...extra }
+              : { action: { type: 'cast', spell: x.spell.id, target: a.id }, label: `Cast ${x.spell.name.en} on ${a.name} (${lvl})`, cost, ...extra });
+          }
+        }
         if (healing(x.spell)) {
           // cure spells harm undead: a melee touch against an undead foe
-          for (const f of spellTargets(c, x.spell, casterLevel).filter((f) => mon(f)?.type === 'undead')) {
-            out.push({ action: { type: 'cast', spell: x.spell.id, target: f.id }, label: `Cast ${x.spell.name.en} on ${f.name} (${lvl})`, cost, ...(note ? { note } : {}) });
+          for (const f of spellTargets(c, h, x.spell, casterLevel).filter((f) => mon(f)?.type === 'undead')) {
+            out.push({ action: { type: 'cast', spell: x.spell.id, target: f.id }, label: `Cast ${x.spell.name.en} on ${f.name} (${lvl})`, cost, ...extra });
           }
         }
       } else {
-        for (const f of spellTargets(c, x.spell, casterLevel)) {
-          out.push({ action: { type: 'cast', spell: x.spell.id, target: f.id }, label: `Cast ${x.spell.name.en} at ${f.name} (${lvl})`, cost, ...(note ? { note } : {}) });
+        for (const f of spellTargets(c, h, x.spell, casterLevel)) {
+          out.push({ action: { type: 'cast', spell: x.spell.id, target: f.id }, label: `Cast ${x.spell.name.en} at ${f.name} (${lvl})`, cost, ...extra });
         }
       }
     }
@@ -1021,7 +1110,7 @@ export function heroActions(fight: Fight): ActionOption[] {
   if (fullRound && near) {
     out.push({ action: { type: 'withdraw' }, label: `Withdraw (up to ${speed * 2} hexes; the first does not provoke)`, cost: 'full-round' });
     const gap = dist(h, near) - 1;
-    if (gap >= 1 && dist(h, near) >= 2 && gap <= speed * 2 && !has(h, 'fatigued')) {
+    if (gap >= 1 && dist(h, near) >= 2 && gap <= speed * 2 && !has(h, 'fatigued') && !blocked(c, h, near)) {
       out.push({ action: { type: 'charge', target: near.id }, label: `Charge ${near.name} (+2 attack, -2 AC)`, cost: 'full-round' });
     }
   }
@@ -1029,26 +1118,28 @@ export function heroActions(fight: Fight): ActionOption[] {
   return out;
 }
 
+/** Every action the player's hero can take now. */
+export const heroActions = (fight: Fight): ActionOption[] => memberActions(fight, 'hero');
+
 const sameAction = (a: HeroAction, b: HeroAction) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Plays one of the hero's actions, then the foes until it is the hero's turn again or the fight ends. */
-export function heroAct(fight: Fight, action: HeroAction): Fight {
-  if (!heroActions(fight).some((o) => sameAction(o.action, action))) throw new Error(`Not a legal action now: ${JSON.stringify(action)}`);
-  const c = structuredClone(fight.combat);
-  let hero = structuredClone(fight.hero);
-  const h = heroOf(c);
-  const rng = rngFor(c);
-  c.step++;
+/** Plays a legal action of a hero of the party on the combat state (mutated), with its own dice. */
+function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () => number) {
+  let hero = party[id]!;
+  const h = fighter(c, id);
   const t = c.turn;
   const useStandard = () => { t.standard = false; };
   const useMove = () => { if (t.move) t.move = false; else t.standard = false; };
-  const speed = speedOf(h, hero);
+  const speed = speedOf(h, party);
   const near = nearest(c, h);
   switch (action.type) {
     case 'attack': {
       const target = fighter(c, action.target);
-      if (action.mode !== 'melee') provoke(c, hero, h, 'shoots next to a foe', rng);
-      if (alive(h)) attack(c, hero, h, target, heroAttackSpec(hero, h, action.weapon, action.mode, dist(h, target)), rng);
+      if (action.mode !== 'melee') provoke(c, party, h, 'shoots next to a foe', rng);
+      const spec = heroAttackSpec(hero, h, action.weapon, action.mode, dist(h, target));
+      const penalty = action.mode === 'melee' ? 0 : intoMelee(c, h, target, heroSheet(hero).featIds);
+      if (penalty) log(c, `${h.name} shoots into melee (${penalty})`);
+      if (alive(h)) attack(c, party, h, target, { ...spec, bonus: spec.bonus + penalty }, rng);
       useStandard();
       break;
     }
@@ -1057,15 +1148,15 @@ export function heroAct(fight: Fight, action: HeroAction): Fight {
       moveOnLine(c, h, towards(h, target), dist(h, target) - 1);
       log(c, `${h.name} charges ${target.name}`);
       h.buffs.push({ source: 'charge', rounds: null, effects: [{ type: 'modifier', stat: 'ac', value: -2, bonusType: 'penalty' }] });
-      const melee = heroSheet(hero).attacks.find((a) => a.weapon === hero.weapon && a.mode === 'melee') ?? heroSheet(hero).attacks.find((a) => a.mode === 'melee')!;
+      const melee = meleeLine(hero)!;
       const spec = heroAttackSpec(hero, h, melee.weapon, 'melee', 1);
-      attack(c, hero, h, target, { ...spec, bonus: spec.bonus + 2 }, rng);
+      attack(c, party, h, target, { ...spec, bonus: spec.bonus + 2 }, rng);
       t.standard = false; t.move = false; t.moved = true;
       break;
     }
     case 'advance': {
       const before = h.pos;
-      if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, hero, h, 'moves', rng);
+      if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, party, h, 'moves', rng);
       if (alive(h)) moveOnLine(c, h, towards(h, near!), speed);
       log(c, `${h.name} advances ${Math.abs(h.pos - before)} hexes`);
       useMove(); t.moved = true;
@@ -1073,7 +1164,7 @@ export function heroAct(fight: Fight, action: HeroAction): Fight {
     }
     case 'retreat': {
       const before = h.pos;
-      if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, hero, h, 'moves away', rng);
+      if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, party, h, 'moves away', rng);
       if (alive(h)) moveOnLine(c, h, (towards(h, near!) * -1) as 1 | -1, speed);
       log(c, `${h.name} falls back ${Math.abs(h.pos - before)} hexes`);
       useMove(); t.moved = true;
@@ -1090,7 +1181,7 @@ export function heroAct(fight: Fight, action: HeroAction): Fight {
       moveOnLine(c, h, dir, 1);
       if (speed * 2 > 1) {
         // the first hex does not provoke; leaving a square still threatened does
-        if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, hero, h, 'keeps withdrawing', rng);
+        if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, party, h, 'keeps withdrawing', rng);
         if (alive(h)) moveOnLine(c, h, dir, speed * 2 - 1);
       }
       log(c, `${h.name} withdraws ${Math.abs(h.pos - before)} hexes`);
@@ -1103,7 +1194,7 @@ export function heroAct(fight: Fight, action: HeroAction): Fight {
       useStandard();
       break;
     case 'potion': {
-      provoke(c, hero, h, 'drinks a potion', rng);
+      provoke(c, party, h, 'drinks a potion', rng);
       const i = hero.items.indexOf(POTION);
       hero = { ...hero, items: hero.items.filter((_, j) => j !== i) };
       if (alive(h)) {
@@ -1119,7 +1210,8 @@ export function heroAct(fight: Fight, action: HeroAction): Fight {
       const s = allSpells.find((x) => x.id === action.spell)!;
       const level = s.levels[hero.classId]!;
       if (level > 0) hero = { ...hero, spellsUsed: { ...hero.spellsUsed, [String(level)]: (hero.spellsUsed[String(level)] ?? 0) + 1 } };
-      castSpell(c, { combat: c, hero }, s, level, action.target, rng);
+      party[id] = hero;
+      castSpell(c, party, id, s, level, action.target, rng);
       if (s.castingTime === 'full-round') { t.standard = false; t.move = false; } else useStandard();
       break;
     }
@@ -1127,19 +1219,114 @@ export function heroAct(fight: Fight, action: HeroAction): Fight {
       t.standard = false; t.move = false;
       break;
   }
-  hero = { ...hero, hp: Math.max(0, h.hp) };
+  party[id] = hero;
+}
+
+/** Plays one of the hero's actions, then the foes and the companion until it is the hero's turn again or the fight ends. */
+export function heroAct(fight: Fight, action: HeroAction): Fight {
+  if (!heroActions(fight).some((o) => sameAction(o.action, action))) throw new Error(`Not a legal action now: ${JSON.stringify(action)}`);
+  const c = structuredClone(fight.combat);
+  const party = structuredClone(partyOf(fight));
+  const h = heroOf(c);
+  const rng = rngFor(c);
+  c.step++;
+  act(c, party, 'hero', action, rng);
   checkEnd(c);
   const leaving = action.type === 'retreat' || action.type === 'withdraw' || action.type === 'step';
   if (c.status === 'active' && leaving && foesOf(c, h).every((f) => dist(h, f) >= cfg().escapeDistance)) {
     c.status = 'escaped';
-    log(c, `${h.name} gets away`);
+    log(c, `${h.name} gets away${fight.companion ? `, and ${fight.companion.name} with them` : ''}`);
   }
-  const done = c.status !== 'active' || (!t.standard && !t.move);
   // nothing left but a 5-foot step: the turn ends by itself
-  if (c.status === 'active' && !done) return { combat: c, hero };
-  if (c.status !== 'active') return { combat: c, hero };
-  const next = advance({ combat: c, hero });
-  return { combat: next.combat, hero: { ...next.hero, hp: Math.max(0, heroOf(next.combat).hp) } };
+  if (c.status !== 'active' || c.turn.standard || c.turn.move) return fightFrom(c, party);
+  return advance(fightFrom(c, party));
+}
+
+// ---------------------------------------------------------------- the companion
+
+const spellOf = (o: ActionOption) => allSpells.find((x) => x.id === (o.action as { spell: string }).spell)!;
+const isCast = (o: ActionOption) => o.action.type === 'cast';
+const targetOf = (o: ActionOption) => (o.action as { target?: string }).target;
+
+/**
+ * The companion's choice, from its profile (data/tactics.json) and only among its legal actions:
+ * - everyone drinks a potion below 35% hp;
+ * - the healer heals the ally with the lowest hp below 50%, keeps within 1 hex of the hero and saves its slots;
+ * - the archer steps away from melee and shoots, else casts;
+ * - the defender (and the others when nothing above applies) strikes the foe that threatens the hero.
+ */
+export function companionAction(fight: Fight, id = 'companion'): HeroAction {
+  const options = memberActions(fight, id);
+  const c = fight.combat;
+  const me = fighter(c, id);
+  const hero = heroOf(c);
+  const companion = partyOf(fight)[id] as Companion;
+  const tactic = companion.tactic;
+  const pick = (p: (o: ActionOption) => boolean) => options.find(p)?.action;
+  const levelOf = (o: ActionOption) => spellOf(o).levels[companion.classId] ?? 0;
+  if (me.hp / me.maxHp < 0.35) {
+    const potion = pick((o) => o.action.type === 'potion');
+    if (potion) return potion;
+  }
+  const foes = foesOf(c, me);
+  // the foe to strike: one next to the hero, else the nearest
+  const focus = foes.filter((f) => dist(f, hero) <= 1).sort((a, b) => a.hp - b.hp)[0] ?? nearest(c, me);
+  const onFocus = (o: ActionOption) => targetOf(o) === focus?.id;
+  const harmful = options.filter((o) => isCast(o) && targetOf(o) && fighter(c, targetOf(o)!).side !== me.side && !healing(spellOf(o)))
+    .sort((a, b) => levelOf(b) - levelOf(a) || Number(onFocus(b)) - Number(onFocus(a)));
+  const slotSpell = harmful.find((o) => levelOf(o) > 0);
+  const cantrip = harmful.find((o) => levelOf(o) === 0);
+  const melee = options.filter((o) => o.action.type === 'attack' && (o.action as { mode: string }).mode === 'melee');
+  const ranged = options.filter((o) => o.action.type === 'attack' && (o.action as { mode: string }).mode !== 'melee')
+    .sort((a, b) => Number((b.action as { mode: string }).mode === 'ranged') - Number((a.action as { mode: string }).mode === 'ranged'));
+  const pickOn = (list: ActionOption[]) => (list.find(onFocus) ?? list[0])?.action;
+
+  if (tactic === 'healer') {
+    const hurt = c.fighters.filter((f) => f.side === me.side && alive(f) && f.hp / f.maxHp < 0.5).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+    for (const a of hurt) {
+      const heal = options.filter((o) => isCast(o) && healing(spellOf(o)) && (targetOf(o) ?? id) === a.id).sort((x, y) => levelOf(y) - levelOf(x))[0];
+      if (heal) return heal.action;
+    }
+    const near = nearest(c, me);
+    if (dist(me, hero) > 1 && near) {
+      // back next to the hero: a 5-foot step when 2 hexes away, else a move towards it
+      const dir = towards(me, hero);
+      const step = pick((o) => o.action.type === 'step' && (o.action as { dir: number }).dir === dir);
+      if (dist(me, hero) === 2 && step) return step;
+      const move = pick((o) => o.action.type === (towards(me, near) === dir ? 'advance' : 'retreat'));
+      if (move) return move;
+    }
+    // nobody to heal: a blessing on the party, then attacks from where it stands (behind the hero the foes cannot reach it)
+    const party = options.find((o) => isCast(o) && !targetOf(o) && spellOf(o).targets?.who === 'allies' && !hero.buffs.some((x) => x.source === spellOf(o).id));
+    if (party) return party.action;
+    return pickOn(melee) ?? pickOn(ranged) ?? cantrip?.action ?? { type: 'end-turn' };
+  }
+  if (tactic === 'archer' && (ranged.length || harmful.length || options.some((o) => o.action.type === 'step'))) {
+    if (foes.some((f) => threatens(f, me))) {
+      const back = pick((o) => o.action.type === 'step' && !(o.label.includes('forward')));
+      if (back) return back;
+    }
+    return slotSpell?.action ?? pickOn(ranged) ?? cantrip?.action ?? pickOn(melee) ?? pick((o) => o.action.type === 'advance') ?? { type: 'end-turn' };
+  }
+  return slotSpell?.action ?? pickOn(melee) ?? pick((o) => o.action.type === 'charge') ?? pick((o) => o.action.type === 'advance')
+    ?? pickOn(ranged) ?? cantrip?.action ?? { type: 'end-turn' };
+}
+
+/** The companion's turn: actions from companionAction until its turn is spent. */
+function companionTurn(c: Combat, party: Party, id: string) {
+  const f = fighter(c, id);
+  c.turn = freshTurn(f);
+  for (let i = 0; i < 4 && c.status === 'active' && alive(f) && (c.turn.standard || c.turn.move); i++) {
+    const fight = fightFrom(c, party);
+    const action = companionAction(fight, id);
+    if (action.type === 'end-turn') break;
+    // the companion never invents an action (CLAUDE.md, principle 2)
+    if (!memberActions(fight, id).some((o) => sameAction(o.action, action))) throw new Error(`Companion picked an illegal action: ${JSON.stringify(action)}`);
+    const rng = rngFor(c);
+    c.step++;
+    act(c, party, id, action, rng);
+    checkEnd(c);
+  }
 }
 
 // ---------------------------------------------------------------- autopilot (simulations and tests)
@@ -1156,12 +1343,13 @@ export function autoHeroAction(fight: Fight): HeroAction {
     const potion = pick((o) => o.action.type === 'potion');
     if (potion) return potion;
   }
-  const levelOf = (o: ActionOption) => allSpells.find((x) => x.id === (o.action as { spell: string }).spell)!.levels[fight.hero.classId]!;
-  const harmful = options.filter((o) => o.action.type === 'cast' && o.action.target).sort((a, b) => levelOf(b) - levelOf(a));
+  const levelOf = (o: ActionOption) => spellOf(o).levels[fight.hero.classId]!;
+  const harmful = options.filter((o) => isCast(o) && targetOf(o) && fighter(fight.combat, targetOf(o)!).side !== 'hero')
+    .sort((a, b) => levelOf(b) - levelOf(a));
   const melee = pick((o) => o.action.type === 'attack' && (o.action as { mode: string }).mode === 'melee');
   // spells with a slot first; cantrips when there is nobody to hit in melee, or for a wizard
   if (harmful[0] && (levelOf(harmful[0]) > 0 || !melee || fight.hero.classId === 'wizard')) return harmful[0].action;
-  return pick((o) => o.action.type === 'attack' && (o.action as { mode: string }).mode === 'melee')
+  return melee
     ?? pick((o) => o.action.type === 'charge')
     ?? pick((o) => o.action.type === 'advance')
     ?? pick((o) => o.action.type === 'attack')

@@ -5,7 +5,7 @@
  * the "fighting" status until the fight ends, one action of the hero at a time (fightAction).
  */
 import { createRng, roll, type Roll } from './dice.ts';
-import { applyLevelChoices, gainXp, heroCondition, heroStats, type Hero, type LevelChoices } from './hero.ts';
+import { applyLevelChoices, gainXp, heroCondition, heroStats, type Companion, type Hero, type LevelChoices } from './hero.ts';
 import { autoHeroAction, beginFight, heroAct, type Combat, type Fight, type FoeGroup, type HeroAction } from './combat.ts';
 import type { LogEntry } from './log.ts';
 import { dungeonRules, item, monster, type DungeonSave, type Effect } from './data.ts';
@@ -132,8 +132,8 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
 // ---------------------------------------------------------------- run state (the save file)
 
 export interface RunState {
-  /** 3: fights on the combat screen; 2 had simplified fights; 1 had no character sheet. */
-  version: 3;
+  /** 4: the AI companion; 3: fights on the combat screen; 2 had simplified fights; 1 had no character sheet. */
+  version: 4;
   seed: number;
   depth: number;
   /** Actions taken: each one rolls its dice from its own stream, so a replay gives the same rolls. */
@@ -141,6 +141,8 @@ export interface RunState {
   position: string;
   visited: string[];
   hero: Hero;
+  /** The AI companion, if the run has one. */
+  companion: Companion | null;
   status: 'exploring' | 'fighting' | 'dead' | 'won';
   /** The fight in progress, while the status is "fighting". */
   combat: Combat | null;
@@ -161,10 +163,10 @@ export function currentFloor(s: Pick<RunState, 'seed' | 'depth'>): Floor {
   return floors.get(k)!;
 }
 
-export function startRun(seed: number, hero: Hero): RunState {
+export function startRun(seed: number, hero: Hero, companion: Companion | null = null): RunState {
   const floor = generateFloor(seed, 1);
   return {
-    version: 3, seed, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], hero, status: 'exploring', combat: null,
+    version: 4, seed, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], hero, companion, status: 'exploring', combat: null,
     cameFrom: null, revisit: false, last: null, previous: null,
   };
 }
@@ -192,12 +194,12 @@ export function moveTo(s: RunState, key: string): RunState {
   const turn = s.turn + 1;
   if (s.visited.includes(key)) return { ...s, turn, position: key, revisit: true };
   const floor = currentFloor(s);
-  const event = cellEvent(floor, key, s.seed);
+  const event = cellEvent(floor, key, s.seed, partySize(s));
   const moved = { ...s, turn, position: key, visited: [...s.visited, key], revisit: false, cameFrom: s.position };
   if (event?.type === 'encounter') {
-    const fight = beginFight(seedFrom(s.seed, 'fight', s.depth, key), s.hero, [{ creature: event.creature, count: event.count }]);
+    const fight = beginFight(seedFrom(s.seed, 'fight', s.depth, key), s.hero, [{ creature: event.creature, count: event.count }], s.companion);
     const outcome = { ...emptyOutcome(event), result: 'fighting', log: fight.combat.log };
-    return endIfOver({ ...moved, status: 'fighting', combat: fight.combat, hero: fight.hero, last: { cell: key, outcome }, previous: s.last });
+    return endIfOver({ ...moved, status: 'fighting', combat: fight.combat, hero: fight.hero, companion: fight.companion, last: { cell: key, outcome }, previous: s.last });
   }
   let hero = s.hero;
   let last: RunState['last'] = null;
@@ -220,14 +222,14 @@ export function moveTo(s: RunState, key: string): RunState {
 
 export const fightOf = (s: RunState): Fight => {
   if (s.status !== 'fighting' || !s.combat) throw new Error('No fight in progress');
-  return { combat: s.combat, hero: s.hero };
+  return { combat: s.combat, hero: s.hero, companion: s.companion };
 };
 
 /** One action of the hero on the combat screen; the foes answer until it is the hero's turn again. */
 export function fightAction(s: RunState, action: HeroAction): RunState {
   const f = heroAct(fightOf(s), action);
   const last = s.last && { ...s.last, outcome: { ...s.last.outcome, log: f.combat.log } };
-  return endIfOver({ ...s, turn: s.turn + 1, combat: f.combat, hero: f.hero, last });
+  return endIfOver({ ...s, turn: s.turn + 1, combat: f.combat, hero: f.hero, companion: f.companion, last });
 }
 
 /** Plays the rest of a fight with the autopilot (simulations, tests). */
@@ -245,14 +247,29 @@ function endIfOver(s: RunState): RunState {
     ...s.last!.outcome, log: c.log, notable: [...new Set(c.notable)],
     result: c.status, xpGained: c.status === 'victory' ? c.xp : 0, hpLost: 0,
   };
+  // the XP is split among the heroes of the party
+  const share = Math.floor(outcome.xpGained / partySize(s));
+  outcome.xpGained = share;
   let hero = s.hero;
-  if (outcome.xpGained) {
-    const g = gainXp(hero, outcome.xpGained);
+  let companion = s.companion;
+  if (share) {
+    const g = gainXp(hero, share);
     hero = g.hero;
-    if (g.levelUp) outcome.log = [...outcome.log, { text: `Level ${hero.level}! Hit points restored; new choices on the level-up screen` }];
+    if (g.levelUp) outcome.log = [...outcome.log, { text: `${hero.name} reaches level ${hero.level}! Hit points restored; new choices on the level-up screen` }];
+    if (companion) {
+      const k = gainXp(companion, share);
+      companion = k.hero;
+      if (k.levelUp) outcome.log = [...outcome.log, { text: `${companion.name} reaches level ${companion.level}! Hit points restored; new choices on the level-up screen` }];
+    }
   }
   if (outcome.result === 'victory' && hero.hp / hero.maxHp < 0.25) outcome.notable.push('hero ended barely standing');
-  const base = { ...s, hero, combat: null, last: { cell: s.last!.cell, outcome } };
+  if (companion && companion.hp <= 0) {
+    // the companion was down: it gets back up after the fight (house rule, data/dungeon.json companion.recoverHp)
+    companion = { ...companion, hp: Math.min(companion.maxHp, dungeonRules.companion.recoverHp) };
+    outcome.notable.push('companion was knocked down');
+    if (c.status !== 'defeat') outcome.log = [...outcome.log, { text: `${companion.name} gets back up with ${companion.hp} hp` }];
+  }
+  const base = { ...s, hero, companion, combat: null, last: { cell: s.last!.cell, outcome } };
   if (c.status === 'defeat') return { ...base, status: 'dead' };
   if (c.status === 'escaped') {
     // the foes keep the cell: coming back means the same fight
@@ -263,33 +280,39 @@ function endIfOver(s: RunState): RunState {
 }
 
 /** A practice fight outside the dungeon (the arena of the prototype): the same combat screen, any creatures. */
-export function startPractice(seed: number, hero: Hero, groups: FoeGroup[]): RunState {
-  const s = startRun(seed, hero);
-  const fight = beginFight(seedFrom(seed, 'practice'), hero, groups);
+export function startPractice(seed: number, hero: Hero, groups: FoeGroup[], companion: Companion | null = null): RunState {
+  const s = startRun(seed, hero, companion);
+  const fight = beginFight(seedFrom(seed, 'practice'), hero, groups, companion);
   const event: CellEvent = { type: 'encounter', creature: groups[0]!.creature, count: groups[0]!.count };
   const outcome = { ...emptyOutcome(event), result: 'fighting', log: fight.combat.log };
-  return endIfOver({ ...s, status: 'fighting', combat: fight.combat, hero: fight.hero, cameFrom: s.position, last: { cell: s.position, outcome } });
+  return endIfOver({ ...s, status: 'fighting', combat: fight.combat, hero: fight.hero, companion: fight.companion, cameFrom: s.position, last: { cell: s.position, outcome } });
 }
 
-/** The level-up screen: feats, ability increases and skill ranks of the levels gained. */
-export function chooseLevelUp(s: RunState, choices: LevelChoices): RunState {
+/** The level-up screen: feats, ability increases and skill ranks of the levels gained, for the hero or the companion. */
+export function chooseLevelUp(s: RunState, choices: LevelChoices, who: Who = 'hero'): RunState {
   if (s.status !== 'exploring') throw new Error('Level-up choices are made between fights');
+  if (who === 'companion') {
+    if (!s.companion) throw new Error('No companion');
+    return { ...s, turn: s.turn + 1, companion: applyLevelChoices(s.companion, choices) };
+  }
   return { ...s, turn: s.turn + 1, hero: applyLevelChoices(s.hero, choices) };
 }
 
-/** Drinks a potion of cure light wounds, if the hero has one. */
-export function usePotion(s: RunState): RunState {
+/** Drinks a potion of cure light wounds from the drinker's own pack, if it has one. */
+export function usePotion(s: RunState, who: Who = 'hero'): RunState {
   const id = 'potion-of-cure-light-wounds';
-  const i = s.hero.items.indexOf(id);
-  if (i < 0 || s.status !== 'exploring') throw new Error('No potion to drink');
+  const h = who === 'companion' ? s.companion : s.hero;
+  const i = h?.items.indexOf(id) ?? -1;
+  if (!h || i < 0 || s.status !== 'exploring') throw new Error('No potion to drink');
   const turn = s.turn + 1;
   const heal = item(id).effects!.find((e) => e.type === 'heal')!;
   const r = roll(String(heal.dice), createRng(seedFrom(s.seed, 'turn', turn)));
-  const items = [...s.hero.items];
+  const items = [...h.items];
   items.splice(i, 1);
-  const hp = Math.min(s.hero.maxHp, s.hero.hp + r.total);
-  const outcomeLog: LogEntry = { text: `Potion: +${hp - s.hero.hp} hp`, rolls: [r] };
-  return { ...s, turn, hero: { ...s.hero, hp, items }, last: s.last && { ...s.last, outcome: { ...s.last.outcome, log: [...s.last.outcome.log, outcomeLog] } } };
+  const hp = Math.min(h.maxHp, h.hp + r.total);
+  const outcomeLog: LogEntry = { text: `${who === 'companion' ? `${h.name}: potion` : 'Potion'}: +${hp - h.hp} hp`, rolls: [r] };
+  const next = { ...s, turn, last: s.last && { ...s.last, outcome: { ...s.last.outcome, log: [...s.last.outcome.log, outcomeLog] } } };
+  return who === 'companion' ? { ...next, companion: { ...s.companion!, hp, items } } : { ...next, hero: { ...s.hero, hp, items } };
 }
 
 export const isOnStairs = (s: RunState): boolean => currentFloor(s).stairs === s.position;
@@ -298,10 +321,11 @@ export const isOnStairs = (s: RunState): boolean => currentFloor(s).stairs === s
 export function descend(s: RunState): RunState {
   if (!isOnStairs(s) || s.status !== 'exploring') throw new Error('Not on the stairs');
   if (s.depth >= dungeonRules.floor.lastFloor) return { ...s, turn: s.turn + 1, status: 'won' };
-  const rest = evaluateFormula(dungeonRules.floor.restOnDescent, { level: s.hero.level }).value;
   // a rest on the stairs: hit points and the day's spells come back
-  const hero = { ...s.hero, hp: Math.min(s.hero.maxHp, s.hero.hp + rest), spellsUsed: {} };
-  const next = { ...s, hero, depth: s.depth + 1, turn: s.turn + 1 };
+  const rest = <H extends Hero>(h: H): H => ({
+    ...h, hp: Math.min(h.maxHp, h.hp + evaluateFormula(dungeonRules.floor.restOnDescent, { level: h.level }).value), spellsUsed: {},
+  });
+  const next = { ...s, hero: rest(s.hero), companion: s.companion && rest(s.companion), depth: s.depth + 1, turn: s.turn + 1 };
   const floor = currentFloor(next);
   return { ...next, position: floor.entrance, visited: [floor.entrance], revisit: false, last: null, previous: s.last };
 }
@@ -327,6 +351,26 @@ function eventFacts(e: CellEvent, outcome: Outcome): Record<string, unknown> {
   }
 }
 
+/** Who acts outside a fight: the hero or the companion. */
+export type Who = 'hero' | 'companion';
+
+/** Heroes in the party: the encounter budget grows with them, and the XP of a fight is split among them. */
+export const partySize = (s: Pick<RunState, 'companion'>): number => (s.companion ? 2 : 1);
+
+/**
+ * The companion for the narrator, with the engine's choice of when it speaks (docs/narratore.md): after a fight it
+ * was in, or when it is badly hurt; otherwise it stays quiet, so it does not comment on every cell.
+ */
+function companionFacts(s: RunState, here: RunState['last']): Record<string, unknown> {
+  const k = s.companion!;
+  const condition = heroCondition(k);
+  const afterFight = here?.outcome.event.type === 'encounter' && here.outcome.result !== 'fighting';
+  return {
+    name: k.name, class: k.classId, personality: k.personality, condition,
+    speak: s.status === 'exploring' && (afterFight || condition === 'badly hurt' || condition === 'barely standing'),
+  };
+}
+
 /** The FACTS object for the narrator (narrator/system-prompt-v1.txt) about the cell just entered. */
 export function narratorFacts(s: RunState): Record<string, unknown> {
   const floor = currentFloor(s);
@@ -340,6 +384,7 @@ export function narratorFacts(s: RunState): Record<string, unknown> {
     ...(prev ? { previous_event: { ...eventFacts(prev.outcome.event, prev.outcome), outcome: prev.outcome.result, notable: prev.outcome.notable } } : {}),
     event: here ? eventFacts(here.outcome.event, here.outcome) : null,
     hero: { name: s.hero.name, class: s.hero.classId, condition: heroCondition(s.hero) },
+    ...(s.companion ? { companion: companionFacts(s, here) } : {}),
     player_input: null,
   };
 }

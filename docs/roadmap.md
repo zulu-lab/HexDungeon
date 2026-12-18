@@ -7,7 +7,7 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | --- | --- | --- | --- | --- |
 | 1 · Fondamenta e dati | 1–3 | Nome, dominio, strumenti; schema dei dati; schermata Licenze (OGL + Section 15); 4 classi, mostri e incantesimi fino al 2° livello in JSON | I dati passano i test e il prompt del narratore regge una settimana | **In corso** |
 | 2 · Mappa del dungeon ed eventi | 3–5 | Piani a esagoni sempre più difficili; ogni casella con i suoi eventi (scontro, tesoro, trappola, incontro fortuito, imprevisto); salvataggio a ogni spostamento | 5 piani di fila esplorati senza errori, con scontri semplificati | **In corso** (insieme alla fine della fase 1) |
-| 3 · Scontri in stile retrò | 5–7 | Schermata di scontro a turni: iniziativa, attacchi, incantesimi fino al 2° livello, condizioni; mostri e compagno con regole scritte; esperienza dai mostri, PF pieni al nuovo livello | 100 scontri simulati senza errori di regole | **In corso** (motore, schermata e test dei 100 scontri fatti; manca il compagno) |
+| 3 · Scontri in stile retrò | 5–7 | Schermata di scontro a turni: iniziativa, attacchi, incantesimi fino al 2° livello, condizioni; mostri e compagno con regole scritte; esperienza dai mostri, PF pieni al nuovo livello | 100 scontri simulati senza errori di regole | **In corso** (motore, schermata, compagno e test dei 100 scontri fatti; manca il bilanciamento) |
 | 4 · Narratore AI | 7–8 | Descrizioni di caselle ed eventi, riassunti di fine scontro, dialoghi del compagno; moderazione; costo per sessione | 20 sessioni coerenti e costo sotto budget | Da fare |
 | 5 · Pixel art e beta | 8–11 | Sprite e tileset 8-bit, UI retrò, chiptune, app web installabile; beta chiusa in inglese | 10 tester arrivano al piano 3 e tornano dopo una settimana | Da fare |
 | 6 · Abbonamento e lancio | 11–14 | Account, salvataggi online, abbonamento web, lancio; poi App Store e Google Play | — | Da fare |
@@ -64,9 +64,12 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [x] Schermata di scontro nel prototipo (`apps/map/`): linea con le pedine, ordine di iniziativa, bersaglio, azioni
       legali raggruppate, registro con tutti i tiri; arena di prova contro qualsiasi creatura
 - [x] Test della verifica: 100 scontri simulati senza errori di regole (`combat.test.ts`), stesso seme stessi tiri
-- [ ] Compagno con il suo profilo (difensore, guaritore, arciere)
+- [x] Compagno con il suo profilo (difensore, guaritore, arciere): sceglie solo tra le azioni legali, PE divisi,
+      passaggio di livello e pozioni suoi, si rialza dopo lo scontro; 100 scontri simulati con il compagno
+      (`combat.test.ts`)
 - [ ] Capacità magiche, veleni, malattie e danni alle caratteristiche dei mostri sull'eroe; morente e stabilizzarsi
-- [ ] Bilanciamento: con l'autopilota e senza compagno nessuna classe supera il 4° piano su 200 semi
+- [ ] Bilanciamento: con l'autopilota nessuna classe arriva in fondo su 200 semi, anche con il compagno. Da decidere:
+      riposi o cure tra gli scontri, numero di scontri per piano, traccia di esperienza, budget con il compagno
 
 ## Piano dei blocchi di dati del personaggio
 

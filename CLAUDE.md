@@ -62,7 +62,7 @@ non concordano, si chiede a Federico prima di agire.
   `ability-damage`, `summon` (e, in arrivo, `area`, `movement`). `summon` elenca le creature evocabili con i
   modelli applicabili (`celestial`, `fiendish`), definiti in `data/templates.json`.
 - **Un campo numerico contiene un numero o una formula**, mai una frase: numeri, dadi (`1d4`), variabili `level`,
-  `hitDice`, `bab`, `classRanks`, `spellLevel`, `opponentCmb`, `cr`, `depth` (il piano), `strMod`…`chaMod`, operatori `+ - * /`, parentesi e `floor`/`min`/`max`
+  `hitDice`, `bab`, `classRanks`, `spellLevel`, `opponentCmb`, `cr`, `depth` (il piano), `partySize` (eroi nel gruppo), `strMod`…`chaMod`, operatori `+ - * /`, parentesi e `floor`/`min`/`max`
   (`"min(5, floor(level / 3))"`, `"bab + wisMod"`, `"2d8+1d10+3"`). Il motore le calcola con `evaluateFormula`.
   Anche la crescita col livello è una formula, mai una tabella di chiavi: gittata `"hexes": "5 + floor(level / 2)"`,
   durata `"value": "level"`, cure `"bonus": "min(5, level)"`, dadi per livello `"diceCount": "min(5, level)"`,

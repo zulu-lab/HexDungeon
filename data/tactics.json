@@ -58,5 +58,22 @@
       "uses spells and spell-like abilities first",
       "enters melee only when it has nothing else to do"
     ]
+  },
+  {
+    "id": "defender",
+    "rules": [
+      "attacks the foe that threatens the hero",
+      "charges or advances to reach it",
+      "drinks a potion below 35% hp"
+    ]
+  },
+  {
+    "id": "healer",
+    "rules": [
+      "heals the ally with the lowest hp below 50%",
+      "stays within 1 hex of the hero",
+      "keeps its spell slots for healing",
+      "drinks a potion below 35% hp"
+    ]
   }
 ]
