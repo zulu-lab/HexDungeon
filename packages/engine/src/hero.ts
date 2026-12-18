@@ -8,6 +8,7 @@ import {
 } from './character.ts';
 import { dungeonRules, MVP_MAX_LEVEL, rules, type AbilityId, type CompanionTactic } from './data.ts';
 import { acShift, describeModifier, describeRounds, stackModifiers, type ActiveEffect } from './effects.ts';
+import { gearEffects, wornMagicItems } from './items.ts';
 
 export interface Hero {
   name: string;
@@ -49,7 +50,7 @@ export function createCompanion(build: CharacterBuild, tactic?: CompanionTactic,
 }
 
 /** XP a hero has on reaching a level of the medium track. */
-const xpForLevel = (level: number) => rules.experience.tracks[rules.experience.track]![level - 1] ?? 0;
+export const xpForLevel = (level: number) => rules.experience.tracks[rules.experience.track]![level - 1] ?? 0;
 
 /** A hero from a build: kit, coins left after the kit and full hit points. Throws if the build cannot play. */
 export function createHero(build: CharacterBuild): Hero {
@@ -84,7 +85,14 @@ export interface HeroStats {
 }
 
 /** The modifiers of every lasting effect, in one list. */
-const effectList = (h: Hero) => (h.effects ?? []).flatMap((b) => b.effects);
+/** The modifiers on a hero: spells that last plus the magic items worn. */
+const effectList = (h: Hero) => [...(h.effects ?? []).flatMap((b) => b.effects), ...gearEffects(h)];
+
+/** The magic items worn as a lasting effect, for the combat screen (they never run out). */
+export function gearBuff(h: Hero): ActiveEffect[] {
+  const effects = gearEffects(h);
+  return effects.length ? [{ source: 'magic-items', effects, rounds: null }] : [];
+}
 
 /** Change to an ability modifier from effects (bull's strength +4 Str: +2 to hit and damage). */
 export function abilityShift(h: Hero, sheet: CharacterSheet, a: AbilityId): number {
@@ -93,6 +101,9 @@ export function abilityShift(h: Hero, sheet: CharacterSheet, a: AbilityId): numb
 }
 
 /** Armor and shield worn, for the bonuses of spells that do not stack with them. */
+/** Bonus types a touch attack ignores: armor, shield and natural armor, and the enhancement of magic armor. */
+export const TOUCH_EXCLUDED = ['armor', 'shield', 'natural', 'natural-armor', 'enhancement'];
+
 export const wornAc = (sheet: CharacterSheet) => ({ armor: sheet.armor?.acBonus ?? 0, shield: sheet.shield?.acBonus ?? 0 });
 
 /**
@@ -108,7 +119,7 @@ export function heroStats(h: Hero): HeroStats {
   const str = abilityShift(h, c, 'str');
   const worn = wornAc(c);
   const ac = c.ac + dex + acShift(list, worn);
-  const touch = c.touchAc + dex + acShift(list, worn, [], ['armor', 'shield', 'natural']);
+  const touch = c.touchAc + dex + acShift(list, worn, [], TOUCH_EXCLUDED);
   const flat = c.flatFootedAc + acShift(list, worn, [], ['dodge']);
   const damageBonus = (ranged && attack.mode !== 'thrown' ? 0 : str) + stackModifiers(list, 'weapon-damage');
   const saves = stackModifiers(list, 'saves');
@@ -123,7 +134,10 @@ export function heroStats(h: Hero): HeroStats {
     fortitude: c.saves.fortitude + saves,
     reflex: c.saves.reflex + saves + dex,
     will: c.saves.will + saves,
-    effects: (h.effects ?? []).map((b) => ({ source: b.source, text: b.effects.map(describeModifier).join(', '), left: describeRounds(b.rounds) })),
+    effects: [
+      ...(h.effects ?? []).map((b) => ({ source: b.source, text: b.effects.map(describeModifier).join(', '), left: describeRounds(b.rounds) })),
+      ...wornMagicItems(h).map((i) => ({ source: i.name, text: i.magic!.effects.map(describeModifier).join(', '), left: 'worn' })),
+    ],
   };
 }
 

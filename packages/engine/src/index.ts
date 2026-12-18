@@ -10,3 +10,5 @@ export * from './hero.ts';
 export * from './combat.ts';
 export * from './run.ts';
 export * from './effects.ts';
+export * from './items.ts';
+export * from './lobby.ts';

@@ -15,6 +15,8 @@ import dungeonJson from '../../../data/dungeon.json' with { type: 'json' };
 import skillsJson from '../../../data/skills.json' with { type: 'json' };
 import featsJson from '../../../data/feats.json' with { type: 'json' };
 import kitsJson from '../../../data/kits.json' with { type: 'json' };
+import craftingJson from '../../../data/crafting.json' with { type: 'json' };
+import materialsJson from '../../../data/materials.json' with { type: 'json' };
 
 export type AbilityId = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 /** English name plus the Italian one (null until translated). */
@@ -349,8 +351,52 @@ export interface DungeonRules {
     personalities: string[];
     recoverHp: number;
   };
+  /** The lobby between dungeons (lobby.ts). */
+  lobby: {
+    newDungeonDepth: string | number;
+    rest: { costCp: string | number };
+    spellItems: { maxSpellLevel: string | number; casterLevel: string | number };
+    merchants: { id: string; name: Name; sells: 'potion' | 'scroll' | 'magic-item' }[];
+    magicItems: MagicItem[];
+    /** How many items of each slot count at once. */
+    slots: Record<string, number>;
+  };
   /** The combat screen's line (combat.ts): distances in hexes. */
   combat: { startDistance: string | number; rangedStartDistance: string | number; escapeDistance: number; maxRounds: number; deathAt: number };
+}
+
+/** A magic item of the lobby's dealer: worn in a slot, its modifiers count while it is held. */
+export interface MagicItem {
+  id: string;
+  name: Name;
+  slot: string;
+  /** Bought for a weapon or armor of the party (plus-1-weapon:longsword): it counts only while that one is held. */
+  appliesTo?: 'weapon' | 'armor';
+  pricing: string;
+  bonus: number;
+  costCp: number;
+  minLevel: number;
+  effects: Effect[];
+}
+
+/** Item creation rules (data/crafting.json): only the fields the engine uses. */
+export interface Crafting {
+  mundane: { masterwork: { componentPrice: { weapon: number; 'armor-or-shield': number } } };
+  magic: {
+    sellPrice: string;
+    zeroLevelSpellValue: number;
+    itemTypes: { id: string; basePrice?: string; spellLevels?: [number, number]; excludedRange?: string }[];
+  };
+}
+
+/** A crafting material found in the dungeon (data/materials.json). */
+export interface Material {
+  id: string;
+  name: Name;
+  source: string;
+  feat: string;
+  size: string;
+  saleValueCp: number;
 }
 
 /** Difficulty of a fight, from easy (APL - 1) to epic (APL + 3): data/dungeon.json encounter.difficulties. */
@@ -369,6 +415,8 @@ export const dungeonRules = dungeonJson as unknown as DungeonRules;
 export const skills = skillsJson as unknown as Skill[];
 export const feats = featsJson as unknown as Feat[];
 export const kits = kitsJson as unknown as Kit[];
+export const crafting = craftingJson as unknown as Crafting;
+export const materials = (materialsJson as unknown as { materials: Material[] }).materials;
 
 /** The 4 MVP classes (docs/piano.md). */
 export const MVP_CLASSES = ['fighter', 'rogue', 'cleric', 'wizard'] as const;

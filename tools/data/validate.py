@@ -981,6 +981,28 @@ check(all(bool(KEBAB.fullmatch(c["id"])) and set(c["name"]) == {"en", "it"} for 
 check("friendly" in ce["attitudes"] and all(e["type"] in {"heal", "damage"} for e in ce["friendly"]["effects"]),
       "dungeon: friendly strangers")
 check(all(isinstance(t, str) and t for t in dungeon["cells"]["terrains"]), "dungeon: terrains")
+lobby = dungeon["lobby"]
+for key in ("newDungeonDepth", "maxSpellLevel", "casterLevel", "costCp"):
+    v = lobby["rest"][key] if key == "costCp" else lobby["spellItems"][key] if key in lobby["spellItems"] else lobby[key]
+    check(formula_ok(v), f"dungeon lobby: {key} {v!r} is not a formula")
+check({m["sells"] for m in lobby["merchants"]} == {"potion", "scroll", "magic-item"}
+      and len({m["id"] for m in lobby["merchants"]}) == len(lobby["merchants"]), "dungeon lobby: merchants")
+price_rows = {r["id"]: r for r in mag["priceTable"]}
+mi_ids = [x["id"] for x in lobby["magicItems"]]
+check(len(mi_ids) == len(set(mi_ids)) and not set(mi_ids) & (set(items) | set(mat_ids)), "dungeon lobby: magic item ids")
+for x in lobby["magicItems"]:
+    where = f"dungeon lobby magic item {x['id']}"
+    check(KEBAB.fullmatch(x["id"]) and x["name"].get("en") and x["name"].get("it"), f"{where}: id or name")
+    check(x["slot"] in lobby["slots"] and x.get("appliesTo", "weapon") in {"weapon", "armor"}
+          and x.get("appliesTo", x["slot"]) == x["slot"], f"{where}: slot {x['slot']}")
+    check(isinstance(x["minLevel"], int) and 1 <= x["minLevel"] <= 20, f"{where}: minLevel")
+    row = price_rows.get(x["pricing"])
+    check(row is not None and evaluate(row["basePrice"], bonus=x["bonus"]) == x["costCp"],
+          f"{where}: costCp {x['costCp']} differs from the {x['pricing']} price for +{x['bonus']}")
+    for e in x["effects"]:
+        check(e["type"] == "modifier" and e["stat"] in STATS and e["bonusType"] in BONUS_TYPES and isinstance(e["value"], int),
+              f"{where}: effect {e}")
+check(all(isinstance(n, int) and n > 0 for n in lobby["slots"].values()), "dungeon lobby: slots")
 
 # ---------------------------------------------------------------- English only (name.it is the one exception)
 ITALIAN = re.compile(

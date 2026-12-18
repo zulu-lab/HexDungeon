@@ -56,9 +56,12 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       (`levelUpChoices`, `chooseLevelUp`; si apre da sola dopo lo scontro che porta al nuovo livello)
 - [x] Scontri per livello medio del gruppo (regola del Core Rulebook) e difficoltà coerente: zone con covi, epico solo
       dopo una serie vinta nella zona, mostri erranti, scontri più facili da soli (`dungeon.ts`, `dungeon.test.ts`)
+- [x] Lobby (`lobby.ts`, `items.ts`): ritorno da qualunque casella tranne in scontro, riposo, nuovo compagno al livello
+      dell'eroe, mercanti di pozioni, pergamene e oggetti magici adatti al livello (prezzi da `crafting.json`), vendita
+      a metà prezzo, nuovo dungeon alla discesa successiva; pozioni e pergamene usabili tra gli scontri e in scontro,
+      oggetti magici indossati che contano sulla mappa e in scontro. Gli oggetti magici sono provvisori
 - [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
-      con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone, lobby (riposo,
-      nuovo compagno, mercanti di pozioni, oggetti magici e pergamene adatti al livello), nuovo dungeon all'uscita,
+      con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone,
       tesoro tarato sulla ricchezza per livello, materiali (`materials.json`). Serve `data/quest-schemas.json` dall'agent dei dati
 - [ ] Crafting nella lobby: regole del manuale e della casa (`crafting.json`), timer di 36 ore reali per periodo
 - [ ] Bilanciamento con le nuove regole degli scontri: oggi il 1° piano è troppo duro senza riposo (vedi

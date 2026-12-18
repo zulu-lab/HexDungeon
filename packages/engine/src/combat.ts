@@ -16,7 +16,8 @@ import {
 import { seedFrom } from './dungeon.ts';
 import { evaluateFormula } from './formula.ts';
 import { acShift, lastingEffects, stackModifiers, type ActiveEffect } from './effects.ts';
-import { heroSheet, heroStats, spellsLeft, wornAc, type Companion, type Hero, type HeroStats } from './hero.ts';
+import { gearBuff, heroSheet, heroStats, spellsLeft, TOUCH_EXCLUDED, wornAc, type Companion, type Hero, type HeroStats } from './hero.ts';
+import { itemInfo, isItem, type ItemInfo } from './items.ts';
 import type { LogEntry } from './log.ts';
 
 // ---------------------------------------------------------------- state
@@ -117,8 +118,10 @@ export type HeroAction =
   | { type: 'step'; dir: 1 | -1 }
   | { type: 'withdraw' }
   | { type: 'total-defense' }
-  | { type: 'potion' }
-  | { type: 'cast'; spell: string; target?: string }
+  /** item: a potion of a spell (potion:bless); none for the potion of cure light wounds of the kit */
+  | { type: 'potion'; item?: string }
+  /** item: a scroll read instead of a prepared spell (scroll:magic-missile) */
+  | { type: 'cast'; spell: string; target?: string; item?: string }
   | { type: 'end-turn' };
 
 export interface ActionOption {
@@ -227,7 +230,7 @@ function armorClass(f: Fighter, party: Party, kind: 'melee' | 'ranged', touch: b
     if (!noDex) ac += abilityShift(f, 'dex', null);
   }
   if ([...conditionRules(f)].includes('helpless')) ac -= 5;
-  const exclude = [...(touch ? ['armor', 'shield', 'natural'] : []), ...(noDex ? ['dodge'] : [])];
+  const exclude = [...(touch ? TOUCH_EXCLUDED : []), ...(noDex ? ['dodge'] : [])];
   // an armor or shield bonus from a spell counts only over the armor and shield worn (effects.ts)
   return ac + acShift(effectsOn(f), worn, [kind === 'melee' ? 'vs-melee' : 'vs-ranged'], exclude);
 }
@@ -545,7 +548,7 @@ export function startCombat(seed: number, hero: Hero, groups: FoeGroup[], compan
   const party: Party = companion ? { hero, companion } : { hero };
   const member = (id: string, h: Hero, pos: number): Fighter => ({
     id, side: 'hero', name: h.name, pos, hp: h.hp, maxHp: h.maxHp, tempHp: h.tempHp ?? 0,
-    initiative: 0, acted: false, aooUsed: false, conditions: [], buffs: structuredClone(h.effects ?? []), out: h.hp > cfg().deathAt ? null : 'dead',
+    initiative: 0, acted: false, aooUsed: false, conditions: [], buffs: [...structuredClone(h.effects ?? []), ...gearBuff(h)], out: h.hp > cfg().deathAt ? null : 'dead',
   });
   c.fighters.push(member('hero', hero, 0));
   // the defender stands next to the hero; the healer and the archer 1 hex behind
@@ -866,8 +869,10 @@ export function spellSupport(s: Spell): SpellSupport {
 }
 
 /** A spell is beneficial when it only heals, protects or strengthens: it goes on the hero. */
-const beneficial = (s: Spell) => !(s.effects ?? []).some((e) => e.type === 'damage' || e.type === 'condition' || e.type === 'ability-damage'
-  || (e.type === 'modifier' && typeof e.value === 'string' && e.value.trim().startsWith('-')));
+/** A spell for allies: no damage, conditions or penalties, and not aimed at enemies only (bane is a curse, not a blessing). */
+const beneficial = (s: Spell) => s.targets?.who !== 'enemies' && !(s.effects ?? []).some((e) => e.type === 'damage' || e.type === 'condition'
+  || e.type === 'ability-damage' || (e.type === 'modifier' && (e.bonusType === 'penalty' || Number(e.value) < 0
+  || (typeof e.value === 'string' && e.value.trim().startsWith('-')))));
 const healing = (s: Spell) => (s.effects ?? []).some((e) => e.type === 'heal');
 
 function spellRange(s: Spell, level: number): number {
@@ -893,17 +898,33 @@ function passesFilter(filter: string | undefined, f: Fighter): boolean {
 }
 
 /** Spells a hero of the party ("hero" or "companion") can cast now, with slots left. */
-export function castableSpells(fight: Fight, id = 'hero'): { spell: Spell; level: number; support: SpellSupport }[] {
+export function castableSpells(fight: Fight, id = 'hero'): { spell: Spell; level: number; support: SpellSupport; item?: ItemInfo }[] {
   const hero = partyOf(fight)[id];
   if (!hero) return [];
   const sheet = heroSheet(hero);
   if (!sheet.cls.spells) return [];
-  return allSpells
+  const prepared = allSpells
     .filter((s) => s.detail === 'full' && s.levels[hero.classId] !== undefined)
     .map((s) => ({ spell: s, level: s.levels[hero.classId]!, support: spellSupport(s) }))
     .filter((x) => x.support.castable && spellsLeft(hero, x.level) > 0)
     .sort((a, b) => a.level - b.level || a.spell.name.en.localeCompare(b.spell.name.en));
+  return [...prepared, ...scrollsOf(hero)];
 }
+
+/** The scrolls a hero can read: of spells on its class's list (Use Magic Device comes after the MVP). */
+export function scrollsOf(hero: Hero): { spell: Spell; level: number; support: SpellSupport; item: ItemInfo }[] {
+  if (!heroSheet(hero).cls.spells) return [];
+  return [...new Set(hero.items)].filter((i) => i.startsWith('scroll:') && isItem(i)).map(itemInfo)
+    .filter((i) => i.spell!.levels[hero.classId] !== undefined && spellSupport(i.spell!).castable)
+    .map((i) => ({ spell: i.spell!, level: i.spell!.levels[hero.classId]!, support: spellSupport(i.spell!), item: i }));
+}
+
+/** The potions of spells a hero carries, one entry per kind (the kit's cure light wounds has its own action). */
+export const potionsOf = (hero: Hero): ItemInfo[] =>
+  [...new Set(hero.items)].filter((i) => i.startsWith('potion:') && isItem(i)).map(itemInfo);
+
+/** What a spell item does when used: its caster level, and the save DC of the lowest ability that casts the spell. */
+const itemCast = (i: ItemInfo) => ({ casterLevel: i.casterLevel!, dc: 10 + i.spellLevel! + Math.floor(i.spellLevel! / 2) });
 
 /** Targets a harmful spell can reach from its caster. */
 function spellTargets(c: Combat, h: Fighter, s: Spell, level: number): Fighter[] {
@@ -932,18 +953,23 @@ function allyTargets(c: Combat, h: Fighter, s: Spell, level: number): Fighter[] 
   return c.fighters.filter((f) => f.side === h.side && inFight(f) && dist(h, f) <= range);
 }
 
-function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLevel: number, targetId: string | undefined, rng: () => number) {
+/**
+ * Casts a spell. `item`: the spell comes from a scroll or a potion, with the item's caster level and save DC; a potion
+ * is drunk (the drinker is the target, and drinking provokes instead of casting defensively).
+ */
+function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLevel: number, targetId: string | undefined, rng: () => number,
+  item?: { casterLevel: number; dc: number; potion?: boolean; name: string }) {
   const hero = party[casterId]!;
   const h = fighter(c, casterId);
   const sheet = heroSheet(hero);
-  const sp = sheet.cls.spells!;
-  const casterLevel = evaluateFormula(sp.casterLevel, { level: hero.level }).value;
-  const castMod = sheet.modifiers[sp.ability];
-  const dc = 10 + spellLevel + castMod;
+  const sp = sheet.cls.spells;
+  const casterLevel = item ? item.casterLevel : evaluateFormula(sp!.casterLevel, { level: hero.level }).value;
+  const castMod = item || !sp ? Math.floor(spellLevel / 2) : sheet.modifiers[sp.ability];
+  const dc = item ? item.dc : 10 + spellLevel + castMod;
   const vars = { level: casterLevel, bab: sheet.bab[0]!, wisMod: sheet.modifiers.wis, intMod: sheet.modifiers.int, chaMod: sheet.modifiers.cha };
-  log(c, `${h.name} casts ${s.name.en}`);
+  log(c, item?.potion ? `${h.name} drinks a ${item.name.toLowerCase()}` : item ? `${h.name} reads a ${item.name.toLowerCase()}` : `${h.name} casts ${s.name.en}`);
   // casting next to a foe: cast defensively (concentration DC 15 + 2 x spell level) instead of provoking
-  if (foesOf(c, h).some((f) => threatens(f, h))) {
+  if (!item?.potion && foesOf(c, h).some((f) => threatens(f, h))) {
     const r = d20(rng);
     const bonus = casterLevel + castMod;
     const need = 15 + 2 * spellLevel;
@@ -1143,8 +1169,14 @@ export function memberActions(fight: Fight, id: string): ActionOption[] {
         });
       }
     }
+    const provokes = threatened ? { note: 'provokes attacks of opportunity' } : {};
     if (hero.items.includes(POTION) && h.hp < h.maxHp) {
-      out.push({ action: { type: 'potion' }, label: 'Drink a potion of cure light wounds', cost: 'standard', ...(threatened ? { note: 'provokes attacks of opportunity' } : {}) });
+      out.push({ action: { type: 'potion' }, label: 'Drink a potion of cure light wounds', cost: 'standard', ...provokes });
+    }
+    // potions of spells: a cure only when hurt, the others whenever (they last on the drinker)
+    for (const p of potionsOf(hero)) {
+      if (healing(p.spell!) && h.hp >= h.maxHp) continue;
+      out.push({ action: { type: 'potion', item: p.id }, label: `Drink a ${p.name.toLowerCase()}`, cost: 'standard', ...provokes });
     }
     out.push({ action: { type: 'total-defense' }, label: 'Total defense (+4 AC until your next turn)', cost: 'standard' });
     const casterLevel = sheet.cls.spells ? evaluateFormula(sheet.cls.spells.casterLevel, { level: hero.level }).value : 0;
@@ -1153,27 +1185,30 @@ export function memberActions(fight: Fight, id: string): ActionOption[] {
       if (full && !fullRound) continue;
       const cost = full ? 'full-round' : 'standard';
       const note = [threatened ? 'cast defensively' : '', x.support.ignored.length ? `not applied yet: ${x.support.ignored.join(', ')}` : ''].filter(Boolean).join('; ') || undefined;
-      const lvl = x.level === 0 ? 'cantrip' : `level ${x.level}, ${spellsLeft(hero, x.level)} left`;
+      const lvl = x.item ? `scroll, caster level ${x.item.casterLevel}` : x.level === 0 ? 'cantrip' : `level ${x.level}, ${spellsLeft(hero, x.level)} left`;
       const extra = note ? { note } : {};
+      const verb = x.item ? 'Read' : 'Cast';
+      const cl = x.item ? x.item.casterLevel! : casterLevel;
+      const act = (target?: string): HeroAction => ({ type: 'cast', spell: x.spell.id, ...(target ? { target } : {}), ...(x.item ? { item: x.item.id } : {}) });
       if (beneficial(x.spell)) {
         if (x.spell.targets?.who === 'allies') {
-          out.push({ action: { type: 'cast', spell: x.spell.id }, label: `Cast ${x.spell.name.en} on the party (${lvl})`, cost, ...extra });
+          out.push({ action: act(), label: `${verb} ${x.spell.name.en} on the party (${lvl})`, cost, ...extra });
         } else {
-          for (const a of allyTargets(c, h, x.spell, casterLevel)) {
+          for (const a of allyTargets(c, h, x.spell, cl)) {
             out.push(a === h
-              ? { action: { type: 'cast', spell: x.spell.id }, label: `Cast ${x.spell.name.en}${c.fighters.some((f) => f.side === h.side && f !== h) ? ' on yourself' : ''} (${lvl})`, cost, ...extra }
-              : { action: { type: 'cast', spell: x.spell.id, target: a.id }, label: `Cast ${x.spell.name.en} on ${a.name} (${lvl})`, cost, ...extra });
+              ? { action: act(), label: `${verb} ${x.spell.name.en}${c.fighters.some((f) => f.side === h.side && f !== h) ? ' on yourself' : ''} (${lvl})`, cost, ...extra }
+              : { action: act(a.id), label: `${verb} ${x.spell.name.en} on ${a.name} (${lvl})`, cost, ...extra });
           }
         }
         if (healing(x.spell)) {
           // cure spells harm undead: a melee touch against an undead foe
-          for (const f of spellTargets(c, h, x.spell, casterLevel).filter((f) => mon(f)?.type === 'undead')) {
-            out.push({ action: { type: 'cast', spell: x.spell.id, target: f.id }, label: `Cast ${x.spell.name.en} on ${f.name} (${lvl})`, cost, ...extra });
+          for (const f of spellTargets(c, h, x.spell, cl).filter((f) => mon(f)?.type === 'undead')) {
+            out.push({ action: act(f.id), label: `${verb} ${x.spell.name.en} on ${f.name} (${lvl})`, cost, ...extra });
           }
         }
       } else {
-        for (const f of spellTargets(c, h, x.spell, casterLevel)) {
-          out.push({ action: { type: 'cast', spell: x.spell.id, target: f.id }, label: `Cast ${x.spell.name.en} at ${f.name} (${lvl})`, cost, ...extra });
+        for (const f of spellTargets(c, h, x.spell, cl)) {
+          out.push({ action: act(f.id), label: `${verb} ${x.spell.name.en} at ${f.name} (${lvl})`, cost, ...extra });
         }
       }
     }
@@ -1279,9 +1314,13 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
       break;
     case 'potion': {
       provoke(c, party, h, 'drinks a potion', rng);
-      const i = hero.items.indexOf(POTION);
+      const i = hero.items.indexOf(action.item ?? POTION);
       hero = { ...hero, items: hero.items.filter((_, j) => j !== i) };
-      if (alive(h)) {
+      party[id] = hero;
+      if (alive(h) && action.item) {
+        const p = itemInfo(action.item);
+        castSpell(c, party, id, p.spell!, p.spellLevel!, undefined, rng, { ...itemCast(p), potion: true, name: p.name });
+      } else if (alive(h)) {
         const r = roll('1d8+1', rng);
         log(c, `${h.name} drinks a potion: +${heal(h, r.total)} hp`, [r]);
       }
@@ -1291,9 +1330,13 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
     case 'cast': {
       const s = allSpells.find((x) => x.id === action.spell)!;
       const level = s.levels[hero.classId]!;
-      if (level > 0) hero = { ...hero, spellsUsed: { ...hero.spellsUsed, [String(level)]: (hero.spellsUsed[String(level)] ?? 0) + 1 } };
+      const scroll = action.item ? itemInfo(action.item) : null;
+      if (scroll) {
+        const i = hero.items.indexOf(scroll.id);
+        hero = { ...hero, items: hero.items.filter((_, j) => j !== i) };
+      } else if (level > 0) hero = { ...hero, spellsUsed: { ...hero.spellsUsed, [String(level)]: (hero.spellsUsed[String(level)] ?? 0) + 1 } };
       party[id] = hero;
-      castSpell(c, party, id, s, level, action.target, rng);
+      castSpell(c, party, id, s, scroll ? scroll.spellLevel! : level, action.target, rng, scroll ? { ...itemCast(scroll), name: scroll.name } : undefined);
       if (s.castingTime === 'full-round') { t.standard = false; t.move = false; } else useStandard();
       break;
     }
@@ -1322,19 +1365,22 @@ function partyLine(seed: number, party: Party): Combat {
   for (const [id, h] of Object.entries(party)) {
     c.fighters.push({
       id, side: 'hero', name: h.name, pos: 0, hp: h.hp, maxHp: h.maxHp, tempHp: h.tempHp ?? 0, initiative: 0, acted: true,
-      aooUsed: false, conditions: [], buffs: structuredClone(h.effects ?? []), out: null, shown: healthState({ side: 'hero', hp: h.hp, out: null } as Fighter),
+      aooUsed: false, conditions: [], buffs: [...structuredClone(h.effects ?? []), ...gearBuff(h)], out: null, shown: healthState({ side: 'hero', hp: h.hp, out: null } as Fighter),
     });
   }
   return c;
 }
 
 /** Spells worth casting between fights: the beneficial ones that heal or last (mage armor, bless, cure light wounds). */
-const lastsOrHeals = (s: Spell) => beneficial(s) && (s.effects ?? []).some((e) => e.type === 'heal' || e.type === 'temp-hp'
+export const lastsOrHeals = (s: Spell) => beneficial(s) && (s.effects ?? []).some((e) => e.type === 'heal' || e.type === 'temp-hp'
   || (e.type === 'modifier' && !e.when && e.stat !== 'next-attack' && MODIFIER_STATS.has(String(e.stat))));
 
-export interface OutsideSpell { spell: string; target?: string; label: string }
+export interface OutsideSpell { spell: string; target?: string; item?: string; label: string }
 
-/** The spells a hero of the party can cast between fights, with their targets (the same choices as on the combat screen). */
+/**
+ * What a hero of the party can cast or drink between fights, with the targets (the same choices as on the combat
+ * screen): its spells, the scrolls it can read and its potions of spells that heal or last.
+ */
 export function spellsBetweenFights(hero: Hero, companion: Companion | null, id = 'hero'): OutsideSpell[] {
   const party: Party = companion ? { hero, companion } : { hero };
   const caster = party[id];
@@ -1345,29 +1391,39 @@ export function spellsBetweenFights(hero: Hero, companion: Companion | null, id 
   const casterLevel = evaluateFormula(heroSheet(caster).cls.spells?.casterLevel ?? 0, { level: caster.level }).value;
   const out: OutsideSpell[] = [];
   for (const x of castableSpells(fight, id).filter((x) => lastsOrHeals(x.spell))) {
-    const lvl = x.level === 0 ? 'cantrip' : `level ${x.level}, ${spellsLeft(caster, x.level)} left`;
-    if (x.spell.targets?.who === 'allies') { out.push({ spell: x.spell.id, label: `${x.spell.name.en} on the party (${lvl})` }); continue; }
-    for (const a of allyTargets(c, h, x.spell, casterLevel)) {
-      out.push(a === h ? { spell: x.spell.id, label: `${x.spell.name.en} on ${companion ? 'yourself' : caster.name} (${lvl})` }
-        : { spell: x.spell.id, target: a.id, label: `${x.spell.name.en} on ${a.name} (${lvl})` });
+    const lvl = x.item ? 'scroll' : x.level === 0 ? 'cantrip' : `level ${x.level}, ${spellsLeft(caster, x.level)} left`;
+    const item = x.item ? { item: x.item.id } : {};
+    const name = `${x.item ? 'Read ' : ''}${x.spell.name.en}`;
+    if (x.spell.targets?.who === 'allies') { out.push({ spell: x.spell.id, ...item, label: `${name} on the party (${lvl})` }); continue; }
+    for (const a of allyTargets(c, h, x.spell, x.item ? x.item.casterLevel! : casterLevel)) {
+      out.push(a === h ? { spell: x.spell.id, ...item, label: `${name} on ${companion ? 'yourself' : caster.name} (${lvl})` }
+        : { spell: x.spell.id, target: a.id, ...item, label: `${name} on ${a.name} (${lvl})` });
     }
+  }
+  for (const p of potionsOf(caster).filter((p) => lastsOrHeals(p.spell!))) {
+    out.push({ spell: p.spell!.id, item: p.id, label: `Drink a ${p.name.toLowerCase()} (${caster.items.filter((i) => i === p.id).length} left)` });
   }
   return out;
 }
 
-/** Casts a spell between fights: a slot is used up, the effects go on the heroes and last as long as the spell. */
-export function castBetweenFights(hero: Hero, companion: Companion | null, id: string, choice: { spell: string; target?: string }, seed: number):
+/** Casts a spell between fights (a slot, a scroll or a potion is used up): the effects go on the heroes and last as long as the spell. */
+export function castBetweenFights(hero: Hero, companion: Companion | null, id: string, choice: { spell: string; target?: string; item?: string }, seed: number):
   { hero: Hero; companion: Companion | null; log: LogEntry[] } {
-  if (!spellsBetweenFights(hero, companion, id).some((o) => o.spell === choice.spell && o.target === choice.target)) {
+  if (!spellsBetweenFights(hero, companion, id).some((o) => o.spell === choice.spell && o.target === choice.target && o.item === choice.item)) {
     throw new Error(`Cannot cast ${choice.spell} now`);
   }
   const party: Party = companion ? { hero, companion } : { hero };
   const caster = party[id]!;
   const s = allSpells.find((x) => x.id === choice.spell)!;
-  const level = s.levels[caster.classId]!;
-  if (level > 0) party[id] = { ...caster, spellsUsed: { ...caster.spellsUsed, [String(level)]: (caster.spellsUsed[String(level)] ?? 0) + 1 } };
+  const level = s.levels[caster.classId] ?? 0;
+  const it = choice.item ? itemInfo(choice.item) : null;
+  if (it) {
+    const i = caster.items.indexOf(it.id);
+    party[id] = { ...caster, items: caster.items.filter((_, j) => j !== i) };
+  } else if (level > 0) party[id] = { ...caster, spellsUsed: { ...caster.spellsUsed, [String(level)]: (caster.spellsUsed[String(level)] ?? 0) + 1 } };
   const c = partyLine(seed, party);
-  castSpell(c, party, id, s, level, choice.target, createRng(seed));
+  castSpell(c, party, id, s, it ? it.spellLevel! : level, choice.target, createRng(seed),
+    it ? { ...itemCast(it), potion: it.kind === 'potion', name: it.name } : undefined);
   const f = fightFrom(c, party);
   return { hero: f.hero, companion: f.companion, log: c.log };
 }
@@ -1395,6 +1451,8 @@ export function heroAct(fight: Fight, action: HeroAction): Fight {
 // ---------------------------------------------------------------- the companion
 
 const spellOf = (o: ActionOption) => allSpells.find((x) => x.id === (o.action as { spell: string }).spell)!;
+/** A potion that heals: the kit's cure light wounds or a potion of a cure spell. */
+const healsDrinker = (o: ActionOption) => o.action.type === 'potion' && (!o.action.item || healing(itemInfo(o.action.item).spell!));
 const isCast = (o: ActionOption) => o.action.type === 'cast';
 const targetOf = (o: ActionOption) => (o.action as { target?: string }).target;
 
@@ -1415,7 +1473,7 @@ export function companionAction(fight: Fight, id = 'companion'): HeroAction {
   const pick = (p: (o: ActionOption) => boolean) => options.find(p)?.action;
   const levelOf = (o: ActionOption) => spellOf(o).levels[companion.classId] ?? 0;
   if (me.hp / me.maxHp < 0.35) {
-    const potion = pick((o) => o.action.type === 'potion');
+    const potion = pick(healsDrinker);
     if (potion) return potion;
   }
   const foes = foesOf(c, me);
@@ -1491,7 +1549,7 @@ export function autoHeroAction(fight: Fight): HeroAction {
   const h = heroOf(fight.combat);
   const pick = (p: (o: ActionOption) => boolean) => options.find(p)?.action;
   if (h.hp / h.maxHp < 0.35) {
-    const potion = pick((o) => o.action.type === 'potion');
+    const potion = pick(healsDrinker);
     if (potion) return potion;
   }
   const levelOf = (o: ActionOption) => spellOf(o).levels[fight.hero.classId]!;

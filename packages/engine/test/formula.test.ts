@@ -23,7 +23,7 @@ test('dice are rolled with the seed and returned for display', () => {
 });
 
 test('bad formulas are rejected', () => {
-  for (const f of ['1 per level', 'half level', 'level +', 'floor(level, 2)', 'casterLevel']) {
+  for (const f of ['1 per level', 'half level', 'level +', 'floor(level, 2)', 'casterLvl']) {
     assert.throws(() => parseFormula(f), f);
   }
   assert.throws(() => evaluateFormula('level + 1'), /missing variable level/);

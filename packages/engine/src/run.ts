@@ -133,9 +133,11 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
 // ---------------------------------------------------------------- run state (the save file)
 
 export interface RunState {
-  /** 5: fights won on the floor; 4: the AI companion; 3: fights on the combat screen; 2 had simplified fights; 1 had no character sheet. */
-  version: 5;
+  /** 6: the lobby and a new dungeon at each descent; 5: fights won on the floor; 4: the AI companion; 3: fights on the combat screen; 2 had simplified fights; 1 had no character sheet. */
+  version: 6;
   seed: number;
+  /** Dungeons entered so far, from 0: leaving for the lobby ends one, the next descent opens a new one (lobby.ts). */
+  dungeon: number;
   depth: number;
   /** Actions taken: each one rolls its dice from its own stream, so a replay gives the same rolls. */
   turn: number;
@@ -146,7 +148,8 @@ export interface RunState {
   hero: Hero;
   /** The AI companion, if the run has one. */
   companion: Companion | null;
-  status: 'exploring' | 'fighting' | 'dead' | 'won';
+  /** lobby: between dungeons (lobby.ts), where the party rests, shops and finds a new companion. */
+  status: 'exploring' | 'fighting' | 'lobby' | 'dead' | 'won';
   /** The fight in progress, while the status is "fighting". */
   combat: Combat | null;
   /** Where the hero came from: escaping a fight takes it back there, and the cell keeps its foes. */
@@ -159,17 +162,21 @@ export interface RunState {
 }
 
 const floors = new Map<string, Floor>();
+/** The seed of the dungeon in play: the run's own for the first one, a new one for each later descent from the lobby. */
+export const dungeonSeed = (s: Pick<RunState, 'seed' | 'dungeon'>): number => (s.dungeon ? seedFrom(s.seed, 'dungeon', s.dungeon) : s.seed);
+
 /** The floor of a state, regenerated from the seed (and cached): the save file does not store it. */
-export function currentFloor(s: Pick<RunState, 'seed' | 'depth'>): Floor {
-  const k = `${s.seed}/${s.depth}`;
-  if (!floors.has(k)) floors.set(k, generateFloor(s.seed, s.depth));
+export function currentFloor(s: Pick<RunState, 'seed' | 'depth' | 'dungeon'>): Floor {
+  const seed = dungeonSeed(s);
+  const k = `${seed}/${s.depth}`;
+  if (!floors.has(k)) floors.set(k, generateFloor(seed, s.depth));
   return floors.get(k)!;
 }
 
 export function startRun(seed: number, hero: Hero, companion: Companion | null = null): RunState {
   const floor = generateFloor(seed, 1);
   return {
-    version: 5, seed, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], floorWins: [], hero, companion, status: 'exploring', combat: null,
+    version: 6, seed, dungeon: 0, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], floorWins: [], hero, companion, status: 'exploring', combat: null,
     cameFrom: null, revisit: false, last: null, previous: null,
   };
 }
@@ -204,10 +211,10 @@ export function moveTo(s: RunState, key: string): RunState {
   s = passTime(s, dungeonRules.floor.roundsPerMove);
   if (s.visited.includes(key)) return { ...s, turn, position: key, revisit: true };
   const floor = currentFloor(s);
-  const event = cellEvent(floor, key, s.seed, partyContext(s));
+  const event = cellEvent(floor, key, dungeonSeed(s), partyContext(s));
   const moved = { ...s, turn, position: key, visited: [...s.visited, key], revisit: false, cameFrom: s.position };
   if (event?.type === 'encounter') {
-    const fight = beginFight(seedFrom(s.seed, 'fight', s.depth, key), s.hero, [{ creature: event.creature, count: event.count }], s.companion);
+    const fight = beginFight(seedFrom(dungeonSeed(s), 'fight', s.depth, key), s.hero, [{ creature: event.creature, count: event.count }], s.companion);
     const outcome = { ...emptyOutcome(event), result: 'fighting', log: fight.combat.log };
     return endIfOver({ ...moved, status: 'fighting', combat: fight.combat, hero: fight.hero, companion: fight.companion, last: { cell: key, outcome }, previous: s.last });
   }
@@ -310,7 +317,7 @@ export function startPractice(seed: number, hero: Hero, groups: FoeGroup[], comp
 
 /** The level-up screen: feats, ability increases and skill ranks of the levels gained, for the hero or the companion. */
 export function chooseLevelUp(s: RunState, choices: LevelChoices, who: Who = 'hero'): RunState {
-  if (s.status !== 'exploring') throw new Error('Level-up choices are made between fights');
+  if (s.status !== 'exploring' && s.status !== 'lobby') throw new Error('Level-up choices are made between fights');
   if (who === 'companion') {
     if (!s.companion) throw new Error('No companion');
     return { ...s, turn: s.turn + 1, companion: applyLevelChoices(s.companion, choices) };
@@ -336,7 +343,7 @@ export function usePotion(s: RunState, who: Who = 'hero'): RunState {
 }
 
 /** Casts a spell between fights (mage armor before opening the next door, a cure after a fight); it lasts on the map. */
-export function castSpellBetweenFights(s: RunState, who: Who, choice: { spell: string; target?: string }): RunState {
+export function castSpellBetweenFights(s: RunState, who: Who, choice: { spell: string; target?: string; item?: string }): RunState {
   if (s.status !== 'exploring') throw new Error('Spells outside a fight are cast while exploring');
   if (who === 'companion' && !s.companion) throw new Error('No companion');
   const turn = s.turn + 1;

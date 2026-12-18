@@ -5,6 +5,8 @@ import {
   item, levelUpChoices, monster, monsters, moveTo, narratorFacts, normalizeBuild, playProblems, pregeneratedBuild, race,
   revealedCells, rules, skills, spellSlots, spellsLeft, startPractice, startRun, usePotion,
   castSpellBetweenFights, describeRounds, fighterStats, spell, spellsBetweenFights,
+  buyItem, enterLobby, itemInfo, isItem, leaveLobby, lobbyStock, newDungeonDepth, recruitCompanion, restCost, restInLobby, sellableItems,
+  sellItem, wornMagicItems, MVP_CLASSES,
 } from '../../dist/web/engine/index.js';
 import { monsterSprite, sprite } from '../shared/sprites.js';
 
@@ -31,11 +33,15 @@ let save = null; // { state, test, practice?: { groups, seed, hero } }
 const key = () => (save?.practice ? PRACTICE_STORE : STORE);
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const persist = () => { try { localStorage.setItem(key(), JSON.stringify(save)); } catch { /* private mode */ } };
-/** Saves of version 5, 4 (no fights won counted yet) or 3 (before the companion: they go on without one); older ones had simplified fights. */
+/**
+ * Saves of version 6, 5 (before the lobby: still in their first dungeon), 4 (no fights won counted yet) or 3 (before
+ * the companion: they go on without one); older ones had simplified fights.
+ */
 function validRun(v) {
-  if (v?.state?.version === 3) return { ...v, state: { ...v.state, version: 5, companion: null, floorWins: [] } };
-  if (v?.state?.version === 4) return { ...v, state: { ...v.state, version: 5, floorWins: [] } };
-  return v?.state?.version === 5 ? v : null;
+  const st = v?.state;
+  if (!st || st.version < 3 || st.version > 6) return null;
+  if (st.version === 6) return v;
+  return { ...v, state: { ...st, version: 6, dungeon: 0, floorWins: st.floorWins ?? [], companion: st.version === 3 ? null : st.companion } };
 }
 const memberOf = (s, who) => (who === 'companion' ? s.companion : s.hero);
 
@@ -137,9 +143,12 @@ function render() {
   const ratio = Math.max(0, s.hero.hp / s.hero.maxHp);
   const track = rules.experience.tracks[rules.experience.track];
   $('depth').textContent = `${s.depth} of ${dungeonRules.floor.lastFloor}`;
-  if (!save.practice) renderMap(s);
+  const inLobby = s.status === 'lobby' && !save.practice;
+  if (!save.practice && !inLobby) renderMap(s);
   const fighting = s.status === 'fighting';
-  $('mapBox').hidden = fighting || !!save.practice;
+  $('mapBox').hidden = fighting || !!save.practice || inLobby;
+  $('lobbyBox').hidden = !inLobby;
+  if (inLobby) renderLobby(s);
   $('fightBox').hidden = !fighting;
   $('practiceEnd').hidden = !(save.practice && !fighting);
   $('runLink').hidden = !save.practice;
@@ -164,17 +173,22 @@ function render() {
     <div class="muted">${esc(item(s.hero.weapon).name.en)}${s.hero.armor ? `, ${esc(item(s.hero.armor).name.en)}` : ''}${s.hero.shield ? `, ${esc(item(s.hero.shield).name.en)}` : ''} · next level at ${track[s.hero.level] ?? '—'} XP</div>
     <div class="row" style="margin-top:10px">
       <button type="button" id="potion" ${potions && s.status === 'exploring' && s.hero.hp < s.hero.maxHp ? '' : 'disabled'}>Drink potion (${potions})</button>
-      ${save.practice ? '' : `<button type="button" class="go" id="descend" ${isOnStairs(s) && s.status === 'exploring' ? '' : 'disabled'}>Go down the stairs</button>`}
+      ${save.practice || inLobby ? '' : `<button type="button" class="go" id="descend" ${isOnStairs(s) && s.status === 'exploring' ? '' : 'disabled'}>Go down the stairs</button>`}
+      ${save.practice || inLobby ? '' : `<button type="button" id="toLobby" ${s.status === 'exploring' ? '' : 'disabled'} title="Not during a fight; the dungeon left behind is gone">Return to the lobby</button>`}
     </div>
+    ${packNote(s.hero)}
     ${effectsNote(st)}
     ${castBox(s, 'hero')}
     ${spellNote(s.hero)}
     ${pendingNote(s.hero, 'hero')}
     ${s.companion ? companionPanel(s) : ''}
-    <p class="muted">Explored ${s.visited.length} of ${Object.keys(floor.cells).length} cells.</p>`;
+    ${inLobby ? '' : `<p class="muted">Explored ${s.visited.length} of ${Object.keys(floor.cells).length} cells.</p>`}`;
   $('potion').onclick = () => attempt((x) => usePotion(x, 'hero'));
   $('companionPotion')?.addEventListener('click', () => attempt((x) => usePotion(x, 'companion')));
   $('descend')?.addEventListener('click', () => attempt(descend));
+  $('toLobby')?.addEventListener('click', () => {
+    if (confirm('Leave the dungeon for the lobby? This dungeon is gone for good: the next descent opens a new one.')) attempt(enterLobby);
+  });
   for (const b of $('hero').querySelectorAll('[data-cast]')) {
     b.addEventListener('click', () => {
       const pick = $(`cast-${b.dataset.cast}`).value;
@@ -183,6 +197,13 @@ function render() {
   }
   for (const b of $('hero').querySelectorAll('[data-levelup]')) b.addEventListener('click', () => openLevelUp(b.dataset.levelup));
 
+  if (inLobby) {
+    $('cell').innerHTML = '<p class="muted">The party is in the lobby, between dungeons.</p>';
+    $('log').innerHTML = '';
+    $('cellTitle').textContent = 'Lobby';
+    $('facts').textContent = '';
+    return;
+  }
   const c = floor.cells[s.position];
   const here = !s.revisit && s.last && s.last.cell === s.position ? s.last : null;
   $('cell').innerHTML = `<p><b>${esc(c.id)}</b> · ${esc(c.terrain)} · ${esc(c.light)}${c.kind === 'stairs' ? ' · <span class="ev">stairs down</span>' : ''}${c.kind === 'entrance' ? ' · entrance' : ''}</p>
@@ -205,6 +226,7 @@ function companionPanel(s) {
     <div class="muted">Hit points ${k.hp} / ${k.maxHp} · AC ${st.ac} · attack ${st.attackBonus >= 0 ? '+' : ''}${st.attackBonus} (${esc(st.damage)}) · XP ${k.xp} · <i>${esc(k.personality)}</i></div>
     <div class="bar ${ratio < 0.34 ? 'low' : ''}" role="img" aria-label="Companion hit points ${k.hp} of ${k.maxHp}"><i style="width:${(ratio * 100).toFixed(0)}%"></i></div>
     <div class="row"><button type="button" id="companionPotion" ${potions && s.status === 'exploring' && k.hp < k.maxHp ? '' : 'disabled'}>${esc(k.name)}: potion (${potions})</button></div>
+    ${packNote(k)}
     ${effectsNote(st)}
     ${castBox(s, 'companion')}
     ${spellNote(k)}
@@ -229,8 +251,8 @@ function castBox(s, who) {
   const k = memberOf(s, who);
   const options = spellsBetweenFights(s.hero, s.companion, who);
   if (!options.length) return '';
-  return `<div class="row cast"><select id="cast-${who}" aria-label="${esc(k.name)}: spell to cast">${options.map((o) => `<option value="${esc(JSON.stringify({ spell: o.spell, ...(o.target ? { target: o.target } : {}) }))}">${esc(o.label)}</option>`).join('')}</select>
-    <button type="button" data-cast="${who}">${who === 'hero' ? 'Cast' : `${esc(k.name)}: cast`}</button></div>`;
+  return `<div class="row cast"><select id="cast-${who}" aria-label="${esc(k.name)}: spell to cast">${options.map((o) => `<option value="${esc(JSON.stringify({ spell: o.spell, ...(o.target ? { target: o.target } : {}), ...(o.item ? { item: o.item } : {}) }))}">${esc(o.label)}</option>`).join('')}</select>
+    <button type="button" data-cast="${who}">${who === 'hero' ? 'Use' : `${esc(k.name)}: use`}</button></div>`;
 }
 
 /** Spells left today, for casters. */
@@ -248,9 +270,76 @@ function pendingNote(hero, who) {
   const parts = [p.feats.length && `${p.feats.length} feat${p.feats.length > 1 ? 's' : ''}`,
     p.increases.length && `+1 ability at level ${p.increases.join(', ')}`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''}`].filter(Boolean);
   if (!parts.length) return '';
-  const can = save.state.status === 'exploring';
+  const can = save.state.status === 'exploring' || save.state.status === 'lobby';
   return `<p class="muted">Choices still open${who === 'companion' ? ` for ${esc(hero.name)}` : ''}: ${esc(parts.join(', '))}. The numbers count only what is chosen.</p>
     <button type="button" class="go" data-levelup="${who}" ${can ? '' : 'disabled'}>Level-up choices${who === 'companion' ? `: ${esc(hero.name)}` : ''}</button>`;
+}
+
+// ---------------------------------------------------------------- lobby
+const gp = (cp) => `${(cp / 100).toFixed(cp % 100 ? 2 : 0)} gp`;
+
+/** Potions, scrolls, magic items and materials carried (the kit's gear is on the sheet); worn items are marked. */
+function packNote(h) {
+  const worn = new Set(wornMagicItems(h).map((i) => i.id));
+  const counts = new Map();
+  for (const id of h.items) if (isItem(id) && itemInfo(id).kind !== 'gear') counts.set(id, (counts.get(id) ?? 0) + 1);
+  if (!counts.size) return '';
+  return `<p class="muted">Pack: ${[...counts].map(([id, n]) => `${esc(itemInfo(id).name)}${n > 1 ? ` ×${n}` : ''}${worn.has(id) ? ' (worn)' : ''}`).join(', ')}</p>`;
+}
+
+let shopper = 'hero';
+/** The lobby: rest, a new companion when there is none, the three merchants and what the party can sell. */
+function renderLobby(s) {
+  const who = s.companion ? shopper : 'hero';
+  const k = memberOf(s, who);
+  const cost = restCost(s);
+  const party = [s.hero, s.companion].filter(Boolean);
+  const tired = party.some((h) => h.hp < h.maxHp || Object.values(h.spellsUsed).some((n) => n > 0));
+  const empty = { potion: 'Nothing for your level yet.', scroll: 'Nobody in the party can read scrolls.', 'magic-item': 'Nothing for your level yet: come back at level 2.' };
+  const shop = (m) => {
+    const wares = lobbyStock(s, m.id);
+    return `<div class="shop"><h3>${esc(m.name.en)}</h3>${wares.length ? wares.map((i) => `<div class="ware"><span>${esc(i.name)}</span><b>${gp(i.priceCp)}</b>
+      <button type="button" data-buy="${esc(i.id)}" ${k.coinsCp >= i.priceCp ? '' : 'disabled'}>Buy</button></div>`).join('') : `<p class="muted">${empty[m.sells]}</p>`}</div>`;
+  };
+  const counts = (id) => k.items.filter((x) => x === id).length;
+  const sell = sellableItems(k);
+  $('lobby').innerHTML = `<p class="muted">The dungeon you left is gone: the next descent opens a new one on floor ${newDungeonDepth(s)}.</p>
+    <div class="row"><button type="button" id="lobbyRest" ${tired && s.hero.coinsCp >= cost ? '' : 'disabled'}>Rest${cost ? ` (${gp(cost)})` : ''}: hit points and spells</button>
+      <button type="button" class="go" id="lobbyLeave">Enter a new dungeon</button></div>
+    ${s.companion ? '' : recruitPart(s)}
+    <div class="lobby-part">
+      <div class="row">${s.companion ? `<label>Shopping for <select id="shopper"><option value="hero" ${who === 'hero' ? 'selected' : ''}>${esc(s.hero.name)}</option><option value="companion" ${who === 'companion' ? 'selected' : ''}>${esc(s.companion.name)}</option></select></label>` : ''}
+      <span class="muted">${esc(k.name)} has ${gp(k.coinsCp)}. Each one pays with their own coins; the merchants buy at half price.</span></div>
+      <div class="shops">${dungeonRules.lobby.merchants.map(shop).join('')}
+        <div class="shop"><h3>Sell</h3>${sell.length ? sell.map((i) => `<div class="ware"><span>${esc(i.name)}${counts(i.id) > 1 ? ` ×${counts(i.id)}` : ''}</span><b>${gp(i.sellCp)}</b>
+          <button type="button" data-sell="${esc(i.id)}">Sell</button></div>`).join('') : '<p class="muted">Nothing to sell.</p>'}</div>
+      </div>
+    </div>`;
+  $('lobbyRest').onclick = () => attempt(restInLobby);
+  $('lobbyLeave').onclick = () => attempt(leaveLobby);
+  $('shopper')?.addEventListener('input', (e) => { shopper = e.target.value; render(); });
+  for (const b of $('lobby').querySelectorAll('[data-buy]')) b.addEventListener('click', () => attempt((x) => buyItem(x, b.dataset.buy, who)));
+  for (const b of $('lobby').querySelectorAll('[data-sell]')) b.addEventListener('click', () => attempt((x) => sellItem(x, b.dataset.sell, who)));
+  $('hire')?.addEventListener('click', () => {
+    const cls = $('hireClass').value;
+    const build = pregeneratedBuild(cls, $('hireName').value.trim() || 'Companion');
+    attempt((x) => recruitCompanion(x, build, $('hireTactic').value, $('hirePersonality').value));
+  });
+  $('hireClass')?.addEventListener('input', () => { $('hireTactic').value = dungeonRules.companion.defaultTactic[$('hireClass').value] ?? 'defender'; });
+}
+
+/** A new companion, ready-made, at the hero's level: its level-up choices open afterwards. */
+function recruitPart(s) {
+  const cfg = dungeonRules.companion;
+  const cls = cfg.defaultClass[s.hero.classId] ?? 'fighter';
+  return `<div class="lobby-part"><p><b>A new companion</b> <span class="muted">joins at level ${s.hero.level}, like ${esc(s.hero.name)}.</span></p>
+    <div class="row">
+      <label>Class <select id="hireClass">${MVP_CLASSES.map((c) => `<option value="${c}" ${c === cls ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+      <label>Name <input id="hireName" value="Companion" maxlength="20"></label>
+      <label>Profile <select id="hireTactic">${cfg.tactics.map((t) => `<option ${t === (cfg.defaultTactic[cls] ?? 'defender') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Character <select id="hirePersonality">${cfg.personalities.map((p) => `<option>${esc(p)}</option>`).join('')}</select></label>
+      <button type="button" class="go" id="hire">Hire</button>
+    </div></div>`;
 }
 
 // ---------------------------------------------------------------- combat screen

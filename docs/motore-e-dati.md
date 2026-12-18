@@ -321,17 +321,57 @@ l'id dell'esempio è scritto `arms-and-armormaterial-small`, quello vero è `arm
 
 ### Lavori nel motore
 
-1. `RunState` versione 6: gruppo di piani, registro delle quest con il canone, `story_so_far`, stato «lobby».
+1. `RunState` versione 7: gruppo di piani, registro delle quest con il canone, `story_so_far` (la versione 6 ha già
+   lo stato «lobby» e il contatore dei dungeon).
 2. Gruppi di piani al posto dei 7 piani fissi; casella del boss (fatti: budget per APL e difficoltà, zone, scelta dei
    mostri senza `floors`).
 3. Eventi `quest_offer` e `quest_update`; bersagli delle quest sulla mappa; accettare o rifiutare una secondaria.
 4. Fatti per il narratore v2 (`quests`, `quest_id`), controllo e salvataggio di `[CANON]`.
 5. Tesoro tarato su ricchezza per livello; materiali (`materials.json`) da vendere o da usare nel crafting.
-6. Lobby: rientro, riposo, nuovo compagno, mercanti di pozioni, oggetti magici e pergamene adatti al livello,
-   vendita dei materiali; nuovo dungeon alla discesa successiva.
+6. ~~Lobby~~: fatta (vedi «Lobby» sotto); restano gli oggetti magici del manuale al posto dei provvisori e la
+   secondaria che fallisce all'uscita, quando ci saranno le quest.
 7. Crafting con il timer di 36 ore reali (`crafting.json` e le sue `houseRules`), dopo la lobby.
 8. Soffio dei draghi e degli altri mostri (`breathWeapon`): oggi il motore lo legge ma i mostri in scontro usano solo
    gli attacchi.
+
+### Lobby
+
+Nel motore (`packages/engine/src/lobby.ts`, `items.ts`; regole in `data/dungeon.json` → `lobby`):
+
+- **Andata e ritorno.** `enterLobby` porta il gruppo alla lobby da qualunque casella, tranne durante uno scontro. Gli
+  incantesimi che duravano finiscono e il dungeon lasciato sparisce. `leaveLobby` apre un dungeon nuovo: il
+  salvataggio conta i dungeon (`RunState.dungeon`, versione 6), ognuno ha un seme proprio (`dungeonSeed`) e parte dal
+  piano `newDungeonDepth` (oggi `"level"`, il livello dell'eroe; finché non ci sono i gruppi di piani, il piano vale
+  come gruppo).
+- **Riposo.** `restInLobby` ridà tutti i punti ferita e gli incantesimi del giorno. Per ora è gratuito
+  (`rest.costCp: 0`): con un costo diventa una locanda.
+- **Nuovo compagno.** `recruitCompanion` funziona solo se il gruppo non ne ha uno. Parte da una scheda pronta, sale al
+  livello dell'eroe con i suoi PE, e le scelte di livello restano aperte sulla schermata solita.
+- **Mercanti.** `lobbyStock` dà la merce che segue il livello dell'eroe:
+  - **pozioni e pergamene** degli incantesimi dell'MVP, fino al livello di incantesimo che un incantatore pieno del
+    livello dell'eroe sa lanciare (`spellItems.maxSpellLevel`: 1° ai livelli 1–2, 2° ai livelli 3–4), al livello
+    dell'incantatore più basso (`casterLevel`: 1, 3, 5);
+    - prezzi dalle formule di `crafting.json`: la pozione di cura ferite leggere costa 50 mo come in `equipment.json`;
+    - pozioni solo di incantesimi che aiutano chi beve e non sono personali (niente bless, che vale su un'area, né
+      bane);
+    - pergamene solo di incantesimi della lista di una classe del gruppo;
+  - **oggetti magici** con `minLevel`.
+    - La lista è **provvisoria**, scritta dal Master finché l'agent dei dati non manda quelli del manuale: mantelli
+      della resistenza, anello di protezione, amuleto dell'armatura naturale, cinture +2, arma e armatura +1.
+    - Il prezzo viene dalla tabella dei prezzi di `crafting.json`, e `validate.py` lo ricontrolla. Arma e armatura si
+      comprano per un'arma o un'armatura del gruppo (`plus-1-weapon:longsword`): al prezzo si aggiungono il costo da
+      perfetta e quello dell'oggetto base.
+  - **Vendita** a metà prezzo (`crafting.json` `sellPrice`), i materiali al loro valore. L'arma, l'armatura e lo scudo
+    in uso non si vendono. Ognuno paga e incassa con le sue monete.
+- **Oggetti in uso.**
+  - **Oggetti magici:** valgono quelli indossati, uno per slot (due anelli) e i più preziosi. I loro `modifier` si
+    sommano come gli incantesimi (`effects.ts`), sulla mappa e in scontro; arma e armatura +1 contano solo finché
+    l'eroe usa quella base. L'armatura +1 è un bonus di potenziamento alla CA e non conta contro gli attacchi di
+    contatto.
+  - **Pozioni e pergamene:** si usano tra uno scontro e l'altro (con gli incantesimi, nel riquadro «Use») e in
+    scontro. Bere provoca, leggere si fa sulla difensiva come lanciare. Una pergamena la legge solo chi ha
+    l'incantesimo nella lista della sua classe: Usare Oggetti Magici arriva dopo l'MVP. Contano il livello
+    dell'incantatore dell'oggetto e la CD della caratteristica minima (10 + livello + livello/2).
 
 ### Risposte di Federico (18 dicembre 2026)
 

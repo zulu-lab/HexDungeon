@@ -7,6 +7,8 @@ import type { Roll } from './dice.ts';
 
 export const FORMULA_VARIABLES = [
   'level', 'hitDice', 'hitDie', 'score', 'bab', 'classRanks', 'spellLevel', 'opponentCmb', 'strMod', 'dexMod', 'conMod', 'intMod', 'wisMod', 'chaMod', 'cr', 'depth', 'partySize',
+  // data/crafting.json: prices in copper pieces, the item's caster level and the Craft check
+  'price', 'basePrice', 'casterLevel', 'checkResult', 'dc', 'bonus', 'acBonus', 'strengthRating', 'charges',
 ] as const;
 export type FormulaVariable = (typeof FORMULA_VARIABLES)[number];
 export type FormulaVariables = Partial<Record<FormulaVariable, number>>;

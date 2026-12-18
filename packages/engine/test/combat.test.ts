@@ -184,7 +184,7 @@ test('companion: the healer heals a wounded hero', () => {
 test('run with a companion: XP split, the companion gets back up, the narrator hears of it', () => {
   const pal = companion('cleric');
   let s: RunState = startPractice(12, hero('fighter'), [{ creature: 'goblin', count: 2 }], pal);
-  assert.equal(s.version, 5);
+  assert.equal(s.version, 6);
   s = autoResolveFight(s);
   if (s.last!.outcome.result === 'victory') {
     assert.equal(s.last!.outcome.xpGained, monster('goblin').xp); // 2 goblins split between 2 heroes

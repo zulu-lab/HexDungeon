@@ -144,6 +144,33 @@
     "personalities": ["nervous, devout, dry humour", "gruff, loyal, few words", "cheerful, curious, reckless", "cold, precise, quietly kind"],
     "recoverHp": 1
   },
+  "lobby": {
+    "note": "The lobby (docs/motore-e-dati.md, «Lobby»): the hero goes back there from any cell except during a fight; the dungeon left behind is gone, and the next descent opens a new one at newDungeonDepth. There the party rests, a new companion joins at the hero's level when there is none, and three merchants sell goods that follow the hero's level. Prices in copper pieces from data/crafting.json; the merchants buy at the sale price (half the price; a crafting material at its saleValueCp).",
+    "newDungeonDepth": "level",
+    "rest": { "costCp": 0, "note": "A rest brings back all hit points and the day's spells; the spells still lasting end. Free for now: a cost makes it an inn" },
+    "spellItems": {
+      "maxSpellLevel": "min(3, floor((level + 1) / 2))",
+      "casterLevel": "max(1, 2 * spellLevel - 1)",
+      "note": "Potions and scrolls of the MVP spells (full records) up to the spell level a full caster of the hero's level can cast, at the lowest caster level for the spell; potions only of spells on others (not personal) that help the drinker, scrolls only of spells on the list of a class in the party"
+    },
+    "merchants": [
+      { "id": "potions", "name": { "en": "Potion seller", "it": "Venditore di pozioni" }, "sells": "potion" },
+      { "id": "scrolls", "name": { "en": "Scroll seller", "it": "Venditore di pergamene" }, "sells": "scroll" },
+      { "id": "magic-items", "name": { "en": "Magic item dealer", "it": "Mercante di oggetti magici" }, "sells": "magic-item" }
+    ],
+    "magicItemsNote": "Provisional list made by the Master until the data agent delivers the Core Rulebook magic items: one item per slot counts (two rings). A weapon or armor item is bought for a weapon or armor of the party (id plus-1-weapon:longsword) and counts only while that one is held; its price adds the masterwork cost and the base item's.",
+    "magicItems": [
+      { "id": "cloak-of-resistance-1", "name": { "en": "Cloak of Resistance +1", "it": "Mantello della resistenza +1" }, "slot": "shoulders", "pricing": "save-bonus-resistance", "bonus": 1, "costCp": 100000, "minLevel": 2, "effects": [{ "type": "modifier", "stat": "saves", "bonusType": "resistance", "value": 1 }] },
+      { "id": "plus-1-armor", "name": { "en": "+1 armor", "it": "Armatura +1" }, "slot": "armor", "appliesTo": "armor", "pricing": "armor-bonus-enhancement", "bonus": 1, "costCp": 100000, "minLevel": 2, "effects": [{ "type": "modifier", "stat": "ac", "bonusType": "enhancement", "value": 1 }] },
+      { "id": "ring-of-protection-1", "name": { "en": "Ring of Protection +1", "it": "Anello di protezione +1" }, "slot": "ring", "pricing": "ac-bonus-deflection", "bonus": 1, "costCp": 200000, "minLevel": 3, "effects": [{ "type": "modifier", "stat": "ac", "bonusType": "deflection", "value": 1 }] },
+      { "id": "amulet-of-natural-armor-1", "name": { "en": "Amulet of Natural Armor +1", "it": "Amuleto dell'armatura naturale +1" }, "slot": "neck", "pricing": "natural-armor-enhancement", "bonus": 1, "costCp": 200000, "minLevel": 3, "effects": [{ "type": "modifier", "stat": "ac", "bonusType": "natural-armor", "value": 1 }] },
+      { "id": "plus-1-weapon", "name": { "en": "+1 weapon", "it": "Arma +1" }, "slot": "weapon", "appliesTo": "weapon", "pricing": "weapon-bonus-enhancement", "bonus": 1, "costCp": 200000, "minLevel": 3, "effects": [{ "type": "modifier", "stat": "attack", "bonusType": "enhancement", "value": 1 }, { "type": "modifier", "stat": "weapon-damage", "bonusType": "enhancement", "value": 1 }] },
+      { "id": "cloak-of-resistance-2", "name": { "en": "Cloak of Resistance +2", "it": "Mantello della resistenza +2" }, "slot": "shoulders", "pricing": "save-bonus-resistance", "bonus": 2, "costCp": 400000, "minLevel": 4, "effects": [{ "type": "modifier", "stat": "saves", "bonusType": "resistance", "value": 2 }] },
+      { "id": "belt-of-giant-strength-2", "name": { "en": "Belt of Giant Strength +2", "it": "Cintura della forza del gigante +2" }, "slot": "belt", "pricing": "ability-bonus-enhancement", "bonus": 2, "costCp": 400000, "minLevel": 4, "effects": [{ "type": "modifier", "stat": "str", "bonusType": "enhancement", "value": 2 }] },
+      { "id": "belt-of-incredible-dexterity-2", "name": { "en": "Belt of Incredible Dexterity +2", "it": "Cintura della destrezza incredibile +2" }, "slot": "belt", "pricing": "ability-bonus-enhancement", "bonus": 2, "costCp": 400000, "minLevel": 4, "effects": [{ "type": "modifier", "stat": "dex", "bonusType": "enhancement", "value": 2 }] }
+    ],
+    "slots": { "ring": 2, "shoulders": 1, "neck": 1, "belt": 1, "weapon": 1, "armor": 1 }
+  },
   "combat": {
     "note": "The combat screen puts everyone on one line, without a grid: positions and distances are in hexes. Foes start startDistance hexes away (rangedStartDistance when they would rather shoot); a side that gets escapeDistance hexes away from every foe leaves the fight; after maxRounds the foes withdraw.",
     "startDistance": "1 + 1d4",

@@ -87,6 +87,12 @@ dialog{max-height:92vh;overflow:auto}
 .chip.used{border-color:var(--line);color:var(--dim)}
 .effects{margin:6px 0}.effects .chip{margin:2px 4px 2px 0}
 .cast{margin-top:6px}.cast select{flex:1;min-width:0}
+.shops{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.shop h3{font:10px var(--px);color:var(--gold);margin:0 0 8px}
+.ware{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+.ware span{flex:1;min-width:0}.ware b{font-weight:normal;color:var(--gold);white-space:nowrap}
+.ware button{min-height:32px;padding:2px 10px}
+.lobby-part{border-top:2px solid var(--line);margin-top:12px;padding-top:10px}
 .actions{display:grid;gap:12px;margin-top:10px}
 .group h3{font:10px var(--px);color:var(--dim);margin:0 0 6px}
 .group{display:grid;gap:6px}
@@ -124,6 +130,10 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
     <h2 id="practiceTitle">Practice fight</h2>
     <div id="practiceResult" aria-live="polite"></div>
     <div class="row"><button type="button" class="go" id="practiceAgain">Fight again (new seed)</button><button type="button" id="practiceNew">Other foes</button><button type="button" id="practiceBack">Back to the run</button></div>
+  </section>
+  <section class="box" id="lobbyBox" aria-labelledby="lobbyTitle" hidden>
+    <h2 id="lobbyTitle">Lobby</h2>
+    <div id="lobby"></div>
   </section>
   <section class="box" id="mapBox" aria-labelledby="mapTitle">
     <h2 id="mapTitle">Floor <span id="depth">1</span></h2>
