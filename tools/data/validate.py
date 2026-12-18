@@ -363,6 +363,14 @@ for m in full_monsters:
     ac = m["ac"]
     check(ac["touch"] <= ac["normal"] and ac["flatFooted"] <= ac["normal"], f"monster {m['id']}: inconsistent AC")
     check(m["floors"][0] >= 1 and m["floors"][1] == m["floors"][0] + 2, f"monster {m['id']}: floors")
+    dice = re.findall(r"([+-]?)(\d+)d(\d+)", m["hp"]["dice"])
+    flat = sum(int(x) for x in re.findall(r"[+-]\d+(?!d)", m["hp"]["dice"].replace(" ", "")))
+    avg = sum(int(n) * (int(d) + 1) / 2 for _, n, d in dice) + flat
+    first_max = avg + (int(dice[0][2]) - 1) / 2  # creatures with class levels get the first hit die at maximum
+    check(m["hp"]["average"] in (int(avg), int(first_max)),
+          f"monster {m['id']}: hp {m['hp']} (average of the dice is {int(avg)})")
+    if "perception" in m["skills"]:
+        check(m["skills"]["perception"] == m["perception"], f"monster {m['id']}: perception differs from the skill")
     for sla in m.get("spellLikeAbilities", []):
         check(sla["spell"] in spell_ids, f"monster {m['id']}: spell {sla['spell']} not in the index")
 
@@ -375,6 +383,7 @@ ITALIAN = re.compile(
     r"monaco|giorno|giorni|round|minuti|ore|tipo|nome|fonte|scheda|mostri|tiro|salvezza|velocita|nuotare|volare|"
     r"scalare|esterno|umanoide|parassita|folletto|vegetale|costrutto|melma|veleno|paura|sonno|fuoco|freddo|acido)\b")
 ALLOWED_EN = {"round"}
+ITALIAN_ABBR = re.compile(r"\b(TS|PF|CD|CA|GS|DV|PE|BMC|DMC|RI)\b")
 
 
 def english_only(x, path):
@@ -389,7 +398,7 @@ def english_only(x, path):
         for i, v in enumerate(x):
             english_only(v, f"{path}[{i}]")
     elif isinstance(x, str):
-        words = {w for w in ITALIAN.findall(x.replace("-", " ").lower())} - ALLOWED_EN
+        words = ({w for w in ITALIAN.findall(x.replace("-", " ").lower())} - ALLOWED_EN) | set(ITALIAN_ABBR.findall(x))
         if words:
             errors.append(f"{path}: Italian term(s) {sorted(words)} in {x[:60]!r}")
 

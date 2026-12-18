@@ -92,11 +92,14 @@ export interface Condition {
 export interface MonsterAttack {
   name: string;
   type: string;
-  bonus: number;
+  /** null for swarms, which hit automatically. */
+  bonus: number | null;
   damage: string;
   critical?: { from: number; x: number };
   count?: number;
   rangeIncrement?: number;
+  maxRange?: number;
+  reach?: number;
   secondary?: boolean;
   special?: string;
 }
@@ -119,7 +122,8 @@ export interface Monster {
   ac?: { normal: number; touch: number; flatFooted: number };
   hp?: { dice: string; average: number };
   saves?: { fortitude: number; reflex: number; will: number };
-  speed?: Record<string, number>;
+  /** Hexes per mode (land, fly, swim, climb, burrow); `maneuverability` is the flight class. */
+  speed?: Record<string, number | string>;
   attacks?: MonsterAttack[];
   abilityScores?: Partial<Record<AbilityId, number | null>>;
   bab?: number;

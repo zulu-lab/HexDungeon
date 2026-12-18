@@ -58,7 +58,7 @@ Il riassunto di uno scontro parte insieme allo spostamento successivo (`previous
 
 Ogni mostro è una scheda di numeri pronti per i calcoli; il testo serve solo alla descrizione. Distanze in esagoni.
 Le schede sono in `data/monsters.json`: l'indice del Bestiary 1 fino a GS 5 (181 voci, `"detail": "index"`) e le
-schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`; 44 per ora). Esempio reale:
+schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`; 80 per ora, GS da 1/8 a 2). Esempio reale:
 
 ```json
 {
@@ -161,7 +161,8 @@ schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": t
 - Le schede complete possono avere anche `defenses`, `damageReduction`, `immunities`, `resistances`, `weaknesses`,
   `specialAbilities`, `spellLikeAbilities`, `poisons`, `diseases`, `auras`, `alternateAttacks`.
 - Campi nostri (non dalle regole): `tactic`, `floors`, poi sprite e descrizione.
-- Nuove schede: uno script che importa `tools/data/monster_kit.py` (controlla GS e tipo contro l'indice).
+- Nuove schede: un lotto in `tools/data/batches/` che importa `tools/data/monster_kit.py` (controlla GS e tipo
+  contro l'indice); `validate.py` ricontrolla la media dei punti ferita e la Percezione.
 
 **Come si riempiono:** prima dal pacchetto npm **psrd-db** (dati del PRD Paizo in formato adatto ai programmi), poi da
 d20pfsrd per ciò che manca, con uno script lento (solo pagine Paizo, una pagina ogni qualche secondo, rispettando

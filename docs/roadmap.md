@@ -24,7 +24,7 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       con effetti nelle primitive (`data/spells.json`)
 - [ ] Evocazioni dell'MVP (in attesa del database mostri)
 - [x] 35 condizioni con effetti (`data/conditions.json`) e 8 profili tattici (`data/tactics.json`)
-- [x] Indice del Bestiary 1 fino a GS 5 (181 voci) e 44 schede complete verificate (`data/monsters.json`), con test
+- [x] Indice del Bestiary 1 fino a GS 5 (181 voci) e 80 schede complete verificate (fino a GS 2, esclusi famigli, delfino, aquila, tritone, polpo e calamaro) (`data/monsters.json`), con test
 - [ ] Altre schede mostro fino a GS 5, draghi giovani, evocazioni (blocco M-B)
 - [ ] Schema dei poteri (capacità di classe, tratti, poteri dei mostri) con test
 - [ ] Profili tattici come regole eseguibili dal motore, non solo frasi
@@ -50,7 +50,7 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | I-B | Statistiche ed effetti dei 64 incantesimi dell'MVP (evocazioni in attesa dei mostri) | Fatto |
 | C | Condizioni del Core Rulebook con effetti | Fatto |
 | M-A | Indice dei mostri del Bestiary 1 fino a GS 5 | Fatto |
-| M-B | Schede complete dei mostri fino a GS 5, verificate pagina per pagina; draghi giovani; evocazioni | In corso (44) |
+| M-B | Schede complete dei mostri fino a GS 5, verificate pagina per pagina; draghi giovani; evocazioni | In corso (80: fino a GS 2) |
 | I-C | Statistiche ed effetti degli altri incantesimi del Core Rulebook; nomi italiani | Da fare |
 
 Lo stato autorevole dei blocchi è anche in `data/sources.json`.

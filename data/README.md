@@ -21,5 +21,5 @@ di verità: li consegna l'agent dei dati, il Master li integra (procedura in `CL
 | `tactics.json` | Profili tattici di mostri e compagno |
 | `sources.json` | Fonti, testo della Section 15 dell'OGL, esclusioni e piano dei blocchi |
 
-Nuove schede mostro: uno script che importa `tools/data/monster_kit.py`, dichiara ogni scheda verificata con
+Nuove schede mostro: un lotto in `tools/data/batches/` (esempio `monsters_cr2.py`) che importa `tools/data/monster_kit.py`, dichiara ogni scheda verificata con
 `monster(...)` e chiama `save()`; si ferma se GS o tipo non corrispondono all'indice.

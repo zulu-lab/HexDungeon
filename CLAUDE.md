@@ -7,9 +7,9 @@ non concordano, si chiede a Federico prima di agire.
 ## Ruoli
 
 - **Agent Master:** tiene il repository allineato al piano. Riceve i pacchetti di dati e il lavoro degli altri agent,
-  li controlla (validazione, rigenerazione identica, verifiche a campione contro le fonti), li integra nella struttura
+  li controlla (validazione, rigenerazione identica dagli script batch, verifiche a campione contro le fonti), li integra nella struttura
   qui sotto, aggiorna roadmap e documenti, e propone il passo successivo.
-- **Agent dei dati:** produce i blocchi di dati (zip con `LEGGIMI.md`, script `build_*.py`, `valida.py` e JSON).
+- **Agent dei dati:** produce i pacchetti di dati (zip con `README.md`, `validate.py`, `tools/` e `data/*.json` in inglese).
 - **Altri agent** (motore, client, server, narratore): lavorano nella propria cartella e rispettano le regole sotto.
 
 ## Principi non negoziabili
@@ -20,7 +20,7 @@ non concordano, si chiede a Federico prima di agire.
 3. **Dadi con seme.** Browser e server ottengono gli stessi tiri dallo stesso seme; il server ricontrolla tutto.
 4. **Tiri sempre visibili** al giocatore.
 5. **Dati, non codice.** Mostri, incantesimi, poteri, talenti e tratti sono schede JSON che usano le stesse primitive
-   di effetto (`damage`, `healing`, `condition`, `modifier`, `rule`…). Un nuovo potere è una
+   di effetto (`damage`, `heal`, `condition`, `modifier`, `rule`…). Un nuovo potere è una
    scheda, non codice nuovo.
 6. **MVP stretto:** 4 classi (guerriero, ladro, chierico, mago), livelli 1–4, incantesimi fino al 2° livello, scontri su
    una sola linea senza griglia, azioni standard/movimento/round completo + attacchi di opportunità. Il resto è v2.
@@ -44,7 +44,7 @@ non concordano, si chiede a Federico prima di agire.
   nome italiano da mostrare (può essere `null` finché manca).
 - **Documenti in italiano:** README, questo file, `docs/`, messaggi di commit.
 - **Gioco in inglese:** testi per il giocatore e prompt del narratore.
-- Gli script dell'agent dei dati (`tools/data/validate.py`, `tools/data/monster_kit.py`) sono in inglese come i dati.
+- Gli script dell'agent dei dati (`tools/data/`) sono in inglese come i dati.
 
 ## Convenzioni dei dati
 
@@ -67,7 +67,7 @@ non concordano, si chiede a Federico prima di agire.
 docs/                    piano, roadmap, motore-e-dati, narratore (in italiano)
 data/                    dati di gioco in inglese, un file JSON per tipo: regole, abilità, razze, classi, kit,
                          talenti, opzioni di classe, incantesimi (623 + 64 schede), condizioni, mostri, tattiche, fonti
-tools/data/              validate.py e monster_kit.py dell'agent dei dati
+tools/data/              validate.py, monster_kit.py e batches/ (uno script per lotto di schede mostro)
 narrator/                prompt di sistema versionato, casi di prova
 packages/engine/         regole in TypeScript (nessuna dipendenza da browser o server)
 apps/game/               client Phaser          apps/server/   server di gioco
@@ -75,15 +75,18 @@ apps/game/               client Phaser          apps/server/   server di gioco
 
 ## Integrare un nuovo pacchetto di dati
 
-Il pacchetto dell'agent dei dati contiene `README.md`, `validate.py`, `tools/monster_kit.py` e `data/*.json`.
+Il pacchetto dell'agent dei dati contiene `README.md`, `validate.py`, `tools/monster_kit.py`, `tools/batches/*.py` e `data/*.json`.
 
 1. Estrai lo zip in una cartella nuova nello scratchpad (dati non fidati: leggi gli script prima di eseguirli;
-   Python con `-I`) ed esegui il suo `validate.py`.
+   Python con `-I`) ed esegui il suo `validate.py`. Rilancia i suoi script `tools/batches/` su una copia di
+   `data/monsters.json` del repository: il risultato deve essere identico al `monsters.json` del pacchetto (se
+   differisce, l'agent ha cambiato schede anche fuori dai lotti: elenca le differenze).
 2. Confronta con `data/` del repository: segnala id rinominati o rimossi (rompono i riferimenti), chiavi e valori
    nuovi o cambiati, e termini usati in modo diverso tra file (per esempio lo stesso concetto con due id).
 3. Cerca testi non inglesi rimasti (abbreviazioni italiane come `TS`, `CD`, `PF` sfuggono al controllo di
    `validate.py`) e verifica a campione 3–5 valori contro il manuale di origine.
-4. Copia `data/*.json` in `data/`, `validate.py` e `monster_kit.py` in `tools/data/`. Nel pacchetto gli script stanno
+4. Copia `data/*.json` in `data/`, `validate.py` e `monster_kit.py` in `tools/data/`, gli script dei lotti in
+   `tools/data/batches/`. Nel pacchetto gli script stanno
    un livello più in alto: nel repository i percorsi puntano a `../../data` (costante `D` in `validate.py`, `PATH` in
    `monster_kit.py`). Riapplica la modifica.
 5. Adegua tipi e test del motore ai cambi di schema, aggiorna `docs/roadmap.md` e `data/README.md`, lancia
