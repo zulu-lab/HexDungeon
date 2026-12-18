@@ -30,6 +30,7 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [ ] Altre schede mostro fino a GS 5, draghi giovani, evocazioni (blocco M-B)
 - [ ] Schema dei poteri (capacità di classe, tratti, poteri dei mostri) con test
 - [ ] Profili tattici come regole eseguibili dal motore, non solo frasi
+- [x] Scheda del personaggio temporanea per esplorare i dati (`apps/sheet/`)
 - [ ] Testo completo dell'OGL 1.0a e schermata Licenze
 - [ ] Dominio e marchio
 

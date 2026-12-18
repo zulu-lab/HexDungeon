@@ -12,7 +12,8 @@
   "scripts": {
     "test": "npm run test --workspaces && npm run data:validate",
     "typecheck": "tsc -p packages/engine",
-    "data:validate": "python3 -I tools/data/validate.py"
+    "data:validate": "python3 -I tools/data/validate.py",
+    "sheet": "python3 -m http.server 8765 --bind 127.0.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
