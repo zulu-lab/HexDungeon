@@ -12,6 +12,9 @@ import tacticsJson from '../../../data/tactics.json' with { type: 'json' };
 import templatesJson from '../../../data/templates.json' with { type: 'json' };
 import equipmentJson from '../../../data/equipment.json' with { type: 'json' };
 import dungeonJson from '../../../data/dungeon.json' with { type: 'json' };
+import skillsJson from '../../../data/skills.json' with { type: 'json' };
+import featsJson from '../../../data/feats.json' with { type: 'json' };
+import kitsJson from '../../../data/kits.json' with { type: 'json' };
 
 export type AbilityId = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 /** English name plus the Italian one (null until translated). */
@@ -23,6 +26,12 @@ export interface Rules {
     increases: { levels: number[]; value: number };
   };
   feats: { levels: number[] };
+  skills: { ranksPerLevel: string; maxRanks: string; classSkillBonus: number };
+  alignments: { id: string; name: Name }[];
+  /** Medium-size weapon dice → Small-size dice. */
+  smallWeaponDamage: Record<string, string | number>;
+  /** Base speed in hexes → speed in medium or heavy armor. */
+  speedInMediumOrHeavyArmor: Record<string, number>;
   /** XP needed to reach each level, per track. */
   experience: { track: string; tracks: Record<string, number[]> };
   /** Size modifiers; space and reach in hexes. */
@@ -41,12 +50,26 @@ export interface ClassTableRow {
   special: string[];
 }
 
+export interface ClassFeature {
+  id: string;
+  name: Name;
+  levels?: number[];
+  text?: string;
+  [field: string]: unknown;
+}
+
 export interface CharacterClass {
   id: string;
   name: Name;
   hitDie: number;
   skillRanks: number;
   classSkills: string[];
+  /** allowed or forbidden alignment ids; a rule in words leaves every alignment open. */
+  alignment: { allowed?: string[]; forbidden?: string[]; rule?: string };
+  proficiencies: { weapons: string[]; armor: string[]; shields: string[] };
+  features: ClassFeature[];
+  /** Casters only; casterLevel is a formula on level. */
+  spells?: { type: string; ability: AbilityId; mode: string; minLevel: number; perDay: number[][]; casterLevel: string; known?: { table: number[][] } };
   table: ClassTableRow[];
   source: string;
 }
@@ -60,7 +83,8 @@ export interface RaceTrait {
 export interface Race {
   id: string;
   name: Name;
-  abilityScores: Partial<Record<AbilityId, number>>;
+  /** choice: a bonus to one ability the player picks (human, half-elf, half-orc). */
+  abilityScores: Partial<Record<AbilityId | 'choice', number>>;
   size: string;
   speed: number;
   traits: RaceTrait[];
@@ -198,10 +222,53 @@ export interface Item {
   critical?: { from: number; x: number };
   damageType?: string[];
   rangeIncrement?: number;
+  groups?: string[];
   /** Armor and shields: */
   acBonus?: number;
   maxDex?: number | null;
+  armorCheckPenalty?: number;
+  weightLb?: number;
   effects?: Effect[];
+}
+
+export interface Skill {
+  id: string;
+  name: Name;
+  ability: AbilityId;
+  trainedOnly: boolean;
+  armorCheckPenalty: boolean;
+  source: string;
+}
+
+export interface Feat {
+  id: string;
+  name: Name;
+  types: string[];
+  benefit: string;
+  prerequisites?: {
+    abilityScores?: Partial<Record<AbilityId, number>>;
+    bab?: number;
+    feats?: string[];
+    featsOneOf?: string[];
+    classLevel?: Record<string, number>;
+    casterLevel?: number;
+    ranks?: Record<string, number>;
+    features?: string[];
+    other?: string;
+  };
+  effects?: Effect[];
+  repeatable?: boolean;
+  source: string;
+}
+
+/** A class's starting kit (data/kits.json). */
+export interface Kit {
+  class: string;
+  weapons: { id: string; quantity: number }[];
+  armor: string | null;
+  shield: string | null;
+  items: { id: string; quantity: number }[];
+  leftoverCp: number;
 }
 
 /** A save in house-rule data: the dc is a formula on depth. */
@@ -238,6 +305,9 @@ export const tactics = tacticsJson as unknown as Tactic[];
 export const templates = (templatesJson as unknown as { templates: Template[] }).templates;
 export const equipment = equipmentJson as unknown as Item[];
 export const dungeonRules = dungeonJson as unknown as DungeonRules;
+export const skills = skillsJson as unknown as Skill[];
+export const feats = featsJson as unknown as Feat[];
+export const kits = kitsJson as unknown as Kit[];
 
 /** The 4 MVP classes (docs/piano.md). */
 export const MVP_CLASSES = ['fighter', 'rogue', 'cleric', 'wizard'] as const;
@@ -257,6 +327,9 @@ export const monster = (id: string): Monster => find(monsters, id, 'monster');
 export const tactic = (id: string): Tactic => find(tactics, id, 'tactic');
 export const template = (id: string): Template => find(templates, id, 'template');
 export const item = (id: string): Item => find(equipment, id, 'item');
+export const skill = (id: string): Skill => find(skills, id, 'skill');
+export const feat = (id: string): Feat => find(feats, id, 'feat');
+export const kit = (classId: string): Kit | null => kits.find((k) => k.class === classId) ?? null;
 
 /** Spells with a full record that a class can cast at the given spell level. */
 export function playableSpells(classId: string, level: number): Spell[] {

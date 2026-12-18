@@ -13,9 +13,9 @@
     "test": "npm run test --workspaces && npm run data:validate",
     "typecheck": "tsc -p packages/engine",
     "data:validate": "python3 -I tools/data/validate.py",
-    "sheet": "python3 -m http.server 8765 --bind 127.0.0.1",
-    "map:build": "tsc -p packages/engine/tsconfig.web.json",
-    "map": "npm run map:build && python3 -m http.server 8765 --bind 127.0.0.1"
+    "web:build": "tsc -p packages/engine/tsconfig.web.json",
+    "sheet": "npm run web:build && python3 -m http.server 8765 --bind 127.0.0.1",
+    "map": "npm run web:build && python3 -m http.server 8765 --bind 127.0.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

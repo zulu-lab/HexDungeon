@@ -1,9 +1,9 @@
 // Temporary map prototype: draws the engine's floors and plays its moves. All rules live in the engine.
 import {
-  canMoveTo, cellEvent, createHero, currentFloor, descend, dungeonRules, heroCondition, heroStats, hexToPixel, isOnStairs, item,
-  monster, moveTo, narratorFacts, parseHexKey, revealedCells, startRun, usePotion,
+  canMoveTo, cellEvent, characterClass, createHero, currentFloor, decodeBuild, descend, dungeonRules, heroCondition, heroStats,
+  hexToPixel, isOnStairs, item, monster, moveTo, narratorFacts, normalizeBuild, parseHexKey, pendingChoices, playProblems,
+  pregeneratedBuild, race, revealedCells, rules, startRun, usePotion,
 } from '../../dist/web/engine/index.js';
-import kits from '../../data/kits.json' with { type: 'json' };
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -11,19 +11,16 @@ const STORE = 'nethrune-map-run';
 const POTION = 'potion-of-cure-light-wounds';
 const TEST_HP = 999;
 
-// Pregenerated ability scores; equipment comes from the class kit in data/kits.json.
-const SCORES = {
-  fighter: { str: 17, dex: 13, con: 14, int: 10, wis: 12, cha: 8 },
-  rogue: { str: 12, dex: 17, con: 12, int: 14, wis: 12, cha: 10 },
-  cleric: { str: 14, dex: 10, con: 14, int: 10, wis: 17, cha: 12 },
-  wizard: { str: 10, dex: 14, con: 14, int: 17, wis: 12, cha: 10 },
-};
-function pregenerated(name, cls) {
-  const kit = kits.find((k) => k.class === cls);
-  const melee = kit.weapons.map((w) => w.id).find((id) => item(id).handling !== 'ranged');
-  const items = kit.items.flatMap((i) => (i.id === POTION ? Array(i.quantity).fill(POTION) : []));
-  return createHero({ name, classId: cls, abilities: SCORES[cls], weapon: melee, armor: kit.armor, shield: kit.shield, items });
+// The character sheet (apps/sheet) keeps its hero here; in the repository both pages share this browser storage.
+const SHEET_STORE = 'nethrune-sheet-v2';
+const SHEET_URL = '../sheet/';
+function sheetBuild() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SHEET_STORE) || 'null');
+    return raw ? normalizeBuild(raw) : null;
+  } catch { return null; }
 }
+const describe = (b) => `${b.name || 'Hero'}, ${race(b.race).name.en.toLowerCase()} ${characterClass(b.classId).name.en.toLowerCase()} ${b.level}`;
 
 let save = null; // { state, test }
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { return null; } };
@@ -112,19 +109,21 @@ function render() {
   const st = heroStats(s.hero);
   const potions = s.hero.items.filter((i) => i === POTION).length;
   const ratio = Math.max(0, s.hero.hp / s.hero.maxHp);
-  const track = [0, 2000, 5000, 9000];
+  const track = rules.experience.tracks[rules.experience.track];
   $('depth').textContent = `${s.depth} of ${dungeonRules.floor.lastFloor}`;
   renderMap(s);
   const banner = s.status === 'dead' ? `<div class="banner">${esc(s.hero.name)} has fallen on floor ${s.depth}.</div>`
     : s.status === 'won' ? `<div class="banner won">${esc(s.hero.name)} has reached the bottom of the dungeon!</div>` : '';
   $('hero').innerHTML = `${banner}
-    <div><b>${esc(s.hero.name)}</b> <span class="muted">level ${s.hero.level} ${esc(s.hero.classId)} · ${esc(heroCondition(s.hero))}${save.test ? ' · test mode' : ''}</span></div>
+    <div><b>${esc(s.hero.name)}</b> <span class="muted">level ${s.hero.level} ${esc(race(s.hero.build.race).name.en.toLowerCase())} ${esc(s.hero.classId)} · ${esc(heroCondition(s.hero))}${save.test ? ' · test mode' : ''}</span></div>
     <div class="muted">Hit points ${s.hero.hp} / ${s.hero.maxHp}</div>
     <div class="bar ${ratio < 0.34 ? 'low' : ''}" role="img" aria-label="Hit points ${s.hero.hp} of ${s.hero.maxHp}"><i style="width:${(ratio * 100).toFixed(0)}%"></i></div>
     <div class="stats">
       <div class="stat"><span>AC</span><b>${st.ac}</b></div>
       <div class="stat"><span>Attack</span><b>${st.attackBonus >= 0 ? '+' : ''}${st.attackBonus}</b></div>
       <div class="stat"><span>Damage</span><b>${esc(st.damage)}</b></div>
+      <div class="stat"><span>Perception</span><b>${st.perception >= 0 ? '+' : ''}${st.perception}</b></div>
+      ${[['Fort', st.fortitude], ['Ref', st.reflex], ['Will', st.will]].map(([k, v]) => `<div class="stat"><span>${k}</span><b>${v >= 0 ? '+' : ''}${v}</b></div>`).join('')}
       <div class="stat"><span>XP</span><b>${s.hero.xp}</b></div>
       <div class="stat"><span>Gold</span><b>${(s.hero.coinsCp / 100).toFixed(s.hero.coinsCp % 100 ? 2 : 0)}</b></div>
     </div>
@@ -133,6 +132,7 @@ function render() {
       <button type="button" id="potion" ${potions && s.status === 'exploring' && s.hero.hp < s.hero.maxHp ? '' : 'disabled'}>Drink potion (${potions})</button>
       <button type="button" class="go" id="descend" ${isOnStairs(s) && s.status === 'exploring' ? '' : 'disabled'}>Go down the stairs</button>
     </div>
+    ${pendingNote(s.hero)}
     <p class="muted">Explored ${s.visited.length} of ${Object.keys(floor.cells).length} cells.</p>`;
   $('potion').onclick = () => apply(usePotion(save.state));
   $('descend').onclick = () => apply(descend(save.state));
@@ -146,23 +146,64 @@ function render() {
   $('facts').textContent = JSON.stringify(narratorFacts(s), null, 2);
 }
 
+/** New feats, ability increases and skill ranks after a level-up: chosen on the level-up screen, which comes later. */
+function pendingNote(hero) {
+  const p = pendingChoices({ ...hero.build, level: hero.level });
+  const parts = [p.feats.length && `${p.feats.length} feat${p.feats.length > 1 ? 's' : ''}`,
+    p.increases.length && `+1 ability at level ${p.increases.join(', ')}`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''}`].filter(Boolean);
+  return parts.length ? `<p class="muted">Choices still open: ${esc(parts.join(', '))}. The level-up screen arrives later; the numbers above count only what is chosen.</p>` : '';
+}
+
 // ---------------------------------------------------------------- start
 function newRun() {
   const f = $('setupForm');
   f.seed.value = String(Math.floor(Math.random() * 1e9));
+  const b = sheetBuild();
+  const opt = f.source.querySelector('option[value="sheet"]');
+  opt.hidden = !b;
+  opt.disabled = !b;
+  if (b) opt.textContent = `From the character sheet: ${describe(b)}`;
+  f.source.value = b ? 'sheet' : 'fighter';
+  sourceChanged();
   $('setup').showModal();
 }
-$('setupForm').addEventListener('submit', () => {
+
+/** The build the dialog points at, with the reasons it cannot play. */
+function chosenBuild() {
   const f = $('setupForm');
+  const v = f.source.value;
+  try {
+    const b = v === 'sheet' ? sheetBuild() : v === 'code' ? decodeBuild(f.code.value) : pregeneratedBuild(v, f.name.value.trim() || 'Hero');
+    if (!b) return { problems: ['No hero saved in the character sheet'] };
+    return { build: b, problems: playProblems(b) };
+  } catch (err) {
+    return { problems: [v === 'code' && !f.code.value.trim() ? 'Paste the code from the sheet' : err.message] };
+  }
+}
+function sourceChanged() {
+  const f = $('setupForm');
+  const v = f.source.value;
+  $('nameWrap').hidden = v === 'sheet' || v === 'code';
+  $('codeWrap').hidden = v !== 'code';
+  const { build, problems } = chosenBuild();
+  $('setupInfo').innerHTML = problems.length
+    ? `<span class="bad">${problems.map(esc).join('<br>')}</span>${v === 'sheet' ? `<br><a href="${SHEET_URL}">Open the sheet to fix it</a>` : ''}`
+    : esc(describe(build));
+  f.querySelector('button.go').disabled = problems.length > 0;
+}
+for (const n of ['source', 'name', 'code']) $('setupForm')[n].addEventListener('input', sourceChanged);
+$('setupForm').addEventListener('submit', (e) => {
+  const f = $('setupForm');
+  const { build, problems } = chosenBuild();
+  if (problems.length) { e.preventDefault(); sourceChanged(); return; }
   const seed = Number(f.seed.value) >>> 0;
-  const hero = pregenerated(f.name.value.trim() || 'Hero', f.cls.value);
-  save = { state: startRun(seed, hero), test: f.test.checked };
+  save = { state: startRun(seed, createHero(build)), test: f.test.checked };
   apply(save.state);
 });
 $('newRun').addEventListener('click', newRun);
 
 save = load();
-if (save?.state?.version === 1) {
+if (save?.state?.version === 2) { // older saves had a hero without a character sheet
   render();
 } else {
   newRun();

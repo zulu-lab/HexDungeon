@@ -1,7 +1,17 @@
-/** Character creation rules (docs/motore-e-dati.md, «Decisioni prese»). */
-import { characterClass, rules, type AbilityId } from './data.ts';
+/**
+ * Character creation and the character sheet (docs/motore-e-dati.md, «Decisioni prese»).
+ * A build holds the player's choices; deriveCharacter works out every number of the sheet from it and the data.
+ * The temporary sheet (apps/sheet) and the dungeon run (run.ts) both read these numbers: one rule, one place.
+ */
+import {
+  characterClass, feat, feats as allFeats, item, kit as classKit, MVP_CLASSES, MVP_MAX_LEVEL, race as raceById, rules, skills,
+  type AbilityId, type CharacterClass, type Feat, type Item, type Kit, type Race,
+} from './data.ts';
+import { evaluateFormula } from './formula.ts';
 
 export type AbilityScores = Record<AbilityId, number>;
+
+export const ABILITIES: AbilityId[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 
 export const abilityModifier = (score: number): number => Math.floor((score - 10) / 2);
 
@@ -34,4 +44,399 @@ export function hitPoints(classId: string, level: number, constitution: number):
   let hp = Math.max(1, hd + conMod);
   for (let l = 2; l <= level; l++) hp += Math.max(1, hd / 2 + 1 + conMod);
   return hp;
+}
+
+// ---------------------------------------------------------------- build
+
+/** The player's choices. Everything else on the sheet is derived from these and the data. */
+export interface CharacterBuild {
+  name: string;
+  race: string;
+  classId: string;
+  level: number;
+  alignment: string;
+  /** Races with a free bonus (human, half-elf, half-orc): the ability that gets it. */
+  raceChoice: AbilityId | null;
+  /** Point-buy scores, before racial modifiers. */
+  scores: AbilityScores;
+  /** +1 to an ability at levels 4, 8…: level → ability. */
+  increases: Record<string, AbilityId>;
+  /** Favored class bonus each level. */
+  favored: 'hp' | 'skill';
+  /** Slot id (featSlots) → feat id; a choice is written feat:choice (weapon-focus:longsword). */
+  feats: Record<string, string>;
+  ranks: Record<string, number>;
+  /** Clerics: two domain ids. Wizards: the arcane school. */
+  domains: string[];
+  school: string | null;
+  /** The weapon the hero fights with in the dungeon; by default the kit's first melee weapon. */
+  weapon: string | null;
+}
+
+export interface FeatSlot {
+  /** Stable id, so a feat stays in its slot when the level changes: general-3, race, class-2. */
+  id: string;
+  kind: 'general' | 'race' | 'class';
+  level: number;
+  label: string;
+  /** Class bonus feats that must be combat feats (fighter). */
+  combatOnly: boolean;
+}
+
+const effectsOf = (r: Race) => r.traits.flatMap((t) => t.effects ?? []);
+const hasRule = (r: Race, id: string) => effectsOf(r).some((e) => e.type === 'rule' && e.id === id);
+const baseFeat = (id: string) => id.split(':')[0]!;
+const signed = (n: number) => (n === 0 ? '' : n > 0 ? `+${n}` : `${n}`);
+
+/** The feat slots a build has at its level, ordered by level. */
+export function featSlots(b: Pick<CharacterBuild, 'race' | 'classId' | 'level'>): FeatSlot[] {
+  const cls = characterClass(b.classId);
+  const r = raceById(b.race);
+  const slots: FeatSlot[] = [];
+  for (const l of rules.feats.levels) if (l <= b.level) slots.push({ id: `general-${l}`, kind: 'general', level: l, label: `Feat (level ${l})`, combatOnly: false });
+  if (effectsOf(r).some((e) => e.type === 'rule' && e.id === 'bonus-feat' && e.feat === 'any')) {
+    slots.push({ id: 'race', kind: 'race', level: 1, label: 'Racial bonus feat', combatOnly: false });
+  }
+  const bonus = cls.features.find((f) => f.id === 'bonus-feat');
+  for (const l of bonus?.levels ?? []) {
+    if (l <= b.level) slots.push({ id: `class-${l}`, kind: 'class', level: l, label: `${cls.name.en} bonus feat (level ${l})`, combatOnly: cls.id === 'fighter' });
+  }
+  return slots.sort((x, y) => x.level - y.level);
+}
+
+/** Alignments a class allows. */
+export function allowedAlignments(classId: string): string[] {
+  const a = characterClass(classId).alignment ?? {};
+  const all = rules.alignments.map((x) => x.id);
+  return a.allowed ?? all.filter((x) => !(a.forbidden ?? []).includes(x));
+}
+
+// ---------------------------------------------------------------- sheet
+
+export interface AttackLine {
+  weapon: string;
+  mode: 'melee' | 'ranged' | 'thrown';
+  attack: number;
+  /** Dice plus the ability bonus ("1d8+3"). */
+  damage: string;
+  critical: { from: number; x: number };
+  rangeIncrement?: number;
+}
+
+export interface SkillLine {
+  /** null: trained only and no ranks. */
+  total: number | null;
+  ranks: number;
+  classSkill: boolean;
+  ability: AbilityId;
+  /** Class skill bonus, armor check penalty, racial and feat bonuses. */
+  other: number;
+}
+
+export interface CharacterSheet {
+  build: CharacterBuild;
+  race: Race;
+  cls: CharacterClass;
+  level: number;
+  /** Final scores, with racial bonuses and increases. */
+  abilities: AbilityScores;
+  modifiers: AbilityScores;
+  hitPoints: number;
+  ac: number;
+  touchAc: number;
+  flatFootedAc: number;
+  initiative: number;
+  /** Hexes per move action. */
+  speed: number;
+  /** Base attack bonus of each attack at this level. */
+  bab: number[];
+  cmb: number;
+  cmd: number;
+  saves: { fortitude: number; reflex: number; will: number };
+  armorCheckPenalty: number;
+  kit: Kit | null;
+  armor: Item | null;
+  shield: Item | null;
+  /** Base ids of the feats the character has, chosen and granted. */
+  featIds: string[];
+  featSlots: FeatSlot[];
+  /** Feats the race grants (half-elf Skill Focus). */
+  grantedFeats: string[];
+  skillBudget: number;
+  ranksSpent: number;
+  maxRanks: number;
+  skills: Record<string, SkillLine>;
+  attacks: AttackLine[];
+  /** The weapon used in the dungeon. */
+  weapon: string | null;
+}
+
+/** Every number on the sheet, from the build. Works for every class and level (the MVP limits are in playProblems). */
+export function deriveCharacter(b: CharacterBuild): CharacterSheet {
+  const r = raceById(b.race);
+  const cls = characterClass(b.classId);
+  const level = Math.max(1, Math.min(cls.table.length, b.level));
+  const size = rules.sizes[r.size]!;
+  const abilities = {} as AbilityScores;
+  for (const a of ABILITIES) {
+    let v = b.scores[a] + (r.abilityScores[a] ?? 0);
+    if (r.abilityScores.choice && b.raceChoice === a) v += r.abilityScores.choice;
+    for (const [l, ab] of Object.entries(b.increases)) if (Number(l) <= level && ab === a) v += rules.abilityScores.increases.value;
+    abilities[a] = v;
+  }
+  const m = Object.fromEntries(ABILITIES.map((a) => [a, abilityModifier(abilities[a])])) as AbilityScores;
+  const row = cls.table[level - 1]!;
+  const bab = row.bab[0]!;
+
+  const slots = featSlots({ ...b, level });
+  const chosen = slots.map((s) => b.feats[s.id]).filter((f): f is string => !!f);
+  const grantedFeats = effectsOf(r).filter((e) => e.type === 'rule' && e.id === 'bonus-feat' && e.feat !== 'any').map((e) => String(e.feat));
+  const all = [...chosen, ...grantedFeats];
+  const has = (id: string) => all.some((f) => baseFeat(f) === id);
+
+  // racial modifiers that always apply (no "when")
+  const always = (stat: string) => effectsOf(r).filter((e) => e.type === 'modifier' && e.stat === stat && !e.when).reduce((s, e) => s + Number(e.value), 0);
+
+  let hp = hitPoints(cls.id, level, abilities.con);
+  if (b.favored === 'hp') hp += level;
+  if (has('toughness')) hp += Math.max(3, level);
+
+  const k = classKit(cls.id);
+  const armor = k?.armor ? item(k.armor) : null;
+  const shield = k?.shield ? item(k.shield) : null;
+  const maxDex = Math.min(armor?.maxDex ?? 99, shield?.maxDex ?? 99);
+  const dexAc = Math.min(m.dex, maxDex);
+  const acp = (armor?.armorCheckPenalty ?? 0) + (shield?.armorCheckPenalty ?? 0);
+  const dodge = has('dodge') ? 1 : 0;
+  const gear = (armor?.acBonus ?? 0) + (shield?.acBonus ?? 0);
+
+  let speed = r.speed;
+  if (armor && armor.type !== 'light' && !hasRule(r, 'speed-not-reduced-by-armor-or-load')) {
+    speed = rules.speedInMediumOrHeavyArmor[String(r.speed)] ?? speed;
+  }
+  const saveBonus = always('saves');
+
+  const perLevel = Math.max(1, evaluateFormula(rules.skills.ranksPerLevel, { classRanks: cls.skillRanks, intMod: m.int }).value);
+  const skilled = hasRule(r, 'extra-skill-rank-per-level') ? 1 : 0;
+  const skillBudget = level * (perLevel + skilled) + (b.favored === 'skill' ? level : 0);
+  const maxRanks = evaluateFormula(rules.skills.maxRanks, { hitDice: level, level }).value;
+  const classSkills = new Set(cls.classSkills);
+  const skillLines: Record<string, SkillLine> = {};
+  for (const s of skills) {
+    const ranks = b.ranks[s.id] ?? 0;
+    const classSkill = classSkills.has(s.id);
+    const focus = all.includes(`skill-focus:${s.id}`) ? (ranks >= 10 ? 6 : 3) : 0;
+    const other = (classSkill && ranks > 0 ? rules.skills.classSkillBonus : 0) + (s.armorCheckPenalty ? acp : 0) + always(s.id) + focus;
+    skillLines[s.id] = { total: s.trainedOnly && ranks === 0 ? null : ranks + m[s.ability] + other, ranks, classSkill, ability: s.ability, other };
+  }
+
+  const attacks: AttackLine[] = [];
+  for (const w of (k?.weapons ?? []).map((x) => item(x.id))) {
+    const ranged = w.handling === 'ranged';
+    const thrown = (w.groups ?? []).includes('thrown');
+    const finesse = has('weapon-finesse') && w.handling === 'light';
+    const focus = all.includes(`weapon-focus:${w.id}`) ? 1 : 0;
+    const dice = r.size === 'small' ? String(rules.smallWeaponDamage[w.damage ?? ''] ?? w.damage) : String(w.damage ?? '1d3');
+    const strDamage = ranged ? 0 : w.handling === 'two-handed' ? Math.floor(m.str * 1.5) : m.str;
+    const critical = w.critical ?? { from: 20, x: 2 };
+    attacks.push({
+      weapon: w.id, mode: ranged ? 'ranged' : 'melee', critical,
+      attack: bab + (ranged ? m.dex : finesse ? Math.max(m.str, m.dex) : m.str) + size.attack + focus,
+      damage: `${dice}${signed(strDamage)}`,
+      ...(ranged ? { rangeIncrement: w.rangeIncrement } : {}),
+    });
+    if (thrown && !ranged) {
+      attacks.push({ weapon: w.id, mode: 'thrown', critical, attack: bab + m.dex + size.attack + focus, damage: `${dice}${signed(m.str)}`, rangeIncrement: w.rangeIncrement });
+    }
+  }
+  const melee = attacks.find((a) => a.mode === 'melee')?.weapon ?? attacks[0]?.weapon ?? null;
+  const weapon = b.weapon && attacks.some((a) => a.weapon === b.weapon) ? b.weapon : melee;
+
+  return {
+    build: b, race: r, cls, level, abilities, modifiers: m,
+    hitPoints: hp,
+    ac: 10 + gear + dexAc + size.ac + dodge,
+    touchAc: 10 + dexAc + size.ac + dodge,
+    flatFootedAc: 10 + gear + size.ac + Math.min(0, m.dex),
+    initiative: m.dex + (has('improved-initiative') ? 4 : 0),
+    speed,
+    bab: row.bab,
+    cmb: bab + m.str + size.cmbCmd,
+    cmd: 10 + bab + m.str + m.dex + size.cmbCmd + dodge,
+    saves: {
+      fortitude: row.fortitude + m.con + saveBonus + (has('great-fortitude') ? 2 : 0),
+      reflex: row.reflex + m.dex + saveBonus + (has('lightning-reflexes') ? 2 : 0),
+      will: row.will + m.wis + saveBonus + (has('iron-will') ? 2 : 0),
+    },
+    armorCheckPenalty: acp,
+    kit: k, armor, shield,
+    featIds: [...new Set(all.map(baseFeat))],
+    featSlots: slots, grantedFeats,
+    skillBudget, ranksSpent: Object.values(b.ranks).reduce((s, v) => s + v, 0), maxRanks,
+    skills: skillLines, attacks, weapon,
+  };
+}
+
+// ---------------------------------------------------------------- checks
+
+/** Prerequisites of a feat the character does not meet, in words. */
+export function unmetPrerequisites(f: Feat, c: CharacterSheet): string[] {
+  const p = f.prerequisites ?? {};
+  const out: string[] = [];
+  const has = (id: string) => c.featIds.includes(baseFeat(id));
+  const featName = (id: string) => allFeats.find((x) => x.id === baseFeat(id))?.name.en ?? id;
+  for (const [a, v] of Object.entries(p.abilityScores ?? {})) if (c.abilities[a as AbilityId] < v!) out.push(`${a.toUpperCase()} ${v}`);
+  if (p.bab && c.bab[0]! < p.bab) out.push(`BAB +${p.bab}`);
+  for (const x of p.feats ?? []) if (!has(x)) out.push(featName(x));
+  if (p.featsOneOf && !p.featsOneOf.some(has)) out.push(`one of ${p.featsOneOf.map(featName).join(', ')}`);
+  for (const [k, v] of Object.entries(p.classLevel ?? {})) if (c.cls.id !== k || c.level < v) out.push(`${k} ${v}`);
+  if (p.casterLevel && !(c.cls.spells && evaluateFormula(c.cls.spells.casterLevel, { level: c.level }).value >= p.casterLevel)) out.push(`caster level ${p.casterLevel}`);
+  for (const [k, v] of Object.entries(p.ranks ?? {})) if ((c.build.ranks[k] ?? 0) < v) out.push(`${v} ranks in ${k}`);
+  const features = new Set(c.cls.table.slice(0, c.level).flatMap((r) => r.special));
+  for (const x of p.features ?? []) if (!features.has(x)) out.push(x);
+  return out;
+}
+
+/** Rule errors in a build: the sheet shows them, and a hero with errors cannot enter the dungeon. */
+export function buildProblems(b: CharacterBuild): string[] {
+  const out: string[] = [];
+  let c: CharacterSheet;
+  try {
+    c = deriveCharacter(b);
+  } catch (e) {
+    return [(e as Error).message];
+  }
+  const g = rules.abilityScores.generation;
+  try {
+    const cost = pointBuyCost(b.scores);
+    if (cost > g.points) out.push(`Point buy: ${cost} of ${g.points} points spent`);
+  } catch (e) {
+    out.push((e as Error).message);
+  }
+  if (c.race.abilityScores.choice && !b.raceChoice) out.push('Choose the ability for the racial bonus');
+  if (!allowedAlignments(b.classId).includes(b.alignment)) out.push(`Alignment ${b.alignment} is not allowed for the ${b.classId}`);
+  for (const l of rules.abilityScores.increases.levels) {
+    const a = b.increases[String(l)];
+    if (a && !ABILITIES.includes(a)) out.push(`Unknown ability for the increase at level ${l}: ${a}`);
+  }
+  const taken = new Map<string, number>();
+  for (const s of c.featSlots) {
+    const id = b.feats[s.id];
+    if (!id) continue;
+    let f: Feat;
+    try {
+      f = feat(baseFeat(id));
+    } catch {
+      out.push(`Unknown feat: ${id}`);
+      continue;
+    }
+    taken.set(id, (taken.get(id) ?? 0) + 1);
+    if (s.combatOnly && !f.types.includes('combat')) out.push(`${f.name.en} is not a combat feat (${s.label})`);
+    const miss = unmetPrerequisites(f, c);
+    if (miss.length) out.push(`${f.name.en}: missing ${miss.join(', ')}`);
+  }
+  for (const [id, n] of taken) if (n > 1) out.push(`${feat(baseFeat(id)).name.en} is taken twice`);
+  for (const [id, n] of Object.entries(b.ranks)) {
+    if (!skills.some((s) => s.id === id)) out.push(`Unknown skill: ${id}`);
+    else if (n < 0 || n > c.maxRanks) out.push(`${id}: ${n} ranks, at most ${c.maxRanks}`);
+  }
+  if (c.ranksSpent > c.skillBudget) out.push(`Skill ranks: ${c.ranksSpent} of ${c.skillBudget} spent`);
+  return out;
+}
+
+/** Choices still open (not errors): empty feat slots, ability increases, unspent skill ranks. */
+export function pendingChoices(b: CharacterBuild): { feats: string[]; increases: number[]; ranks: number } {
+  const c = deriveCharacter(b);
+  return {
+    feats: c.featSlots.filter((s) => !b.feats[s.id]).map((s) => s.label),
+    increases: rules.abilityScores.increases.levels.filter((l) => l <= c.level && !b.increases[String(l)]),
+    ranks: Math.max(0, c.skillBudget - c.ranksSpent),
+  };
+}
+
+/** What keeps a build out of the dungeon: rule errors plus the MVP limits (docs/piano.md). */
+export function playProblems(b: CharacterBuild): string[] {
+  const out = buildProblems(b);
+  if (!(MVP_CLASSES as readonly string[]).includes(b.classId)) out.push(`The ${b.classId} comes after the MVP: the dungeon takes ${MVP_CLASSES.join(', ')}`);
+  if (b.level > MVP_MAX_LEVEL) out.push(`Level ${b.level}: the MVP goes up to level ${MVP_MAX_LEVEL}`);
+  if (!deriveCharacter(b).weapon) out.push('No weapon in the kit');
+  return out;
+}
+
+// ---------------------------------------------------------------- pregenerated heroes
+
+/** Ready-made human heroes, one per MVP class: valid builds that also show how a build is written. */
+const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'classId' | 'level' | 'favored' | 'increases'>> = {
+  fighter: {
+    alignment: 'ln', raceChoice: 'str', scores: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 8 },
+    feats: { 'general-1': 'toughness', race: 'dodge', 'class-1': 'weapon-focus:longsword' },
+    ranks: { perception: 1, climb: 1, intimidate: 1 }, domains: [], school: null, weapon: 'longsword',
+  },
+  rogue: {
+    alignment: 'cn', raceChoice: 'dex', scores: { str: 12, dex: 16, con: 12, int: 14, wis: 10, cha: 10 },
+    feats: { 'general-1': 'weapon-finesse', race: 'dodge' },
+    ranks: {
+      perception: 1, stealth: 1, 'disable-device': 1, acrobatics: 1, 'sense-motive': 1, climb: 1, 'escape-artist': 1,
+      'sleight-of-hand': 1, bluff: 1, diplomacy: 1, 'knowledge-dungeoneering': 1,
+    },
+    domains: [], school: null, weapon: 'short-sword',
+  },
+  cleric: {
+    alignment: 'ng', raceChoice: 'wis', scores: { str: 14, dex: 10, con: 14, int: 10, wis: 16, cha: 10 },
+    feats: { 'general-1': 'toughness', race: 'improved-initiative' },
+    ranks: { perception: 1, heal: 1, 'knowledge-religion': 1 }, domains: ['good', 'healing'], school: null, weapon: 'heavy-mace',
+  },
+  wizard: {
+    alignment: 'n', raceChoice: 'int', scores: { str: 10, dex: 14, con: 14, int: 16, wis: 10, cha: 10 },
+    feats: { 'general-1': 'toughness', race: 'dodge' },
+    ranks: {
+      'knowledge-arcana': 1, spellcraft: 1, perception: 1, 'knowledge-dungeoneering': 1, 'knowledge-planes': 1, linguistics: 1, appraise: 1,
+    },
+    domains: [], school: 'evocation', weapon: 'quarterstaff',
+  },
+};
+
+export function pregeneratedBuild(classId: string, name: string): CharacterBuild {
+  const p = PREGENERATED[classId];
+  if (!p) throw new Error(`No pregenerated hero for ${classId}`);
+  return structuredClone({ ...p, name, race: 'human', classId, level: 1, favored: 'hp', increases: {} });
+}
+
+// ---------------------------------------------------------------- hero codes
+
+const CODE_PREFIX = 'NH1.';
+
+/** A build as a short text the player can copy from the sheet and paste elsewhere (base64 of the JSON). */
+export function encodeBuild(b: CharacterBuild): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(b));
+  return CODE_PREFIX + btoa(String.fromCharCode(...bytes));
+}
+
+/** Reads a hero code or a saved build, filling fields that older saves lack. Throws on text that is not a build. */
+export function decodeBuild(code: string): CharacterBuild {
+  const text = code.trim();
+  if (!text.startsWith(CODE_PREFIX)) throw new Error('Not a hero code');
+  let raw: unknown;
+  try {
+    const bin = atob(text.slice(CODE_PREFIX.length));
+    raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0))));
+  } catch {
+    throw new Error('The hero code is damaged');
+  }
+  return normalizeBuild(raw);
+}
+
+/** Checks the shape of a build from outside (a code, a save) and fills the optional fields. */
+export function normalizeBuild(raw: unknown): CharacterBuild {
+  const o = (raw ?? {}) as Partial<CharacterBuild>;
+  if (typeof o.race !== 'string' || typeof o.classId !== 'string' || typeof o.level !== 'number' || typeof o.scores !== 'object' || !o.scores) {
+    throw new Error('Not a hero build');
+  }
+  for (const a of ABILITIES) if (typeof o.scores[a] !== 'number') throw new Error(`Score missing: ${a}`);
+  return {
+    name: String(o.name ?? ''), race: o.race, classId: o.classId, level: o.level, alignment: String(o.alignment ?? 'n'),
+    raceChoice: o.raceChoice ?? null, scores: { ...o.scores }, increases: { ...(o.increases ?? {}) },
+    favored: o.favored === 'skill' ? 'skill' : 'hp', feats: { ...(o.feats ?? {}) }, ranks: { ...(o.ranks ?? {}) },
+    domains: [...(o.domains ?? [])], school: o.school ?? null, weapon: o.weapon ?? null,
+  };
 }

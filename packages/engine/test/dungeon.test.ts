@@ -2,14 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   areAdjacent, canMoveTo, cellEvent, createHero, currentFloor, descend, dungeonRules, floorSize, generateFloor, hexDistance,
-  hexKey, isOnStairs, monster, moveTo, narratorFacts, neighbors, parseHexKey, revealedCells, startRun, usePotion,
+  hexKey, isOnStairs, monster, pregeneratedBuild, deriveCharacter, heroStats, gainXp, moveTo, narratorFacts, neighbors, parseHexKey, revealedCells, startRun, usePotion,
   type Hero, type RunState,
 } from '../src/index.ts';
 
-const FIGHTER = {
-  name: 'Brenna', classId: 'fighter', abilities: { str: 17, dex: 13, con: 14, int: 10, wis: 12, cha: 8 },
-  weapon: 'longsword', armor: 'scale-mail', shield: 'heavy-steel-shield', items: ['potion-of-cure-light-wounds'],
-};
+const FIGHTER = pregeneratedBuild('fighter', 'Brenna');
 
 test('hex coordinates: neighbours and distance', () => {
   const o = { q: 0, r: 0 };
@@ -139,10 +136,27 @@ test('moves only to neighbouring cells; potions heal; descending rests', () => {
   const hurt = { ...s, hero: { ...s.hero, hp: 1 } };
   const healed = usePotion(hurt);
   assert.ok(healed.hero.hp > 1 && healed.hero.hp <= healed.hero.maxHp);
-  assert.deepEqual(healed.hero.items, []);
+  assert.ok(!healed.hero.items.includes('potion-of-cure-light-wounds'));
   assert.throws(() => usePotion(healed));
   const onStairs = { ...hurt, position: currentFloor(s).stairs };
   const down = descend(onStairs);
   assert.equal(down.depth, 2);
   assert.equal(down.hero.hp, 1 + 4 * down.hero.level);
+});
+
+test('the hero in the dungeon is the hero of the character sheet', () => {
+  const hero = createHero(FIGHTER);
+  const sheet = deriveCharacter(FIGHTER);
+  const st = heroStats(hero);
+  assert.equal(hero.maxHp, sheet.hitPoints);
+  assert.equal(st.ac, sheet.ac);
+  assert.equal(st.attackBonus, sheet.attacks.find((a) => a.weapon === 'longsword')!.attack);
+  assert.equal(st.perception, sheet.skills.perception!.total);
+  assert.equal(hero.coinsCp, sheet.kit!.leftoverCp);
+  // a new level recomputes the sheet: Toughness and the favored class bonus count again
+  const up = gainXp(hero, 2000);
+  assert.equal(up.hero.level, 2);
+  assert.equal(up.hero.maxHp, deriveCharacter({ ...FIGHTER, level: 2 }).hitPoints);
+  assert.throws(() => createHero({ ...FIGHTER, scores: { ...FIGHTER.scores, str: 18 } }), /cannot enter/);
+  assert.throws(() => createHero({ ...FIGHTER, classId: 'barbarian', feats: {} }), /after the MVP/);
 });

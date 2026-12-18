@@ -1,12 +1,17 @@
-// Temporary character sheet: reads the game data and works out the numbers in the page.
-// The engine (packages/engine) stays the authority; this page is for exploring the data.
+// Temporary character sheet: the numbers come from the engine (packages/engine, built into dist/web), the page only
+// draws them. The same build plays on the map prototype (apps/map).
+import {
+  allowedAlignments, buildProblems, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
+  normalizeBuild, pendingChoices, playProblems, races, rules, skills, spells, tactics, unmetPrerequisites,
+} from '../../dist/web/engine/index.js';
 {
-  const FILES = ['rules', 'races', 'classes', 'skills', 'feats', 'equipment', 'kits', 'spells', 'monsters',
-    'conditions', 'tactics', 'domains', 'arcane-schools'];
-  const BASE = location.pathname.includes('/apps/sheet/') ? '../../data/' : 'data/';
+  const FILES = ['domains', 'arcane-schools'];
+  const BASE = location.pathname.includes('/apps/sheet/') ? '../../data/' : '../data/';
+  const MAP_URL = '../map/';
   const MVP = ['fighter', 'rogue', 'cleric', 'wizard'];
   const ABS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-  const STORE = 'nethrune-sheet-v1';
+  const STORE = 'nethrune-sheet-v2'; // the map reads the hero from here
+  const OLD_STORE = 'nethrune-sheet-v1';
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   // "level" → "1 minute/level", "10 * level" → "10 minutes/level"; other formulas as written
@@ -22,116 +27,44 @@
   const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
   let D = {}, S = {};
 
-  // ---------------------------------------------------------------- formulas (same grammar as the engine)
-  function formula(text, vars) {
-    if (typeof text === 'number') return text;
-    const toks = String(text).match(/\d+d\d+|\d+|[A-Za-z]+|[-+*/(),]/g) || [];
-    let i = 0;
-    const peek = () => toks[i], next = () => toks[i++];
-    const expr = () => { let v = term(); while (peek() === '+' || peek() === '-') v = next() === '+' ? v + term() : v - term(); return v; };
-    const term = () => { let v = unary(); while (peek() === '*' || peek() === '/') v = next() === '*' ? v * unary() : v / unary(); return v; };
-    const unary = () => (peek() === '-' ? (next(), -unary()) : prim());
-    const prim = () => {
-      const t = next();
-      if (t === '(') { const v = expr(); next(); return v; }
-      const d = /^(\d+)d(\d+)$/.exec(t);
-      if (d) return (Number(d[1]) * (Number(d[2]) + 1)) / 2;
-      if (/^\d+$/.test(t)) return Number(t);
-      if (t === 'floor' || t === 'min' || t === 'max') {
-        next(); const a = [expr()]; while (peek() === ',') { next(); a.push(expr()); } next();
-        return t === 'floor' ? Math.floor(a[0]) : Math[t](...a);
-      }
-      return vars[t] ?? 0;
-    };
-    return expr();
-  }
+  const formula = (text, vars) => evaluateFormula(text, vars).value;
 
   // ---------------------------------------------------------------- state
-  const fresh = () => ({ name: '', race: 'human', cls: 'fighter', level: 1, align: 'n', raceChoice: 'str',
-    scores: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 8 }, inc: {}, favored: 'hp', feats: [], ranks: {},
-    domains: [], school: '' });
+  const fresh = () => ({ name: '', race: 'human', classId: 'fighter', level: 1, alignment: 'n', raceChoice: 'str',
+    scores: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 8 }, increases: {}, favored: 'hp', feats: {}, ranks: {},
+    domains: [], school: null, weapon: null });
+  /** Version 1 kept feats as a list in slot order and used shorter keys: move them to the engine's build. */
+  function fromV1(o) {
+    const b = { ...fresh(), name: o.name ?? '', race: o.race, classId: o.cls, level: o.level, alignment: o.align, raceChoice: o.raceChoice,
+      scores: o.scores, increases: o.inc ?? {}, favored: o.favored, ranks: o.ranks ?? {}, domains: o.domains ?? [], school: o.school || null };
+    try {
+      const slots = deriveCharacter({ ...b, feats: {} }).featSlots;
+      const order = [...slots.filter((x) => x.kind === 'general'), ...slots.filter((x) => x.kind === 'race'), ...slots.filter((x) => x.kind === 'class')];
+      (o.feats ?? []).forEach((f, i) => { if (f && order[i]) b.feats[order[i].id] = f; });
+    } catch { /* unknown race or class: start fresh below */ }
+    return b;
+  }
   function load() {
     let saved = window.claude?.hot?.data;
-    if (!saved || !saved.cls) { try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { saved = null; } }
-    S = Object.assign(fresh(), saved || {});
+    if (!saved || !saved.classId) {
+      try {
+        saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+        if (!saved) { const old = JSON.parse(localStorage.getItem(OLD_STORE) || 'null'); saved = old && fromV1(old); }
+      } catch { saved = null; }
+    }
+    try { S = saved ? normalizeBuild({ ...fresh(), ...saved }) : fresh(); } catch { S = fresh(); }
   }
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(S)); } catch { /* private mode */ }
   }
   window.claude?.hot?.snapshot?.(() => S);
 
-  // ---------------------------------------------------------------- derived character
+  // ---------------------------------------------------------------- derived character (engine)
   function derive() {
-    const race = D.racesById[S.race], cls = D.classesById[S.cls], lvl = S.level;
-    const rules = D.rules, size = rules.sizes[race.size];
-    const sc = {};
-    for (const a of ABS) {
-      let v = S.scores[a] + (race.abilityScores[a] || 0);
-      if (race.abilityScores.choice && S.raceChoice === a) v += race.abilityScores.choice;
-      for (const [L, ab] of Object.entries(S.inc)) if (Number(L) <= lvl && ab === a) v += 1;
-      sc[a] = v;
-    }
-    const m = Object.fromEntries(ABS.map((a) => [a, mod(sc[a])]));
-    const row = cls.table[lvl - 1];
-    const bab = row.bab[0];
-    // hit points: maximum die at 1st, then half the die + 1, plus Con (at least 1 per level)
-    let hp = Math.max(1, cls.hitDie + m.con);
-    for (let l = 2; l <= lvl; l++) hp += Math.max(1, cls.hitDie / 2 + 1 + m.con);
-    if (S.favored === 'hp') hp += lvl;
-    // racial modifiers without a condition
-    const raceMods = race.traits.flatMap((t) => (t.effects || []).map((e) => ({ ...e, trait: t }))).filter((e) => e.type === 'modifier');
-    const always = (stat) => raceMods.filter((e) => e.stat === stat && !e.when).reduce((s, e) => s + e.value, 0);
-    const kit = D.kits.find((k) => k.class === S.cls);
-    const armor = kit?.armor ? D.equipById[kit.armor] : null;
-    const shield = kit?.shield ? D.equipById[kit.shield] : null;
-    const maxDex = Math.min(armor?.maxDex ?? 99, shield?.maxDex ?? 99);
-    const dexAc = Math.min(m.dex, maxDex);
-    const acp = (armor?.armorCheckPenalty || 0) + (shield?.armorCheckPenalty || 0);
-    const feats = new Set(S.feats.filter(Boolean).map((f) => f.split(':')[0]));
-    const dodge = feats.has('dodge') ? 1 : 0;
-    const ac = 10 + (armor?.acBonus || 0) + (shield?.acBonus || 0) + dexAc + size.ac + dodge;
-    const touch = 10 + dexAc + size.ac + dodge;
-    const flat = 10 + (armor?.acBonus || 0) + (shield?.acBonus || 0) + size.ac + Math.min(0, m.dex);
-    const slow = race.traits.some((t) => (t.effects || []).some((e) => e.id === 'speed-not-reduced-by-armor-or-load'));
-    let speed = race.speed;
-    if (armor && armor.type !== 'light' && !slow) speed = rules.speedInMediumOrHeavyArmor[String(race.speed)] ?? speed;
-    const saveBonus = always('saves');
-    const saves = {
-      fortitude: row.fortitude + m.con + saveBonus + (feats.has('great-fortitude') ? 2 : 0),
-      reflex: row.reflex + m.dex + saveBonus + (feats.has('lightning-reflexes') ? 2 : 0),
-      will: row.will + m.wis + saveBonus + (feats.has('iron-will') ? 2 : 0),
-    };
-    const init = m.dex + (feats.has('improved-initiative') ? 4 : 0);
-    const cmb = bab + m.str + size.cmbCmd;
-    const cmd = 10 + bab + m.str + m.dex + size.cmbCmd + dodge;
-    // feat slots
-    const general = rules.feats.levels.filter((l) => l <= lvl).length;
-    const raceFeat = race.traits.some((t) => (t.effects || []).some((e) => e.id === 'bonus-feat' && e.feat === 'any')) ? 1 : 0;
-    const bonusFeature = cls.features.find((f) => f.id === 'bonus-feat');
-    const classFeat = bonusFeature ? bonusFeature.levels.filter((l) => l <= lvl).length : 0;
-    const grantedFeats = race.traits.flatMap((t) => (t.effects || []).filter((e) => e.id === 'bonus-feat' && e.feat !== 'any').map((e) => e.feat));
-    // skills
-    const skilled = race.traits.some((t) => (t.effects || []).some((e) => e.id === 'extra-skill-rank-per-level')) ? 1 : 0;
-    const perLevel = Math.max(1, formula(rules.skills.ranksPerLevel, { classRanks: cls.skillRanks, intMod: m.int }));
-    const skillBudget = lvl * (perLevel + skilled) + (S.favored === 'skill' ? lvl : 0);
-    return { race, cls, lvl, size, sc, m, row, bab, hp, ac, touch, flat, speed, saves, init, cmb, cmd, kit, armor, shield,
-      acp, feats, raceMods, always, general, raceFeat, classFeat, grantedFeats, skillBudget, maxRanks: lvl };
+    const c = deriveCharacter(S);
+    return { ...c, sheet: c, lvl: c.level, size: rules.sizes[c.race.size], sc: c.abilities, m: c.modifiers, row: c.cls.table[c.level - 1],
+      bab: c.bab[0], hp: c.hitPoints, touch: c.touchAc, flat: c.flatFootedAc, init: c.initiative, acp: c.armorCheckPenalty };
   }
-
-  // ---------------------------------------------------------------- prerequisites
-  function unmet(feat, c) {
-    const p = feat.prerequisites || {}, out = [];
-    for (const [a, v] of Object.entries(p.abilityScores || {})) if (c.sc[a] < v) out.push(`${a.toUpperCase()} ${v}`);
-    if (p.bab && c.bab < p.bab) out.push(`BAB +${p.bab}`);
-    for (const f of p.feats || []) if (!c.feats.has(f.split(':')[0])) out.push(D.featsById[f.split(':')[0]]?.name.en ?? f);
-    if (p.featsOneOf && !p.featsOneOf.some((f) => c.feats.has(f.split(':')[0]))) out.push('one of ' + p.featsOneOf.join(', '));
-    for (const [k, v] of Object.entries(p.classLevel || {})) if (S.cls !== k || c.lvl < v) out.push(`${k} ${v}`);
-    if (p.casterLevel && !(c.cls.spells && formula(c.cls.spells.casterLevel, { level: c.lvl }) >= p.casterLevel)) out.push(`caster level ${p.casterLevel}`);
-    for (const [k, v] of Object.entries(p.ranks || {})) if ((S.ranks[k] || 0) < v) out.push(`${v} ranks in ${k}`);
-    for (const f of p.features || []) if (!classFeatureIds(c).has(f)) out.push(f);
-    return out;
-  }
-  const classFeatureIds = (c) => new Set(c.cls.table.slice(0, c.lvl).flatMap((r) => r.special));
 
   // ---------------------------------------------------------------- sprites (12 x 16 pixel heroes)
   const SPRITES = {
@@ -178,15 +111,15 @@
     options($('cls'), [
       { group: 'MVP classes', items: D.classes.filter((x) => MVP.includes(x.id)).map((x) => ({ v: x.id, t: x.name.en })) },
       { group: 'Other classes (after the MVP)', items: D.classes.filter((x) => !MVP.includes(x.id)).map((x) => ({ v: x.id, t: x.name.en })) },
-    ], S.cls);
+    ], S.classId);
     options($('level'), Array.from({ length: 20 }, (_, i) => ({ v: i + 1, t: `${i + 1}${i + 1 > 4 ? ' (after the MVP)' : ''}` })), S.level);
-    const al = allowedAlignments(c.cls);
-    if (!al.includes(S.align)) S.align = al[0];
-    options($('align'), D.rules.alignments.filter((x) => al.includes(x.id)).map((x) => ({ v: x.id, t: x.name.en })), S.align);
+    const al = allowedAlignments(S.classId);
+    if (!al.includes(S.alignment)) S.alignment = al[0];
+    options($('align'), D.rules.alignments.filter((x) => al.includes(x.id)).map((x) => ({ v: x.id, t: x.name.en })), S.alignment);
     $('choiceWrap').hidden = !c.race.abilityScores.choice;
     options($('raceChoice'), ABS.map((a) => ({ v: a, t: a.toUpperCase() })), S.raceChoice);
     $('favored').value = S.favored;
-    $('portrait').innerHTML = sprite(S.cls) + `<p class="muted" style="margin:6px 0 0;text-align:center">${esc(S.name || 'Hero')}<br>${nm(c.race)} ${nm(c.cls)} ${c.lvl}</p>`;
+    $('portrait').innerHTML = sprite(S.classId) + `<p class="muted" style="margin:6px 0 0;text-align:center">${esc(S.name || 'Hero')}<br>${nm(c.race)} ${nm(c.cls)} ${c.lvl}</p>`;
 
     $('bigstats').innerHTML = [
       ['Hit points', c.hp], ['Armor class', c.ac], ['Initiative', sign(c.init)], ['Speed (hexes)', c.speed],
@@ -207,8 +140,8 @@
         <small>${c.sc[a]} (${sign(c.m[a])})${racial ? ` · racial ${sign(racial)}` : ''}</small></div>`;
     }).join('');
     const incLevels = D.rules.abilityScores.increases.levels.filter((l) => l <= c.lvl);
-    $('increases').innerHTML = incLevels.map((l) => `<label>+1 at level ${l} <select data-inc="${l}">${ABS.map((a) => `<option value="${a}"${(S.inc[l] || 'str') === a ? ' selected' : ''}>${a.toUpperCase()}</option>`).join('')}</select></label>`).join('');
-    for (const l of incLevels) if (!S.inc[l]) S.inc[l] = 'str';
+    $('increases').innerHTML = incLevels.map((l) => `<label>+1 at level ${l} <select data-inc="${l}">${ABS.map((a) => `<option value="${a}"${(S.increases[l] || 'str') === a ? ' selected' : ''}>${a.toUpperCase()}</option>`).join('')}</select></label>`).join('');
+    for (const l of incLevels) if (!S.increases[l]) S.increases[l] = 'str';
 
     // combat table
     $('combat').innerHTML = `<tbody>${[
@@ -222,20 +155,14 @@
       ['Size', c.race.size, `AC and attack ${sign(c.size.ac)}`],
     ].map(([a, b, n]) => `<tr><th>${esc(a)}</th><td class="num">${esc(b)}</td><td class="muted">${n}</td></tr>`).join('')}</tbody>`;
 
-    const weapons = (c.kit?.weapons || []).map((w) => D.equipById[w.id]).filter(Boolean);
-    $('attacks').innerHTML = `<thead><tr><th>Weapon</th><th class="num">Attack</th><th>Damage</th><th>Critical</th></tr></thead><tbody>${weapons.map((w) => {
-      const ranged = w.handling === 'ranged';
-      const thrown = (w.groups || []).includes('thrown');
-      const fin = c.feats.has('weapon-finesse') && w.handling === 'light';
-      const atk = c.bab + (ranged ? c.m.dex : fin ? Math.max(c.m.str, c.m.dex) : c.m.str) + c.size.attack;
-      const strDmg = ranged && !thrown ? 0 : w.handling === 'two-handed' ? Math.floor(c.m.str * 1.5) : c.m.str;
-      const dice = c.race.size === 'small' ? (D.rules.smallWeaponDamage[w.damage] ?? w.damage) : w.damage;
-      const dmg = `${dice}${strDmg ? sign(strDmg) : ''}`;
-      const crit = `${w.critical.from < 20 ? `${w.critical.from}-20` : '20'}/×${w.critical.x}`;
-      const rows = [`<tr><td>${nm(w)}${ranged ? ` <span class="muted">${w.rangeIncrement} hex</span>` : ''}</td><td class="num">${sign(atk)}</td><td>${esc(dmg)}</td><td>${esc(crit)}</td></tr>`];
-      if (thrown && !ranged) rows.push(`<tr><td>${nm(w)} thrown <span class="muted">${w.rangeIncrement} hex</span></td><td class="num">${sign(c.bab + c.m.dex + c.size.attack)}</td><td>${esc(dice + (c.m.str ? sign(c.m.str) : ''))}</td><td>${esc(crit)}</td></tr>`);
-      return rows.join('');
+    $('attacks').innerHTML = `<thead><tr><th>Weapon</th><th class="num">Attack</th><th>Damage</th><th>Critical</th></tr></thead><tbody>${c.attacks.map((x) => {
+      const w = D.equipById[x.weapon];
+      const crit = `${x.critical.from < 20 ? `${x.critical.from}-20` : '20'}/×${x.critical.x}`;
+      return `<tr><td>${nm(w)}${x.mode === 'thrown' ? ' thrown' : ''}${x.rangeIncrement ? ` <span class="muted">${x.rangeIncrement} hex</span>` : ''}${x.weapon === c.weapon && x.mode !== 'thrown' ? ' <span class="tag full">in the dungeon</span>' : ''}</td><td class="num">${sign(x.attack)}</td><td>${esc(x.damage)}</td><td>${esc(crit)}</td></tr>`;
     }).join('') || '<tr><td colspan="4" class="muted">No weapons in the kit</td></tr>'}</tbody>`;
+    const choices = c.attacks.filter((x) => x.mode !== 'thrown');
+    $('weaponWrap').hidden = choices.length < 2;
+    options($('weapon'), choices.map((x) => ({ v: x.weapon, t: D.equipById[x.weapon].name.en })), c.weapon ?? '');
 
     renderFeats(c);
     // class features up to the level
@@ -252,25 +179,36 @@
     renderSpellsSheet(c);
     renderKit(c);
     renderSkills(c);
+    renderPlay();
     save();
   }
 
+  /** Feats that need a choice get one option per choice: Weapon Focus per kit weapon, Skill Focus per skill. */
+  function featChoices(c) {
+    const out = [];
+    for (const f of [...D.feats].sort((a, b) => a.name.en.localeCompare(b.name.en))) {
+      if (f.id === 'weapon-focus') for (const w of c.kit?.weapons ?? []) out.push({ id: `${f.id}:${w.id}`, f, label: `${f.name.en} (${D.equipById[w.id].name.en.toLowerCase()})` });
+      else if (f.id === 'skill-focus') for (const sk of D.skills) out.push({ id: `${f.id}:${sk.id}`, f, label: `${f.name.en} (${sk.name.en.toLowerCase()})` });
+      else out.push({ id: f.id, f, label: f.name.en });
+    }
+    return out;
+  }
   function renderFeats(c) {
-    const slots = c.general + c.raceFeat + c.classFeat;
-    S.feats.length = Math.min(S.feats.length, slots);
-    const labels = [...Array(c.general).fill('Feat'), ...Array(c.raceFeat).fill('Racial bonus feat'), ...Array(c.classFeat).fill(`${c.cls.name.en} bonus feat`)];
-    const sorted = [...D.feats].sort((a, b) => a.name.en.localeCompare(b.name.en));
-    const rows = labels.map((lab, i) => {
-      const cur = S.feats[i] || '';
-      const combatOnly = lab.includes('bonus feat') && c.cls.id === 'fighter';
-      const opts = sorted.filter((f) => !combatOnly || f.types.includes('combat')).map((f) => {
-        const miss = unmet(f, c);
-        const taken = S.feats.includes(f.id) && cur !== f.id && !f.repeatable;
-        return `<option value="${esc(f.id)}"${cur === f.id ? ' selected' : ''}${(miss.length || taken) && cur !== f.id ? ' disabled' : ''}>${esc(f.name.en)}${miss.length ? ' ✗' : ''}</option>`;
+    const slots = c.featSlots;
+    for (const k of Object.keys(S.feats)) if (!slots.some((x) => x.id === k)) delete S.feats[k];
+    const all = featChoices(c);
+    // a feat saved without its choice (an old save's bare weapon-focus) leaves the slot open
+    for (const [k, v] of Object.entries(S.feats)) if (!all.some((o) => o.id === v)) delete S.feats[k];
+    const rows = slots.map((slot) => {
+      const cur = S.feats[slot.id] || '';
+      const opts = all.filter((o) => !slot.combatOnly || o.f.types.includes('combat')).map((o) => {
+        const miss = unmetPrerequisites(o.f, c.sheet);
+        const taken = Object.entries(S.feats).some(([k, v]) => k !== slot.id && v === o.id) && !o.f.repeatable;
+        return `<option value="${esc(o.id)}"${cur === o.id ? ' selected' : ''}${(miss.length || taken) && cur !== o.id ? ' disabled' : ''}>${esc(o.label)}${miss.length ? ' ✗' : ''}</option>`;
       }).join('');
-      const f = D.featsById[cur];
-      const miss = f ? unmet(f, c) : [];
-      return `<div class="featrow"><label>${esc(lab)} <select data-feat="${i}"><option value="">Choose…</option>${opts}</select></label>
+      const f = D.featsById[cur.split(':')[0]];
+      const miss = f ? unmetPrerequisites(f, c.sheet) : [];
+      return `<div class="featrow"><label>${esc(slot.label)} <select data-feat="${esc(slot.id)}"><option value="">Choose…</option>${opts}</select></label>
         ${f ? `<span class="muted">${esc(f.benefit)}</span>` : ''}${miss.length ? `<span class="why">Missing: ${esc(miss.join(', '))}</span>` : ''}</div>`;
     }).join('');
     const granted = c.grantedFeats.map((id) => `<li>${esc(D.featsById[id]?.name.en ?? id)} <span class="muted">(from the race)</span></li>`).join('');
@@ -279,15 +217,27 @@
       <p class="muted">Proficiencies: weapons ${esc(prof.weapons.join(', ') || 'none')}; armor ${esc(prof.armor.join(', ') || 'none')}; shields ${esc(prof.shields.join(', ') || 'none')}. Options marked ✗ miss a prerequisite.</p>`;
   }
 
+  /** Rule errors, open choices and the way into the dungeon. */
+  function renderPlay() {
+    const errors = buildProblems(S);
+    const blockers = playProblems(S).filter((x) => !errors.includes(x));
+    const p = pendingChoices(S);
+    const open = [p.feats.length && `${p.feats.length} feat slot${p.feats.length > 1 ? 's' : ''} empty`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''} unspent`].filter(Boolean);
+    $('problems').innerHTML = errors.length ? `<ul class="plain why">${errors.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+      : `<p class="ok">The build follows the rules.</p>`;
+    $('playInfo').innerHTML = [...blockers.map((x) => `<span class="why">${esc(x)}</span>`), open.length ? `<span class="muted">Still open: ${esc(open.join(', '))} (you can play anyway).</span>` : ''].filter(Boolean).join('<br>');
+    $('play').disabled = errors.length + blockers.length > 0;
+  }
+
   function renderOptions(c) {
     const box = $('optionsBox');
-    if (S.cls === 'cleric') {
+    if (S.classId === 'cleric') {
       box.hidden = false; $('optionsTitle').textContent = 'Domains';
       const doms = D.domains.domains;
       S.domains = [S.domains[0] || doms[0].id, S.domains[1] || doms[1].id];
       $('options').innerHTML = [0, 1].map((i) => `<label>Domain ${i + 1} <select data-dom="${i}">${doms.map((d) => `<option value="${esc(d.id)}"${S.domains[i] === d.id ? ' selected' : ''}${S.domains[1 - i] === d.id ? ' disabled' : ''}>${esc(d.name.en)}</option>`).join('')}</select></label>`).join('') +
         S.domains.map((id) => { const d = doms.find((x) => x.id === id); return `<h3 style="margin-top:12px">${nm(d)}</h3><ul class="plain">${d.powers.map((p) => `<li><b>${nm(p)}</b>${p.level ? ` <span class="tag">level ${esc(p.level)}</span>` : ''}<br><span class="muted">${esc(p.text ?? '')}</span></li>`).join('')}</ul><p class="muted">Domain spells: ${Object.entries(d.spells).map(([l, x]) => `${esc(l)}. ${esc(D.spellsById[x.id]?.name.en ?? x.id)}${x.limit ? ` (${esc(x.limit)})` : ''}`).join(' · ')}</p>`; }).join('');
-    } else if (S.cls === 'wizard') {
+    } else if (S.classId === 'wizard') {
       box.hidden = false; $('optionsTitle').textContent = 'Arcane school';
       const sch = D['arcane-schools'];
       if (!S.school) S.school = sch[0].id;
@@ -309,10 +259,10 @@
     const known = sp.known ? sp.known.table[c.lvl - 1] : null;
     const lines = per.map((n, i) => {
       const L = sp.minLevel + i;
-      const list = D.spells.spells.filter((s) => s.levels[S.cls] === L);
+      const list = D.spells.spells.filter((s) => s.levels[S.classId] === L);
       const full = list.filter((s) => s.detail === 'full');
       const extra = bonusSpells(am, L);
-      return `<details><summary><b>Level ${L}</b>: ${n + extra} per day${extra ? ` (${n} + ${extra} bonus)` : ''}${known ? `, ${known[i] ?? 0} known` : ''}${S.cls === 'cleric' && L > 0 ? ' + 1 domain' : ''}${S.cls === 'wizard' && L > 0 ? ' + 1 school' : ''} <span class="muted">· ${list.length} spells, ${full.length} full</span></summary>
+      return `<details><summary><b>Level ${L}</b>: ${n + extra} per day${extra ? ` (${n} + ${extra} bonus)` : ''}${known ? `, ${known[i] ?? 0} known` : ''}${S.classId === 'cleric' && L > 0 ? ' + 1 domain' : ''}${S.classId === 'wizard' && L > 0 ? ' + 1 school' : ''} <span class="muted">· ${list.length} spells, ${full.length} full</span></summary>
         ${list.map((s) => `<span class="tag${s.detail === 'full' ? ' full' : ''}" title="${esc(s.text ?? 'index only')}">${esc(s.name.en)}</span>`).join('')}</details>`;
     }).join('');
     $('spellsSheet').innerHTML = `<p class="muted">${esc(sp.type)} · ${esc(sp.mode)} · ${sp.ability.toUpperCase()} ${sign(am)} · caster level ${formula(sp.casterLevel, { level: c.lvl })} · save DC 10 + spell level ${sign(am)}</p>${lines || '<p class="muted">No spells at this level yet.</p>'}
@@ -335,17 +285,14 @@
   }
 
   function renderSkills(c) {
-    const spent = Object.entries(S.ranks).reduce((s, [, v]) => s + v, 0);
+    const spent = c.ranksSpent;
     $('skillPoints').textContent = `Skill ranks: ${spent} of ${c.skillBudget} spent · at most ${c.maxRanks} per skill`;
     $('skillPoints').className = 'pts' + (spent > c.skillBudget ? ' bad' : '');
     const cs = new Set(c.cls.classSkills);
     $('skills').innerHTML = `<thead><tr><th>Skill</th><th class="num">Total</th><th>Ranks</th><th class="num">Ability</th><th class="num">Other</th></tr></thead><tbody>${D.skills.map((s) => {
-      const r = S.ranks[s.id] || 0;
-      const isCs = cs.has(s.id);
-      const racial = c.always(s.id) + (S.feats.includes(`skill-focus:${s.id}`) ? (r >= 10 ? 6 : 3) : 0);
-      const other = (isCs && r > 0 ? 3 : 0) + (s.armorCheckPenalty ? c.acp : 0) + racial;
-      const total = r + c.m[s.ability] + other;
-      const untrained = s.trainedOnly && r === 0;
+      const line = c.skills[s.id];
+      const r = line.ranks, isCs = line.classSkill, other = line.other, total = line.total;
+      const untrained = total === null;
       return `<tr><td>${isCs ? '<span class="cs" title="Class skill">◆</span> ' : ''}${nm(s)}${s.trainedOnly ? ' <span class="muted">(trained)</span>' : ''}</td>
         <td class="num">${untrained ? '—' : sign(total)}</td>
         <td><input class="ranks" type="number" min="0" max="${c.maxRanks}" value="${r}" data-rank="${esc(s.id)}" id="rank-${esc(s.id)}" aria-label="Ranks in ${nm(s)}"></td>
@@ -416,10 +363,10 @@
 
   function bind() {
     $('name').addEventListener('input', (e) => { S.name = e.target.value; renderSheet(); });
-    for (const [id, key, num] of [['race', 'race'], ['cls', 'cls'], ['level', 'level', true], ['align', 'align'], ['raceChoice', 'raceChoice'], ['favored', 'favored']]) {
+    for (const [id, key, num] of [['race', 'race'], ['cls', 'classId'], ['level', 'level', true], ['align', 'alignment'], ['raceChoice', 'raceChoice'], ['favored', 'favored'], ['weapon', 'weapon']]) {
       $(id).addEventListener('change', (e) => {
         S[key] = num ? Number(e.target.value) : e.target.value;
-        if (key === 'cls') { S.feats = []; S.domains = []; S.school = ''; }
+        if (key === 'classId') { S.feats = {}; S.domains = []; S.school = null; S.weapon = null; }
         renderSheet();
       });
     }
@@ -432,8 +379,8 @@
     });
     $('v-sheet').addEventListener('change', (e) => {
       const t = e.target;
-      if (t.dataset.inc) S.inc[t.dataset.inc] = t.value;
-      else if (t.dataset.feat !== undefined) S.feats[Number(t.dataset.feat)] = t.value;
+      if (t.dataset.inc) S.increases[t.dataset.inc] = t.value;
+      else if (t.dataset.feat !== undefined) { if (t.value) S.feats[t.dataset.feat] = t.value; else delete S.feats[t.dataset.feat]; }
       else if (t.dataset.dom !== undefined) S.domains[Number(t.dataset.dom)] = t.value;
       else if (t.dataset.school) S.school = t.value;
       else if (t.dataset.rank) S.ranks[t.dataset.rank] = Math.max(0, Math.min(S.level, Number(t.value) || 0));
@@ -444,6 +391,15 @@
     for (const id of ['mq', 'mcr', 'mtype', 'mfull']) $(id).addEventListener('input', renderMonsters);
     for (const id of ['fq', 'ftype']) $(id).addEventListener('input', renderFeatsList);
     $('cq').addEventListener('input', renderConditions);
+    $('play').addEventListener('click', () => { save(); location.href = MAP_URL; });
+    $('copyCode').addEventListener('click', async () => {
+      const code = encodeBuild(S);
+      $('heroCode').value = code;
+      $('heroCodeWrap').hidden = false;
+      try { await navigator.clipboard.writeText(code); $('copyCode').textContent = 'Copied'; }
+      catch { $('heroCode').select(); $('copyCode').textContent = 'Select and copy'; }
+      setTimeout(() => { $('copyCode').textContent = 'Copy hero code'; }, 2000);
+    });
     addEventListener('hashchange', route);
   }
 
@@ -458,22 +414,21 @@
   }
 
   async function start() {
-    let loaded = 0;
     const out = await Promise.all(FILES.map(async (f) => {
       const res = await fetch(BASE + f + '.json');
       if (!res.ok) throw new Error(`${f}.json: ${res.status}`);
-      const text = await res.text();
-      loaded += text.length;
-      $('loading').textContent = `Loading game data… ${(loaded / 1024).toFixed(0)} KB`;
-      return [f, JSON.parse(text)];
+      return [f, await res.json()];
     }));
     D = Object.fromEntries(out);
+    Object.assign(D, { rules, races, classes, skills, feats, equipment, kits, conditions, tactics, spells: { spells }, monsters: { monsters } });
     Object.assign(D, {
       racesById: byId(D.races), classesById: byId(D.classes), featsById: byId(D.feats), equipById: byId(D.equipment),
       spellsById: byId(D.spells.spells), tacticsById: byId(D.tactics),
     });
     load();
-    if (!D.racesById[S.race] || !D.classesById[S.cls]) S = fresh();
+    if (!D.racesById[S.race] || !D.classesById[S.classId]) S = fresh();
+    // feats that need a choice and were saved without one leave their slot open
+    for (const [k, v] of Object.entries(S.feats)) if (v === 'weapon-focus' || v === 'skill-focus') delete S.feats[k];
     $('loading').hidden = true;
     $('app').hidden = false;
     fillFilters();

@@ -22,7 +22,7 @@ il narratore AI scrive solo i testi.
 | `narrator/` | Prompt di sistema del narratore, casi di prova e soglie |
 | `packages/engine/` | Motore delle regole in TypeScript: dadi con seme, regole, eventi, scontri |
 | `apps/game/` | Client Phaser (fase 2 in poi) |
-| `apps/sheet/` | Scheda del personaggio temporanea per esplorare i dati (`npm run sheet`) |
+| `apps/sheet/` | Scheda del personaggio temporanea: costruisce l'eroe con i calcoli del motore ed esplora i dati (`npm run sheet`) |
 | `apps/map/` | Prototipo temporaneo della mappa a esagoni: piani, eventi, tiri, salvataggio (`npm run map`) |
 | `apps/server/` | Server di gioco TypeScript: spostamenti, salvataggi, chiamate al narratore (fase 2 in poi) |
 
@@ -33,7 +33,7 @@ npm install          # dipendenze di sviluppo (TypeScript)
 npm test             # test del motore + validazione dei dati
 npm run typecheck    # controllo dei tipi
 npm run data:validate # valida i dati (tools/data/validate.py)
-npm run sheet        # scheda temporanea: http://localhost:8765/apps/sheet/
+npm run sheet        # compila il motore per il browser, scheda temporanea: http://localhost:8765/apps/sheet/
 npm run map          # compila il motore per il browser e apre il prototipo: http://localhost:8765/apps/map/
 ```
 

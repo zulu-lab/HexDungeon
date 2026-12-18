@@ -105,7 +105,7 @@ tools/data/              validate.py, monster_kit.py e batches/ (uno script per 
 narrator/                prompt di sistema versionato, casi di prova
 packages/engine/         regole in TypeScript (nessuna dipendenza da browser o server)
 apps/game/               client Phaser          apps/server/   server di gioco
-apps/sheet/              scheda del personaggio temporanea (HTML + JS, legge data/), per esplorare i dati
+apps/sheet/              scheda del personaggio temporanea (usa il motore compilato in dist/web/), per esplorare i dati
 apps/map/                prototipo temporaneo della mappa a esagoni (usa il motore compilato in dist/web/)
 ```
 

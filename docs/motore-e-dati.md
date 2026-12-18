@@ -59,8 +59,8 @@ fonte `nethrune`): un evento o una trappola nuovi sono dati, non codice.
   un registro in cui ogni riga porta i suoi tiri. Lo scontro è semplificato per la fase 2: l'eroe attacca per primo,
   poi ogni creatura fa i suoi attacchi in mischia (quelli a distanza solo se non ne ha), fino alla caduta di una
   parte. La schermata di scontro vera arriva in fase 3.
-- **Partita e salvataggio:** `RunState` è il file di salvataggio (seme, piano, turno, posizione, caselle visitate,
-  eroe, ultimi due eventi); il piano non si salva, si rigenera dal seme. Le funzioni sono pure (`moveTo`, `descend`,
+- **Partita e salvataggio:** `RunState` (versione 2) è il file di salvataggio (seme, piano, turno, posizione, caselle
+  visitate, eroe con la sua build, ultimi due eventi); il piano non si salva, si rigenera dal seme. Le funzioni sono pure (`moveTo`, `descend`,
   `usePotion`): il server può rigiocare una mossa e confrontarla. Scendendo le scale l'eroe recupera `4 * level` punti
   ferita; oltre l'ultimo piano (`lastFloor`, 7) la partita è vinta.
 - **Narratore:** `narratorFacts(stato)` costruisce l'oggetto FACTS del prompt v1 (piano, casella, evento, evento
@@ -337,6 +337,33 @@ Blocchi 1–3 e incantesimi pronti e controllati in `data/`, in inglese (vedi `C
 regole, 26 abilità (Conoscenze divisa in 10), 7 razze, 11 classi base 1–20 con kit, 174 talenti (più 4 del Bestiary usati dai mostri), domini, stirpi,
 scuole arcane, poteri d'ira, talenti del ladro, compagni animali e famigli. Le pagine delle classi su d20pfsrd mostrano
 anche regole di altri manuali: restano fuori e arrivano con il loro blocco.
+
+### Scheda del personaggio nel motore
+
+Codice in `packages/engine/src/character.ts`. Una sola fonte per i numeri: la scheda temporanea (`apps/sheet`) e la
+partita (`run.ts`) leggono gli stessi calcoli.
+
+- **Build:** `CharacterBuild` contiene solo le scelte del giocatore: razza, classe, livello, allineamento,
+  caratteristica del bonus razziale libero, punteggi del point buy, aumenti ai livelli 4, 8…, bonus della classe
+  preferita, talenti, gradi nelle abilità, domini o scuola, arma usata nel dungeon.
+- **Talenti per casella:** ogni talento sta in una casella con un id stabile (`general-3`, `race`, `class-2`), così
+  cambiando livello resta dov'era. Una scelta si scrive `talento:scelta` (`weapon-focus:longsword`,
+  `skill-focus:perception`).
+- **Scheda:** `deriveCharacter(build)` calcola punteggi finali, PF (con classe preferita e Robustezza), CA normale, di
+  contatto e colta alla sprovvista, iniziativa, velocità in esagoni (ridotta dall'armatura media o pesante, salvo i
+  nani), BAB, BMC, DMC, tiri salvezza, penalità di armatura, abilità, e gli attacchi con le armi del kit (taglia
+  piccola, Arma accurata, Arma focalizzata, due mani). Per ora contano i talenti con un effetto fisso: Schivare,
+  Robustezza, Iniziativa migliorata, Arma accurata, Arma focalizzata, Abilità focalizzata, Tempra possente, Riflessi
+  fulminei, Volontà di ferro. Gli altri arrivano con la schermata di scontro.
+- **Controlli:** `buildProblems` elenca gli errori di regola (point buy, prerequisiti dei talenti, talenti da
+  combattimento del guerriero, gradi, allineamento); `pendingChoices` le scelte ancora aperte, che non sono errori;
+  `playProblems` aggiunge i limiti dell'MVP (4 classi, livello 4). Un eroe con errori non entra nel dungeon.
+- **Nel dungeon:** `createHero(build)` dà all'eroe il kit della classe e le monete avanzate; `heroStats` legge la
+  scheda al livello attuale dell'eroe, e un nuovo livello la ricalcola. Le scelte dei livelli nuovi (talenti, aumenti,
+  gradi) restano aperte finché non arriva la schermata di passaggio di livello.
+- **Codice eroe:** `encodeBuild` e `decodeBuild` trasformano una build in testo (`NH1.` + base64 del JSON), per
+  portare l'eroe dalla scheda alla mappa quando le due pagine non condividono il salvataggio del browser.
+- **Eroi pronti:** `pregeneratedBuild(classe, nome)` dà un umano valido per ogni classe dell'MVP.
 
 ## Decisioni prese
 

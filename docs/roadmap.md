@@ -45,6 +45,9 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       discesa, esperienza e livelli fino al 4° (`run.ts`); fatti per il narratore (`narratorFacts`)
 - [x] Test della verifica: 5 piani esplorati casella per casella senza errori, su 10 semi
 - [x] Prototipo temporaneo nel browser (`apps/map/`, `npm run map`)
+- [x] Scheda del personaggio nel motore (`character.ts`): la scheda temporanea e la mappa usano gli stessi calcoli,
+      e l'eroe costruito nella scheda gioca sulla mappa
+- [ ] Schermata di passaggio di livello: talenti, aumenti e gradi dei livelli guadagnati nel dungeon
 - [ ] Server: una chiamata per spostamento, verifica della mossa col seme, punto di ripresa (`apps/server/`)
 - [ ] Bilanciamento con compagno e incantesimi (insieme alla fase 3)
 

@@ -5,20 +5,24 @@
  * creatures trade attacks until one side falls; the full combat screen comes in phase 3.
  */
 import { createRng, roll, type Roll } from './dice.ts';
-import { abilityModifier, hitPoints, type AbilityScores } from './character.ts';
-import { characterClass, dungeonRules, item, monster, MVP_MAX_LEVEL, rules, type DungeonSave, type Effect, type MonsterAttack } from './data.ts';
+import { deriveCharacter, playProblems, type CharacterBuild, type CharacterSheet } from './character.ts';
+import { dungeonRules, item, monster, MVP_MAX_LEVEL, rules, type DungeonSave, type Effect, type MonsterAttack } from './data.ts';
 import { cellEvent, generateFloor, seedFrom, type CellEvent, type Floor } from './dungeon.ts';
 import { evaluateFormula } from './formula.ts';
 import { areAdjacent, neighbors, parseHexKey, hexKey } from './hex.ts';
 
 // ---------------------------------------------------------------- hero
 
+/**
+ * The hero in the dungeon: the build from the character sheet plus what changes on the way (level, XP, hit points,
+ * coins, items). Every number of the sheet is derived from the build at the hero's level (character.ts).
+ */
 export interface Hero {
   name: string;
   classId: string;
   level: number;
   xp: number;
-  abilities: AbilityScores;
+  build: CharacterBuild;
   weapon: string;
   armor: string | null;
   shield: string | null;
@@ -29,24 +33,24 @@ export interface Hero {
   items: string[];
 }
 
-export interface HeroInput {
-  name: string;
-  classId: string;
-  abilities: AbilityScores;
-  weapon: string;
-  armor?: string | null;
-  shield?: string | null;
-  items?: string[];
-  coinsCp?: number;
-}
+/** XP a hero has on reaching a level of the medium track. */
+const xpForLevel = (level: number) => rules.experience.tracks[rules.experience.track]![level - 1] ?? 0;
 
-export function createHero(h: HeroInput): Hero {
-  const maxHp = hitPoints(h.classId, 1, h.abilities.con);
+/** A hero from a build: kit, coins left after the kit and full hit points. Throws if the build cannot play. */
+export function createHero(build: CharacterBuild): Hero {
+  const problems = playProblems(build);
+  if (problems.length) throw new Error(`This hero cannot enter the dungeon: ${problems.join('; ')}`);
+  const c = deriveCharacter(build);
+  const items = (c.kit?.items ?? []).flatMap((i) => Array<string>(i.quantity).fill(i.id));
   return {
-    name: h.name, classId: h.classId, level: 1, xp: 0, abilities: h.abilities, weapon: h.weapon,
-    armor: h.armor ?? null, shield: h.shield ?? null, hp: maxHp, maxHp, coinsCp: h.coinsCp ?? 0, items: h.items ?? [],
+    name: build.name.trim() || 'Hero', classId: build.classId, level: c.level, xp: xpForLevel(c.level), build: structuredClone(build),
+    weapon: c.weapon!, armor: c.armor?.id ?? null, shield: c.shield?.id ?? null,
+    hp: c.hitPoints, maxHp: c.hitPoints, coinsCp: c.kit?.leftoverCp ?? 0, items,
   };
 }
+
+/** The character sheet at the hero's current level. */
+export const heroSheet = (h: Hero): CharacterSheet => deriveCharacter({ ...h.build, level: h.level, weapon: h.weapon });
 
 export interface HeroStats {
   ac: number;
@@ -62,28 +66,17 @@ export interface HeroStats {
 
 const signed = (n: number) => (n === 0 ? '' : n > 0 ? `+${n}` : `${n}`);
 
-/** Numbers derived from the class table, the equipment and the ability scores. */
+/** The numbers the dungeon uses, read from the character sheet. */
 export function heroStats(h: Hero): HeroStats {
-  const cls = characterClass(h.classId);
-  const row = cls.table[h.level - 1]!;
-  const mod = (a: keyof AbilityScores) => abilityModifier(h.abilities[a]);
-  const armor = h.armor ? item(h.armor) : null;
-  const shield = h.shield ? item(h.shield) : null;
-  const maxDex = Math.min(armor?.maxDex ?? 99, shield?.maxDex ?? 99);
-  const weapon = item(h.weapon);
-  const ranged = weapon.handling === 'ranged';
-  const bab = row.bab[0]!;
-  const dice = (weapon.damage ?? '1d3').split('/')[0]!;
+  const c = heroSheet(h);
+  const attack = c.attacks.find((a) => a.weapon === h.weapon && a.mode !== 'thrown') ?? c.attacks[0]!;
   return {
-    ac: 10 + (armor?.acBonus ?? 0) + (shield?.acBonus ?? 0) + Math.min(mod('dex'), maxDex),
-    bab,
-    attackBonus: bab + (ranged ? mod('dex') : mod('str')),
-    damage: `${dice}${signed(ranged ? 0 : mod('str'))}`,
-    // simplified skill: one rank per level, +3 when Perception is a class skill
-    perception: mod('wis') + h.level + (cls.classSkills.includes('perception') ? 3 : 0),
-    fortitude: row.fortitude + mod('con'),
-    reflex: row.reflex + mod('dex'),
-    will: row.will + mod('wis'),
+    ac: c.ac,
+    bab: c.bab[0]!,
+    attackBonus: attack.attack,
+    damage: attack.damage,
+    perception: c.skills.perception!.total ?? c.modifiers.wis,
+    ...c.saves,
   };
 }
 
@@ -105,7 +98,7 @@ export function gainXp(h: Hero, xp: number): { hero: Hero; levelUp: boolean } {
   let level = h.level;
   while (level < MVP_MAX_LEVEL && total >= track[level]!) level++;
   if (level === h.level) return { hero: { ...h, xp: total }, levelUp: false };
-  const maxHp = hitPoints(h.classId, level, h.abilities.con);
+  const maxHp = heroSheet({ ...h, level }).hitPoints;
   return { hero: { ...h, xp: total, level, maxHp, hp: maxHp }, levelUp: true };
 }
 
@@ -311,7 +304,8 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
 // ---------------------------------------------------------------- run state (the save file)
 
 export interface RunState {
-  version: 1;
+  /** 2: the hero carries the build of the character sheet. */
+  version: 2;
   seed: number;
   depth: number;
   /** Actions taken: each one rolls its dice from its own stream, so a replay gives the same rolls. */
@@ -337,7 +331,7 @@ export function currentFloor(s: Pick<RunState, 'seed' | 'depth'>): Floor {
 
 export function startRun(seed: number, hero: Hero): RunState {
   const floor = generateFloor(seed, 1);
-  return { version: 1, seed, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], hero, status: 'exploring', revisit: false, last: null, previous: null };
+  return { version: 2, seed, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], hero, status: 'exploring', revisit: false, last: null, previous: null };
 }
 
 /** Cells the hero can see: the visited ones and their neighbours. */

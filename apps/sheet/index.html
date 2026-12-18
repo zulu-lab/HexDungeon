@@ -34,7 +34,7 @@ main{padding:16px max(4vw,16px) 48px;max-width:1300px}
 .portrait svg{width:100%;max-width:160px;height:auto;image-rendering:pixelated}
 .fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
-input,select,button{font:16px var(--tx);color:var(--ink);background:var(--bg);border:2px solid var(--line);min-height:44px;padding:6px 8px;border-radius:0}
+input,select,button,textarea{font:16px var(--tx);color:var(--ink);background:var(--bg);border:2px solid var(--line);min-height:44px;padding:6px 8px;border-radius:0}
 button{cursor:pointer;font-family:var(--px);font-size:11px}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:1px}
@@ -68,11 +68,16 @@ summary b{font-weight:600}
 .filters label{flex:1 1 160px}
 .featrow{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:8px}
 .why{font-size:13px;color:var(--red)}
+.ok{color:var(--gold);margin:0}
+.play{margin-bottom:16px}.play .row{display:flex;flex-wrap:wrap;gap:8px}
+button.go{border-color:var(--gold);color:var(--gold)}
+textarea{width:100%;font-size:13px;word-break:break-all;margin-top:6px}
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:4px 12px;font-size:15px;margin:6px 0}
 #loading{font-family:var(--px);font-size:12px;padding:40px max(4vw,16px)}
 .ranks{width:64px;min-height:36px;padding:2px 4px}
 footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+[hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -80,10 +85,10 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 <header>
   <div>
     <h1>Nethrune character sheet</h1>
-    <p>Temporary sheet to explore the game data. The engine stays the authority: numbers here are worked out in the page.</p>
+    <p>Temporary sheet to explore the game data. Every number comes from the game engine, and the hero you build here plays on the map prototype.</p>
   </div>
   <nav id="nav">
-    <a href="#sheet">Sheet</a><a href="#spells">Spells</a><a href="#monsters">Monsters</a><a href="#feats">Feats</a><a href="#conditions">Conditions</a>
+    <a href="#sheet">Sheet</a><a href="#spells">Spells</a><a href="#monsters">Monsters</a><a href="#feats">Feats</a><a href="#conditions">Conditions</a><a href="../map/" id="mapLink">Map</a>
   </nav>
 </header>
 <div id="loading">Loading game data…</div>
@@ -99,9 +104,20 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
           <label>Level <select id="level"></select></label>
           <label>Alignment <select id="align"></select></label>
           <label id="choiceWrap">Racial +2 to <select id="raceChoice"></select></label>
+          <label id="weaponWrap">Weapon in the dungeon <select id="weapon"></select></label>
         </div>
         <div class="big" id="bigstats"></div>
       </div>
+    </div>
+    <div class="box play">
+      <h2>Into the dungeon</h2>
+      <div id="problems"></div>
+      <p id="playInfo"></p>
+      <div class="row">
+        <button type="button" class="go" id="play">Play on the map</button>
+        <button type="button" id="copyCode">Copy hero code</button>
+      </div>
+      <label id="heroCodeWrap" hidden>Hero code: paste it in the map's New run dialog <textarea id="heroCode" rows="2" readonly></textarea></label>
     </div>
     <div class="grid">
       <div class="box">
@@ -194,6 +210,6 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
   </section>
 </main>
 <footer>Rules are Open Game Content under the OGL 1.0a; sources and Section 15 are in the game data (sources.json).</footer>
-<script src="sheet.js"></script>
+<script type="module" src="sheet.js"></script>
 </body>
 </html>

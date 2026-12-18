@@ -22,8 +22,11 @@ main{padding:16px max(4vw,16px) 40px;display:grid;gap:16px;grid-template-columns
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 .box{background:var(--panel);border:2px solid var(--line);padding:14px;box-shadow:4px 4px 0 #0006}
 .side{display:grid;gap:16px}
-button,input,select{font:16px var(--tx);color:var(--ink);background:var(--bg);border:2px solid var(--line);min-height:44px;padding:6px 10px;border-radius:0}
-button{cursor:pointer;font-family:var(--px);font-size:11px}
+button,input,select,textarea,a.btn{font:16px var(--tx);color:var(--ink);background:var(--bg);border:2px solid var(--line);min-height:44px;padding:6px 10px;border-radius:0}
+button,a.btn{cursor:pointer;font-family:var(--px);font-size:11px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+textarea{width:100%;font-size:13px;word-break:break-all}
+.bad{color:var(--red)}
 button.go{border-color:var(--gold);color:var(--gold)}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:1px}
@@ -62,6 +65,7 @@ dialog form{display:grid;gap:12px}
 .banner{font-family:var(--px);font-size:12px;padding:10px;border:2px solid var(--red);color:var(--red);margin-bottom:10px}
 .banner.won{border-color:var(--gold);color:var(--gold)}
 footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -70,7 +74,7 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
     <h1>Nethrune · map prototype</h1>
     <p>Temporary prototype for phase 2. Move to a neighbouring hex; every new cell triggers an event, and every roll is shown. Find the stairs to go deeper. Fights are simplified until the combat screen arrives.</p>
   </div>
-  <div class="row"><button id="newRun" type="button">New run</button></div>
+  <div class="row"><a class="btn" id="sheetLink" href="../sheet/">Character sheet</a><button id="newRun" type="button">New run</button></div>
 </header>
 <main>
   <section class="box" aria-labelledby="mapTitle">
@@ -96,15 +100,19 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 <dialog id="setup">
   <form method="dialog" id="setupForm">
     <h2>New run</h2>
-    <label>Hero name <input name="name" value="Hero" maxlength="20" required></label>
-    <label>Class
-      <select name="cls">
-        <option value="fighter">Fighter</option><option value="rogue">Rogue</option>
-        <option value="cleric">Cleric</option><option value="wizard">Wizard</option>
+    <label>Hero
+      <select name="source" id="source">
+        <option value="sheet">From the character sheet</option>
+        <option value="fighter">Ready-made fighter</option><option value="rogue">Ready-made rogue</option>
+        <option value="cleric">Ready-made cleric</option><option value="wizard">Ready-made wizard</option>
+        <option value="code">Paste a hero code</option>
       </select>
     </label>
-    <label>Seed (same seed, same dungeon) <input name="seed" inputmode="numeric" pattern="[0-9]+"></label>
-    <label class="check"><input type="checkbox" name="test"> Test mode: the hero cannot fall</label>
+    <label id="nameWrap">Hero name <input name="name" id="heroName" value="Hero" maxlength="20"></label>
+    <label id="codeWrap" hidden>Hero code (Copy hero code on the sheet) <textarea name="code" id="heroCode" rows="3" spellcheck="false"></textarea></label>
+    <p class="muted" id="setupInfo" aria-live="polite"></p>
+    <label>Seed (same seed, same dungeon) <input name="seed" id="seed" inputmode="numeric" pattern="[0-9]+"></label>
+    <label class="check"><input type="checkbox" name="test" id="testMode"> Test mode: the hero cannot fall</label>
     <p class="muted">Spells and the companion arrive with the combat screen: for now a lone hero fights with a weapon, so the dungeon is hard.</p>
     <button class="go" value="start">Descend</button>
   </form>

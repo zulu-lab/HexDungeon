@@ -1,14 +1,20 @@
 # apps/sheet
 
-Scheda del personaggio **temporanea**, per esplorare i dati di `data/` mentre il motore e il client crescono:
-razza, classe e livello, acquisto a punti, talenti con i prerequisiti, abilità, incantesimi, domini e scuole, kit
-iniziale; più quattro schede per sfogliare incantesimi, mostri, talenti e condizioni.
+Scheda del personaggio **temporanea**, per costruire l'eroe ed esplorare i dati di `data/` mentre il motore e il
+client crescono: razza, classe e livello, acquisto a punti, talenti con i prerequisiti, abilità, incantesimi, domini e
+scuole, kit iniziale; più quattro schede per sfogliare incantesimi, mostri, talenti e condizioni.
 
-I numeri sono calcolati nella pagina (JavaScript semplice, nessuna build): l'autorità resta `packages/engine`.
+Tutti i numeri vengono dal motore (`packages/engine/src/character.ts`, compilato in `dist/web/engine/`): la pagina li
+disegna e basta. Errori di regola e scelte aperte sono quelli di `buildProblems` e `pendingChoices`.
+
+```
+npm run sheet        # compila il motore e apre http://localhost:8765/apps/sheet/
+```
+
+- **Verso la mappa:** «Play on the map» salva l'eroe (chiave `nethrune-sheet-v2` del browser) e apre `apps/map/`,
+  che lo propone come eroe della nuova partita. «Copy hero code» dà lo stesso eroe come testo, da incollare nella mappa
+  quando le due pagine non condividono il salvataggio (per esempio pubblicate a indirizzi diversi).
+- **Salvataggi vecchi:** la versione 1 (`nethrune-sheet-v1`) si converte da sola; un talento salvato senza la sua
+  scelta (Arma focalizzata senza l'arma) lascia la casella libera.
+
 Quando il client Phaser avrà la sua scheda, questa cartella si può togliere.
-
-```
-npm run sheet        # poi apri http://localhost:8765/apps/sheet/
-```
-
-La pagina legge i JSON da `../../data/` quando gira dal repository, da `data/` quando è pubblicata con i dati accanto.

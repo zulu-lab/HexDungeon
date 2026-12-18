@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MVP_CLASSES, abilityModifier, characterClass, hitPoints, isValidPointBuy, pointBuyCost, race } from '../src/index.ts';
+import {
+  MVP_CLASSES, abilityModifier, buildProblems, characterClass, deriveCharacter, featSlots, hitPoints, isValidPointBuy, pendingChoices,
+  decodeBuild, encodeBuild, normalizeBuild, playProblems, pointBuyCost, pregeneratedBuild, race,
+} from '../src/index.ts';
 
 test('the MVP classes exist in the data, with the 1-20 table', () => {
   for (const id of MVP_CLASSES) assert.equal(characterClass(id).table.length, 20, id);
@@ -26,4 +29,70 @@ test('hit points: maximum at 1st, then half the die + 1', () => {
   assert.equal(hitPoints('fighter', 4, 14), 12 + 3 * 8);  // (5 + 1 + 2) per level
   assert.equal(hitPoints('wizard', 2, 10), 6 + 4);
   assert.equal(hitPoints('wizard', 2, 3), 2 + 1);         // Con 3 (-4): 6-4 at 1st, then at least 1
+});
+
+const pregen = (cls: string) => pregeneratedBuild(cls, 'Test');
+
+test('pregenerated heroes are valid builds for every MVP class', () => {
+  for (const id of MVP_CLASSES) {
+    const b = pregen(id);
+    assert.deepEqual(playProblems(b), [], id);
+    assert.deepEqual(pendingChoices(b), { feats: [], increases: [], ranks: 0 }, id);
+  }
+});
+
+test('the sheet of the pregenerated fighter, worked out by hand', () => {
+  const c = deriveCharacter(pregen('fighter'));
+  assert.equal(c.abilities.str, 18);                     // 16 + human 2
+  assert.equal(c.hitPoints, 10 + 2 + 1 + 3);             // die, Con, favored class, Toughness
+  assert.equal(c.ac, 10 + 5 + 2 + 1 + 1);                // scale mail, heavy shield, Dex (max 3), Dodge
+  assert.equal(c.speed, 4);                              // 6 hexes, medium armor
+  assert.deepEqual(c.saves, { fortitude: 4, reflex: 1, will: 1 });
+  const sword = c.attacks.find((a) => a.weapon === 'longsword')!;
+  assert.equal(sword.attack, 1 + 4 + 1);                 // BAB, Str, Weapon Focus
+  assert.equal(sword.damage, '1d8+4');
+  assert.equal(c.skills.perception!.total, 1 + 1);       // 1 rank, Wis; not a fighter class skill
+  assert.equal(c.skills.climb!.total, 1 + 4 + 3 - 6);    // rank, Str, class skill, armor check penalty
+});
+
+test('race, size and feats change the sheet', () => {
+  const rogue = deriveCharacter(pregen('rogue'));
+  const sword = rogue.attacks.find((a) => a.weapon === 'short-sword')!;
+  assert.equal(sword.attack, 0 + 4);                     // Weapon Finesse: Dex 18 instead of Str 12
+  const halfling = deriveCharacter({ ...pregen('rogue'), race: 'halfling', raceChoice: null });
+  assert.equal(halfling.attacks.find((a) => a.weapon === 'short-sword')!.damage, '1d4'); // small dice, Str 10
+  assert.equal(halfling.ac, rogue.ac + 1 - 1);           // Dex 18 either way; small size +1, no racial bonus feat (Dodge)
+  assert.equal(halfling.saves.will, rogue.saves.will + 1); // halfling luck
+  assert.equal(halfling.speed, 4);
+});
+
+test('feat slots keep their feats when the level changes', () => {
+  const b = pregen('fighter');
+  const slots = (level: number) => featSlots({ ...b, level }).map((s) => s.id);
+  assert.deepEqual(slots(1), ['general-1', 'race', 'class-1']);
+  assert.deepEqual(slots(4), ['general-1', 'race', 'class-1', 'class-2', 'general-3', 'class-4']);
+  const at4 = { ...b, level: 4 };
+  assert.deepEqual(pendingChoices(at4).feats.length, 3);
+  assert.deepEqual(pendingChoices(at4).increases, [4]);
+  assert.equal(deriveCharacter(at4).attacks[0]!.attack, 4 + 4 + 1);
+});
+
+test('build problems: point buy, prerequisites, ranks, alignment, MVP limits', () => {
+  const b = pregen('fighter');
+  assert.match(buildProblems({ ...b, scores: { ...b.scores, str: 18 } }).join(), /Point buy/);
+  assert.match(buildProblems({ ...b, feats: { ...b.feats, race: 'cleave' } }).join(), /Cleave: missing/);
+  assert.match(buildProblems({ ...b, feats: { ...b.feats, 'class-1': 'toughness' } }).join(), /not a combat feat/);
+  assert.match(buildProblems({ ...b, ranks: { perception: 2 } }).join(), /at most 1/);
+  assert.match(buildProblems({ ...b, ranks: { perception: 1, climb: 1, intimidate: 1, swim: 1 } }).join(), /4 of 3/);
+  assert.match(buildProblems({ ...b, alignment: 'cn', classId: 'paladin' }).join(), /Alignment cn is not allowed/);
+  assert.match(playProblems({ ...b, classId: 'barbarian', feats: {} }).join(), /after the MVP/);
+  assert.match(playProblems({ ...b, level: 5 }).join(), /up to level 4/);
+});
+
+test('hero codes carry a build from the sheet to the dungeon', () => {
+  const b = { ...pregen('wizard'), name: 'Ælfrida' };
+  assert.deepEqual(decodeBuild(encodeBuild(b)), b);
+  assert.throws(() => decodeBuild('hello'), /Not a hero code/);
+  assert.throws(() => decodeBuild('NH1.%%%'), /damaged/);
+  assert.throws(() => normalizeBuild({ race: 'human' }), /Not a hero build/);
 });
