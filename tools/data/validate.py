@@ -788,6 +788,10 @@ for path, f in [("floor.cells", dungeon["floor"]["cells"]), ("floor.restOnDescen
         [(f"cells.lights.{l['id']}", l["weight"]) for l in dungeon["cells"]["lights"]]:
     check(formula_ok(f), f"dungeon {path}: {f!r} is not a number or formula")
 check(isinstance(dungeon["floor"]["lastFloor"], int), "dungeon: lastFloor")
+cb = dungeon["combat"]
+for k in ("startDistance", "rangedStartDistance"):
+    check(formula_ok(cb[k]), f"dungeon combat.{k}: {cb[k]!r} is not a number or formula")
+check(all(isinstance(cb[k], int) and cb[k] > 0 for k in ("escapeDistance", "maxRounds")), "dungeon: combat escapeDistance and maxRounds")
 for mid in dungeon["encounter"]["excludedCreatures"]:
     check(mid in {m["id"] for m in monsters}, f"dungeon: excluded creature {mid} not in monsters.json")
 for t in dungeon["treasure"]["items"]:

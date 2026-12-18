@@ -56,19 +56,66 @@ fonte `nethrune`): un evento o una trappola nuovi sono dati, non codice.
   complete il cui `floors` include il piano, entro un budget di XP (`100 * depth`, un quarto di quello di un gruppo di
   quattro, finché l'eroe è solo), escludendo i famigli.
 - **Esito:** `resolveEvent` tira i dadi da un flusso dedicato al turno (`seedFrom(seme, "turn", turno)`) e restituisce
-  un registro in cui ogni riga porta i suoi tiri. Lo scontro è semplificato per la fase 2: l'eroe attacca per primo,
-  poi ogni creatura fa i suoi attacchi in mischia (quelli a distanza solo se non ne ha), fino alla caduta di una
-  parte. La schermata di scontro vera arriva in fase 3.
-- **Partita e salvataggio:** `RunState` (versione 2) è il file di salvataggio (seme, piano, turno, posizione, caselle
+  un registro in cui ogni riga porta i suoi tiri. Uno scontro non si risolve qui: `moveTo` apre la schermata di
+  scontro (`beginFight`, vedi «Schermata di scontro») e la partita resta in stato `fighting` finché lo scontro finisce.
+  Chi fugge torna nella casella da cui veniva, e la casella dello scontro torna inesplorata con i suoi nemici.
+- **Partita e salvataggio:** `RunState` (versione 3; con lo scontro in corso in `combat`) è il file di salvataggio (seme, piano, turno, posizione, caselle
   visitate, eroe con la sua build, ultimi due eventi); il piano non si salva, si rigenera dal seme. Le funzioni sono pure (`moveTo`, `descend`,
   `usePotion`): il server può rigiocare una mossa e confrontarla. Scendendo le scale l'eroe recupera `4 * level` punti
-  ferita; oltre l'ultimo piano (`lastFloor`, 7) la partita è vinta.
+  ferita e gli incantesimi del giorno; oltre l'ultimo piano (`lastFloor`, 7) la partita è vinta.
 - **Narratore:** `narratorFacts(stato)` costruisce l'oggetto FACTS del prompt v1 (piano, casella, evento, evento
   precedente con esito, condizione dell'eroe a parole). Il prompt v1 scrive `chance_encounter` con il trattino basso:
   i dati usano `chance-encounter`, e la conversione sta solo lì, finché il prompt passa alla v2.
-- **Bilanciamento provvisorio:** un eroe solo, senza incantesimi né compagno, di rado supera il terzo piano. Si
-  ribilancia in fase 3 con il compagno e gli incantesimi; il test `phase 2 check` esplora 5 piani casella per casella
-  con un eroe che non cade, per controllare le regole e non la difficoltà.
+- **Bilanciamento provvisorio:** su 200 semi per classe, con l'autopilota e senza compagno, nessun eroe arriva in
+  fondo: il guerriero cade quasi sempre tra il 2° e il 4° piano, il mago quasi sempre al 1°. Si ribilancia con il
+  compagno; il test `phase 2 check` esplora 5 piani casella per casella con un eroe che non cade, per controllare le
+  regole e non la difficoltà.
+
+## Schermata di scontro
+
+Codice in `packages/engine/src/combat.ts`, numeri in `data/dungeon.json` (`combat`: distanza iniziale `1 + 1d4`
+esagoni, `4 + 1d4` se tutti i nemici sono arcieri, fuga a 12 esagoni, al massimo 50 round). Lo scontro è uno stato
+puro (`Fight` = `Combat` + eroe); ogni azione tira dal suo flusso (`seedFrom(seme, "step", passo)`), quindi lo stesso
+seme dà gli stessi tiri nel browser e sul server.
+
+- **Linea senza griglia:** ogni creatura ha una posizione in esagoni sulla linea; l'eroe parte da 0, i nemici dal
+  lato positivo. Portata e gittata si contano in esagoni; i nemici sbarrano la strada.
+- **Turni:** iniziativa (d20 + bonus; a parità il bonus più alto, poi l'eroe). L'eroe ha un'azione standard, una di
+  movimento (o una seconda di movimento al posto della standard), le azioni di round completo e il passo di 1,5 m.
+  `heroActions` elenca solo le azioni legali in quel momento, con costo e avvertenze («provokes attacks of
+  opportunity»); `heroAct` rifiuta tutto il resto. Dopo l'azione dell'eroe giocano i nemici finché torna il suo turno.
+- **Attacchi:** colto alla sprovvista finché non si agisce, critici con conferma, carica (+2 / −2 CA), difesa totale,
+  attacchi di opportunità (uno per round) per movimento, tiro e lancio, bevuta e lancio non difensivo; ritirata di
+  round completo con il primo esagono che non provoca. Riduzione del danno (`5/bludgeoning`), resistenze, immunità
+  (anche quelle dei tratti: non morti, costrutti, melme, vegetali, elementali), attacco furtivo entro 6 esagoni con i
+  valori della classe, occultamento se accecati, −2 per ogni incremento di gittata.
+- **Condizioni:** si leggono le primitive di `data/conditions.json` (modificatori per tipo di bonus, niente azioni,
+  indifeso…); quelle applicate fino in fondo sono in `COMBAT_CONDITIONS`.
+- **Incantesimi:** si leggono le primitive della scheda (`damage`, `heal`, `condition`, `modifier`, `temp-hp`…);
+  `spellSupport` dice se è lanciabile e quali parti non sono ancora applicate (la schermata le mostra). Tiro salvezza
+  CD 10 + livello + modificatore, resistenza agli incantesimi, aree con il numero fisso di bersagli dell'MVP, cure che
+  feriscono i non morti. Minacciato, l'eroe lancia sulla difensiva (CD 15 + 2 × livello). Incantesimi al giorno dalla
+  tabella della classe con i bonus della caratteristica; i trucchetti sono a volontà.
+- **Mostri:** seguono il loro profilo tattico (vedi «Profili tattici»): l'arciere tiene la distanza e si ritira, il
+  codardo fugge ferito, il branco punta il più debole, il predatore carica. `caster` per ora gioca come `aggressive`.
+- **Fine:** vittoria (XP dei mostri; con un nuovo livello PF pieni e scelte sulla schermata di passaggio di livello),
+  sconfitta (l'eroe a 0 PF cade e la partita finisce), fuga (dopo una ritirata, quando tutti i nemici sono ad almeno
+  12 esagoni).
+- **Semplificazioni della prima versione:** i lanciatori preparati lanciano qualsiasi incantesimo lanciabile della
+  lista con gli slot del giorno (niente slot di dominio o di scuola); gli effetti durano al massimo fino alla fine
+  dello scontro; nessuna regola del morente; niente incantesimi che si ripetono a ogni round, evocazioni, ragnatela
+  e simili; le capacità magiche, i veleni, le malattie e i danni alle caratteristiche dei mostri non colpiscono
+  ancora l'eroe; munizioni e ricariche ignorate; un solo attacco per round per l'eroe (BAB sotto +6 nell'MVP).
+- **Arena di prova:** `startPractice(seme, eroe, gruppi)` apre lo stesso scontro fuori dal dungeon, contro qualsiasi
+  creatura con scheda completa (nel prototipo, pulsante «Practice fight»).
+
+### Schermata di passaggio di livello
+
+`levelUpChoices(eroe)` elenca le scelte aperte al livello dell'eroe (talenti degli slot vuoti, aumenti di
+caratteristica, gradi di abilità non spesi); `chooseLevelUp(stato, scelte)` le applica fra uno scontro e l'altro,
+anche in parte, e rifiuta slot o livelli non raggiunti e build con errori di regola. Un aumento di Costituzione o
+Robustezza alza sia i PF massimi sia quelli attuali. I talenti per ogni slot vengono da `featOptions` (la stessa lista
+della scheda), con i prerequisiti mancanti spiegati.
 
 ## Combattimento senza il modello
 

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   areAdjacent, canMoveTo, cellEvent, createHero, currentFloor, descend, dungeonRules, floorSize, generateFloor, hexDistance,
-  hexKey, isOnStairs, monster, pregeneratedBuild, deriveCharacter, heroStats, gainXp, moveTo, narratorFacts, neighbors, parseHexKey, revealedCells, startRun, usePotion,
+  autoResolveFight, hexKey, isOnStairs, monster, pregeneratedBuild, deriveCharacter, heroStats, gainXp, moveTo, narratorFacts, neighbors, parseHexKey, revealedCells, startRun, usePotion,
   type Hero, type RunState,
 } from '../src/index.ts';
 
@@ -96,6 +96,11 @@ test('phase 2 check: five floors explored cell by cell without errors', () => {
       const isNew = !s.visited.includes(key);
       const xp = s.hero.xp;
       s = moveTo(s, key);
+      if (s.status === 'fighting') {
+        assert.equal(s.last?.outcome.result, 'fighting');
+        s = autoResolveFight(s);
+        assert.ok(['victory', 'escaped'].includes(s.last!.outcome.result), s.last!.outcome.result);
+      }
       assert.ok(s.hero.hp >= 0 && s.hero.hp <= s.hero.maxHp);
       // a new level sets the class hit points again: keep the hero standing
       if (s.hero.maxHp < 10_000) s = { ...s, hero: { ...s.hero, hp: 10_000, maxHp: 10_000 } };
@@ -119,11 +124,12 @@ test('phase 2 check: five floors explored cell by cell without errors', () => {
 
 test('the state is the save file: a reloaded state plays on the same way', () => {
   let a = startRun(77, { ...createHero(FIGHTER), hp: 500, maxHp: 500 });
-  for (let i = 0; i < 6; i++) a = moveTo(a, nextStep(a));
+  const step = (s: RunState) => autoResolveFight(moveTo(s, nextStep(s)));
+  for (let i = 0; i < 6; i++) a = step(a);
   let b = JSON.parse(JSON.stringify(a)) as RunState;
   for (let i = 0; i < 10; i++) {
-    a = moveTo(a, nextStep(a));
-    b = moveTo(b, nextStep(b));
+    a = step(a);
+    b = step(b);
   }
   assert.deepEqual(b, a);
 });

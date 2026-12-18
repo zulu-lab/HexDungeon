@@ -100,5 +100,12 @@
       { "id": "dim", "weight": 3 },
       { "id": "dark", "weight": "depth" }
     ]
+  },
+  "combat": {
+    "note": "The combat screen puts everyone on one line, without a grid: positions and distances are in hexes. Foes start startDistance hexes away (rangedStartDistance when they would rather shoot); a side that gets escapeDistance hexes away from every foe leaves the fight; after maxRounds the foes withdraw.",
+    "startDistance": "1 + 1d4",
+    "rangedStartDistance": "4 + 1d4",
+    "escapeDistance": 12,
+    "maxRounds": 50
   }
 }

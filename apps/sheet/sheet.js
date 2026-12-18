@@ -1,9 +1,10 @@
 // Temporary character sheet: the numbers come from the engine (packages/engine, built into dist/web), the page only
 // draws them. The same build plays on the map prototype (apps/map).
 import {
-  allowedAlignments, buildProblems, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
+  allowedAlignments, buildProblems, featOptions, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
   normalizeBuild, pendingChoices, playProblems, races, rules, skills, spells, tactics, unmetPrerequisites,
 } from '../../dist/web/engine/index.js';
+import { sprite } from '../shared/sprites.js';
 {
   const FILES = ['domains', 'arcane-schools'];
   const BASE = location.pathname.includes('/apps/sheet/') ? '../../data/' : '../data/';
@@ -64,31 +65,6 @@ import {
     const c = deriveCharacter(S);
     return { ...c, sheet: c, lvl: c.level, size: rules.sizes[c.race.size], sc: c.abilities, m: c.modifiers, row: c.cls.table[c.level - 1],
       bab: c.bab[0], hp: c.hitPoints, touch: c.touchAc, flat: c.flatFootedAc, init: c.initiative, acp: c.armorCheckPenalty };
-  }
-
-  // ---------------------------------------------------------------- sprites (12 x 16 pixel heroes)
-  const SPRITES = {
-    fighter: ['....HHHH....', '...HHHHHH...', '...HSSSSH...', '...SESSES...', '...SSSSSS...', '....SSSS....', '..AAAAAAAA..',
-      '.WAAAAAAAAD.', '.WAABAABAAD.', '.WAAAAAAAADD', '.W.AAAAAA.DD', '.W.LLLLLL...', '...LL..LL...', '...LL..LL...', '...BB..BB...', '..BBB..BBB..'],
-    rogue: ['....CCCC....', '...CCCCCC...', '..CCSSSSCC..', '..CSESSESC..', '..CCSSSSCC..', '...CCSSCC...', '..CCCCCCCC..',
-      '.SCCCCCCCCS.', '.SCCBCCBCCW.', '..CCCCCCCCW.', '...CCCCCC...', '...LLLLLL...', '...LL..LL...', '...LL..LL...', '...BB..BB...', '..BBB..BBB..'],
-    cleric: ['....HHHH....', '...HHHHHH...', '...HSSSSH...', '...SESSES...', '...SSSSSS...', '....SSSS....', '..RRRRRRRR..',
-      '.SRRRGGRRRS.', '.SRRGGGGRRW.', '..RRRGGRRRWW', '..RRRRRRRRWW', '..RRRRRRRR..', '..RRRRRRRR..', '...RR..RR...', '...BB..BB...', '..BBB..BBB..'],
-    wizard: ['.....HH.....', '....HHHH....', '...HHHHHH...', '..HHHHHHHH..', '...SESSES...', '...SSSSSS...', '...WWSSWW...',
-      '..RRWWWWRRW.', '.SRRRWWRRRW.', '.SRRRRRRRRW.', '..RRRRRRRRW.', '..RRRRRRRRW.', '..RRRRRRRRW.', '..RRRRRRRRW.', '...BB..BB.W.', '..BBB..BBBW.'],
-  };
-  const PALETTES = {
-    fighter: { H: '#7d828c', S: '#e8b98f', E: '#1b1410', A: '#9aa3ad', B: '#5a3a22', W: '#d9dde3', D: '#8a3b2a', L: '#4b4f5a' },
-    rogue: { C: '#3d4a3a', S: '#e8b98f', E: '#1b1410', B: '#3a2a1a', W: '#c8ccd2', L: '#2c2a26' },
-    cleric: { H: '#c9a25a', S: '#e8b98f', E: '#1b1410', R: '#d9d2c0', G: '#e8b04a', W: '#8b8f99', B: '#5a3a22' },
-    wizard: { H: '#3653a8', S: '#e8b98f', E: '#1b1410', R: '#3653a8', W: '#e9e3d3', B: '#3a2a1a' },
-  };
-  function sprite(clsId) {
-    const key = SPRITES[clsId] ? clsId : 'fighter';
-    const pal = { ...PALETTES[key] };
-    if (!SPRITES[clsId]) pal.A = '#8a6a3a';
-    const rects = SPRITES[key].flatMap((row, y) => [...row].map((ch, x) => (pal[ch] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>` : '')));
-    return `<svg viewBox="-1 -1 14 18" role="img" aria-label="Pixel portrait of the ${esc(clsId)}" shape-rendering="crispEdges"><ellipse cx="6" cy="16.3" rx="5" ry="0.8" fill="#0005"/>${rects.join('')}</svg>`;
   }
 
   // ---------------------------------------------------------------- sheet render
@@ -183,27 +159,17 @@ import {
     save();
   }
 
-  /** Feats that need a choice get one option per choice: Weapon Focus per kit weapon, Skill Focus per skill. */
-  function featChoices(c) {
-    const out = [];
-    for (const f of [...D.feats].sort((a, b) => a.name.en.localeCompare(b.name.en))) {
-      if (f.id === 'weapon-focus') for (const w of c.kit?.weapons ?? []) out.push({ id: `${f.id}:${w.id}`, f, label: `${f.name.en} (${D.equipById[w.id].name.en.toLowerCase()})` });
-      else if (f.id === 'skill-focus') for (const sk of D.skills) out.push({ id: `${f.id}:${sk.id}`, f, label: `${f.name.en} (${sk.name.en.toLowerCase()})` });
-      else out.push({ id: f.id, f, label: f.name.en });
-    }
-    return out;
-  }
   function renderFeats(c) {
     const slots = c.featSlots;
     for (const k of Object.keys(S.feats)) if (!slots.some((x) => x.id === k)) delete S.feats[k];
-    const all = featChoices(c);
+    const all = slots.flatMap((slot) => featOptions(c.sheet, slot));
     // a feat saved without its choice (an old save's bare weapon-focus) leaves the slot open
     for (const [k, v] of Object.entries(S.feats)) if (!all.some((o) => o.id === v)) delete S.feats[k];
     const rows = slots.map((slot) => {
       const cur = S.feats[slot.id] || '';
-      const opts = all.filter((o) => !slot.combatOnly || o.f.types.includes('combat')).map((o) => {
-        const miss = unmetPrerequisites(o.f, c.sheet);
-        const taken = Object.entries(S.feats).some(([k, v]) => k !== slot.id && v === o.id) && !o.f.repeatable;
+      const opts = featOptions(c.sheet, slot).map((o) => {
+        const miss = o.unmet;
+        const taken = Object.entries(S.feats).some(([k, v]) => k !== slot.id && v === o.id) && !o.feat.repeatable;
         return `<option value="${esc(o.id)}"${cur === o.id ? ' selected' : ''}${(miss.length || taken) && cur !== o.id ? ' disabled' : ''}>${esc(o.label)}${miss.length ? ' ✗' : ''}</option>`;
       }).join('');
       const f = D.featsById[cur.split(':')[0]];

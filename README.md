@@ -23,7 +23,7 @@ il narratore AI scrive solo i testi.
 | `packages/engine/` | Motore delle regole in TypeScript: dadi con seme, regole, eventi, scontri |
 | `apps/game/` | Client Phaser (fase 2 in poi) |
 | `apps/sheet/` | Scheda del personaggio temporanea: costruisce l'eroe con i calcoli del motore ed esplora i dati (`npm run sheet`) |
-| `apps/map/` | Prototipo temporaneo della mappa a esagoni: piani, eventi, tiri, salvataggio (`npm run map`) |
+| `apps/map/` | Prototipo temporaneo della mappa a esagoni: piani, eventi, schermata di scontro, passaggio di livello, arena di prova (`npm run map`) |
 | `apps/server/` | Server di gioco TypeScript: spostamenti, salvataggi, chiamate al narratore (fase 2 in poi) |
 
 ## Comandi

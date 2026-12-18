@@ -297,6 +297,28 @@ export function unmetPrerequisites(f: Feat, c: CharacterSheet): string[] {
   return out;
 }
 
+export interface FeatOption {
+  /** The value to store in the slot: a feat id, or feat:choice. */
+  id: string;
+  label: string;
+  feat: Feat;
+  /** Missing prerequisites, in words: empty when the character qualifies. */
+  unmet: string[];
+}
+
+/** Feats a slot can take, with their choices (Weapon Focus per kit weapon, Skill Focus per skill), sorted by name. */
+export function featOptions(c: CharacterSheet, slot: FeatSlot): FeatOption[] {
+  const out: FeatOption[] = [];
+  for (const f of [...allFeats].sort((a, b) => a.name.en.localeCompare(b.name.en))) {
+    if (slot.combatOnly && !f.types.includes('combat')) continue;
+    const unmet = unmetPrerequisites(f, c);
+    if (f.id === 'weapon-focus') for (const w of c.kit?.weapons ?? []) out.push({ id: `${f.id}:${w.id}`, label: `${f.name.en} (${item(w.id).name.en.toLowerCase()})`, feat: f, unmet });
+    else if (f.id === 'skill-focus') for (const s of skills) out.push({ id: `${f.id}:${s.id}`, label: `${f.name.en} (${s.name.en.toLowerCase()})`, feat: f, unmet });
+    else out.push({ id: f.id, label: f.name.en, feat: f, unmet });
+  }
+  return out;
+}
+
 /** Rule errors in a build: the sheet shows them, and a hero with errors cannot enter the dungeon. */
 export function buildProblems(b: CharacterBuild): string[] {
   const out: string[] = [];

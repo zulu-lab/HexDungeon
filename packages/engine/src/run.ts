@@ -1,114 +1,22 @@
 /**
  * A run through the dungeon: the hero, moves from cell to cell, events and their outcome, the descent.
  * Every function is pure: it takes a state and returns a new one, so the state is the save file and the server can
- * replay a move with the same seed and check it. Fights are simplified for phase 2 (docs/roadmap.md): the hero and the
- * creatures trade attacks until one side falls; the full combat screen comes in phase 3.
+ * replay a move with the same seed and check it. An encounter opens the combat screen (combat.ts): the run waits in
+ * the "fighting" status until the fight ends, one action of the hero at a time (fightAction).
  */
 import { createRng, roll, type Roll } from './dice.ts';
-import { deriveCharacter, playProblems, type CharacterBuild, type CharacterSheet } from './character.ts';
-import { dungeonRules, item, monster, MVP_MAX_LEVEL, rules, type DungeonSave, type Effect, type MonsterAttack } from './data.ts';
+import { applyLevelChoices, gainXp, heroCondition, heroStats, type Hero, type LevelChoices } from './hero.ts';
+import { autoHeroAction, beginFight, heroAct, type Combat, type Fight, type FoeGroup, type HeroAction } from './combat.ts';
+import type { LogEntry } from './log.ts';
+import { dungeonRules, item, monster, type DungeonSave, type Effect } from './data.ts';
 import { cellEvent, generateFloor, seedFrom, type CellEvent, type Floor } from './dungeon.ts';
 import { evaluateFormula } from './formula.ts';
 import { areAdjacent, neighbors, parseHexKey, hexKey } from './hex.ts';
 
-// ---------------------------------------------------------------- hero
-
-/**
- * The hero in the dungeon: the build from the character sheet plus what changes on the way (level, XP, hit points,
- * coins, items). Every number of the sheet is derived from the build at the hero's level (character.ts).
- */
-export interface Hero {
-  name: string;
-  classId: string;
-  level: number;
-  xp: number;
-  build: CharacterBuild;
-  weapon: string;
-  armor: string | null;
-  shield: string | null;
-  hp: number;
-  maxHp: number;
-  coinsCp: number;
-  /** Item ids, one entry per item (potions are used up). */
-  items: string[];
-}
-
-/** XP a hero has on reaching a level of the medium track. */
-const xpForLevel = (level: number) => rules.experience.tracks[rules.experience.track]![level - 1] ?? 0;
-
-/** A hero from a build: kit, coins left after the kit and full hit points. Throws if the build cannot play. */
-export function createHero(build: CharacterBuild): Hero {
-  const problems = playProblems(build);
-  if (problems.length) throw new Error(`This hero cannot enter the dungeon: ${problems.join('; ')}`);
-  const c = deriveCharacter(build);
-  const items = (c.kit?.items ?? []).flatMap((i) => Array<string>(i.quantity).fill(i.id));
-  return {
-    name: build.name.trim() || 'Hero', classId: build.classId, level: c.level, xp: xpForLevel(c.level), build: structuredClone(build),
-    weapon: c.weapon!, armor: c.armor?.id ?? null, shield: c.shield?.id ?? null,
-    hp: c.hitPoints, maxHp: c.hitPoints, coinsCp: c.kit?.leftoverCp ?? 0, items,
-  };
-}
-
-/** The character sheet at the hero's current level. */
-export const heroSheet = (h: Hero): CharacterSheet => deriveCharacter({ ...h.build, level: h.level, weapon: h.weapon });
-
-export interface HeroStats {
-  ac: number;
-  bab: number;
-  attackBonus: number;
-  /** Weapon damage with the ability bonus, at least 1 on a hit. */
-  damage: string;
-  perception: number;
-  fortitude: number;
-  reflex: number;
-  will: number;
-}
+// ---------------------------------------------------------------- outcomes
 
 const signed = (n: number) => (n === 0 ? '' : n > 0 ? `+${n}` : `${n}`);
 
-/** The numbers the dungeon uses, read from the character sheet. */
-export function heroStats(h: Hero): HeroStats {
-  const c = heroSheet(h);
-  const attack = c.attacks.find((a) => a.weapon === h.weapon && a.mode !== 'thrown') ?? c.attacks[0]!;
-  return {
-    ac: c.ac,
-    bab: c.bab[0]!,
-    attackBonus: attack.attack,
-    damage: attack.damage,
-    perception: c.skills.perception!.total ?? c.modifiers.wis,
-    ...c.saves,
-  };
-}
-
-/** Words for the narrator and the screen: the narrator never sees hit points. */
-export function heroCondition(h: Hero): string {
-  const r = h.hp / h.maxHp;
-  if (h.hp <= 0) return 'fallen';
-  if (r >= 1) return 'healthy';
-  if (r >= 0.75) return 'scratched';
-  if (r >= 0.5) return 'hurt';
-  if (r >= 0.25) return 'badly hurt';
-  return 'barely standing';
-}
-
-/** Adds XP; a new level (up to the MVP cap) gives its hit points and fills them. */
-export function gainXp(h: Hero, xp: number): { hero: Hero; levelUp: boolean } {
-  const track = rules.experience.tracks[rules.experience.track]!;
-  const total = h.xp + xp;
-  let level = h.level;
-  while (level < MVP_MAX_LEVEL && total >= track[level]!) level++;
-  if (level === h.level) return { hero: { ...h, xp: total }, levelUp: false };
-  const maxHp = heroSheet({ ...h, level }).hitPoints;
-  return { hero: { ...h, xp: total, level, maxHp, hp: maxHp }, levelUp: true };
-}
-
-// ---------------------------------------------------------------- outcomes
-
-/** One line of the log; the dice are always shown to the player. */
-export interface LogEntry {
-  text: string;
-  rolls?: Roll[];
-}
 
 export interface Outcome {
   event: CellEvent;
@@ -167,93 +75,13 @@ function applyEffects(effects: Effect[], save: DungeonSave | undefined, saved: b
   }
 }
 
-interface Fighter { name: string; hp: number; ac: number; attacks: MonsterAttack[] }
-
-/**
- * Attacks a monster makes each round in a simplified fight: nested lists are alternatives (the first is used), and
- * melee and ranged attacks are alternatives too, so a creature with melee attacks uses those, otherwise its ranged ones.
- */
-function attackRoutine(attacks: MonsterAttack[] | undefined): MonsterAttack[] {
-  const all = (attacks ?? []).map((a) => (Array.isArray(a) ? (a as unknown as MonsterAttack[])[0]! : a)).filter(Boolean);
-  const ranged = (a: MonsterAttack) => a.type === 'ranged' || a.type === 'ranged-touch';
-  const melee = all.filter((a) => !ranged(a));
-  return melee.length ? melee : all;
-}
-
-function monsterDamage(a: MonsterAttack, rng: () => number): { total: number; rolls: Roll[] } {
-  if (a.damage === null || a.damage === undefined) return { total: 0, rolls: [] };
-  const rolls: Roll[] = [];
-  let total = 0;
-  if (typeof a.damage === 'number') total = a.damage;
-  else { const r = roll(a.damage, rng); rolls.push(r); total = Math.max(1, r.total); }
-  for (const x of a.extraDamage ?? []) { const r = roll(x.dice, rng); rolls.push(r); total += r.total; }
-  return { total, rolls };
-}
-
-/** Simplified fight: the hero attacks first each round, then every creature makes its attacks. */
-function fight(hero: Hero, creature: string, count: number, rng: () => number, out: Outcome) {
-  const m = monster(creature);
-  const s = heroStats(hero);
-  const foes: Fighter[] = Array.from({ length: count }, (_, i) => ({
-    name: count > 1 ? `${m.name.en} ${i + 1}` : m.name.en, hp: m.hp!.average, ac: m.ac!.normal, attacks: attackRoutine(m.attacks),
-  }));
-  let hp = hero.hp;
-  let crits = 0;
-  for (let round = 1; round <= 50 && hp > 0 && foes.some((f) => f.hp > 0); round++) {
-    out.log.push({ text: `Round ${round}` });
-    const target = foes.find((f) => f.hp > 0)!;
-    const r = d20(rng);
-    const hit = r.dice[0] === 20 || (r.dice[0] !== 1 && r.total + s.attackBonus >= target.ac);
-    if (hit) {
-      const d = roll(s.damage, rng);
-      const dmg = Math.max(1, d.total);
-      target.hp -= dmg;
-      if (r.dice[0] === 20) crits++;
-      out.log.push({ text: `${hero.name} hits ${target.name} (${r.total}${signed(s.attackBonus)} = ${r.total + s.attackBonus} vs AC ${target.ac}) for ${dmg}${target.hp <= 0 ? ': it falls' : ''}`, rolls: [r, d] });
-    } else {
-      out.log.push({ text: `${hero.name} misses ${target.name} (${r.total}${signed(s.attackBonus)} = ${r.total + s.attackBonus} vs AC ${target.ac})`, rolls: [r] });
-    }
-    for (const f of foes) {
-      if (f.hp <= 0 || hp <= 0) continue;
-      for (const a of f.attacks) {
-        for (let n = 0; n < (a.count ?? 1) && hp > 0; n++) {
-          if (a.bonus === null) { // swarms hit automatically
-            const d = monsterDamage(a, rng);
-            hp -= d.total;
-            out.log.push({ text: `${f.name}'s ${a.name} deals ${d.total}`, rolls: d.rolls });
-            continue;
-          }
-          const ar = d20(rng);
-          const ahit = ar.dice[0] === 20 || (ar.dice[0] !== 1 && ar.total + a.bonus >= s.ac);
-          if (!ahit) { out.log.push({ text: `${f.name}'s ${a.name} misses (${ar.total}${signed(a.bonus)} = ${ar.total + a.bonus} vs AC ${s.ac})`, rolls: [ar] }); continue; }
-          const d = monsterDamage(a, rng);
-          hp -= d.total;
-          out.log.push({ text: `${f.name}'s ${a.name} hits (${ar.total}${signed(a.bonus)} = ${ar.total + a.bonus} vs AC ${s.ac}) for ${d.total}`, rolls: [ar, ...d.rolls] });
-        }
-      }
-    }
-  }
-  out.hpLost += hero.hp - hp;
-  if (hp > 0) {
-    out.result = 'victory';
-    out.xpGained = m.xp * count;
-    out.log.push({ text: `Victory: ${out.xpGained} XP` });
-  } else {
-    out.result = 'defeat';
-  }
-  if (crits) out.notable.push('hero landed a critical hit');
-  const left = hp / hero.maxHp;
-  if (hp > 0 && left < 0.25) out.notable.push('hero ended barely standing');
-}
-
-/** Rolls the outcome of an event for the hero. Pure: the generator decides every die. */
+/** Rolls the outcome of an event other than a fight for the hero. Pure: the generator decides every die. */
 export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: () => number): Outcome {
   const out: Outcome = { event, result: '', notable: [], log: [], hpLost: 0, xpGained: 0, coinsCp: 0, items: [] };
   const s = heroStats(hero);
   switch (event.type) {
     case 'encounter':
-      fight(hero, event.creature, event.count, rng, out);
-      break;
+      throw new Error('Encounters are fought on the combat screen (beginFight)');
     case 'treasure': {
       const t = dungeonRules.treasure;
       const coins = evaluateFormula(t.coinsCp, { depth }, rng);
@@ -304,8 +132,8 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
 // ---------------------------------------------------------------- run state (the save file)
 
 export interface RunState {
-  /** 2: the hero carries the build of the character sheet. */
-  version: 2;
+  /** 3: fights on the combat screen; 2 had simplified fights; 1 had no character sheet. */
+  version: 3;
   seed: number;
   depth: number;
   /** Actions taken: each one rolls its dice from its own stream, so a replay gives the same rolls. */
@@ -313,7 +141,11 @@ export interface RunState {
   position: string;
   visited: string[];
   hero: Hero;
-  status: 'exploring' | 'dead' | 'won';
+  status: 'exploring' | 'fighting' | 'dead' | 'won';
+  /** The fight in progress, while the status is "fighting". */
+  combat: Combat | null;
+  /** Where the hero came from: escaping a fight takes it back there, and the cell keeps its foes. */
+  cameFrom: string | null;
   /** Whether the last move went back to a visited cell. */
   revisit: boolean;
   /** The last event and the one before, for the screen and the narrator. */
@@ -331,7 +163,10 @@ export function currentFloor(s: Pick<RunState, 'seed' | 'depth'>): Floor {
 
 export function startRun(seed: number, hero: Hero): RunState {
   const floor = generateFloor(seed, 1);
-  return { version: 2, seed, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], hero, status: 'exploring', revisit: false, last: null, previous: null };
+  return {
+    version: 3, seed, depth: 1, turn: 0, position: floor.entrance, visited: [floor.entrance], hero, status: 'exploring', combat: null,
+    cameFrom: null, revisit: false, last: null, previous: null,
+  };
 }
 
 /** Cells the hero can see: the visited ones and their neighbours. */
@@ -349,13 +184,21 @@ export function canMoveTo(s: RunState, key: string): boolean {
   return s.status === 'exploring' && !!currentFloor(s).cells[key] && areAdjacent(parseHexKey(s.position), parseHexKey(key));
 }
 
-/** Moves to a neighbouring cell. A new cell triggers its event; a visited one triggers nothing. */
+const emptyOutcome = (event: CellEvent): Outcome => ({ event, result: '', notable: [], log: [], hpLost: 0, xpGained: 0, coinsCp: 0, items: [] });
+
+/** Moves to a neighbouring cell. A new cell triggers its event; a visited one triggers nothing. A fight opens the combat screen. */
 export function moveTo(s: RunState, key: string): RunState {
   if (!canMoveTo(s, key)) throw new Error(`Cannot move from ${s.position} to ${key}`);
   const turn = s.turn + 1;
   if (s.visited.includes(key)) return { ...s, turn, position: key, revisit: true };
   const floor = currentFloor(s);
   const event = cellEvent(floor, key, s.seed);
+  const moved = { ...s, turn, position: key, visited: [...s.visited, key], revisit: false, cameFrom: s.position };
+  if (event?.type === 'encounter') {
+    const fight = beginFight(seedFrom(s.seed, 'fight', s.depth, key), s.hero, [{ creature: event.creature, count: event.count }]);
+    const outcome = { ...emptyOutcome(event), result: 'fighting', log: fight.combat.log };
+    return endIfOver({ ...moved, status: 'fighting', combat: fight.combat, hero: fight.hero, last: { cell: key, outcome }, previous: s.last });
+  }
   let hero = s.hero;
   let last: RunState['last'] = null;
   if (event) {
@@ -366,18 +209,72 @@ export function moveTo(s: RunState, key: string): RunState {
       coinsCp: hero.coinsCp + outcome.coinsCp,
       items: [...hero.items, ...outcome.items],
     };
-    if (outcome.xpGained) {
-      const g = gainXp(hero, outcome.xpGained);
-      hero = g.hero;
-      if (g.levelUp) outcome.log.push({ text: `Level ${hero.level}! Hit points restored` });
-    }
     last = { cell: key, outcome };
   }
   return {
-    ...s, turn, position: key, visited: [...s.visited, key], hero, revisit: false,
+    ...moved, hero,
     status: hero.hp <= 0 ? 'dead' : 'exploring',
     last: last ?? s.last, previous: last ? s.last : s.previous,
   };
+}
+
+export const fightOf = (s: RunState): Fight => {
+  if (s.status !== 'fighting' || !s.combat) throw new Error('No fight in progress');
+  return { combat: s.combat, hero: s.hero };
+};
+
+/** One action of the hero on the combat screen; the foes answer until it is the hero's turn again. */
+export function fightAction(s: RunState, action: HeroAction): RunState {
+  const f = heroAct(fightOf(s), action);
+  const last = s.last && { ...s.last, outcome: { ...s.last.outcome, log: f.combat.log } };
+  return endIfOver({ ...s, turn: s.turn + 1, combat: f.combat, hero: f.hero, last });
+}
+
+/** Plays the rest of a fight with the autopilot (simulations, tests). */
+export function autoResolveFight(s: RunState): RunState {
+  let r = s;
+  for (let i = 0; i < 2000 && r.status === 'fighting'; i++) r = fightAction(r, autoHeroAction(fightOf(r)));
+  return r;
+}
+
+/** After a fight: XP and a new level, death, or the escape back to the cell the hero came from. */
+function endIfOver(s: RunState): RunState {
+  const c = s.combat;
+  if (!c || c.status === 'active') return s;
+  const outcome: Outcome = {
+    ...s.last!.outcome, log: c.log, notable: [...new Set(c.notable)],
+    result: c.status, xpGained: c.status === 'victory' ? c.xp : 0, hpLost: 0,
+  };
+  let hero = s.hero;
+  if (outcome.xpGained) {
+    const g = gainXp(hero, outcome.xpGained);
+    hero = g.hero;
+    if (g.levelUp) outcome.log = [...outcome.log, { text: `Level ${hero.level}! Hit points restored; new choices on the level-up screen` }];
+  }
+  if (outcome.result === 'victory' && hero.hp / hero.maxHp < 0.25) outcome.notable.push('hero ended barely standing');
+  const base = { ...s, hero, combat: null, last: { cell: s.last!.cell, outcome } };
+  if (c.status === 'defeat') return { ...base, status: 'dead' };
+  if (c.status === 'escaped') {
+    // the foes keep the cell: coming back means the same fight
+    const cell = s.last!.cell;
+    return { ...base, status: 'exploring', position: s.cameFrom ?? s.position, visited: cell === s.cameFrom ? s.visited : s.visited.filter((k) => k !== cell) };
+  }
+  return { ...base, status: 'exploring' };
+}
+
+/** A practice fight outside the dungeon (the arena of the prototype): the same combat screen, any creatures. */
+export function startPractice(seed: number, hero: Hero, groups: FoeGroup[]): RunState {
+  const s = startRun(seed, hero);
+  const fight = beginFight(seedFrom(seed, 'practice'), hero, groups);
+  const event: CellEvent = { type: 'encounter', creature: groups[0]!.creature, count: groups[0]!.count };
+  const outcome = { ...emptyOutcome(event), result: 'fighting', log: fight.combat.log };
+  return endIfOver({ ...s, status: 'fighting', combat: fight.combat, hero: fight.hero, cameFrom: s.position, last: { cell: s.position, outcome } });
+}
+
+/** The level-up screen: feats, ability increases and skill ranks of the levels gained. */
+export function chooseLevelUp(s: RunState, choices: LevelChoices): RunState {
+  if (s.status !== 'exploring') throw new Error('Level-up choices are made between fights');
+  return { ...s, turn: s.turn + 1, hero: applyLevelChoices(s.hero, choices) };
 }
 
 /** Drinks a potion of cure light wounds, if the hero has one. */
@@ -402,7 +299,8 @@ export function descend(s: RunState): RunState {
   if (!isOnStairs(s) || s.status !== 'exploring') throw new Error('Not on the stairs');
   if (s.depth >= dungeonRules.floor.lastFloor) return { ...s, turn: s.turn + 1, status: 'won' };
   const rest = evaluateFormula(dungeonRules.floor.restOnDescent, { level: s.hero.level }).value;
-  const hero = { ...s.hero, hp: Math.min(s.hero.maxHp, s.hero.hp + rest) };
+  // a rest on the stairs: hit points and the day's spells come back
+  const hero = { ...s.hero, hp: Math.min(s.hero.maxHp, s.hero.hp + rest), spellsUsed: {} };
   const next = { ...s, hero, depth: s.depth + 1, turn: s.turn + 1 };
   const floor = currentFloor(next);
   return { ...next, position: floor.entrance, visited: [floor.entrance], revisit: false, last: null, previous: s.last };
@@ -414,7 +312,7 @@ export function descend(s: RunState): RunState {
 function eventFacts(e: CellEvent, outcome: Outcome): Record<string, unknown> {
   switch (e.type) {
     case 'encounter':
-      return { type: 'encounter', enemies: Array.from({ length: e.count }, () => monster(e.creature).name.en.toLowerCase()) };
+      return { type: 'encounter', enemies: Array.from({ length: e.count }, () => monster(e.creature).name.en.toLowerCase()), ...(outcome.result === 'fighting' ? { in_progress: true } : {}) };
     case 'treasure':
       return { type: 'treasure', items: [...(outcome.coinsCp > 0 ? [`${outcome.coinsCp / 100} gold pieces`] : []), ...outcome.items.map((i) => item(i).name.en.toLowerCase())] };
     case 'trap':

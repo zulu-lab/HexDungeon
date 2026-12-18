@@ -113,6 +113,9 @@ export interface Spell {
   duration?: { unit: string; value?: number | string; max?: { unit: string; value: number | string }; dismissible?: boolean };
   savingThrow?: { type: 'fortitude' | 'reflex' | 'will'; outcome: string; harmless?: boolean } | null;
   spellResistance?: boolean;
+  /** Who the spell reaches: self, creature(s), an area (who: enemies or allies, count) or an effect such as a ray. */
+  targets?: { type: string; count?: number | string; max?: number | string; who?: string; filter?: string; totalHitDice?: number; [field: string]: unknown };
+  descriptors?: string[];
   effects?: Effect[];
   text?: string;
 }
@@ -172,6 +175,11 @@ export interface Monster {
   /** Ids, with a value written as id:value ("channel-resistance:2"). */
   defenses?: string[];
   immunities?: string[];
+  /** "5/magic", "5/cold-iron or good", "5/-" (nothing bypasses it). */
+  damageReduction?: string | null;
+  /** Energy resistance by damage type: { fire: 10 }. */
+  resistances?: Record<string, number> | null;
+  spellResistance?: number | null;
   attacks?: MonsterAttack[];
   abilityScores?: Partial<Record<AbilityId, number | null>>;
   bab?: number;
@@ -293,6 +301,8 @@ export interface DungeonRules {
     friendly: { text: string; effects: Effect[] };
   };
   cells: { terrains: string[]; lights: { id: string; weight: string | number }[] };
+  /** The combat screen's line (combat.ts): distances in hexes. */
+  combat: { startDistance: string | number; rangedStartDistance: string | number; escapeDistance: number; maxRounds: number };
 }
 
 export const rules = rulesJson as unknown as Rules;

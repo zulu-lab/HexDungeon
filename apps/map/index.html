@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nethrune map prototype</title>
-<meta name="claude:search" content="A temporary prototype of a retro hex dungeon crawler: a hero from the character sheet, or a ready-made one, moves from hex to hex across procedurally generated floors, each new cell triggers an encounter, treasure, trap, stranger or mishap with every dice roll shown, and stairs lead deeper. Pixel-art styling on dark stone.">
+<meta name="claude:search" content="A temporary prototype of a retro hex dungeon crawler: a hero from the character sheet, or a ready-made one, moves from hex to hex across procedurally generated floors; fights play out turn by turn on a combat screen (attacks, spells, movement on one line, every die shown), a level-up screen picks new feats and skills, and a practice arena pits the hero against any creature. Pixel-art styling on dark stone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -64,6 +64,36 @@ dialog form{display:grid;gap:12px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--dim);margin-top:8px}
 .banner{font-family:var(--px);font-size:12px;padding:10px;border:2px solid var(--red);color:var(--red);margin-bottom:10px}
 .banner.won{border-color:var(--gold);color:var(--gold)}
+#fightLine{overflow-x:auto;background:var(--bg);border:2px solid var(--line);padding:6px}
+#fightLine svg{display:block;margin:0 auto;max-width:none}
+#fightLine .tile{fill:var(--dark);stroke:var(--line)}
+#fightLine .num{font:8px var(--px);fill:var(--dim);text-anchor:middle;dominant-baseline:central}
+#fightLine .turn{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:3 2}
+#fightLine .aim{font:10px var(--px);fill:var(--red);text-anchor:middle}
+button.aimBtn{min-height:32px;padding:2px 8px;font:15px var(--tx);border-color:var(--line)}
+button.aimBtn.on{border-color:var(--red);color:var(--red)}
+#fightLine .hpbg{fill:#000}
+#fightLine .hp{fill:var(--green)}
+#fightLine .hplow{fill:var(--red)}
+.order{list-style:none;margin:10px 0;padding:0;font-size:15px}
+.order li{padding:3px 6px;border-left:3px solid transparent}
+.order li.now{border-left-color:var(--gold);background:#0003}
+.order li.out{opacity:.45;text-decoration:line-through}
+.order b{font-family:var(--px);font-size:10px;color:var(--gold);display:inline-block;min-width:26px}
+.chip{display:inline-block;font-size:12px;border:1px solid var(--red);color:var(--red);padding:0 5px;margin-left:4px}
+.chip.buff{border-color:var(--green);color:var(--green)}
+.chip.used{border-color:var(--line);color:var(--dim)}
+.actions{display:grid;gap:12px;margin-top:10px}
+.group h3{font:10px var(--px);color:var(--dim);margin:0 0 6px}
+.group{display:grid;gap:6px}
+button.act{display:grid;text-align:left;font:15px var(--tx);gap:2px;padding:8px 10px}
+button.act small{font-size:12px;color:var(--dim)}
+fieldset{border:2px solid var(--line);padding:8px;margin:0}
+legend{font-size:14px;color:var(--dim)}
+.ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:4px 10px}
+label.rank{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--ink)}
+label.rank input{width:64px;min-height:36px}
+dialog.wide{max-width:min(94vw,720px)}
 footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 [hidden]{display:none!important}
 </style>
@@ -72,12 +102,26 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 <header>
   <div>
     <h1>Nethrune · map prototype</h1>
-    <p>Temporary prototype for phase 2. Move to a neighbouring hex; every new cell triggers an event, and every roll is shown. Find the stairs to go deeper. Fights are simplified until the combat screen arrives.</p>
+    <p>Temporary prototype. Move to a neighbouring hex; every new cell triggers an event, and every roll is shown. Fights play out turn by turn on the combat screen; find the stairs to go deeper. The practice arena pits a hero against any creature.</p>
   </div>
-  <div class="row"><a class="btn" id="sheetLink" href="../sheet/">Character sheet</a><button id="newRun" type="button">New run</button></div>
+  <div class="row"><a class="btn" id="sheetLink" href="../sheet/">Character sheet</a><button id="practiceOpen" type="button">Practice fight</button><button id="runLink" type="button" hidden>Back to the run</button><button id="newRun" type="button">New run</button></div>
 </header>
 <main>
-  <section class="box" aria-labelledby="mapTitle">
+  <section class="box" id="fightBox" aria-labelledby="fightTitle" hidden>
+    <h2 id="fightTitle">Fight</h2>
+    <div id="fightLine"></div>
+    <ol class="order" id="fightOrder" aria-label="Initiative order"></ol>
+    <p id="fightTurn" class="muted"></p>
+    <div class="actions" id="fightActions"></div>
+    <div class="row" style="margin-top:12px"><button type="button" id="fightAuto">Autopilot: one action</button></div>
+    <p class="muted">The engine lists only legal actions and rolls every die; the foes act on their own tactical profile.</p>
+  </section>
+  <section class="box" id="practiceEnd" aria-labelledby="practiceTitle" hidden>
+    <h2 id="practiceTitle">Practice fight</h2>
+    <div id="practiceResult" aria-live="polite"></div>
+    <div class="row"><button type="button" class="go" id="practiceAgain">Fight again (new seed)</button><button type="button" id="practiceNew">Other foes</button><button type="button" id="practiceBack">Back to the run</button></div>
+  </section>
+  <section class="box" id="mapBox" aria-labelledby="mapTitle">
     <h2 id="mapTitle">Floor <span id="depth">1</span></h2>
     <svg id="map" role="group" aria-label="Dungeon floor"></svg>
     <div class="legend" aria-hidden="true"><span>◆ you</span><span>? unexplored</span><span>▼ stairs</span><span>⚔ fight</span><span>✦ treasure</span><span>▲ trap</span><span>☺ stranger</span><span>✶ mishap</span></div>
@@ -113,8 +157,34 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
     <p class="muted" id="setupInfo" aria-live="polite"></p>
     <label>Seed (same seed, same dungeon) <input name="seed" id="seed" inputmode="numeric" pattern="[0-9]+"></label>
     <label class="check"><input type="checkbox" name="test" id="testMode"> Test mode: the hero cannot fall</label>
-    <p class="muted">Spells and the companion arrive with the combat screen: for now a lone hero fights with a weapon, so the dungeon is hard.</p>
+    <p class="muted">The companion arrives later: for now the hero fights alone, so the dungeon is hard.</p>
     <button class="go" value="start">Descend</button>
+  </form>
+</dialog>
+<dialog id="levelUp" class="wide">
+  <form method="dialog" id="levelUpForm">
+    <h2>Level up</h2>
+    <div id="levelUpBody" style="display:grid;gap:10px"></div>
+    <p class="bad" id="levelUpError" aria-live="assertive"></p>
+    <div class="row"><button class="go" value="apply">Apply</button><button value="later">Later</button></div>
+  </form>
+</dialog>
+
+<dialog id="practice">
+  <form method="dialog" id="practiceForm">
+    <h2>Practice fight</h2>
+    <label>Hero
+      <select name="pHero">
+        <option value="run">The run's hero</option><option value="sheet">From the character sheet</option>
+        <option value="fighter">Ready-made fighter</option><option value="rogue">Ready-made rogue</option>
+        <option value="cleric">Ready-made cleric</option><option value="wizard">Ready-made wizard</option>
+      </select>
+    </label>
+    <label>Foe <select name="creature"></select></label>
+    <label>How many <select name="count"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label>Seed (same seed, same fight) <input name="seed" inputmode="numeric" pattern="[0-9]+"></label>
+    <p class="muted">The hero starts at full health; the run is kept apart and nothing done here changes it.</p>
+    <div class="row"><button class="go" value="fight">Fight</button><button value="cancel" formnovalidate>Cancel</button></div>
   </form>
 </dialog>
 <script type="module" src="map.js"></script>

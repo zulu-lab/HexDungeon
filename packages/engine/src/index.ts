@@ -5,4 +5,7 @@ export * from './narrator.ts';
 export * from './formula.ts';
 export * from './hex.ts';
 export * from './dungeon.ts';
+export * from './log.ts';
+export * from './hero.ts';
+export * from './combat.ts';
 export * from './run.ts';

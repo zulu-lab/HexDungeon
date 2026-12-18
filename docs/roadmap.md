@@ -7,7 +7,7 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | --- | --- | --- | --- | --- |
 | 1 · Fondamenta e dati | 1–3 | Nome, dominio, strumenti; schema dei dati; schermata Licenze (OGL + Section 15); 4 classi, mostri e incantesimi fino al 2° livello in JSON | I dati passano i test e il prompt del narratore regge una settimana | **In corso** |
 | 2 · Mappa del dungeon ed eventi | 3–5 | Piani a esagoni sempre più difficili; ogni casella con i suoi eventi (scontro, tesoro, trappola, incontro fortuito, imprevisto); salvataggio a ogni spostamento | 5 piani di fila esplorati senza errori, con scontri semplificati | **In corso** (insieme alla fine della fase 1) |
-| 3 · Scontri in stile retrò | 5–7 | Schermata di scontro a turni: iniziativa, attacchi, incantesimi fino al 2° livello, condizioni; mostri e compagno con regole scritte; esperienza dai mostri, PF pieni al nuovo livello | 100 scontri simulati senza errori di regole | Da fare |
+| 3 · Scontri in stile retrò | 5–7 | Schermata di scontro a turni: iniziativa, attacchi, incantesimi fino al 2° livello, condizioni; mostri e compagno con regole scritte; esperienza dai mostri, PF pieni al nuovo livello | 100 scontri simulati senza errori di regole | **In corso** (motore, schermata e test dei 100 scontri fatti; manca il compagno) |
 | 4 · Narratore AI | 7–8 | Descrizioni di caselle ed eventi, riassunti di fine scontro, dialoghi del compagno; moderazione; costo per sessione | 20 sessioni coerenti e costo sotto budget | Da fare |
 | 5 · Pixel art e beta | 8–11 | Sprite e tileset 8-bit, UI retrò, chiptune, app web installabile; beta chiusa in inglese | 10 tester arrivano al piano 3 e tornano dopo una settimana | Da fare |
 | 6 · Abbonamento e lancio | 11–14 | Account, salvataggi online, abbonamento web, lancio; poi App Store e Google Play | — | Da fare |
@@ -41,15 +41,32 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 
 - [x] Coordinate esagonali, generatore di piani con seme, eventi delle caselle (`packages/engine/src/hex.ts`,
       `dungeon.ts`), tabelle in `data/dungeon.json`
-- [x] Partita come stato puro e salvabile: spostamenti, eventi con tiri visibili, scontri semplificati, pozioni,
+- [x] Partita come stato puro e salvabile: spostamenti, eventi con tiri visibili, scontri (ora sulla schermata di scontro), pozioni,
       discesa, esperienza e livelli fino al 4° (`run.ts`); fatti per il narratore (`narratorFacts`)
 - [x] Test della verifica: 5 piani esplorati casella per casella senza errori, su 10 semi
 - [x] Prototipo temporaneo nel browser (`apps/map/`, `npm run map`)
 - [x] Scheda del personaggio nel motore (`character.ts`): la scheda temporanea e la mappa usano gli stessi calcoli,
       e l'eroe costruito nella scheda gioca sulla mappa
-- [ ] Schermata di passaggio di livello: talenti, aumenti e gradi dei livelli guadagnati nel dungeon
+- [x] Schermata di passaggio di livello: talenti, aumenti e gradi dei livelli guadagnati nel dungeon
+      (`levelUpChoices`, `chooseLevelUp`; si apre da sola dopo lo scontro che porta al nuovo livello)
 - [ ] Server: una chiamata per spostamento, verifica della mossa col seme, punto di ripresa (`apps/server/`)
 - [ ] Bilanciamento con compagno e incantesimi (insieme alla fase 3)
+
+## Fase 3 – lavori
+
+- [x] Motore dello scontro (`packages/engine/src/combat.ts`): una linea senza griglia, iniziativa, azioni standard,
+      di movimento, di round completo e passo di 1,5 m, attacchi di opportunità, colto alla sprovvista, critici con
+      conferma, riduzione del danno, resistenze e immunità, attacco furtivo, condizioni da `conditions.json`
+- [x] Incantesimi letti dalle primitive di effetto (`spellSupport` dice cosa è lanciabile), resistenza agli
+      incantesimi, tiri salvezza, lancio sulla difensiva; incantesimi al giorno con i bonus della caratteristica
+- [x] Profili tattici eseguibili per i mostri (`aggressive`, `archer`, `coward`, `cowardly-archer`, `pack`,
+      `predator`, `mindless`; `caster` per ora come `aggressive`)
+- [x] Schermata di scontro nel prototipo (`apps/map/`): linea con le pedine, ordine di iniziativa, bersaglio, azioni
+      legali raggruppate, registro con tutti i tiri; arena di prova contro qualsiasi creatura
+- [x] Test della verifica: 100 scontri simulati senza errori di regole (`combat.test.ts`), stesso seme stessi tiri
+- [ ] Compagno con il suo profilo (difensore, guaritore, arciere)
+- [ ] Capacità magiche, veleni, malattie e danni alle caratteristiche dei mostri sull'eroe; morente e stabilizzarsi
+- [ ] Bilanciamento: con l'autopilota e senza compagno nessuna classe supera il 4° piano su 200 semi
 
 ## Piano dei blocchi di dati del personaggio
 
