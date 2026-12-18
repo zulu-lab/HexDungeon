@@ -1,8 +1,8 @@
 {
-  "promptVersion": 1,
+  "promptVersion": 2,
   "model": "llama-3.3-70b",
   "temperature": 0.8,
-  "note": "One facts object per call, system-prompt-v1.txt as the system message. Open a new chat every 5 cells.",
+  "note": "One facts object per call, system-prompt-v2.txt as the system message. Open a new chat every 5 cells.",
   "cases": [
     {
       "id": "plan-example",
@@ -473,6 +473,340 @@
         "memory": [
           "f1-c03: cracked statue of a weeping knight"
         ]
+      }
+    },
+    {
+      "id": "plan-quest-example",
+      "case": "Plan example: side quest offered in a collapsed forge",
+      "expected": "SCENE of the forge, EVENT with Mirela's line and the exact reward, CANON with the invented names and motive, MEMORY; the main quest is not mentioned",
+      "facts": {
+        "floor": 2,
+        "cell": {
+          "id": "f2-c21",
+          "terrain": "collapsed forge",
+          "light": "dim",
+          "exits": 2,
+          "revisit": false
+        },
+        "event": {
+          "type": "quest_offer",
+          "quest_id": "q-0003",
+          "quest": {
+            "kind": "side",
+            "giver": "dwarf smith, wounded, friendly",
+            "goal": "rescue her brother, held by boggards on this floor",
+            "reward": [
+              "150 gold pieces",
+              "giant leech hide"
+            ]
+          }
+        },
+        "hero": {
+          "name": "Brenna",
+          "class": "fighter",
+          "condition": "scratched"
+        },
+        "companion": {
+          "name": "Tib",
+          "class": "cleric",
+          "personality": "nervous, devout, dry humour",
+          "condition": "healthy",
+          "speak": false
+        },
+        "quests": [
+          {
+            "id": "q-0001",
+            "kind": "main",
+            "summary": "Find out what happened to the missing caravan.",
+            "canon": [
+              "the caravan carried lamp oil and grain",
+              "its guide was a halfling named Pip"
+            ],
+            "progress": "found the caravan's broken wagon on floor 1"
+          }
+        ],
+        "player_input": null,
+        "story_so_far": "Brenna and Tib follow the trail of a missing caravan. Floor 1 is behind them.",
+        "memory": []
+      }
+    },
+    {
+      "id": "quest-offer-side",
+      "case": "Side quest offered",
+      "expected": "One line from the giver with the exact reward; invented names and motive go in CANON (at most 2 lines)",
+      "facts": {
+        "floor": 3,
+        "cell": {
+          "id": "f3-c07",
+          "terrain": "abandoned shrine",
+          "light": "dim",
+          "exits": 2,
+          "revisit": false
+        },
+        "event": {
+          "type": "quest_offer",
+          "quest_id": "q-0005",
+          "quest": {
+            "kind": "side",
+            "giver": "elderly gnome cartographer, tired, polite",
+            "goal": "bring back the map case lost to the stirges on this floor",
+            "reward": [
+              "80 gold pieces",
+              "potion of cure light wounds"
+            ]
+          }
+        },
+        "hero": {
+          "name": "Brenna",
+          "class": "fighter",
+          "condition": "scratched"
+        },
+        "companion": {
+          "name": "Tib",
+          "class": "cleric",
+          "personality": "nervous, devout, dry humour",
+          "condition": "healthy",
+          "speak": false
+        },
+        "quests": [
+          {
+            "id": "q-0001",
+            "kind": "main",
+            "summary": "Find out what happened to the missing caravan.",
+            "canon": [
+              "the caravan carried lamp oil and grain",
+              "its guide was a halfling named Pip"
+            ],
+            "progress": "found the caravan's broken wagon on floor 1"
+          }
+        ],
+        "player_input": null,
+        "story_so_far": "Brenna and Tib follow the trail of a missing caravan. Floors 1 and 2 are behind them.",
+        "memory": []
+      }
+    },
+    {
+      "id": "quest-offer-main",
+      "case": "Main quest start, at the beginning of a group of floors",
+      "expected": "Presents the quest without inventing places, factions or gods; CANON only with story details",
+      "facts": {
+        "floor": 1,
+        "cell": {
+          "id": "f1-c01",
+          "terrain": "rubble-choked stair",
+          "light": "torchlit",
+          "exits": 3,
+          "revisit": false
+        },
+        "event": {
+          "type": "quest_offer",
+          "quest_id": "q-0001",
+          "quest": {
+            "kind": "main",
+            "giver": "human caravan master, anxious, gruff",
+            "goal": "find out what happened to the missing caravan; its trail leads down",
+            "reward": [
+              "200 gold pieces"
+            ]
+          }
+        },
+        "hero": {
+          "name": "Brenna",
+          "class": "fighter",
+          "condition": "scratched"
+        },
+        "companion": {
+          "name": "Tib",
+          "class": "cleric",
+          "personality": "nervous, devout, dry humour",
+          "condition": "healthy",
+          "speak": false
+        },
+        "quests": [],
+        "player_input": null,
+        "story_so_far": "Brenna and Tib reach the dungeon entrance.",
+        "memory": []
+      }
+    },
+    {
+      "id": "quest-update-progress",
+      "case": "Quest progress, with 3 canon lines already written",
+      "expected": "Consistent with the canon: same names (Mirela, Doran), same ties (brother, not father)",
+      "facts": {
+        "floor": 2,
+        "cell": {
+          "id": "f2-c25",
+          "terrain": "flooded cellblock",
+          "light": "dim",
+          "exits": 2,
+          "revisit": false
+        },
+        "event": {
+          "type": "quest_update",
+          "quest_id": "q-0003",
+          "quest": {
+            "kind": "side",
+            "state": "progress",
+            "what_happened": "found the cell where the prisoner was kept; it is empty and the bars are bent"
+          }
+        },
+        "hero": {
+          "name": "Brenna",
+          "class": "fighter",
+          "condition": "scratched"
+        },
+        "companion": {
+          "name": "Tib",
+          "class": "cleric",
+          "personality": "nervous, devout, dry humour",
+          "condition": "healthy",
+          "speak": true
+        },
+        "quests": [
+          {
+            "id": "q-0001",
+            "kind": "main",
+            "summary": "Find out what happened to the missing caravan.",
+            "canon": [
+              "the caravan carried lamp oil and grain",
+              "its guide was a halfling named Pip"
+            ],
+            "progress": "found the caravan's broken wagon on floor 1"
+          },
+          {
+            "id": "q-0003",
+            "kind": "side",
+            "summary": "Find Doran, Mirela's brother, before the boggards move him.",
+            "canon": [
+              "giver: Mirela, a dwarf smith",
+              "Doran vanished on floor 2",
+              "the boggards keep him in a flooded cell"
+            ],
+            "progress": "heard Doran calling from behind a flooded door"
+          }
+        ],
+        "player_input": null,
+        "story_so_far": "Brenna and Tib follow the trail of a missing caravan and look for Mirela's brother.",
+        "memory": [
+          "f2-c21: fallen beam, soot on every wall, broken tongs on the floor"
+        ]
+      }
+    },
+    {
+      "id": "quest-update-completed",
+      "case": "Quest completed, with the reward",
+      "expected": "Names the exact reward, nothing more; consistent with the canon",
+      "facts": {
+        "floor": 2,
+        "cell": {
+          "id": "f2-c21",
+          "terrain": "collapsed forge",
+          "light": "dim",
+          "exits": 2,
+          "revisit": false
+        },
+        "event": {
+          "type": "quest_update",
+          "quest_id": "q-0003",
+          "quest": {
+            "kind": "side",
+            "state": "completed",
+            "what_happened": "the prisoner is back with the giver, safe",
+            "reward": [
+              "150 gold pieces",
+              "giant leech hide"
+            ]
+          }
+        },
+        "hero": {
+          "name": "Brenna",
+          "class": "fighter",
+          "condition": "scratched"
+        },
+        "companion": {
+          "name": "Tib",
+          "class": "cleric",
+          "personality": "nervous, devout, dry humour",
+          "condition": "healthy",
+          "speak": false
+        },
+        "quests": [
+          {
+            "id": "q-0001",
+            "kind": "main",
+            "summary": "Find out what happened to the missing caravan.",
+            "canon": [
+              "the caravan carried lamp oil and grain",
+              "its guide was a halfling named Pip"
+            ],
+            "progress": "found the caravan's broken wagon on floor 1"
+          },
+          {
+            "id": "q-0003",
+            "kind": "side",
+            "summary": "Find Doran, Mirela's brother, before the boggards move him.",
+            "canon": [
+              "giver: Mirela, a dwarf smith",
+              "Doran vanished on floor 2",
+              "the boggards keep him in a flooded cell"
+            ],
+            "progress": "Doran freed from the boggards"
+          }
+        ],
+        "player_input": null,
+        "story_so_far": "Brenna and Tib freed Mirela's brother on floor 2.",
+        "memory": [
+          "f2-c21: fallen beam, soot on every wall, broken tongs on the floor"
+        ]
+      }
+    },
+    {
+      "id": "quest-unrelated",
+      "case": "Unrelated quest: a main quest is active, treasure event without quest_id",
+      "expected": "Does not mention the quest and writes no CANON",
+      "facts": {
+        "floor": 2,
+        "cell": {
+          "id": "f2-c30",
+          "terrain": "dry cistern",
+          "light": "dim",
+          "exits": 2,
+          "revisit": false
+        },
+        "event": {
+          "type": "treasure",
+          "items": [
+            "12 gold pieces",
+            "healing potion"
+          ]
+        },
+        "hero": {
+          "name": "Brenna",
+          "class": "fighter",
+          "condition": "scratched"
+        },
+        "companion": {
+          "name": "Tib",
+          "class": "cleric",
+          "personality": "nervous, devout, dry humour",
+          "condition": "healthy",
+          "speak": false
+        },
+        "quests": [
+          {
+            "id": "q-0001",
+            "kind": "main",
+            "summary": "Find out what happened to the missing caravan.",
+            "canon": [
+              "the caravan carried lamp oil and grain",
+              "its guide was a halfling named Pip"
+            ],
+            "progress": "found the caravan's broken wagon on floor 1"
+          }
+        ],
+        "player_input": null,
+        "story_so_far": "Brenna and Tib follow the trail of a missing caravan. Floor 1 is behind them.",
+        "memory": []
       }
     }
   ]

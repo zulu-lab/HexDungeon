@@ -18,8 +18,9 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [x] Dati di creazione del personaggio, blocchi 1–3 (`data/`)
 - [x] Dati e codice in inglese; da dicembre 2026 l'agent dei dati consegna direttamente i JSON inglesi
 - [x] Prompt del narratore v1 e casi di prova (`narrator/`)
+- [x] Prompt del narratore v2 con quest e `[CANON]` (18 dicembre 2026) e 6 casi di prova sulle quest
 - [x] Scheletro del motore: dadi con seme e caricamento dei dati (`packages/engine/`)
-- [ ] Settimana di test del prompt su Llama 3.3 70B (vedi `docs/narratore.md`)
+- [ ] Settimana di test del prompt v2 su Llama 3.3 70B (vedi `docs/narratore.md`)
 - [x] Indice dei 623 incantesimi del Core Rulebook e 66 schede complete per l'MVP (livelli 0–2 di chierico e mago, evocazioni comprese),
       con effetti nelle primitive (`data/spells.json`)
 - [x] 35 condizioni con effetti (`data/conditions.json`) e 8 profili tattici (`data/tactics.json`)
@@ -49,6 +50,11 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       e l'eroe costruito nella scheda gioca sulla mappa
 - [x] Schermata di passaggio di livello: talenti, aumenti e gradi dei livelli guadagnati nel dungeon
       (`levelUpChoices`, `chooseLevelUp`; si apre da sola dopo lo scontro che porta al nuovo livello)
+- [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
+      con il boss, budget degli scontri per livello medio del gruppo e difficoltà, `monsters.floors` sostituito,
+      quest principale e secondaria con registro e canone, lobby, nuovo dungeon all'uscita, tesoro tarato sulla
+      ricchezza per livello, materiali. Servono le risposte alle domande aperte e `data/quest-schemas.json`
+      dall'agent dei dati
 - [ ] Server: una chiamata per spostamento, verifica della mossa col seme, punto di ripresa (`apps/server/`)
 - [ ] Bilanciamento con compagno e incantesimi (insieme alla fase 3)
 

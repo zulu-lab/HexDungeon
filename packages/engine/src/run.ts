@@ -399,7 +399,7 @@ function companionFacts(s: RunState, here: RunState['last']): Record<string, unk
   };
 }
 
-/** The FACTS object for the narrator (narrator/system-prompt-v1.txt) about the cell just entered. */
+/** The FACTS object for the narrator (narrator/system-prompt-v2.txt) about the cell just entered. */
 export function narratorFacts(s: RunState): Record<string, unknown> {
   const floor = currentFloor(s);
   const cell = floor.cells[s.position]!;

@@ -1,6 +1,6 @@
 # Piano – Nethrune: Into the Deep
 
-Sintesi del documento «Piano per un'app RPG con AI Game Master» (13 dicembre 2026, aggiornato al 17 dicembre 2026).
+Sintesi del documento «Piano per un'app RPG con AI Game Master» (13 dicembre 2026, aggiornato al 18 dicembre 2026).
 Dettagli tecnici in [motore-e-dati.md](motore-e-dati.md), prompt in [narratore.md](narratore.md), fasi in [roadmap.md](roadmap.md).
 
 ## In sintesi
@@ -67,6 +67,22 @@ Nessuno unisce mappa a esagoni in pixel art, regole PF1 e abbonamento senza cont
 | Altre classi e livelli più alti | v2 | |
 | Nuovi dungeon con sottotitolo | v2 | |
 
+## Quest e progressione
+
+Decisioni del 18 dicembre 2026; dettagli in [motore-e-dati.md](motore-e-dati.md#quest-e-progressione).
+
+- **Un gruppo di piani per livello**, della stessa difficoltà. Con i PE del livello successivo la quest principale
+  porta al boss; battuto il boss si scende al gruppo dopo. Piani per gruppo variabili.
+- **Difficoltà dal livello medio del gruppo** (livello − 1, perché il gruppo ha meno di quattro membri): da facile
+  (APL − 1) a epico (APL + 3). Il budget di uno scontro sono i PE del GS scelto, come nel PF1.
+- **Quest:** una principale per gruppo di piani (un boss o un luogo) e al massimo una secondaria, che si può
+  rifiutare e non scade. Il motore sceglie schema, bersaglio, condizione e ricompensa; l'AI racconta e fissa pochi
+  fatti nuovi nel canone.
+- **Ricompense:** oggetti, monete e materiali, mai PE; i materiali per ora si vendono soltanto.
+- **Morte:** l'eroe riparte da zero; senza compagno l'eroe prosegue da solo e ne crea uno nuovo nella lobby.
+- **Lobby:** ci si torna quando si vuole, tranne durante uno scontro; il dungeon lasciato sparisce e alla discesa
+  dopo se ne genera uno nuovo dal gruppo del livello dell'eroe.
+
 ## Costi stimati
 
 | Voce | Costo | Note |
@@ -119,4 +135,5 @@ Nessuno unisce mappa a esagoni in pixel art, regole PF1 e abbonamento senza cont
 - [ ] Registrare un dominio (playnethrune.com, nethrune.gg o nethrune.game)
 - [ ] Depositare il marchio «Nethrune» all'EUIPO, classi 9 e 41
 - [ ] Testare il prompt per una settimana con i casi di `narrator/test-cases.json`
-- [ ] Preparare lo schema JSON e inserire i primi 10 mostri e 10 incantesimi
+- [x] Preparare lo schema JSON e inserire i primi 10 mostri e 10 incantesimi (superato: 190 mostri, 66 incantesimi
+  completi e 11 classi, con `validate.py` che controlla tutto)

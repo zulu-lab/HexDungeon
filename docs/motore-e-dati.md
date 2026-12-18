@@ -54,7 +54,8 @@ fonte `nethrune`): un evento o una trappola nuovi sono dati, non codice.
   non lo cambia. L'ingresso non ne ha; ogni altra casella nuova ne ha uno (scontro, tesoro, trappola, incontro
   fortuito, imprevisto); una casella già visitata non ne ha. Gli scontri prendono un tipo di creatura tra le schede
   complete il cui `floors` include il piano, entro un budget di XP (`100 * depth`, un quarto di quello di un gruppo di
-  quattro, finché l'eroe è solo), escludendo i famigli.
+  quattro, finché l'eroe è solo), escludendo i famigli. **Provvisorio:** le decisioni del 18 dicembre 2026 lo
+  sostituiscono con il budget per livello medio del gruppo (vedi «Quest e progressione»).
 - **Esito:** `resolveEvent` tira i dadi da un flusso dedicato al turno (`seedFrom(seme, "turn", turno)`) e restituisce
   un registro in cui ogni riga porta i suoi tiri. Uno scontro non si risolve qui: `moveTo` apre la schermata di
   scontro (`beginFight`, vedi «Schermata di scontro») e la partita resta in stato `fighting` finché lo scontro finisce.
@@ -63,7 +64,8 @@ fonte `nethrune`): un evento o una trappola nuovi sono dati, non codice.
   visitate, eroe con la sua build, ultimi due eventi); il piano non si salva, si rigenera dal seme. Le funzioni sono pure (`moveTo`, `descend`,
   `usePotion`): il server può rigiocare una mossa e confrontarla. Scendendo le scale l'eroe recupera `4 * level` punti
   ferita e gli incantesimi del giorno; oltre l'ultimo piano (`lastFloor`, 7) la partita è vinta.
-- **Narratore:** `narratorFacts(stato)` costruisce l'oggetto FACTS del prompt v1 (piano, casella, evento, evento
+- **Narratore:** `narratorFacts(stato)` costruisce l'oggetto FACTS del prompt v1 (vale anche per la v2, che aggiunge
+  solo `quests` e gli eventi di quest) (piano, casella, evento, evento
   precedente con esito, condizione dell'eroe a parole; con il compagno anche nome, classe, carattere, condizione e
   `speak`). Il prompt v1 scrive `chance_encounter` con il trattino basso:
   i dati usano `chance-encounter`, e la conversione sta solo lì, finché il prompt passa alla v2.
@@ -181,6 +183,114 @@ caratteristica, gradi di abilità non spesi); `chooseLevelUp(stato, scelte)` le 
 anche in parte, e rifiuta slot o livelli non raggiunti e build con errori di regola. Un aumento di Costituzione o
 Robustezza alza sia i PF massimi sia quelli attuali. I talenti per ogni slot vengono da `featOptions` (la stessa lista
 della scheda), con i prerequisiti mancanti spiegati.
+
+## Quest e progressione
+
+Decisioni del 18 dicembre 2026 (piano, scheda «Motore e dati»). **Non ancora nel codice:** oggi la partita ha 7 piani
+fissi e il budget provvisorio `100 * depth`. Il motore tiene la struttura e i numeri, l'AI racconta.
+
+### Progressione
+
+- **Un gruppo di piani per ogni livello.** I piani di un gruppo hanno la stessa difficoltà. Quando eroe e compagno
+  hanno i PE per il livello successivo, la quest principale porta al boss; battuto il boss si scende al gruppo dopo.
+  Il numero di piani per gruppo è variabile.
+- **PE:** traccia media di `rules.json` (2.000, 5.000, 9.000, 15.000, 23.000 per i livelli 2–6). I PE di ogni scontro si
+  dividono tra eroe e compagno, come nel PF1, quindi salgono di livello insieme (già nel motore, `partySize`).
+- **Difficoltà:** il gruppo ha meno di quattro membri, quindi il livello medio (APL) è il livello − 1. Scontro facile
+  APL − 1, medio APL, impegnativo APL + 1, difficile APL + 2, epico APL + 3.
+- **Scontri:** il motore riempie un budget pari ai PE del GS scelto con mostri la cui somma non lo supera, come nel
+  PF1. Al livello 1 uno scontro medio (GS 1/2, 200 PE) dà 100 PE a testa: circa 20 scontri per salire. Proposta del
+  Master per i GS sotto 1, che l'esempio del piano richiede (APL 0 → GS 1/2): si scende per la serie del Bestiario
+  1/2, 1/3, 1/4, 1/6, 1/8 (200, 135, 100, 65, 50 PE).
+- **Campo `floors` dei mostri:** dava per scontato piano = GS e va sostituito (da concordare con l'integratore).
+  Proposta del Master: si toglie dalle schede, perché il gruppo di piani dipende dal livello e il motore sceglie già
+  per PE; restano `cr` e `xp`, e in `data/dungeon.json` va la tabella delle difficoltà (offset dall'APL e peso di
+  ciascuna). Così un mostro nuovo non porta un campo da tenere allineato.
+- **Tesoro:** monete, oggetti e materiali, da scontri e quest, tarati sulle tabelle del PF1 (tesoro per scontro e
+  ricchezza per livello, ritmo medio), così che a ogni livello eroe e compagno abbiano l'equipaggiamento adatto.
+
+### Quest
+
+- **Principale:** una sola attiva per gruppo di piani, con il bersaglio finale (un boss o un luogo) nel gruppo.
+- **Secondaria:** al massimo una attiva. Il giocatore può accettarla o rifiutarla. Non ha scadenza: finisce solo
+  quando è completata o fallita, e cambiare piano non la chiude.
+- **Morte dell'eroe:** si riparte da zero, registro delle quest compreso.
+- **Morte del compagno:** l'eroe prosegue da solo (già nel motore: a −10 PF il compagno lascia il gruppo) e se ne crea
+  uno nuovo al ritorno alla lobby.
+- **Lobby:** l'eroe può tornarci quando vuole, tranne durante uno scontro. Da solo prende tutti i PE (nel PF1 si
+  dividono solo tra i presenti) e il motore gli propone più spesso scontri facili.
+- **Ricompense:** solo oggetti, monete e materiali, mai PE. Per ora i materiali si possono solo vendere; il crafting
+  arriva dopo il lancio.
+- **Uscita dal dungeon:** il dungeon che si lascia non esiste più. Alla discesa successiva il motore ne genera uno
+  nuovo, che parte dal gruppo di piani del livello attuale dell'eroe; livello, PE ed equipaggiamento restano. La
+  principale continua (stessa storia e stesso canone, bersaglio ripiazzato nel nuovo dungeon), la secondaria in corso
+  fallisce.
+
+### Chi fa cosa
+
+- **Motore:** sceglie uno schema leggero (tipo, bersaglio che esiste sulla mappa, condizione di chiusura,
+  ricompensa), segue l'avanzamento e chiude la quest.
+- **AI:** sviluppa la storia in base alla situazione (chi la affida, perché, nomi, colpi di scena) e restituisce pochi
+  fatti nuovi in `[CANON]`, che il motore salva come canone. Non cambia bersaglio, condizione o ricompensa: descrive
+  quella scelta dal motore. Il motore accetta al massimo 2 fatti per risposta e 6 per quest, una riga ciascuno
+  ([narratore.md](narratore.md)).
+- **Memoria:** a ogni chiamata il motore passa al narratore solo le quest attive con il loro riassunto e i fatti di
+  canone (`quests` nei fatti).
+
+### Formato dei dati (proposta per l'integratore)
+
+Uno schema di quest, in `data/quest-schemas.json` (lo scrive l'agent dei dati):
+
+```json
+{
+  "id": "rescue",
+  "kinds": ["main", "side"],
+  "target": { "type": "npc", "guardedBy": "encounter" },
+  "complete": { "event": "npc-reached-exit" },
+  "fail": ["npc-dies"],
+  "reward": { "tier": "side" }
+}
+```
+
+Una voce del registro nel salvataggio (costi in monete di rame, come nel resto dei dati):
+
+```json
+{
+  "questId": "q-0003",
+  "schema": "rescue",
+  "kind": "side",
+  "state": "active",
+  "floorGroup": 1,
+  "target": { "npc": "npc-0012", "floor": 2, "hex": [4, 7] },
+  "reward": { "coins": 15000, "items": [], "materials": ["giant-leech-hide"] },
+  "summary": "Find Doran, Mirela's brother, before the boggards move him.",
+  "canon": ["giver: Mirela, a dwarf smith", "Doran vanished on floor 2", "the boggards keep him in a flooded cell"]
+}
+```
+
+Note del Master sull'integrazione: nel registro la ricompensa in monete andrà chiamata `coinsCp`, come `costCp` e
+`coinsCp` nel resto dei dati e nel salvataggio; il bersaglio sulla mappa userà la chiave di casella del motore
+(`"q,r"`) invece di `[4, 7]`; i materiali sono oggetti di `equipment.json` (categoria nuova, con `costCp` per la
+vendita). Gli id `npc-…` sono generati dal motore, non stanno nei dati.
+
+### Lavori nel motore
+
+1. `RunState` versione 5: gruppo di piani, registro delle quest con il canone, `story_so_far`, stato «lobby».
+2. Gruppi di piani al posto dei 7 piani fissi; casella del boss; budget per APL e difficoltà da `data/dungeon.json`;
+   scelta dei mostri senza `floors`.
+3. Eventi `quest_offer` e `quest_update`; bersagli delle quest sulla mappa; accettare o rifiutare una secondaria.
+4. Fatti per il narratore v2 (`quests`, `quest_id`), controllo e salvataggio di `[CANON]`.
+5. Tesoro tarato su ricchezza per livello; materiali da vendere.
+6. Lobby: rientro, vendita, nuovo compagno; nuovo dungeon alla discesa successiva.
+
+### Domande aperte (per Federico)
+
+- **Fine della partita nell'MVP:** con i livelli 1–4, la partita finisce battendo il boss del gruppo del 4° livello,
+  o si continua al 4° livello in dungeon nuovi?
+- **Piani per gruppo:** «variabile» entro quali limiti (per esempio 2–4)? E la prova gratuita dei «primi 3 piani»
+  diventa «il primo gruppo»?
+- **Lobby:** cosa offre oltre al nuovo compagno e alla vendita dei materiali (riposo, acquisti, pozioni)?
+- **Pesi delle difficoltà:** quanto spesso facile, medio, impegnativo, difficile ed epico (e quanto più facile da soli)?
 
 ## Combattimento senza il modello
 
@@ -302,7 +412,7 @@ schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": t
 ```
 
 - `cr` è una stringa come sul manuale (`"1/3"`, `"2"`); `speed` è un oggetto (`land`, `fly`, `swim`, `climb`,
-  `burrow`); `tactic` rimanda a `data/tactics.json`; `floors` è il primo e l'ultimo piano in cui compare.
+  `burrow`); `tactic` rimanda a `data/tactics.json`; `floors` è il primo e l'ultimo piano in cui compare (da sostituire: vedi «Quest e progressione»).
 - Le schede complete possono avere anche `defenses`, `damageReduction`, `immunities`, `resistances`, `weaknesses`,
   `specialAbilities`, `spellLikeAbilities`, `poisons`, `diseases`, `auras`, `alternateAttacks`.
 - Attacchi: `type` tra `melee`, `ranged`, `melee-touch`, `ranged-touch`, `swarm` (`bonus: null`, colpisce da
@@ -497,3 +607,10 @@ partita (`run.ts`) leggono gli stessi calcoli.
 - **Dati dei personaggi:** si acquisisce tutto il materiale Paizo, tutte le classi e le razze, a blocchi; terze parti escluse.
 - **Chierici:** servono un ideale, non una divinità con un nome.
 - **Esperienza:** traccia media del Core Rulebook, provvisoria.
+- **Terminologia dei dati:** tutto in inglese, comprese chiavi, id, valori e nomi dei file; gli id vengono dal nome
+  inglese (`magic-missile`, `power-attack`). In italiano resta solo `name.it`, il nome tradotto per l'interfaccia.
+- **Mostri:** Bestiario 1 fino a GS 5; i GS dell'indice diventano definitivi quando la scheda completa li conferma
+  sulla pagina del PRD.
+- **Quest e progressione** (18 dicembre 2026): un gruppo di piani per livello con un boss, difficoltà dal livello medio
+  del gruppo, una quest principale per gruppo e al massimo una secondaria, lobby, ricompense senza PE (vedi «Quest e
+  progressione»).
