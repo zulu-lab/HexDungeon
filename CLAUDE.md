@@ -57,7 +57,18 @@ non concordano, si chiede a Federico prima di agire.
 - `detail` vale `full` per le schede verificate e `index` per le sole voci d'indice; i mostri hanno anche `verified`.
 - Primitive di effetto: `damage`, `heal`, `condition`, `modifier`, `rule`, `temp-hp`, `immunity`,
   `ability-damage` (e, in arrivo, `area`, `movement`, `summon`).
-- Formule a testo con variabili inglesi: `level`, `hitDice`, `strMod`…`chaMod`.
+- **Un campo numerico contiene un numero o una formula**, mai una frase: numeri, dadi (`1d4`), variabili `level`,
+  `hitDice`, `bab`, `classRanks`, `strMod`…`chaMod`, operatori `+ - * /`, parentesi e `floor`/`min`/`max`
+  (`"min(5, floor(level / 3))"`, `"bab + wisMod"`, `"2d8+1d10+3"`). Il motore le calcola con `evaluateFormula`.
+- **Un concetto, un solo id in tutti i file:** immunità (`sleep`, non `magic-sleep`), tipi di danno, condizioni.
+  `validate.py` tiene gli elenchi chiusi (`IMMUNITIES`, `DAMAGE_TYPES`, `ATTACK_TYPES`): un id nuovo si aggiunge lì,
+  una seconda grafia no.
+- **Attacchi** (mostri e compagni): `type` tra `melee`, `ranged`, `melee-touch`, `ranged-touch`, `swarm`; `bonus`
+  è `null` solo per gli sciami; `damage` sono dadi, un intero per il danno fisso o `null`, con il tipo in
+  `damageType` e gli effetti in `special`; gittata in `rangeIncrement` o `maxRange`, portata in `reach`.
+- **Mostri:** `speed` contiene solo esagoni (classe di volo in `flyManeuverability`); `defenses` sono id, con un
+  valore scritto `id:valore` (`channel-resistance:2`, `fast-healing:2`); ogni `size` esiste in `rules.sizes`
+  (tutte e nove le taglie, con spazio e portata in esagoni).
 - Incantesimi dell'MVP: le aree colpiscono un numero fisso di bersagli (raggio 2 esagoni = 3; cono 3 esagoni o
   quadrato 2x2 = 2; solo alleati o solo nemici = tutti); la forma originale resta in `originalForm`.
 

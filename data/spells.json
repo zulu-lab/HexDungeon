@@ -43,7 +43,7 @@
           "damageType": "acid",
           "attack": "ranged-touch",
           "ongoing": {
-            "extraRounds": "1 per 3 levels",
+            "extraRounds": "floor(level / 3)",
             "max": 6
           }
         }
@@ -1506,7 +1506,7 @@
       },
       "targets": {
         "type": "creatures",
-        "max": "1 per level",
+        "max": "level",
         "note": "one touch per level"
       },
       "duration": {
@@ -3190,13 +3190,13 @@
         {
           "type": "modifier",
           "stat": "attack",
-          "value": "1 per 3 levels (min 1, max 3)",
+          "value": "min(3, max(1, floor(level / 3)))",
           "bonusType": "luck"
         },
         {
           "type": "modifier",
           "stat": "weapon-damage",
-          "value": "1 per 3 levels (min 1, max 3)",
+          "value": "min(3, max(1, floor(level / 3)))",
           "bonusType": "luck"
         }
       ],
@@ -3914,7 +3914,7 @@
         {
           "type": "modifier",
           "stat": "perception",
-          "value": "half level (max 10)",
+          "value": "min(10, floor(level / 2))",
           "bonusType": "insight",
           "when": "find-traps"
         },
@@ -4097,7 +4097,7 @@
           "type": "damage",
           "dice": "3d6",
           "damageType": "fire",
-          "repeats": "every round on the chosen target"
+          "repeats": "every-round"
         },
         {
           "type": "rule",
@@ -6796,7 +6796,7 @@
         {
           "type": "rule",
           "id": "mirror-images",
-          "images": "1d4 + 1 per 3 levels (max 8)",
+          "images": "min(8, 1d4 + floor(level / 3))",
           "text": "A hit randomly picks between you and the images; an image that is hit vanishes"
         }
       ],
@@ -7610,7 +7610,7 @@
           "id": "damage-reduction",
           "value": "10/magic",
           "controls": "ranged-weapons",
-          "absorbMax": "10 per level (max 100)"
+          "absorbMax": "min(100, 10 * level)"
         }
       ],
       "text": "DR 10/magic against ranged weapons until it has blocked 10 damage per level (max 100).",
@@ -7916,7 +7916,7 @@
         {
           "type": "modifier",
           "stat": "str",
-          "value": "-(1d6 + 1 per 2 levels, max +5)",
+          "value": "-(1d6 + min(5, floor(level / 2)))",
           "bonusType": "penalty",
           "attack": "ranged-touch",
           "min": 1
@@ -8158,7 +8158,7 @@
       },
       "targets": {
         "type": "creatures",
-        "count": "1 + 1 per 4 levels"
+        "count": "1 + floor(level / 4)"
       },
       "duration": {
         "unit": "minutes",
@@ -8601,7 +8601,7 @@
       },
       "targets": {
         "type": "creatures",
-        "max": "1 per 3 levels",
+        "max": "max(1, floor(level / 3))",
         "filter": "living-below-6-hd",
         "maxDistanceBetweenTargets": 6
       },
@@ -9115,7 +9115,7 @@
         {
           "type": "modifier",
           "stat": "ac",
-          "value": "2 + 1 per 6 levels (max 5)",
+          "value": "min(5, 2 + floor(level / 6))",
           "bonusType": "deflection"
         }
       ],
@@ -9738,9 +9738,10 @@
           "type": "damage",
           "dice": "1d8",
           "damageType": "force",
-          "bonus": "1 per 3 levels (max 5)",
-          "attack": "bab + wisMod",
-          "repeats": "every round"
+          "bonus": "min(5, floor(level / 3))",
+          "attack": "melee",
+          "repeats": "every-round",
+          "attackBonus": "bab + wisMod"
         },
         {
           "type": "rule",

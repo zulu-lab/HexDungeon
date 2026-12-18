@@ -160,6 +160,9 @@ schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": t
   `burrow`); `tactic` rimanda a `data/tactics.json`; `floors` è il primo e l'ultimo piano in cui compare.
 - Le schede complete possono avere anche `defenses`, `damageReduction`, `immunities`, `resistances`, `weaknesses`,
   `specialAbilities`, `spellLikeAbilities`, `poisons`, `diseases`, `auras`, `alternateAttacks`.
+- Attacchi: `type` tra `melee`, `ranged`, `melee-touch`, `ranged-touch`, `swarm` (`bonus: null`, colpisce da
+  sé); `damage` dadi, intero o `null`, tipo in `damageType`; `defenses` come id (`fast-healing:2`); la classe di
+  volo in `flyManeuverability`. I dadi misti dei punti ferita (`"2d8+1d10+3"`) sono una formula.
 - Campi nostri (non dalle regole): `tactic`, `floors`, poi sprite e descrizione.
 - Nuove schede: un lotto in `tools/data/batches/` che importa `tools/data/monster_kit.py` (controlla GS e tipo
   contro l'indice); `validate.py` ricontrolla la media dei punti ferita e la Percezione.
@@ -234,6 +237,9 @@ e 64 schede complete per l'MVP (`"detail": "full"`). `name.it` arriva dopo.
   `dismissible`). `savingThrow`: `{ type, outcome, harmless }` oppure `null`. `text` al massimo 160 caratteri.
 - **Aree:** colpiscono un numero fisso di bersagli (raggio di 2 esagoni = 3; cono di 3 esagoni o quadrato 2x2 = 2;
   solo alleati o solo nemici = tutti). La forma originale resta in `targets.originalForm` per la mappa tattica v2.
+- I valori che crescono con il livello sono formule (`"value": "min(5, 2 + floor(level / 6))"` in shield of
+  faith, `"targets": { "max": "level" }` in chill touch); `attack` è sempre un tipo d'attacco e il bonus calcolato
+  va in `attackBonus` (`"bab + wisMod"` in spiritual weapon).
 - Le evocazioni dell'MVP aspettano il database mostri.
 
 ### Primitive di effetto

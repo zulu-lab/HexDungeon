@@ -20,6 +20,11 @@ export interface Rules {
     increases: { levels: number[]; value: number };
   };
   feats: { levels: number[] };
+  /** Size modifiers; space and reach in hexes. */
+  sizes: Record<string, {
+    ac: number; attack: number; cmbCmd: number; fly: number; stealth: number; gearWeightMultiplier: number;
+    space: number; reach: { tall: number; long: number };
+  }>;
 }
 
 export interface ClassTableRow {
@@ -94,7 +99,9 @@ export interface MonsterAttack {
   type: string;
   /** null for swarms, which hit automatically. */
   bonus: number | null;
-  damage: string;
+  /** Dice ("1d6+2"), a fixed amount (1) or null for an attack that deals no damage. */
+  damage: string | number | null;
+  damageType?: string;
   critical?: { from: number; x: number };
   count?: number;
   rangeIncrement?: number;
@@ -122,8 +129,12 @@ export interface Monster {
   ac?: { normal: number; touch: number; flatFooted: number };
   hp?: { dice: string; average: number };
   saves?: { fortitude: number; reflex: number; will: number };
-  /** Hexes per mode (land, fly, swim, climb, burrow); `maneuverability` is the flight class. */
-  speed?: Record<string, number | string>;
+  /** Hexes per movement mode: land, fly, swim, climb, burrow. */
+  speed?: Record<string, number>;
+  flyManeuverability?: 'clumsy' | 'poor' | 'average' | 'good' | 'perfect';
+  /** Ids, with a value written as id:value ("channel-resistance:2"). */
+  defenses?: string[];
+  immunities?: string[];
   attacks?: MonsterAttack[];
   abilityScores?: Partial<Record<AbilityId, number | null>>;
   bab?: number;

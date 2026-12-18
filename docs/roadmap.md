@@ -25,6 +25,8 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [ ] Evocazioni dell'MVP (in attesa del database mostri)
 - [x] 35 condizioni con effetti (`data/conditions.json`) e 8 profili tattici (`data/tactics.json`)
 - [x] Indice del Bestiary 1 fino a GS 5 (181 voci) e 80 schede complete verificate (fino a GS 2, esclusi famigli, delfino, aquila, tritone, polpo e calamaro) (`data/monsters.json`), con test
+- [x] Vocabolario unico tra i file (attacchi, danni, difese, immunità, taglie) e formule al posto delle frasi,
+      controllati da `validate.py`; formule calcolate dal motore (`evaluateFormula`)
 - [ ] Altre schede mostro fino a GS 5, draghi giovani, evocazioni (blocco M-B)
 - [ ] Schema dei poteri (capacità di classe, tratti, poteri dei mostri) con test
 - [ ] Profili tattici come regole eseguibili dal motore, non solo frasi

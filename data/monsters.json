@@ -788,8 +788,7 @@
       },
       "speed": {
         "land": 6,
-        "fly": 6,
-        "maneuverability": "poor"
+        "fly": 6
       },
       "attacks": [
         {
@@ -831,7 +830,8 @@
       ],
       "specialAbilities": [
         "luminescence: sheds light in 2 hexes, even for 1d6 days after death"
-      ]
+      ],
+      "flyManeuverability": "poor"
     },
     {
       "id": "goblin",
@@ -1606,7 +1606,7 @@
           "name": "bite",
           "type": "melee",
           "bonus": 3,
-          "damage": "1",
+          "damage": 1,
           "critical": {
             "from": 20,
             "x": 2
@@ -1771,15 +1771,14 @@
       },
       "speed": {
         "land": 2,
-        "fly": 8,
-        "maneuverability": "average"
+        "fly": 8
       },
       "attacks": [
         {
           "name": "touch",
           "type": "melee",
           "bonus": 7,
-          "damage": "none",
+          "damage": null,
           "critical": {
             "from": 20,
             "x": 2
@@ -1814,7 +1813,8 @@
       "specialAttacks": [
         "attach: stays attached to the target",
         "blood drain: 1 Con damage per turn; detaches after 4"
-      ]
+      ],
+      "flyManeuverability": "average"
     },
     {
       "id": "tengu",
@@ -2173,8 +2173,7 @@
       },
       "speed": {
         "land": 4,
-        "fly": 6,
-        "maneuverability": "poor"
+        "fly": 6
       },
       "attacks": [
         {
@@ -2225,7 +2224,8 @@
           "uses": "1/day",
           "casterLevel": 5
         }
-      ]
+      ],
+      "flyManeuverability": "poor"
     },
     {
       "id": "ghoul",
@@ -2316,7 +2316,7 @@
         3
       ],
       "defenses": [
-        "channel-resistance +2"
+        "channel-resistance:2"
       ],
       "immunities": [
         "undead-traits"
@@ -2430,9 +2430,9 @@
         [
           {
             "name": "tongue",
-            "type": "touch",
+            "type": "melee-touch",
             "bonus": 3,
-            "damage": "none",
+            "damage": null,
             "critical": {
               "from": 20,
               "x": 2
@@ -2502,12 +2502,12 @@
           "name": "web",
           "type": "ranged",
           "bonus": 5,
-          "damage": "entangled",
+          "damage": null,
           "critical": {
             "from": 20,
             "x": 2
           },
-          "special": "DC 12, 2 hp"
+          "special": "entangled; escape DC 12, the web has 2 hp"
         }
       ],
       "abilityScores": {
@@ -2756,8 +2756,7 @@
       },
       "speed": {
         "land": 4,
-        "fly": 10,
-        "maneuverability": "good"
+        "fly": 10
       },
       "attacks": [
         {
@@ -2810,7 +2809,8 @@
           "effect": "asleep for 1 minute",
           "cure": "1 save"
         }
-      ]
+      ],
+      "flyManeuverability": "good"
     },
     {
       "id": "horse",
@@ -3231,8 +3231,7 @@
       },
       "speed": {
         "land": 3,
-        "fly": 12,
-        "maneuverability": "good"
+        "fly": 12
       },
       "attacks": [
         {
@@ -3301,7 +3300,8 @@
           "frequency": "1/minute for 10 minutes",
           "effect": "asleep for 1 minute"
         }
-      ]
+      ],
+      "flyManeuverability": "good"
     },
     {
       "id": "riding-dog",
@@ -3421,8 +3421,7 @@
         "will": 0
       },
       "speed": {
-        "fly": 20,
-        "maneuverability": "perfect"
+        "fly": 20
       },
       "attacks": [
         {
@@ -3464,7 +3463,8 @@
       "specialAttacks": [
         "air mastery",
         "whirlwind: Reflex DC 12"
-      ]
+      ],
+      "flyManeuverability": "perfect"
     },
     {
       "id": "small-earth-elemental",
@@ -4385,8 +4385,7 @@
       },
       "speed": {
         "land": 1,
-        "fly": 8,
-        "maneuverability": "good"
+        "fly": 8
       },
       "attacks": [
         {
@@ -4434,7 +4433,8 @@
       "specialAttacks": [
         "distraction: Fortitude DC 11 or nauseated for 1 round",
         "wounding: the target bleeds 1 hp per round until a DC 10 Heal check or any magical healing"
-      ]
+      ],
+      "flyManeuverability": "good"
     },
     {
       "id": "boar",
@@ -4566,9 +4566,9 @@
         },
         {
           "name": "tongue",
-          "type": "touch",
+          "type": "melee-touch",
           "bonus": -1,
-          "damage": "none",
+          "damage": null,
           "critical": {
             "from": 20,
             "x": 2
@@ -4756,7 +4756,7 @@
           "name": "filament",
           "type": "ranged-touch",
           "bonus": 3,
-          "damage": "none",
+          "damage": null,
           "critical": {
             "from": 20,
             "x": 2
@@ -5313,8 +5313,7 @@
       },
       "speed": {
         "land": 4,
-        "fly": 8,
-        "maneuverability": "good"
+        "fly": 8
       },
       "attacks": [
         {
@@ -5352,7 +5351,8 @@
       "floors": [
         2,
         4
-      ]
+      ],
+      "flyManeuverability": "good"
     },
     {
       "id": "dretch",
@@ -5523,14 +5523,15 @@
         },
         {
           "name": "tail",
-          "type": "touch",
+          "type": "melee-touch",
           "bonus": -2,
-          "damage": "1d6 electricity",
+          "damage": "1d6",
           "critical": {
             "from": 20,
             "x": 2
           },
-          "secondary": true
+          "secondary": true,
+          "damageType": "electricity"
         }
       ],
       "abilityScores": {
@@ -5656,7 +5657,7 @@
         4
       ],
       "defenses": [
-        "channel-resistance +2"
+        "channel-resistance:2"
       ],
       "immunities": [
         "undead-traits"
@@ -6094,8 +6095,7 @@
       },
       "speed": {
         "land": 4,
-        "fly": 10,
-        "maneuverability": "perfect"
+        "fly": 10
       },
       "attacks": [
         {
@@ -6140,7 +6140,7 @@
         4
       ],
       "defenses": [
-        "fast healing 2"
+        "fast-healing:2"
       ],
       "damageReduction": "5/good or silver",
       "immunities": [
@@ -6199,7 +6199,8 @@
       ],
       "specialAbilities": [
         "change shape: boar, giant spider, rat or raven (beast shape I)"
-      ]
+      ],
+      "flyManeuverability": "perfect"
     },
     {
       "id": "iron-cobra",
@@ -6335,8 +6336,7 @@
         "will": 0
       },
       "speed": {
-        "fly": 12,
-        "maneuverability": "perfect"
+        "fly": 12
       },
       "attacks": [
         {
@@ -6388,7 +6388,7 @@
         "poison": 4
       },
       "defenses": [
-        "+2 deflection to AC and +2 resistance on saves against evil"
+        "protection-from-evil"
       ],
       "auras": [
         {
@@ -6427,7 +6427,8 @@
       "specialAbilities": [
         "gestalt: nine lantern archons fuse into one Large creature for 2d4 rounds",
         "truespeech"
-      ]
+      ],
+      "flyManeuverability": "perfect"
     },
     {
       "id": "leopard",
@@ -6769,8 +6770,7 @@
       },
       "speed": {
         "land": 4,
-        "fly": 10,
-        "maneuverability": "perfect"
+        "fly": 10
       },
       "attacks": [
         {
@@ -6825,7 +6825,7 @@
         4
       ],
       "defenses": [
-        "fast healing 2"
+        "fast-healing:2"
       ],
       "damageReduction": "5/cold iron or good",
       "immunities": [
@@ -6882,7 +6882,8 @@
       "specialAbilities": [
         "change shape: two of bat, Small centipede, toad or wolf (polymorph)",
         "telepathy by touch"
-      ]
+      ],
+      "flyManeuverability": "perfect"
     },
     {
       "id": "rat-swarm",
@@ -7372,7 +7373,7 @@
       ],
       "note": "human skeletal champion warrior 1",
       "defenses": [
-        "channel-resistance +4"
+        "channel-resistance:4"
       ],
       "damageReduction": "5/bludgeoning",
       "immunities": [
@@ -7537,8 +7538,7 @@
         "will": 2
       },
       "speed": {
-        "fly": 6,
-        "maneuverability": "good"
+        "fly": 6
       },
       "attacks": [
         {
@@ -7592,7 +7592,8 @@
       "specialAttacks": [
         "shriek: creatures within 12 hexes that hear and see it, Fortitude DC 12 or paralyzed for 2d4 rounds; a success grants immunity for 24 hours",
         "kiss: melee touch against a helpless target, Fortitude DC 16 or it turns into a vargouille within 24 hours (disease)"
-      ]
+      ],
+      "flyManeuverability": "good"
     },
     {
       "id": "wererat",
@@ -7836,7 +7837,7 @@
         "level": 2
       },
       "defenses": [
-        "bravery +1"
+        "bravery:1"
       ],
       "savesVs": {
         "fear": 1

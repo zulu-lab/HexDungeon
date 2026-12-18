@@ -374,6 +374,107 @@ for m in full_monsters:
     for sla in m.get("spellLikeAbilities", []):
         check(sla["spell"] in spell_ids, f"monster {m['id']}: spell {sla['spell']} not in the index")
 
+# ---------------------------------------------------------------- shared vocabularies
+# One spelling per concept across files. A numeric field holds a number or a formula: numbers, dice (1d6), the
+# variables below, + - * /, parentheses and floor/min/max.
+FORMULA_VARS = {"level", "hitDice", "bab", "classRanks", "strMod", "dexMod", "conMod", "intMod", "wisMod", "chaMod"}
+FORMULA_TOKEN = re.compile(r"\s*(\d+d\d+|\d+|[A-Za-z]+|[-+*/(),])")
+
+
+def formula_ok(x):
+    if isinstance(x, (int, float)):
+        return True
+    if not isinstance(x, str) or not x.strip():
+        return False
+    pos, words = 0, []
+    while pos < len(x.rstrip()):
+        m = FORMULA_TOKEN.match(x, pos)
+        if not m:
+            return False
+        tok = m.group(1)
+        if tok.isalpha():
+            words.append(tok)
+        pos = m.end()
+    return all(w in FORMULA_VARS or w in {"floor", "min", "max"} for w in words)
+
+
+ATTACK_TYPES = {"melee", "ranged", "melee-touch", "ranged-touch", "swarm"}
+DICE_ONLY = re.compile(r"\d+d\d+([+-]\d+)?")
+DAMAGE_TYPES = {"acid", "cold", "electricity", "fire", "sonic", "force", "negative-energy", "positive-energy",
+                "bludgeoning", "piercing", "slashing", "precision", "nonlethal"}
+SIZES = set(rules["sizes"])
+ID_WITH_VALUE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9+-]+)?")
+IMMUNITIES = {"acid", "cold", "electricity", "fire", "sonic", "disease", "poison", "sleep", "paralysis", "petrification",
+              "mind-affecting", "phantasms", "weapon-damage", "construct-traits", "elemental-traits", "plant-traits",
+              "undead-traits", "magic-missile"}
+
+
+def check_attack(a, where, needs_bonus=True):
+    check(a.get("type") in ATTACK_TYPES, f"{where}: attack {a.get('name')} type {a.get('type')}")
+    d = a.get("damage")
+    check(d is None or isinstance(d, int) or (isinstance(d, str) and DICE_ONLY.fullmatch(d)),
+          f"{where}: attack {a.get('name')} damage {d!r} (dice, a whole number or null)")
+    if "damageType" in a:
+        check(a["damageType"] in DAMAGE_TYPES, f"{where}: attack {a.get('name')} damage type {a['damageType']}")
+    if needs_bonus:
+        check((a.get("bonus") is None) == (a.get("type") == "swarm"),
+              f"{where}: attack {a.get('name')} bonus is null only for swarms")
+    check("range" not in a, f"{where}: attack {a.get('name')} uses range (rangeIncrement or maxRange)")
+
+
+def walk_attacks(lst):
+    for x in lst:
+        yield from (walk_attacks(x) if isinstance(x, list) else [x])
+
+
+for m in full_monsters:
+    where = f"monster {m['id']}"
+    check(m["size"] in SIZES, f"{where}: size {m['size']} not in rules.sizes")
+    for holder in (m, m.get("hybridForm") or {}):
+        for key in ("attacks", "alternateAttacks"):
+            for a in walk_attacks(holder.get(key, [])):
+                check_attack(a, where)
+    check(all(isinstance(v, (int, float)) for v in m["speed"].values()), f"{where}: speed holds only hexes")
+    for d in m.get("defenses", []):
+        check(isinstance(d, str) and ID_WITH_VALUE.fullmatch(d), f"{where}: defense {d!r} is not an id (id:value)")
+    for i in m.get("immunities", []):
+        check(i in IMMUNITIES, f"{where}: immunity {i} (add it to IMMUNITIES if it is new, not a second spelling)")
+for comp in companions["companions"]:
+    for a in comp["attacks"] + comp.get("advancement", {}).get("attacks", []):
+        check_attack(a, f"companion {comp['id']}", needs_bonus=False)
+
+
+def immunity_ids(x):
+    if isinstance(x, dict):
+        if x.get("type") == "immunity" and "stat" in x:
+            yield x["stat"]
+        for v in x.values():
+            yield from immunity_ids(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from immunity_ids(v)
+
+
+for label, coll in [("races", races), ("spells", spells), ("classes", classes), ("feats", feats)]:
+    for i in immunity_ids(coll):
+        check(i in IMMUNITIES, f"{label}: immunity {i} (add it to IMMUNITIES if it is new, not a second spelling)")
+
+SPELL_ATTACKS = {"melee", "ranged", "melee-touch", "ranged-touch"}
+FORMULA_KEYS = {"value", "bonus", "attackBonus", "images", "absorbMax", "extraRounds"}
+for sid, s in full_spells.items():
+    t = s["targets"]
+    if isinstance(t, dict) and "max" in t:
+        check(formula_ok(t["max"]), f"spell {sid}: targets.max {t['max']!r} is not a number or formula")
+    if isinstance(t, dict) and "count" in t:
+        check(t["count"] == "all" or formula_ok(t["count"]), f"spell {sid}: targets.count {t['count']!r}")
+    for e in s["effects"]:
+        if "attack" in e:
+            check(e["attack"] in SPELL_ATTACKS, f"spell {sid}: attack {e['attack']!r}")
+        for holder in (e, e.get("ongoing") or {}):
+            for k in FORMULA_KEYS & set(holder):
+                if e["type"] in ("modifier", "damage") or k != "value":
+                    check(formula_ok(holder[k]), f"spell {sid}: {k} {holder[k]!r} is not a number or formula")
+
 # ---------------------------------------------------------------- English only (name.it is the one exception)
 ITALIAN = re.compile(
     r"\b(di|del|della|delle|dei|degli|il|gli|una|che|ogni|livello|livelli|esagoni|alleati|nemici|bersaglio|"

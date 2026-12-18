@@ -247,7 +247,7 @@
         "effects": [
           {
             "type": "immunity",
-            "stat": "magic-sleep"
+            "stat": "sleep"
           },
           {
             "type": "modifier",
@@ -576,7 +576,7 @@
         "effects": [
           {
             "type": "immunity",
-            "stat": "magic-sleep"
+            "stat": "sleep"
           },
           {
             "type": "modifier",

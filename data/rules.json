@@ -203,13 +203,57 @@
     }
   ],
   "sizes": {
+    "fine": {
+      "ac": 8,
+      "attack": 8,
+      "cmbCmd": -8,
+      "fly": 8,
+      "stealth": 16,
+      "gearWeightMultiplier": 0.1,
+      "space": 0.1,
+      "reach": {
+        "tall": 0,
+        "long": 0
+      }
+    },
+    "diminutive": {
+      "ac": 4,
+      "attack": 4,
+      "cmbCmd": -4,
+      "fly": 6,
+      "stealth": 12,
+      "gearWeightMultiplier": 0.1,
+      "space": 0.2,
+      "reach": {
+        "tall": 0,
+        "long": 0
+      }
+    },
+    "tiny": {
+      "ac": 2,
+      "attack": 2,
+      "cmbCmd": -2,
+      "fly": 4,
+      "stealth": 8,
+      "gearWeightMultiplier": 0.1,
+      "space": 0.5,
+      "reach": {
+        "tall": 0,
+        "long": 0
+      }
+    },
     "small": {
       "ac": 1,
       "attack": 1,
       "cmbCmd": -1,
       "fly": 2,
       "stealth": 4,
-      "gearWeightMultiplier": 0.5
+      "gearWeightMultiplier": 0.5,
+      "space": 1,
+      "reach": {
+        "tall": 1,
+        "long": 1
+      }
     },
     "medium": {
       "ac": 0,
@@ -217,7 +261,64 @@
       "cmbCmd": 0,
       "fly": 0,
       "stealth": 0,
-      "gearWeightMultiplier": 1
+      "gearWeightMultiplier": 1,
+      "space": 1,
+      "reach": {
+        "tall": 1,
+        "long": 1
+      }
+    },
+    "large": {
+      "ac": -1,
+      "attack": -1,
+      "cmbCmd": 1,
+      "fly": -2,
+      "stealth": -4,
+      "gearWeightMultiplier": 2,
+      "space": 2,
+      "reach": {
+        "tall": 2,
+        "long": 1
+      }
+    },
+    "huge": {
+      "ac": -2,
+      "attack": -2,
+      "cmbCmd": 2,
+      "fly": -4,
+      "stealth": -8,
+      "gearWeightMultiplier": 5,
+      "space": 3,
+      "reach": {
+        "tall": 3,
+        "long": 2
+      }
+    },
+    "gargantuan": {
+      "ac": -4,
+      "attack": -4,
+      "cmbCmd": 4,
+      "fly": -6,
+      "stealth": -12,
+      "gearWeightMultiplier": 8,
+      "space": 4,
+      "reach": {
+        "tall": 4,
+        "long": 3
+      }
+    },
+    "colossal": {
+      "ac": -8,
+      "attack": -8,
+      "cmbCmd": 8,
+      "fly": -8,
+      "stealth": -16,
+      "gearWeightMultiplier": 12,
+      "space": 6,
+      "reach": {
+        "tall": 6,
+        "long": 4
+      }
     }
   },
   "smallWeaponDamage": {
