@@ -1,0 +1,62 @@
+[
+  {
+    "id": "aggressive",
+    "rules": [
+      "attacks the nearest enemy",
+      "makes a full attack whenever it can",
+      "does not flee"
+    ]
+  },
+  {
+    "id": "archer",
+    "rules": [
+      "stays at least 4 hexes away",
+      "attacks at range",
+      "withdraws if engaged in melee"
+    ]
+  },
+  {
+    "id": "coward",
+    "rules": [
+      "prefers wounded targets",
+      "flees below 25% hp"
+    ]
+  },
+  {
+    "id": "cowardly-archer",
+    "rules": [
+      "stays at least 4 hexes away",
+      "attacks at range",
+      "flees below 25% hp"
+    ]
+  },
+  {
+    "id": "pack",
+    "rules": [
+      "attacks the same target as its allies",
+      "tries to flank",
+      "flees if left alone below 50% hp"
+    ]
+  },
+  {
+    "id": "predator",
+    "rules": [
+      "targets the foe with the fewest hp",
+      "retreats below 25% hp"
+    ]
+  },
+  {
+    "id": "mindless",
+    "rules": [
+      "attacks the nearest creature",
+      "never flees"
+    ]
+  },
+  {
+    "id": "caster",
+    "rules": [
+      "uses spells and spell-like abilities first",
+      "enters melee only when it has nothing else to do"
+    ]
+  }
+]

@@ -35,7 +35,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -71,11 +71,11 @@
     "shield": null,
     "items": [
       {
-        "id": "arrows-20",
+        "id": "arrows",
         "quantity": 1
       },
       {
-        "id": "musical-instrument-common",
+        "id": "musical-instrument",
         "quantity": 1
       },
       {
@@ -99,7 +99,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -131,7 +131,7 @@
     "shield": "heavy-wooden-shield",
     "items": [
       {
-        "id": "crossbow-bolts-10",
+        "id": "crossbow-bolts",
         "quantity": 1
       },
       {
@@ -159,7 +159,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -191,7 +191,7 @@
     "shield": "light-wooden-shield",
     "items": [
       {
-        "id": "sling-bullets-10",
+        "id": "sling-bullets",
         "quantity": 1
       },
       {
@@ -215,7 +215,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -247,7 +247,7 @@
     "shield": "heavy-wooden-shield",
     "items": [
       {
-        "id": "crossbow-bolts-10",
+        "id": "crossbow-bolts",
         "quantity": 1
       },
       {
@@ -271,7 +271,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -303,7 +303,7 @@
     "shield": null,
     "items": [
       {
-        "id": "sling-bullets-10",
+        "id": "sling-bullets",
         "quantity": 1
       },
       {
@@ -323,7 +323,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -379,7 +379,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -411,7 +411,7 @@
     "shield": null,
     "items": [
       {
-        "id": "arrows-20",
+        "id": "arrows",
         "quantity": 2
       },
       {
@@ -435,7 +435,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -471,7 +471,7 @@
     "shield": null,
     "items": [
       {
-        "id": "arrows-20",
+        "id": "arrows",
         "quantity": 1
       },
       {
@@ -495,7 +495,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -531,7 +531,7 @@
     "shield": null,
     "items": [
       {
-        "id": "crossbow-bolts-10",
+        "id": "crossbow-bolts",
         "quantity": 1
       },
       {
@@ -551,7 +551,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {
@@ -587,7 +587,7 @@
     "shield": null,
     "items": [
       {
-        "id": "crossbow-bolts-10",
+        "id": "crossbow-bolts",
         "quantity": 1
       },
       {
@@ -611,7 +611,7 @@
         "quantity": 5
       },
       {
-        "id": "trail-rations-1-day",
+        "id": "trail-rations",
         "quantity": 5
       },
       {

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseDice, playableSpells, races, spell, spells } from '../src/index.ts';
 
-const PRIMITIVES = new Set(['modifier', 'damage', 'healing', 'condition', 'rule', 'temporary-hp', 'immunity', 'ability-damage']);
+const PRIMITIVES = new Set(['modifier', 'damage', 'heal', 'condition', 'rule', 'temp-hp', 'immunity', 'ability-damage']);
 
 test('cleric and wizard have playable spells at MVP levels 0-2', () => {
   for (const id of ['cleric', 'wizard']) {
@@ -10,10 +10,10 @@ test('cleric and wizard have playable spells at MVP levels 0-2', () => {
   }
 });
 
-test('complete entries use only known primitives and valid dice', () => {
-  const complete = spells.filter((s) => s.entry === 'complete');
-  assert.equal(complete.length, 64);
-  for (const s of complete) {
+test('full records use only known primitives and valid dice', () => {
+  const full = spells.filter((s) => s.detail === 'full');
+  assert.equal(full.length, 64);
+  for (const s of full) {
     assert.ok(s.effects && s.effects.length > 0, s.id);
     for (const e of s.effects) {
       assert.ok(PRIMITIVES.has(e.type), `${s.id}: ${e.type}`);

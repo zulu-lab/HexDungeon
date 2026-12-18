@@ -118,7 +118,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "fly",
+          "stat": "fly",
           "value": 3
         }
       ]
@@ -134,7 +134,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "stealth",
+          "stat": "stealth",
           "value": 3
         }
       ]
@@ -150,9 +150,9 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "perception",
+          "stat": "perception",
           "value": 3,
-          "when": "bright-light-seen"
+          "when": "sight-in-bright-light"
         }
       ]
     },
@@ -167,7 +167,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "climb",
+          "stat": "climb",
           "value": 3
         }
       ]
@@ -183,7 +183,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "acrobatics",
+          "stat": "acrobatics",
           "value": 3
         }
       ]
@@ -199,9 +199,9 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "perception",
+          "stat": "perception",
           "value": 3,
-          "when": "shadow-or-darkness-seen"
+          "when": "sight-in-shadow-or-darkness"
         }
       ]
     },
@@ -216,7 +216,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "fortitude",
+          "stat": "fortitude",
           "value": 2
         }
       ]
@@ -232,7 +232,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "appraise",
+          "stat": "appraise",
           "value": 3
         }
       ]
@@ -264,7 +264,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "bluff",
+          "stat": "bluff",
           "value": 3
         }
       ]
@@ -280,7 +280,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "reflex",
+          "stat": "reflex",
           "value": 2
         }
       ]

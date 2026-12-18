@@ -1,15 +1,25 @@
 # data/
 
-Dati di gioco in JSON, **in inglese**, dentro il codice: versionati, verificati dai test e letti dal motore così
-come sono. Convenzioni in `CLAUDE.md`, schemi in `docs/motore-e-dati.md`.
+Dati di gioco in JSON, **in inglese**: versionati, verificati dai test e letti dal motore così come sono. Sono la fonte
+di verità: li consegna l'agent dei dati, il Master li integra (procedura in `CLAUDE.md`). Dopo ogni modifica:
+`npm run data:validate`. Schemi in `docs/motore-e-dati.md`.
 
-| Cartella | Contenuto | Stato |
-| --- | --- | --- |
-| `character/` | Creazione del personaggio: regole, abilità, razze, classi, kit, talenti, opzioni di classe, incantesimi, fonti OGL | Blocchi 1–3, incantesimi I-A e I-B |
-| `monsters/` | Schede mostro | Fase 1 |
-| `powers/` | Capacità di classe, tratti, poteri dei mostri con le primitive di effetto | Fase 1–3 |
-| `tactics/` | Profili tattici di mostri e compagno | Fase 3 |
+| File | Contenuto |
+| --- | --- |
+| `rules.json` | Acquisto a punti 20, punti ferita, talenti e aumenti per livello, taglie, allineamenti, lingue, esperienza |
+| `skills.json` | 35 abilità (26, con Conoscenze divisa in 10) |
+| `races.json` | 7 razze base con tratti ed effetti |
+| `classes.json` | 11 classi base, livelli 1–20: progressioni, capacità, incantesimi al giorno e conosciuti |
+| `equipment.json`, `kits.json` | Oggetti dei kit e kit iniziale fisso per classe |
+| `feats.json` | 174 talenti del Core Rulebook più 2 del Bestiary usati dai mostri |
+| `domains.json`, `bloodlines.json`, `arcane-schools.json` | Domini, stirpi, scuole arcane |
+| `rage-powers.json`, `rogue-talents.json` | Poteri d'ira, talenti del ladro e talenti avanzati |
+| `animal-companions.json`, `familiars.json` | Compagni animali e famigli con le loro tabelle |
+| `spells.json` | Indice dei 623 incantesimi del Core Rulebook; 64 schede complete dell'MVP |
+| `conditions.json` | 35 condizioni con effetti |
+| `monsters.json` | Indice del Bestiary 1 fino a GS 5; schede complete verificate pagina per pagina |
+| `tactics.json` | Profili tattici di mostri e compagno |
+| `sources.json` | Fonti, testo della Section 15 dell'OGL, esclusioni e piano dei blocchi |
 
-I file di `character/` sono generati (`npm run data:build`): gli script dell'agent dei dati scrivono una build
-italiana, `tools/character-data/translate.py` la traduce. Non modificarli a mano: cambia lo script o il glossario e
-rigenera.
+Nuove schede mostro: uno script che importa `tools/data/monster_kit.py`, dichiara ogni scheda verificata con
+`monster(...)` e chiama `save()`; si ferma se GS o tipo non corrispondono all'indice.

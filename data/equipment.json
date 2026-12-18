@@ -8,7 +8,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "simple",
-    "handedness": "light",
+    "handling": "light",
     "costCp": 200,
     "damage": "1d4",
     "critical": {
@@ -35,7 +35,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "simple",
-    "handedness": "one-handed",
+    "handling": "one-handed",
     "costCp": 0,
     "damage": "1d6",
     "critical": {
@@ -61,7 +61,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "simple",
-    "handedness": "one-handed",
+    "handling": "one-handed",
     "costCp": 1200,
     "damage": "1d8",
     "critical": {
@@ -85,7 +85,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "simple",
-    "handedness": "two-handed",
+    "handling": "two-handed",
     "costCp": 0,
     "damage": "1d6/1d6",
     "critical": {
@@ -114,7 +114,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "simple",
-    "handedness": "ranged",
+    "handling": "ranged",
     "costCp": 100,
     "damage": "1d6",
     "critical": {
@@ -140,7 +140,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "simple",
-    "handedness": "ranged",
+    "handling": "ranged",
     "costCp": 3500,
     "damage": "1d8",
     "critical": {
@@ -165,7 +165,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "simple",
-    "handedness": "ranged",
+    "handling": "ranged",
     "costCp": 0,
     "damage": "1d4",
     "critical": {
@@ -190,7 +190,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "martial",
-    "handedness": "light",
+    "handling": "light",
     "costCp": 1000,
     "damage": "1d6",
     "critical": {
@@ -214,7 +214,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "martial",
-    "handedness": "one-handed",
+    "handling": "one-handed",
     "costCp": 1500,
     "damage": "1d6",
     "critical": {
@@ -238,7 +238,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "martial",
-    "handedness": "one-handed",
+    "handling": "one-handed",
     "costCp": 1500,
     "damage": "1d8",
     "critical": {
@@ -262,7 +262,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "martial",
-    "handedness": "one-handed",
+    "handling": "one-handed",
     "costCp": 2000,
     "damage": "1d6",
     "critical": {
@@ -277,7 +277,7 @@
       "light-blades"
     ],
     "special": [
-      "accuracy"
+      "finesse"
     ]
   },
   {
@@ -289,7 +289,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "martial",
-    "handedness": "two-handed",
+    "handling": "two-handed",
     "costCp": 2000,
     "damage": "1d12",
     "critical": {
@@ -313,7 +313,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "martial",
-    "handedness": "ranged",
+    "handling": "ranged",
     "costCp": 3000,
     "damage": "1d6",
     "critical": {
@@ -338,7 +338,7 @@
     "category": "weapon",
     "source": "pf1-core",
     "type": "martial",
-    "handedness": "ranged",
+    "handling": "ranged",
     "costCp": 7500,
     "damage": "1d8",
     "critical": {
@@ -355,36 +355,36 @@
     "rangeIncrement": 20
   },
   {
-    "id": "crossbow-bolts-10",
+    "id": "crossbow-bolts",
     "name": {
       "en": "Crossbow bolts (10)",
       "it": "Dardi da balestra (10)"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 100,
     "weightLb": 1,
     "quantityPerPurchase": 10
   },
   {
-    "id": "arrows-20",
+    "id": "arrows",
     "name": {
       "en": "Arrows (20)",
       "it": "Frecce (20)"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 100,
     "weightLb": 3,
     "quantityPerPurchase": 20
   },
   {
-    "id": "sling-bullets-10",
+    "id": "sling-bullets",
     "name": {
       "en": "Sling bullets (10)",
       "it": "Proiettili da fionda (10)"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 10,
     "weightLb": 5,
@@ -403,7 +403,7 @@
     "acBonus": 2,
     "maxDex": 6,
     "armorCheckPenalty": 0,
-    "arcaneFailure": 10,
+    "arcaneSpellFailure": 10,
     "weightLb": 15
   },
   {
@@ -419,7 +419,7 @@
     "acBonus": 3,
     "maxDex": 5,
     "armorCheckPenalty": -1,
-    "arcaneFailure": 15,
+    "arcaneSpellFailure": 15,
     "weightLb": 20
   },
   {
@@ -435,7 +435,7 @@
     "acBonus": 4,
     "maxDex": 4,
     "armorCheckPenalty": -3,
-    "arcaneFailure": 20,
+    "arcaneSpellFailure": 20,
     "weightLb": 25
   },
   {
@@ -451,7 +451,7 @@
     "acBonus": 5,
     "maxDex": 3,
     "armorCheckPenalty": -4,
-    "arcaneFailure": 25,
+    "arcaneSpellFailure": 25,
     "weightLb": 30
   },
   {
@@ -467,7 +467,7 @@
     "acBonus": 1,
     "maxDex": null,
     "armorCheckPenalty": -1,
-    "arcaneFailure": 5,
+    "arcaneSpellFailure": 5,
     "weightLb": 5
   },
   {
@@ -483,7 +483,7 @@
     "acBonus": 2,
     "maxDex": null,
     "armorCheckPenalty": -2,
-    "arcaneFailure": 15,
+    "arcaneSpellFailure": 15,
     "weightLb": 10
   },
   {
@@ -499,7 +499,7 @@
     "acBonus": 2,
     "maxDex": null,
     "armorCheckPenalty": -2,
-    "arcaneFailure": 15,
+    "arcaneSpellFailure": 15,
     "weightLb": 15
   },
   {
@@ -508,7 +508,7 @@
       "en": "Backpack",
       "it": "Zaino"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 200,
     "weightLb": 2
@@ -519,7 +519,7 @@
       "en": "Bedroll",
       "it": "Giaciglio"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 10,
     "weightLb": 5
@@ -530,7 +530,7 @@
       "en": "Flint and steel",
       "it": "Acciarino"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 100,
     "weightLb": 0
@@ -541,19 +541,19 @@
       "en": "Torch",
       "it": "Torcia"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 1,
     "weightLb": 1,
     "text": "Burns for 1 hour: normal light in 4 hexes, dim light 4 hexes beyond."
   },
   {
-    "id": "trail-rations-1-day",
+    "id": "trail-rations",
     "name": {
       "en": "Trail rations (1 day)",
       "it": "Razioni da viaggio (1 giorno)"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 50,
     "weightLb": 1
@@ -564,7 +564,7 @@
       "en": "Waterskin",
       "it": "Otre"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 100,
     "weightLb": 4
@@ -575,7 +575,7 @@
       "en": "Belt pouch",
       "it": "Borsa da cintura"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 100,
     "weightLb": 0.5
@@ -586,7 +586,7 @@
       "en": "Spell component pouch",
       "it": "Borsa per componenti"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 500,
     "weightLb": 2,
@@ -598,7 +598,7 @@
       "en": "Wooden holy symbol",
       "it": "Simbolo sacro di legno"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 100,
     "weightLb": 0,
@@ -610,19 +610,19 @@
       "en": "Thieves' tools",
       "it": "Attrezzi da scasso"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 3000,
     "weightLb": 1,
     "text": "Needed for Disable Device without the -2 penalty for improvised tools."
   },
   {
-    "id": "musical-instrument-common",
+    "id": "musical-instrument",
     "name": {
       "en": "Musical instrument (common)",
       "it": "Strumento musicale comune"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 500,
     "weightLb": 3
@@ -633,7 +633,7 @@
       "en": "Spellbook",
       "it": "Libro degli incantesimi"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 1500,
     "weightLb": 3,
@@ -645,14 +645,14 @@
       "en": "Potion of cure light wounds",
       "it": "Pozione di cura ferite leggere"
     },
-    "category": "object",
+    "category": "item",
     "source": "pf1-core",
     "costCp": 5000,
     "weightLb": 0,
     "text": "Drinking it heals 1d8+1 hit points.",
     "effects": [
       {
-        "type": "healing",
+        "type": "heal",
         "dice": "1d8+1"
       }
     ]

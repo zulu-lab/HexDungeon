@@ -1,0 +1,122 @@
+{
+  "sources": [
+    {
+      "id": "pf1-core",
+      "title": "Pathfinder Roleplaying Game Core Rulebook",
+      "section15": "Pathfinder Roleplaying Game Core Rulebook. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn, based on material by Jonathan Tweet, Monte Cook, and Skip Williams.",
+      "readFrom": [
+        "d20pfsrd.com",
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-17"
+    },
+    {
+      "id": "pf1-bestiary",
+      "title": "Pathfinder Roleplaying Game Bestiary",
+      "section15": "Pathfinder Roleplaying Game Bestiary. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn, based on material by Jonathan Tweet, Monte Cook, and Skip Williams.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-17"
+    },
+    {
+      "id": "nethrune",
+      "title": "Nethrune house rules",
+      "section15": null,
+      "note": "They become Open Game Content when derived from OGL rules"
+    }
+  ],
+  "excluded": [
+    "Feats and options from other Paizo books (for example Following Step, Extra Ki, subdomains, elemental schools): added in later blocks",
+    "Third-party content on d20pfsrd",
+    "Paizo Product Identity: Golarion deities, places, organizations and characters",
+    "Content from other Paizo books shown on the core class pages (alternate capstones, arcane discoveries, advanced weapon training, extra mercies): added in later blocks"
+  ],
+  "blocks": [
+    {
+      "n": 1,
+      "content": "Character creation rules, 26 skills, 7 core races, 11 core classes (levels 1-20), starting kits",
+      "status": "done"
+    },
+    {
+      "n": 2,
+      "content": "Core class options: domains, arcane schools, bloodlines, rage powers, rogue talents, animal companions and familiars",
+      "status": "done"
+    },
+    {
+      "n": 3,
+      "content": "Core Rulebook feats",
+      "status": "done"
+    },
+    {
+      "n": 4,
+      "content": "Full Core Rulebook equipment",
+      "status": "to-do"
+    },
+    {
+      "n": 5,
+      "content": "Advanced Player's Guide: alchemist, cavalier, inquisitor, oracle, summoner, witch; archetypes, feats, traits",
+      "status": "to-do"
+    },
+    {
+      "n": 6,
+      "content": "Advanced Race Guide: more races, alternate racial traits, favored class options",
+      "status": "to-do"
+    },
+    {
+      "n": 7,
+      "content": "Ultimate Magic and Ultimate Combat: magus, gunslinger, ninja, samurai; archetypes and feats",
+      "status": "to-do"
+    },
+    {
+      "n": 8,
+      "content": "Advanced Class Guide: 10 hybrid classes",
+      "status": "to-do"
+    },
+    {
+      "n": 9,
+      "content": "Occult Adventures: 6 occult classes",
+      "status": "to-do"
+    },
+    {
+      "n": 10,
+      "content": "Pathfinder Unchained, Ultimate Intrigue, Ultimate Wilderness and other books: revised classes, vigilante, shifter",
+      "status": "to-do"
+    },
+    {
+      "n": 11,
+      "content": "Paizo prestige classes, without Golarion names",
+      "status": "to-do"
+    },
+    {
+      "n": "I-A",
+      "content": "Index of every Core Rulebook spell: school and level per class",
+      "status": "done"
+    },
+    {
+      "n": "I-B",
+      "content": "Stats and effects of the MVP spells, verified page by page (64; summons wait for the monster database)",
+      "status": "done"
+    },
+    {
+      "n": "C",
+      "content": "Core Rulebook conditions with effects",
+      "status": "done"
+    },
+    {
+      "n": "M-A",
+      "content": "Bestiary 1 monster index up to CR 5",
+      "status": "done"
+    },
+    {
+      "n": "M-B",
+      "content": "Full monster records up to CR 5, verified page by page; young dragons; summons",
+      "status": "to-do"
+    },
+    {
+      "n": "I-C",
+      "content": "Stats and effects of the other Core Rulebook spells; Italian names",
+      "status": "to-do"
+    }
+  ]
+}

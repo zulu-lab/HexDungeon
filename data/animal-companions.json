@@ -359,7 +359,7 @@
       }
     },
     {
-      "id": "badger-wolverine",
+      "id": "badger",
       "name": {
         "en": "Badger (Wolverine)",
         "it": "Tasso (ghiottone)"
@@ -474,7 +474,7 @@
       }
     },
     {
-      "id": "bird-eagle-hawk-owl",
+      "id": "bird",
       "name": {
         "en": "Bird (eagle, hawk, owl)",
         "it": "Uccello (aquila, falco, gufo)"
@@ -584,7 +584,7 @@
         },
         {
           "name": "spit",
-          "damage": "nauseated 1d4 rounds",
+          "damage": "nauseated for 1d4 rounds",
           "type": "ranged-touch",
           "range": 2
         }
@@ -610,7 +610,7 @@
       }
     },
     {
-      "id": "big-cat-lion-tiger",
+      "id": "big-cat",
       "name": {
         "en": "Big cat (lion, tiger)",
         "it": "Grande felino (leone, tigre)"
@@ -641,7 +641,7 @@
         "cha": 10
       },
       "specialQualities": [
-        "sbranare 1d4",
+        "rake 1d4",
         "low-light-vision",
         "scent"
       ],
@@ -668,12 +668,12 @@
         "specialQualities": [
           "grab",
           "pounce",
-          "sbranare 1d6"
+          "rake 1d6"
         ]
       }
     },
     {
-      "id": "small-cat-cheetah-leopard",
+      "id": "small-cat",
       "name": {
         "en": "Small cat (cheetah, leopard)",
         "it": "Piccolo felino (ghepardo, leopardo)"
@@ -734,7 +734,7 @@
       }
     },
     {
-      "id": "crocodile-alligator",
+      "id": "crocodile",
       "name": {
         "en": "Crocodile (alligator)",
         "it": "Coccodrillo (alligatore)"
@@ -790,7 +790,7 @@
       }
     },
     {
-      "id": "dinosaur-deinonychus-velociraptor",
+      "id": "dinosaur",
       "name": {
         "en": "Dinosaur (deinonychus, velociraptor)",
         "it": "Dinosauro (deinonico, velociraptor)"
@@ -1039,7 +1039,7 @@
       }
     },
     {
-      "id": "snake-constrictor",
+      "id": "constrictor-snake",
       "name": {
         "en": "Snake, constrictor",
         "it": "Serpente costrittore"
@@ -1087,12 +1087,12 @@
           "con": 4
         },
         "specialQualities": [
-          "stritolare 1d4"
+          "constrict 1d4"
         ]
       }
     },
     {
-      "id": "snake-viper",
+      "id": "viper",
       "name": {
         "en": "Snake, viper",
         "it": "Vipera"
@@ -1121,7 +1121,7 @@
         "cha": 2
       },
       "specialQualities": [
-        "veleno: 1 Cos per round per 6 round, CD basata sulla Costituzione",
+        "poison: 1 Con per round for 6 rounds, Constitution-based DC",
         "low-light-vision",
         "scent"
       ],
@@ -1193,16 +1193,16 @@
     }
   ],
   "rangerCompanions": [
-    "badger-wolverine",
-    "bird-eagle-hawk-owl",
+    "badger",
+    "bird",
     "camel",
-    "small-cat-cheetah-leopard",
+    "small-cat",
     "dog",
     "horse",
     "pony",
-    "snake-constrictor",
-    "snake-viper",
+    "constrictor-snake",
+    "viper",
     "wolf"
   ],
-  "note": "The dire rat, a ranger companion, has its statistics in the Bestiary: it arrives with the monster database"
+  "note": "The dire rat, a ranger companion option, has its stats in the Bestiary: it arrives with the monster database"
 }

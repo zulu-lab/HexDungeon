@@ -53,7 +53,7 @@
     "trainedOnly": false,
     "armorCheckPenalty": false,
     "source": "pf1-core",
-    "specialty": "free"
+    "specialties": "any"
   },
   {
     "id": "diplomacy",
@@ -295,7 +295,7 @@
     "trainedOnly": false,
     "armorCheckPenalty": false,
     "source": "pf1-core",
-    "specialty": [
+    "specialties": [
       "act",
       "comedy",
       "dance",
@@ -317,7 +317,7 @@
     "trainedOnly": true,
     "armorCheckPenalty": false,
     "source": "pf1-core",
-    "specialty": "free"
+    "specialties": "any"
   },
   {
     "id": "ride",

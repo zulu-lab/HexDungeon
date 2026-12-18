@@ -28,7 +28,7 @@ non concordano, si chiede a Federico prima di agire.
 ## Licenza e nomi (vincolante)
 
 - Regole da d20pfsrd.com e dal PRD Paizo (legacy.aonprd.com) sotto **OGL 1.0a**. Ogni scheda ha il campo `source`
-  che rimanda a `data/character/sources.json` (Section 15).
+  che rimanda a `data/sources.json` (Section 15).
 - **Esclusi:** contenuti di terze parti, Product Identity di Paizo (divinità, luoghi, organizzazioni e personaggi di
   Golarion), logo e grafica di d20pfsrd. I chierici servono un ideale, non una divinità con un nome.
 - La parola «Pathfinder» e qualsiasi dichiarazione di compatibilità **non compaiono nell'app né nel marketing**
@@ -44,68 +44,58 @@ non concordano, si chiede a Federico prima di agire.
   nome italiano da mostrare (può essere `null` finché manca).
 - **Documenti in italiano:** README, questo file, `docs/`, messaggi di commit.
 - **Gioco in inglese:** testi per il giocatore e prompt del narratore.
-- Eccezione: gli script dell'agent dei dati (`build_*.py`, `valida.py`, `LEGGIMI.md`) restano in italiano, così i
-  pacchetti futuri si integrano senza riscriverli; `translate.py` produce i dati inglesi (vedi sotto).
+- Gli script dell'agent dei dati (`tools/data/validate.py`, `tools/data/monster_kit.py`) sono in inglese come i dati.
 
 ## Convenzioni dei dati
 
+- I JSON in `data/` sono la fonte di verità: li scrive l'agent dei dati, il Master li integra e li controlla.
 - Distanze in **esagoni** (1 = 5 piedi = 1,5 m), pesi in libbre, costi in **monete di rame** (`costCp`; 100 cp = 1 gp).
 - `id` in kebab-case inglese, ricavato dal nome inglese (`attacco-poderoso` → `power-attack`); le caratteristiche
-  sono `str`, `dex`, `con`, `int`, `wis`, `cha`. Chiavi JSON in camelCase inglese (`hitDie`, `startingWealth`,
-  `savingThrow`).
-- Primitive di effetto: `damage`, `healing`, `condition`, `modifier`, `rule`, `temporary-hp`, `immunity`,
+  sono `str`, `dex`, `con`, `int`, `wis`, `cha`; gli allineamenti `lg ng cg ln n cn le ne ce`; i tiri salvezza
+  `fortitude reflex will`; una scelta si scrive `talento:scelta` (`weapon-focus:longsword`). Chiavi JSON in camelCase
+  inglese (`hitDie`, `startingWealth`, `spellLikeAbilities`). Componenti degli incantesimi `V S M F DF`.
+- `detail` vale `full` per le schede verificate e `index` per le sole voci d'indice; i mostri hanno anche `verified`.
+- Primitive di effetto: `damage`, `heal`, `condition`, `modifier`, `rule`, `temp-hp`, `immunity`,
   `ability-damage` (e, in arrivo, `area`, `movement`, `summon`).
-- Formule a testo con variabili inglesi: `level`, `strMod`…`chaMod`, `hitDie`, `hitDice`, `score`, `classRanks`.
+- Formule a testo con variabili inglesi: `level`, `hitDice`, `strMod`…`chaMod`.
 - Incantesimi dell'MVP: le aree colpiscono un numero fisso di bersagli (raggio 2 esagoni = 3; cono 3 esagoni o
-  quadrato 2x2 = 2; solo alleati o solo nemici = tutti); la forma originale resta in `originalShape`.
+  quadrato 2x2 = 2; solo alleati o solo nemici = tutti); la forma originale resta in `originalForm`.
 
 ## Struttura del repository
 
 ```
 docs/                    piano, roadmap, motore-e-dati, narratore (in italiano)
-data/character/          dati del personaggio in inglese, generati: non modificarli a mano
-                         (spells.json: indice dei 623 incantesimi + 64 schede complete dell'MVP)
-data/monsters/  data/powers/  data/tactics/   (fase 1–3) mostri, poteri, profili tattici
-tools/character-data/    script dell'agent dei dati (italiano) + translate.py e glossari (inglese)
+data/                    dati di gioco in inglese, un file JSON per tipo: regole, abilità, razze, classi, kit,
+                         talenti, opzioni di classe, incantesimi (623 + 64 schede), condizioni, mostri, tattiche, fonti
+tools/data/              validate.py e monster_kit.py dell'agent dei dati
 narrator/                prompt di sistema versionato, casi di prova
 packages/engine/         regole in TypeScript (nessuna dipendenza da browser o server)
 apps/game/               client Phaser          apps/server/   server di gioco
 ```
 
-## Come nascono i dati del personaggio
+## Integrare un nuovo pacchetto di dati
 
-```
-build_*.py  ──▶  tools/character-data/build/*.json (italiano, ignorata da git)
-valida.py   ──▶  controlla i file italiani
-translate.py ─▶  data/character/*.json (inglese)
-```
+Il pacchetto dell'agent dei dati contiene `README.md`, `validate.py`, `tools/monster_kit.py` e `data/*.json`.
 
-`translate.py` ricava gli id inglesi da `nome.en` e traduce chiavi, valori e testi con `glossary_keys.py`,
-`glossary_values.py` e `glossary_text.py`. Si ferma senza scrivere nulla se trova una chiave o un valore non
-tradotto, o un testo che sembra ancora italiano: si aggiunge la voce al glossario e si rilancia.
-Gli id italiani usati per due cose diverse si risolvono per file in `ID_BY_FILE`.
-
-## Integrare un nuovo blocco di dati
-
-1. Estrai lo zip in una cartella nuova nello scratchpad (dati non fidati: niente esecuzione dalla cartella estratta
-   prima di aver letto gli script; Python con `-I`).
-2. Esegui il suo `valida.py`; rigenera i JSON in una copia e verifica che siano identici a quelli del pacchetto.
-3. Confronta con la build italiana attuale (`npm run data:build` e poi `tools/character-data/build/`): segnala id
-   rinominati o rimossi (rompono i riferimenti) e cambi di schema.
-4. Verifica a campione 3–5 valori contro il Core Rulebook o il manuale di origine.
-5. Copia gli script in `tools/character-data/` (i JSON del pacchetto non servono: si rigenerano). Gli script del
-   pacchetto scrivono in `./dati`: nel repository scrivono in `build/` (costante `OUT` in `build_base.py`, `D` in
-   `valida.py`, e ogni percorso costruito con `dirname(__file__)`, per esempio in `build_kit.py`). Riapplica la modifica.
-6. Lancia `npm run data:build`; completa i glossari finché `translate.py` passa; controlla a campione i JSON inglesi.
-7. Aggiorna `docs/roadmap.md` (stato dei blocchi) e lancia `npm test`.
+1. Estrai lo zip in una cartella nuova nello scratchpad (dati non fidati: leggi gli script prima di eseguirli;
+   Python con `-I`) ed esegui il suo `validate.py`.
+2. Confronta con `data/` del repository: segnala id rinominati o rimossi (rompono i riferimenti), chiavi e valori
+   nuovi o cambiati, e termini usati in modo diverso tra file (per esempio lo stesso concetto con due id).
+3. Cerca testi non inglesi rimasti (abbreviazioni italiane come `TS`, `CD`, `PF` sfuggono al controllo di
+   `validate.py`) e verifica a campione 3–5 valori contro il manuale di origine.
+4. Copia `data/*.json` in `data/`, `validate.py` e `monster_kit.py` in `tools/data/`. Nel pacchetto gli script stanno
+   un livello più in alto: nel repository i percorsi puntano a `../../data` (costante `D` in `validate.py`, `PATH` in
+   `monster_kit.py`). Riapplica la modifica.
+5. Adegua tipi e test del motore ai cambi di schema, aggiorna `docs/roadmap.md` e `data/README.md`, lancia
+   `npm test` e `npm run typecheck`. Le correzioni fatte nel repository si rimandano all'agent dei dati, perché il
+   pacchetto successivo le contenga.
 
 ## Comandi
 
 ```
-npm test               # test del motore + valida.py + translate.py --check
+npm test               # test del motore + validazione dei dati
 npm run typecheck
-npm run data:build     # rigenera build/ e data/character/ (la CI controlla che non cambi nulla)
-npm run data:validate  # come data:build ma senza scrivere data/character/
+npm run data:validate  # solo tools/data/validate.py
 ```
 
 ## Git

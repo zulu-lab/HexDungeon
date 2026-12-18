@@ -3,8 +3,8 @@
   "sources": [
     "pf1-core"
   ],
-  "unit": {
-    "distance": "hexes (1 = 5 feet = 1.5 m)",
+  "units": {
+    "distance": "hexes (1 = 5 ft = 1.5 m)",
     "weight": "pounds",
     "cost": "copper pieces (100 cp = 1 gp)"
   },
@@ -58,7 +58,7 @@
       "points": 20,
       "minScore": 7,
       "maxScore": 18,
-      "note": "Limits apply before racial modifiers",
+      "note": "Limits before racial modifiers",
       "costs": {
         "7": -4,
         "8": -2,
@@ -87,10 +87,10 @@
     }
   },
   "hitPoints": {
-    "firstLevel": "maximum of the hit die",
+    "firstLevel": "maximum hit die",
     "laterLevels": "hitDie / 2 + 1",
-    "addConModifier": true,
-    "minimumPerLevel": 1
+    "addConMod": true,
+    "minPerLevel": 1
   },
   "favoredClass": {
     "count": 1,
@@ -104,7 +104,7 @@
         "value": 1
       }
     ],
-    "note": "Each level in the favored class grants +1 hp or +1 skill rank"
+    "note": "At each level in the favored class, choose +1 hp or +1 skill rank"
   },
   "feats": {
     "levels": [
@@ -122,7 +122,7 @@
   },
   "skills": {
     "ranksPerLevel": "classRanks + intMod, minimum 1",
-    "maxRanks": "dadi vita totali",
+    "maxRanks": "total hit dice",
     "classSkillBonus": 3
   },
   "progressions": {
@@ -131,71 +131,71 @@
       "medium": "floor(level * 3 / 4)",
       "poor": "floor(level / 2)"
     },
-    "savingThrows": {
+    "saves": {
       "good": "2 + floor(level / 2)",
       "poor": "floor(level / 3)"
     },
-    "iterativeAttacks": "one extra attack per 5 points of BAB beyond +5, each at a cumulative -5"
+    "iterativeAttacks": "one extra attack for every 5 points of BAB beyond +5, each at a cumulative -5"
   },
   "alignments": [
     {
-      "id": "lawful-good",
+      "id": "lg",
       "name": {
         "en": "Lawful Good",
         "it": "Legale Buono"
       }
     },
     {
-      "id": "neutral-good",
+      "id": "ng",
       "name": {
         "en": "Neutral Good",
         "it": "Neutrale Buono"
       }
     },
     {
-      "id": "chaotic-good",
+      "id": "cg",
       "name": {
         "en": "Chaotic Good",
         "it": "Caotico Buono"
       }
     },
     {
-      "id": "lawful-neutral",
+      "id": "ln",
       "name": {
         "en": "Lawful Neutral",
         "it": "Legale Neutrale"
       }
     },
     {
-      "id": "neutral",
+      "id": "n",
       "name": {
         "en": "Neutral",
         "it": "Neutrale"
       }
     },
     {
-      "id": "chaotic-neutral",
+      "id": "cn",
       "name": {
         "en": "Chaotic Neutral",
         "it": "Caotico Neutrale"
       }
     },
     {
-      "id": "lawful-evil",
+      "id": "le",
       "name": {
         "en": "Lawful Evil",
         "it": "Legale Malvagio"
       }
     },
     {
-      "id": "neutral-evil",
+      "id": "ne",
       "name": {
         "en": "Neutral Evil",
         "it": "Neutrale Malvagio"
       }
     },
     {
-      "id": "chaotic-evil",
+      "id": "ce",
       "name": {
         "en": "Chaotic Evil",
         "it": "Caotico Malvagio"
@@ -209,15 +209,15 @@
       "cmbCmd": -1,
       "fly": 2,
       "stealth": 4,
-      "weaponAndArmorWeight": 0.5
+      "gearWeightMultiplier": 0.5
     },
-    "average": {
+    "medium": {
       "ac": 0,
       "attack": 0,
       "cmbCmd": 0,
       "fly": 0,
       "stealth": 0,
-      "weaponAndArmorWeight": 1
+      "gearWeightMultiplier": 1
     }
   },
   "smallWeaponDamage": {
@@ -262,7 +262,7 @@
         3850000,
         5350000
       ],
-      "average": [
+      "medium": [
         0,
         2000,
         5000,
@@ -307,7 +307,7 @@
         2400000
       ]
     },
-    "note": "XP threshold to reach each level, 1st to 20th"
+    "note": "XP needed to reach each level, 1st to 20th"
   },
   "languages": [
     {

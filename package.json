@@ -12,8 +12,7 @@
   "scripts": {
     "test": "npm run test --workspaces && npm run data:validate",
     "typecheck": "tsc -p packages/engine",
-    "data:build": "cd tools/character-data && python3 build_base.py && python3 build_classi.py && python3 build_kit.py && python3 build_talenti.py && python3 build_incantesimi.py && python3 build_opzioni.py && python3 build_fonti.py && python3 valida.py && python3 translate.py",
-    "data:validate": "cd tools/character-data && python3 build_base.py >/dev/null && python3 build_classi.py >/dev/null && python3 build_kit.py >/dev/null && python3 build_talenti.py >/dev/null && python3 build_incantesimi.py >/dev/null && python3 build_opzioni.py >/dev/null && python3 build_fonti.py >/dev/null && python3 valida.py && python3 translate.py --check"
+    "data:validate": "python3 -I tools/data/validate.py"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

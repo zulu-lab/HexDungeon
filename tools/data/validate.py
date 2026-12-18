@@ -1,0 +1,410 @@
+"""Consistency checks for the Nethrune data files. Exits with code 1 on any error."""
+import json
+import os
+import re
+import sys
+
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data")
+errors = []
+
+
+def load(name):
+    with open(os.path.join(D, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def check(cond, msg):
+    if not cond:
+        errors.append(msg)
+
+
+rules, skills, races, classes = load("rules.json"), load("skills.json"), load("races.json"), load("classes.json")
+equipment, kits, sources = load("equipment.json"), load("kits.json"), load("sources.json")
+
+skill_ids = {s["id"] for s in skills}
+language_ids = {lang["id"] for lang in rules["languages"]}
+alignment_ids = {a["id"] for a in rules["alignments"]}
+items = {e["id"]: e for e in equipment}
+source_ids = {s["id"] for s in sources["sources"]}
+
+for label, coll in [("skills", skills), ("races", races), ("classes", classes), ("equipment", equipment)]:
+    ids = [x["id"] for x in coll]
+    check(len(ids) == len(set(ids)), f"{label}: duplicate ids")
+    for x in coll:
+        check(x.get("source") in source_ids, f"{label}/{x['id']}: missing or unknown source")
+        check(set(x["name"]) == {"en", "it"}, f"{label}/{x['id']}: name needs en and it")
+
+check(len(skills) == 35, f"expected 35 skills (26 with Knowledge split into 10), found {len(skills)}")
+
+# point buy: costs rise and 18 is affordable
+gen = rules["abilityScores"]["generation"]
+costs = {int(k): v for k, v in gen["costs"].items()}
+check(all(costs[s] < costs[s + 1] for s in range(7, 18)), "point buy: costs do not rise")
+check(costs[18] <= gen["points"], "point buy: 18 cannot be bought")
+for track, thresholds in rules["experience"]["tracks"].items():
+    check(len(thresholds) == 20 and thresholds == sorted(thresholds), f"experience {track}: bad thresholds")
+
+for r in races:
+    mods = r["abilityScores"]
+    check(mods == {"choice": 2} or sum(mods.values()) == 2, f"race {r['id']}: ability modifiers do not balance")
+    for lang in r["languages"]["starting"]:
+        check(lang in language_ids, f"race {r['id']}: unknown language {lang}")
+    if isinstance(r["languages"]["bonus"], list):
+        for lang in r["languages"]["bonus"]:
+            check(lang in language_ids, f"race {r['id']}: unknown bonus language {lang}")
+    check(r["size"] in rules["sizes"], f"race {r['id']}: unknown size")
+
+# reference values read from the class tables on d20pfsrd: (bab list, fort, ref, will)
+REF = {
+    ("barbarian", 20): ([20, 15, 10, 5], 12, 6, 6), ("barbarian", 6): ([6, 1], 5, 2, 2),
+    ("bard", 8): ([6, 1], 2, 6, 6), ("bard", 15): ([11, 6, 1], 5, 9, 9),
+    ("cleric", 13): ([9, 4], 8, 4, 8), ("druid", 19): ([14, 9, 4], 11, 6, 11),
+    ("fighter", 16): ([16, 11, 6, 1], 10, 5, 5), ("monk", 20): ([15, 10, 5], 12, 12, 12),
+    ("paladin", 11): ([11, 6, 1], 7, 3, 7), ("ranger", 9): ([9, 4], 6, 6, 3),
+    ("rogue", 15): ([11, 6, 1], 5, 9, 5), ("sorcerer", 19): ([9, 4], 6, 6, 11),
+    ("wizard", 12): ([6, 1], 4, 4, 8),
+}
+cl = {c["id"]: c for c in classes}
+for (cid, lvl), (b, f, r, w) in REF.items():
+    row = cl[cid]["table"][lvl - 1]
+    got = (row["bab"], row["fortitude"], row["reflex"], row["will"])
+    check(got == (b, f, r, w), f"{cid} level {lvl}: expected {b} {f}/{r}/{w}, found {got}")
+
+WEALTH = {"barbarian": 105, "bard": 105, "cleric": 140, "druid": 70, "fighter": 175, "monk": 35,
+          "paladin": 175, "ranger": 175, "rogue": 140, "sorcerer": 70, "wizard": 70}
+check(len(classes) == 11, "expected 11 classes")
+for c in classes:
+    check(c["startingWealth"]["averageGp"] == WEALTH[c["id"]], f"{c['id']}: wrong average starting wealth")
+    for s in c["classSkills"]:
+        check(s in skill_ids, f"{c['id']}: unknown class skill {s}")
+    check(len(c["classSkills"]) == len(set(c["classSkills"])), f"{c['id']}: duplicate class skills")
+    for k in ("forbidden", "allowed"):
+        for a in c["alignment"].get(k, []):
+            check(a in alignment_ids, f"{c['id']}: unknown alignment {a}")
+    for lang in c.get("bonusLanguages", []) + c.get("automaticLanguages", []):
+        check(lang in language_ids, f"{c['id']}: unknown language {lang}")
+    feats_ids = [p["id"] for p in c["features"]]
+    check(len(feats_ids) == len(set(feats_ids)), f"{c['id']}: duplicate class features")
+    for p in c["features"]:
+        check(all(1 <= lv <= 20 for lv in p["levels"]), f"{c['id']}/{p['id']}: level out of range")
+    sp = c.get("spells")
+    if sp:
+        per_day = sp["perDay"]
+        check(len(per_day) == 20, f"{c['id']}: spells per day table lacks 20 levels")
+        for lv in range(1, 20):
+            a, b = per_day[lv - 1], per_day[lv]
+            check(len(b) >= len(a) and all(b[i] >= a[i] for i in range(len(a))),
+                  f"{c['id']}: spells per day drop from level {lv} to {lv + 1}")
+        if "known" in sp:
+            check(len(sp["known"]["table"]) == 20, f"{c['id']}: spells known table incomplete")
+
+
+# kits: items exist, cost within average wealth, proficiencies respected
+def proficient(cls, weapon):
+    prof = cls["proficiencies"]["weapons"]
+    return weapon["id"] in prof or (weapon["type"] == "simple" and "simple" in prof) or \
+        (weapon["type"] == "martial" and "martial" in prof)
+
+
+def armor_ok(cls, piece):
+    prof = cls["proficiencies"]
+    if piece["category"] == "shield":
+        return bool(prof["shields"])
+    return piece["type"] in prof["armor"]
+
+
+check({k["class"] for k in kits} == set(cl), "a class has no kit")
+for k in kits:
+    c = cl[k["class"]]
+    for v in k["weapons"] + k["items"] + k["free"]:
+        check(v["id"] in items, f"kit {k['class']}: item {v['id']} does not exist")
+    for v in k["weapons"]:
+        e = items.get(v["id"])
+        check(e and e["category"] == "weapon", f"kit {k['class']}: {v['id']} is not a weapon")
+        if e:
+            check(proficient(c, e), f"kit {k['class']}: not proficient with {v['id']}")
+    for piece in (k["armor"], k["shield"]):
+        if piece:
+            check(armor_ok(c, items[piece]), f"kit {k['class']}: not proficient with {piece}")
+    check(k["leftoverCp"] >= 0, f"kit {k['class']}: exceeds average wealth by {-k['leftoverCp']} cp")
+    if k["class"] == "druid":
+        for piece in (k["armor"], k["shield"]):
+            check(piece in ("hide-armor", "leather-armor", "light-wooden-shield", "heavy-wooden-shield", None),
+                  f"druid kit: {piece} contains metal")
+
+# ---------------------------------------------------------------- feats
+feats = load("feats.json")
+feat_ids = {t["id"] for t in feats}
+check(len(feat_ids) == len(feats), "feats: duplicate ids")
+SCHOOLS = {"abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"}
+
+
+def feat_ref(ref, where):
+    base, _, choice = ref.partition(":")
+    check(base in feat_ids, f"{where}: feat {base} does not exist")
+    if choice and base == "skill-focus":
+        check(choice in skill_ids, f"{where}: skill {choice} does not exist")
+    if choice and base.endswith("spell-focus"):
+        check(choice in SCHOOLS, f"{where}: school {choice} does not exist")
+
+
+for t in feats:
+    check(t.get("source") in source_ids and set(t["name"]) == {"en", "it"}, f"feat {t['id']}: source or name")
+    pr = t["prerequisites"]
+    for ref in pr.get("feats", []) + pr.get("featsOneOf", []):
+        feat_ref(ref, f"feat {t['id']}")
+    for s in pr.get("ranks", {}):
+        check(s in skill_ids, f"feat {t['id']}: skill {s} does not exist")
+
+graph = {t["id"]: [r.split(":")[0] for r in t["prerequisites"].get("feats", [])] for t in feats}
+
+
+def cycle(node, seen):
+    return node in seen or any(cycle(n, seen | {node}) for n in graph.get(node, []))
+
+
+for t in graph:
+    check(not cycle(t, set()), f"feat {t}: circular prerequisites")
+types = {}
+for t in feats:
+    for x in t["types"]:
+        types[x] = types.get(x, 0) + 1
+check(types.get("item-creation") == 8 and types.get("metamagic") == 9, f"feats: counts per type {types}")
+
+for c in classes:
+    for p in c["features"]:
+        v = p.get("values", {})
+        if "feat" in v:
+            feat_ref(v["feat"], f"{c['id']}/{p['id']}")
+        for lst in (v.get("list", {}).values() if p["id"] == "bonus-feat" else []):
+            for ref in lst:
+                feat_ref(ref, f"{c['id']}/{p['id']}")
+        for style in v.get("styles", {}).values():
+            for lst in style.values():
+                for ref in lst:
+                    feat_ref(ref, f"{c['id']}/{p['id']}")
+for r in races:
+    for tr in r["traits"]:
+        for e in tr.get("effects", []):
+            if e["type"] == "bonus-feat" and e["feat"] != "any":
+                feat_ref(e["feat"], f"race {r['id']}")
+
+# ---------------------------------------------------------------- class options
+domains = load("domains.json")
+check(len(domains["domains"]) == 33, f"expected 33 domains, found {len(domains['domains'])}")
+domain_ids = {d["id"] for d in domains["domains"]}
+for d in domains["domains"]:
+    check(len(d["spells"]) == 9, f"domain {d['id']}: spells are not 9")
+    check(len(d["powers"]) == 2, f"domain {d['id']}: powers are not 2")
+    for p in d["powers"]:
+        if "feat" in p:
+            feat_ref(p["feat"], f"domain {d['id']}")
+    if isinstance(d.get("classSkills"), list):
+        for s in d["classSkills"]:
+            check(s in skill_ids, f"domain {d['id']}: skill {s}")
+check(set(domains["druidDomains"]) <= domain_ids, "druid domains do not exist")
+
+bloodlines = load("bloodlines.json")
+check(len(bloodlines) == 10, "expected 10 bloodlines")
+for b in bloodlines:
+    check(len(b["spells"]) == 9 and len(b["powers"]) == 5 and len(b["feats"]) == 8, f"bloodline {b['id']}: incomplete")
+    for ref in b["feats"]:
+        feat_ref(ref, f"bloodline {b['id']}")
+    if "-" in b["classSkills"] or b["classSkills"] in skill_ids:
+        check(b["classSkills"] in skill_ids, f"bloodline {b['id']}: skill {b['classSkills']}")
+
+schools = load("arcane-schools.json")
+check({s["id"] for s in schools} == SCHOOLS | {"universalist"}, "arcane schools incomplete")
+
+rage_powers = load("rage-powers.json")
+check(len(rage_powers) == 28, f"expected 28 rage powers, found {len(rage_powers)}")
+rage_ids = {p["id"] for p in rage_powers}
+for p in rage_powers:
+    if p.get("requires") and " " not in p["requires"]:
+        check(p["requires"] in rage_ids, f"rage power {p['id']}: requires {p['requires']}")
+
+rogue_talents = load("rogue-talents.json")
+check(sum(not t["advanced"] for t in rogue_talents) == 15 and sum(t["advanced"] for t in rogue_talents) == 8,
+      "rogue talents: expected 15 normal and 8 advanced")
+rt_ids = {t["id"] for t in rogue_talents}
+for t in rogue_talents:
+    if t.get("feat") not in (None, "any", "any-combat"):
+        feat_ref(t["feat"], f"rogue talent {t['id']}")
+    for ref in t.get("requires", {}).get("feats", []):
+        check(ref in rt_ids, f"rogue talent {t['id']}: requires {ref}")
+
+companions = load("animal-companions.json")
+check(len(companions["table"]) == 20, "animal companion table incomplete")
+for key in ("hitDice", "bab", "fortitude", "reflex", "will", "naturalArmor", "strDex"):
+    vals = [r[key] for r in companions["table"]]
+    check(vals == sorted(vals), f"animal companion table: {key} does not rise")
+comp_ids = {x["id"] for x in companions["companions"]}
+check(len(companions["companions"]) == 17, f"expected 17 companions, found {len(companions['companions'])}")
+check(set(companions["rangerCompanions"]) <= comp_ids, "ranger companions do not exist")
+familiars = load("familiars.json")
+check(len(familiars["familiars"]) == 11 and len(familiars["table"]) == 10, "familiars incomplete")
+
+# ---------------------------------------------------------------- spells (index)
+spells = load("spells.json")["spells"]
+spell_ids = {s["id"] for s in spells}
+check(len(spell_ids) == len(spells), "spells: duplicate ids")
+MAX_LVL = {"bard": 6, "cleric": 9, "druid": 9, "paladin": 4, "ranger": 4, "sorcerer": 9, "wizard": 9}
+for s in spells:
+    check(s["school"] in SCHOOLS | {"universal"}, f"spell {s['id']}: school missing")
+    check(bool(s["levels"]), f"spell {s['id']}: no class")
+    for c, lv in s["levels"].items():
+        check(c in MAX_LVL and 0 <= lv <= MAX_LVL[c], f"spell {s['id']}: level {c} {lv} out of range")
+    check(("wizard" in s["levels"]) == ("sorcerer" in s["levels"]), f"spell {s['id']}: wizard and sorcerer differ")
+    check(s["levels"].get("paladin", 9) != 0 and s["levels"].get("ranger", 9) != 0, f"spell {s['id']}: paladin or ranger level 0")
+
+
+def spell_ref(ref, where):
+    check(ref["id"] in spell_ids, f"{where}: spell {ref['id']} not in the index")
+
+
+for d in domains["domains"]:
+    for lv, ref in d["spells"].items():
+        spell_ref(ref, f"domain {d['id']} level {lv}")
+for b in bloodlines:
+    for lv, ref in b["spells"].items():
+        spell_ref(ref, f"bloodline {b['id']} level {lv}")
+for r in races:
+    for t in r["traits"]:
+        for e in t.get("effects", []):
+            for sid in e.get("spells", []):
+                spell_ref({"id": sid}, f"race {r['id']}")
+for c in classes:
+    sp = c.get("spells")
+    if sp:
+        top = max(len(r) for r in sp["perDay"]) - 1 + sp["minLevel"]
+        for lv in range(sp["minLevel"], top + 1):
+            check(any(s["levels"].get(c["id"]) == lv for s in spells), f"{c['id']}: no spell of level {lv}")
+
+# ---------------------------------------------------------------- spells (MVP records)
+MVP = ["guidance", "resistance", "stabilize", "light", "detect-magic", "virtue", "bless", "bane", "cure-light-wounds",
+       "inflict-light-wounds", "divine-favor", "shield-of-faith", "command", "doom", "protection-from-evil", "sanctuary",
+       "remove-fear", "cure-moderate-wounds", "inflict-moderate-wounds", "bulls-strength", "bears-endurance", "hold-person",
+       "spiritual-weapon", "sound-burst", "aid", "restoration-lesser", "find-traps", "resist-energy", "delay-poison",
+       "acid-splash", "ray-of-frost", "daze", "disrupt-undead", "flare", "touch-of-fatigue", "magic-missile", "burning-hands",
+       "shocking-grasp", "color-spray", "sleep", "grease", "ray-of-enfeeblement", "chill-touch", "mage-armor", "shield",
+       "enlarge-person", "true-strike", "expeditious-retreat", "identify", "scorching-ray", "acid-arrow", "flaming-sphere",
+       "glitterdust", "web", "hideous-laughter", "scare", "blindness-deafness", "mirror-image", "blur", "invisibility",
+       "false-life", "protection-from-arrows", "cats-grace", "knock"]
+full_spells = {s["id"]: s for s in spells if s.get("detail") == "full"}
+check(set(full_spells) == set(MVP), f"full spell records differ from the MVP list: {set(full_spells) ^ set(MVP)}")
+PRIMITIVES = {"modifier", "damage", "heal", "condition", "rule", "temp-hp", "immunity", "ability-damage"}
+SAVES = {"fortitude", "reflex", "will"}
+for sid, s in full_spells.items():
+    for field in ("castingTime", "components", "range", "targets", "duration", "spellResistance", "effects", "text"):
+        check(field in s, f"spell {sid}: missing {field}")
+    check(bool(s["effects"]), f"spell {sid}: no effect")
+    for e in s["effects"]:
+        check(e["type"] in PRIMITIVES, f"spell {sid}: unknown primitive {e['type']}")
+    if s["savingThrow"]:
+        check(s["savingThrow"]["type"] in SAVES, f"spell {sid}: saving throw {s['savingThrow']}")
+    check(s["range"]["type"] in {"touch", "personal", "close", "medium", "long", "fixed"}, f"spell {sid}: range")
+    check(set(s["components"]) <= {"V", "S", "M", "F", "DF", "M/DF", "F/DF"}, f"spell {sid}: components {s['components']}")
+    check(len(s["text"]) <= 160, f"spell {sid}: text too long")
+
+# ---------------------------------------------------------------- conditions and monsters
+conditions = load("conditions.json")
+cond_ids = {c["id"] for c in conditions}
+check(len(cond_ids) == len(conditions), "conditions: duplicate ids")
+for c in conditions:
+    check(c["source"] in source_ids, f"condition {c['id']}: source")
+    for k in ("worsensTo", "improvesTo", "worsensFrom"):
+        if k in c:
+            check(c[k] in cond_ids, f"condition {c['id']}: {k} {c[k]} does not exist")
+
+
+def used_conditions(x):
+    if isinstance(x, dict):
+        if x.get("type") == "condition":
+            yield x["id"]
+        for v in x.values():
+            yield from used_conditions(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from used_conditions(v)
+
+
+for sid, s in full_spells.items():
+    for cid in used_conditions(s["effects"]):
+        check(cid in cond_ids, f"spell {sid}: condition {cid} does not exist")
+AFFLICTIONS = {"diseased", "cursed", "poisoned"}
+mercy = next(p for p in cl["paladin"]["features"] if p["id"] == "mercy")
+for lst in mercy["values"]["list"].values():
+    for cid in lst:
+        check(cid in cond_ids or cid in AFFLICTIONS, f"mercy: condition {cid} does not exist")
+
+monsters = load("monsters.json")["monsters"]
+XP_BY_CR = {"1/8": 50, "1/6": 65, "1/4": 100, "1/3": 135, "1/2": 200, "1": 400, "2": 600, "3": 800, "4": 1200, "5": 1600}
+MONSTER_TYPES = {"aberration", "animal", "construct", "dragon", "fey", "humanoid", "magical-beast", "monstrous-humanoid",
+                 "ooze", "outsider", "plant", "undead", "vermin"}
+check(len({m["id"] for m in monsters}) == len(monsters), "monsters: duplicate ids")
+for m in monsters:
+    check(m["source"] in source_ids, f"monster {m['id']}: source")
+    check(XP_BY_CR.get(m["cr"]) == m["xp"], f"monster {m['id']}: XP does not match CR")
+    check(m["type"] in MONSTER_TYPES, f"monster {m['id']}: type {m['type']}")
+
+tactics = {t["id"] for t in load("tactics.json")}
+full_monsters = [m for m in monsters if m["detail"] == "full"]
+for m in full_monsters:
+    check(m["verified"], f"monster {m['id']}: full record not verified")
+    check(m["tactic"] in tactics, f"monster {m['id']}: tactic {m['tactic']} does not exist")
+    for ref in m["feats"]:
+        feat_ref(ref, f"monster {m['id']}")
+    for e in m.get("equipment", []):
+        check(e in items, f"monster {m['id']}: item {e} does not exist")
+    for s in m["skills"]:
+        check(s in skill_ids, f"monster {m['id']}: skill {s} does not exist")
+    for cid in m.get("permanentConditions", []):
+        check(cid in cond_ids, f"monster {m['id']}: condition {cid} does not exist")
+    ac = m["ac"]
+    check(ac["touch"] <= ac["normal"] and ac["flatFooted"] <= ac["normal"], f"monster {m['id']}: inconsistent AC")
+    check(m["floors"][0] >= 1 and m["floors"][1] == m["floors"][0] + 2, f"monster {m['id']}: floors")
+    for sla in m.get("spellLikeAbilities", []):
+        check(sla["spell"] in spell_ids, f"monster {m['id']}: spell {sla['spell']} not in the index")
+
+# ---------------------------------------------------------------- English only (name.it is the one exception)
+ITALIAN = re.compile(
+    r"\b(di|del|della|delle|dei|degli|il|gli|una|che|ogni|livello|livelli|esagoni|alleati|nemici|bersaglio|"
+    r"contro|mischia|distanza|tutti|più|è|nella|sulla|talento|talenti|abilita|incantesimo|incantesimi|danno|danni|"
+    r"tempra|riflessi|volonta|furtivita|percezione|piccola|grande|scudo|armatura|armi|attacco|privilegi|caratteristica|"
+    r"razziale|modificatore|condizione|regola|chierico|mago|stregone|ladro|guerriero|paladino|druido|bardo|barbaro|"
+    r"monaco|giorno|giorni|round|minuti|ore|tipo|nome|fonte|scheda|mostri|tiro|salvezza|velocita|nuotare|volare|"
+    r"scalare|esterno|umanoide|parassita|folletto|vegetale|costrutto|melma|veleno|paura|sonno|fuoco|freddo|acido)\b")
+ALLOWED_EN = {"round"}
+
+
+def english_only(x, path):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if ITALIAN.search(k.replace("-", " ")):
+                errors.append(f"{path}: Italian key {k}")
+            if k in ("it", "section15"):
+                continue
+            english_only(v, f"{path}.{k}")
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            english_only(v, f"{path}[{i}]")
+    elif isinstance(x, str):
+        words = {w for w in ITALIAN.findall(x.replace("-", " ").lower())} - ALLOWED_EN
+        if words:
+            errors.append(f"{path}: Italian term(s) {sorted(words)} in {x[:60]!r}")
+
+
+for fn in sorted(os.listdir(D)):
+    if fn.endswith(".json"):
+        english_only(load(fn), fn)
+
+if errors:
+    print(f"{len(errors)} errors:")
+    for e in errors[:200]:
+        print(" -", e)
+    sys.exit(1)
+print(f"All good: {len(skills)} skills, {len(races)} races, {len(classes)} classes, {len(equipment)} items, {len(kits)} kits, "
+      f"{len(feats)} feats {types}, {len(domains['domains'])} domains, {len(bloodlines)} bloodlines, {len(schools)} schools, "
+      f"{len(rage_powers)} rage powers, {len(rogue_talents)} rogue talents, {len(companions['companions'])} companions, "
+      f"{len(familiars['familiars'])} familiars, {len(spells)} spells ({len(full_spells)} full), {len(conditions)} conditions, "
+      f"{len(monsters)} monsters ({len(full_monsters)} full)")

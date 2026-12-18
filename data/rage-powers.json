@@ -16,7 +16,7 @@
     },
     "source": "pf1-core",
     "text": "Once per rage, reroll a failed Will save.",
-    "minimumLevel": 8
+    "minLevel": 8
   },
   {
     "id": "fearless-rage",
@@ -26,7 +26,7 @@
     },
     "source": "pf1-core",
     "text": "Immune to shaken and frightened while raging.",
-    "minimumLevel": 12
+    "minLevel": 12
   },
   {
     "id": "guarded-stance",
@@ -45,7 +45,7 @@
     },
     "source": "pf1-core",
     "text": "DR +1/- while raging; can be taken up to three times.",
-    "minimumLevel": 8
+    "minLevel": 8
   },
   {
     "id": "internal-fortitude",
@@ -55,7 +55,7 @@
     },
     "source": "pf1-core",
     "text": "Immune to sickened and nauseated while raging.",
-    "minimumLevel": 8
+    "minLevel": 8
   },
   {
     "id": "intimidating-glare",
@@ -92,7 +92,7 @@
     },
     "source": "pf1-core",
     "text": "Once per rage, a critical threat confirms automatically.",
-    "minimumLevel": 12
+    "minLevel": 12
   },
   {
     "id": "moment-of-clarity",
@@ -111,7 +111,7 @@
     },
     "source": "pf1-core",
     "text": "Darkvision 12 hexes while raging.",
-    "requires": "low-light-vision (rage power or racial trait)"
+    "requires": "low-light-vision (power or racial trait)"
   },
   {
     "id": "no-escape",
@@ -175,7 +175,7 @@
     },
     "source": "pf1-core",
     "text": "Once per day while raging, heal 1d8 + Con modifier (+1d8 every 4 levels beyond 4th, max 5d8).",
-    "minimumLevel": 4
+    "minLevel": 4
   },
   {
     "id": "rolling-dodge",
@@ -248,7 +248,7 @@
     },
     "source": "pf1-core",
     "text": "Shaken foes within 6 hexes must save (Will DC 10 + half level + Str modifier) or be panicked for 1d4+1 rounds.",
-    "minimumLevel": 8,
+    "minLevel": 8,
     "requires": "intimidating-glare"
   },
   {
@@ -259,6 +259,6 @@
     },
     "source": "pf1-core",
     "text": "Once per rage, an attack of opportunity against a foe that moves into a threatened hex.",
-    "minimumLevel": 8
+    "minLevel": 8
   }
 ]

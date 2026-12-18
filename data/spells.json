@@ -1,5 +1,5 @@
 {
-  "note": "Core Rulebook index with ids from the English name. entry = complete for MVP spells (statistics and effects verified), index for the others.",
+  "note": "Core Rulebook index with ids from the English name. detail = full for MVP spells (verified stats and effects), index for the rest.",
   "spells": [
     {
       "id": "acid-arrow",
@@ -42,7 +42,7 @@
           "dice": "2d4",
           "damageType": "acid",
           "attack": "ranged-touch",
-          "continued": {
+          "ongoing": {
             "extraRounds": "1 per 3 levels",
             "max": 6
           }
@@ -53,7 +53,7 @@
         "acid"
       ],
       "subschool": "creation",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "acid-fog",
@@ -67,7 +67,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "acid-splash",
@@ -113,7 +113,7 @@
         "acid"
       ],
       "subschool": "creation",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "aid",
@@ -130,7 +130,7 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "touch"
@@ -150,19 +150,19 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "attack",
+          "stat": "attack",
           "value": 1,
           "bonusType": "morale"
         },
         {
           "type": "modifier",
-          "to": "saving-throws",
+          "stat": "saves",
           "value": 1,
           "bonusType": "morale",
           "when": "vs-fear"
         },
         {
-          "type": "temporary-hp",
+          "type": "temp-hp",
           "dice": "1d8",
           "perLevel": 1,
           "maxBonus": 10
@@ -173,7 +173,7 @@
         "mind-affecting"
       ],
       "subschool": "compulsion",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "air-walk",
@@ -187,7 +187,7 @@
         "druid": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "alarm",
@@ -203,7 +203,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "align-weapon",
@@ -216,7 +216,7 @@
         "cleric": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "alter-self",
@@ -231,7 +231,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "analyze-dweomer",
@@ -246,7 +246,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "animal-growth",
@@ -262,7 +262,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "animal-messenger",
@@ -277,7 +277,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "animal-shapes",
@@ -290,7 +290,7 @@
         "druid": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "animal-trance",
@@ -304,7 +304,7 @@
         "druid": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "animate-dead",
@@ -319,7 +319,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "animate-objects",
@@ -333,7 +333,7 @@
         "cleric": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "animate-plants",
@@ -346,7 +346,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "animate-rope",
@@ -361,7 +361,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "antilife-shell",
@@ -375,7 +375,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "antimagic-field",
@@ -390,7 +390,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "antipathy",
@@ -405,7 +405,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "antiplant-shell",
@@ -418,7 +418,7 @@
         "druid": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "arcane-eye",
@@ -432,7 +432,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "arcane-lock",
@@ -446,7 +446,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "arcane-mark",
@@ -460,7 +460,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "arcane-sight",
@@ -474,7 +474,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "arcane-sight-greater",
@@ -488,7 +488,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "astral-projection",
@@ -503,7 +503,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "atonement",
@@ -517,7 +517,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "augury",
@@ -530,7 +530,7 @@
         "cleric": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "awaken",
@@ -543,7 +543,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "baleful-polymorph",
@@ -558,7 +558,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "bane",
@@ -575,7 +575,7 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "fixed",
@@ -585,7 +585,7 @@
         "type": "area",
         "who": "enemies",
         "count": "all",
-        "originalShape": "10-hex burst centered on you"
+        "originalForm": "10-hex burst centered on you"
       },
       "duration": {
         "unit": "minutes",
@@ -600,13 +600,13 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "attack",
+          "stat": "attack",
           "value": -1,
           "bonusType": "penalty"
         },
         {
           "type": "modifier",
-          "to": "saving-throws",
+          "stat": "saves",
           "value": -1,
           "bonusType": "penalty",
           "when": "vs-fear"
@@ -624,7 +624,7 @@
         "mind-affecting"
       ],
       "subschool": "compulsion",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "banishment",
@@ -639,7 +639,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "barkskin",
@@ -653,7 +653,7 @@
         "ranger": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "bears-endurance",
@@ -674,7 +674,7 @@
       "components": [
         "V",
         "S",
-        "M/FD"
+        "M/DF"
       ],
       "range": {
         "type": "touch"
@@ -697,14 +697,14 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "con",
+          "stat": "con",
           "value": 4,
           "bonusType": "enhancement"
         }
       ],
       "text": "+4 enhancement bonus to Constitution.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "bears-endurance-mass",
@@ -720,7 +720,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "beast-shape-i",
@@ -734,7 +734,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "beast-shape-ii",
@@ -748,7 +748,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "beast-shape-iii",
@@ -762,7 +762,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "beast-shape-iv",
@@ -776,7 +776,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "bestow-curse",
@@ -791,7 +791,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "binding",
@@ -805,7 +805,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "black-tentacles",
@@ -819,7 +819,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "blade-barrier",
@@ -832,7 +832,7 @@
         "cleric": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "blasphemy",
@@ -845,7 +845,7 @@
         "cleric": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "bleed",
@@ -860,7 +860,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "bless",
@@ -878,7 +878,7 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "fixed",
@@ -888,7 +888,7 @@
         "type": "area",
         "who": "allies",
         "count": "all",
-        "originalShape": "10-hex burst centered on you"
+        "originalForm": "10-hex burst centered on you"
       },
       "duration": {
         "unit": "minutes",
@@ -900,13 +900,13 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "attack",
+          "stat": "attack",
           "value": 1,
           "bonusType": "morale"
         },
         {
           "type": "modifier",
-          "to": "saving-throws",
+          "stat": "saves",
           "value": 1,
           "bonusType": "morale",
           "when": "vs-fear"
@@ -922,7 +922,7 @@
         "mind-affecting"
       ],
       "subschool": "compulsion",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "bless-water",
@@ -936,7 +936,7 @@
         "paladin": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "bless-weapon",
@@ -949,7 +949,7 @@
         "paladin": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "blight",
@@ -964,7 +964,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "blindness-deafness",
@@ -1023,7 +1023,7 @@
       "descriptors": [
         "curse"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "blink",
@@ -1038,7 +1038,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "blur",
@@ -1086,7 +1086,7 @@
       "text": "Attacks against the target miss 20% of the time.",
       "descriptors": [],
       "subschool": "glamer",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "break-enchantment",
@@ -1103,7 +1103,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "breath-of-life",
@@ -1116,7 +1116,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "bulls-strength",
@@ -1137,7 +1137,7 @@
       "components": [
         "V",
         "S",
-        "M/FD"
+        "M/DF"
       ],
       "range": {
         "type": "touch"
@@ -1160,14 +1160,14 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "str",
+          "stat": "str",
           "value": 4,
           "bonusType": "enhancement"
         }
       ],
       "text": "+4 enhancement bonus to Strength.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "bulls-strength-mass",
@@ -1183,7 +1183,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "burning-hands",
@@ -1210,7 +1210,7 @@
         "type": "area",
         "who": "enemies",
         "count": 2,
-        "originalShape": "3-hex cone"
+        "originalForm": "3-hex cone"
       },
       "duration": {
         "unit": "instantaneous"
@@ -1233,7 +1233,7 @@
       "descriptors": [
         "fire"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "call-lightning",
@@ -1246,7 +1246,7 @@
         "druid": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "call-lightning-storm",
@@ -1259,7 +1259,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "calm-animals",
@@ -1273,7 +1273,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "calm-emotions",
@@ -1287,7 +1287,7 @@
         "cleric": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cats-grace",
@@ -1331,14 +1331,14 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "dex",
+          "stat": "dex",
           "value": 4,
           "bonusType": "enhancement"
         }
       ],
       "text": "+4 enhancement bonus to Dexterity.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "cats-grace-mass",
@@ -1354,7 +1354,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cause-fear",
@@ -1370,7 +1370,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "chain-lightning",
@@ -1384,7 +1384,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "changestaff",
@@ -1397,7 +1397,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "chaos-hammer",
@@ -1410,7 +1410,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "charm-animal",
@@ -1424,7 +1424,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "charm-monster",
@@ -1439,7 +1439,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "charm-monster-mass",
@@ -1454,7 +1454,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "charm-person",
@@ -1469,7 +1469,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "chill-metal",
@@ -1482,7 +1482,7 @@
         "druid": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "chill-touch",
@@ -1526,19 +1526,19 @@
         },
         {
           "type": "ability-damage",
-          "to": "str",
+          "stat": "str",
           "value": 1,
           "saveNegates": "fortitude"
         },
         {
           "type": "rule",
           "id": "undead-flee",
-          "text": "Undead take no damage but flee for 1d4 rounds + 1 per level on a failed Will save"
+          "text": "Undead take no damage but on a failed Will save flee for 1d4 rounds + 1 per level"
         }
       ],
       "text": "Each touch: 1d6 negative energy and 1 Str damage (Fortitude negates the Str damage); undead may flee.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "circle-of-death",
@@ -1552,7 +1552,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "clairaudience-clairvoyance",
@@ -1567,7 +1567,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "clenched-fist",
@@ -1581,7 +1581,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cloak-of-chaos",
@@ -1594,7 +1594,7 @@
         "cleric": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "clone",
@@ -1608,7 +1608,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cloudkill",
@@ -1622,7 +1622,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "color-spray",
@@ -1650,7 +1650,7 @@
         "type": "area",
         "who": "enemies",
         "count": 2,
-        "originalShape": "3-hex cone"
+        "originalForm": "3-hex cone"
       },
       "duration": {
         "unit": "instantaneous"
@@ -1663,11 +1663,11 @@
       "effects": [
         {
           "type": "rule",
-          "id": "color-spray",
+          "id": "color-spray-table",
           "perHitDie": {
-            "up-to-2": "unconscious, blinded and stunned 2d4 rounds, then blinded and stunned 1d4 rounds, then stunned 1 round",
-            "3-4": "blinded and stunned 1d4 rounds, then stunned 1 round",
-            "5-or-more": "stunned 1 round"
+            "up-to-2": "unconscious, blinded and stunned for 2d4 rounds, then blinded and stunned for 1d4 rounds, then stunned for 1 round",
+            "3-4": "blinded and stunned for 1d4 rounds, then stunned for 1 round",
+            "5-or-more": "stunned for 1 round"
           }
         }
       ],
@@ -1676,7 +1676,7 @@
         "mind-affecting"
       ],
       "subschool": "pattern",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "command",
@@ -1715,11 +1715,11 @@
       "effects": [
         {
           "type": "rule",
-          "id": "command",
+          "id": "command-options",
           "options": {
             "approach": "moves toward you and does nothing else",
             "flee": "moves away from you and does nothing else",
-            "drop": "drops what it is holding",
+            "drop": "drops whatever it is holding",
             "fall": "falls prone",
             "halt": "takes no actions"
           }
@@ -1731,7 +1731,7 @@
         "mind-affecting"
       ],
       "subschool": "compulsion",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "command-greater",
@@ -1744,7 +1744,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "command-plants",
@@ -1758,7 +1758,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "command-undead",
@@ -1772,7 +1772,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "commune",
@@ -1785,7 +1785,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "commune-with-nature",
@@ -1799,7 +1799,7 @@
         "ranger": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "comprehend-languages",
@@ -1815,7 +1815,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cone-of-cold",
@@ -1829,7 +1829,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "confusion",
@@ -1844,7 +1844,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "confusion-lesser",
@@ -1857,7 +1857,7 @@
         "bard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "consecrate",
@@ -1870,7 +1870,7 @@
         "cleric": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "contact-other-plane",
@@ -1884,7 +1884,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "contagion",
@@ -1900,7 +1900,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "contingency",
@@ -1914,7 +1914,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "continual-flame",
@@ -1929,7 +1929,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "control-plants",
@@ -1942,7 +1942,7 @@
         "druid": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "control-undead",
@@ -1956,7 +1956,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "control-water",
@@ -1972,7 +1972,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "control-weather",
@@ -1988,7 +1988,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "control-winds",
@@ -2001,7 +2001,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "create-food-and-water",
@@ -2014,7 +2014,7 @@
         "cleric": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "create-greater-undead",
@@ -2029,7 +2029,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "create-undead",
@@ -2044,7 +2044,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "create-water",
@@ -2059,7 +2059,7 @@
         "paladin": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "creeping-doom",
@@ -2072,7 +2072,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "crushing-despair",
@@ -2087,7 +2087,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "crushing-hand",
@@ -2101,7 +2101,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cure-critical-wounds",
@@ -2116,7 +2116,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cure-critical-wounds-mass",
@@ -2130,7 +2130,7 @@
         "druid": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cure-light-wounds",
@@ -2170,7 +2170,7 @@
       "spellResistance": true,
       "effects": [
         {
-          "type": "healing",
+          "type": "heal",
           "dice": "1d8",
           "perLevel": 1,
           "maxBonus": 5
@@ -2178,13 +2178,13 @@
         {
           "type": "rule",
           "id": "reversed-on-undead",
-          "text": "Damages undead instead, Will half"
+          "text": "Damages undead, Will half"
         }
       ],
       "text": "Heals 1d8 + caster level (max +5); damages undead instead.",
       "descriptors": [],
       "subschool": "healing",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "cure-light-wounds-mass",
@@ -2199,7 +2199,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cure-moderate-wounds",
@@ -2239,7 +2239,7 @@
       "spellResistance": true,
       "effects": [
         {
-          "type": "healing",
+          "type": "heal",
           "dice": "2d8",
           "perLevel": 1,
           "maxBonus": 10
@@ -2247,13 +2247,13 @@
         {
           "type": "rule",
           "id": "reversed-on-undead",
-          "text": "Damages undead instead, Will half"
+          "text": "Damages undead, Will half"
         }
       ],
       "text": "Heals 2d8 + caster level (max +10); damages undead instead.",
       "descriptors": [],
       "subschool": "healing",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "cure-moderate-wounds-mass",
@@ -2268,7 +2268,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cure-serious-wounds",
@@ -2285,7 +2285,7 @@
         "ranger": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "cure-serious-wounds-mass",
@@ -2299,7 +2299,7 @@
         "druid": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "curse-water",
@@ -2312,7 +2312,7 @@
         "cleric": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dancing-lights",
@@ -2327,7 +2327,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "darkness",
@@ -2343,7 +2343,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "darkvision",
@@ -2358,7 +2358,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "daylight",
@@ -2376,7 +2376,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "daze",
@@ -2439,7 +2439,7 @@
         "mind-affecting"
       ],
       "subschool": "compulsion",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "daze-monster",
@@ -2454,7 +2454,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "death-knell",
@@ -2467,7 +2467,7 @@
         "cleric": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "death-ward",
@@ -2482,7 +2482,7 @@
         "paladin": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "deathwatch",
@@ -2495,7 +2495,7 @@
         "cleric": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "deep-slumber",
@@ -2510,7 +2510,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "deeper-darkness",
@@ -2523,7 +2523,7 @@
         "cleric": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "delay-poison",
@@ -2544,7 +2544,7 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "touch"
@@ -2567,14 +2567,14 @@
       "effects": [
         {
           "type": "immunity",
-          "to": "poison",
+          "stat": "poison",
           "temporary": true
         }
       ],
       "text": "The target ignores poison for the duration; damage already done stays.",
       "descriptors": [],
       "subschool": "healing",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "delayed-blast-fireball",
@@ -2588,7 +2588,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "demand",
@@ -2602,7 +2602,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "desecrate",
@@ -2615,7 +2615,7 @@
         "cleric": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "destruction",
@@ -2628,7 +2628,7 @@
         "cleric": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-animals-or-plants",
@@ -2642,7 +2642,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-chaos",
@@ -2655,7 +2655,7 @@
         "cleric": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-evil",
@@ -2668,7 +2668,7 @@
         "cleric": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-good",
@@ -2681,7 +2681,7 @@
         "cleric": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-law",
@@ -2694,7 +2694,7 @@
         "cleric": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-magic",
@@ -2722,7 +2722,7 @@
       },
       "targets": {
         "type": "area",
-        "originalShape": "12-hex cone"
+        "originalForm": "12-hex cone"
       },
       "duration": {
         "unit": "concentration",
@@ -2737,12 +2737,12 @@
         {
           "type": "rule",
           "id": "detects-magic",
-          "text": "While exploring, reveals magic items and auras in the cell; the DC to identify the school is 15 + level"
+          "text": "While exploring, reveals magic items and auras in the hex; the DC to identify the school is 15 + spell level"
         }
       ],
       "text": "Senses magic auras nearby: presence, number and strength over three rounds.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "detect-poison",
@@ -2760,7 +2760,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-scrying",
@@ -2775,7 +2775,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-secret-doors",
@@ -2790,7 +2790,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-snares-and-pits",
@@ -2804,7 +2804,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-thoughts",
@@ -2819,7 +2819,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "detect-undead",
@@ -2835,7 +2835,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dictum",
@@ -2848,7 +2848,7 @@
         "cleric": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dimension-door",
@@ -2863,7 +2863,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dimensional-anchor",
@@ -2878,7 +2878,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dimensional-lock",
@@ -2893,7 +2893,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "diminish-plants",
@@ -2907,7 +2907,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "discern-lies",
@@ -2921,7 +2921,7 @@
         "paladin": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "discern-location",
@@ -2936,7 +2936,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "disguise-self",
@@ -2951,7 +2951,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "disintegrate",
@@ -2965,7 +2965,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dismissal",
@@ -2980,7 +2980,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dispel-chaos",
@@ -2994,7 +2994,7 @@
         "paladin": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dispel-evil",
@@ -3008,7 +3008,7 @@
         "paladin": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dispel-good",
@@ -3021,7 +3021,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dispel-law",
@@ -3034,7 +3034,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dispel-magic",
@@ -3052,7 +3052,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dispel-magic-greater",
@@ -3069,7 +3069,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "displacement",
@@ -3084,7 +3084,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "disrupt-undead",
@@ -3123,12 +3123,12 @@
           "dice": "1d6",
           "damageType": "positive-energy",
           "attack": "ranged-touch",
-          "onlyAgainst": "undead"
+          "onlyVs": "undead"
         }
       ],
       "text": "Ranged touch: 1d6 positive energy damage to an undead creature.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "disrupting-weapon",
@@ -3141,7 +3141,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "divination",
@@ -3154,7 +3154,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "divine-favor",
@@ -3172,13 +3172,13 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "personal"
       },
       "targets": {
-        "type": "you"
+        "type": "self"
       },
       "duration": {
         "unit": "minutes",
@@ -3189,20 +3189,20 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "attack",
+          "stat": "attack",
           "value": "1 per 3 levels (min 1, max 3)",
           "bonusType": "luck"
         },
         {
           "type": "modifier",
-          "to": "weapon-damage",
+          "stat": "weapon-damage",
           "value": "1 per 3 levels (min 1, max 3)",
           "bonusType": "luck"
         }
       ],
       "text": "+1 luck bonus on attack and weapon damage rolls per 3 caster levels (max +3).",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "divine-power",
@@ -3215,7 +3215,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dominate-animal",
@@ -3228,7 +3228,7 @@
         "druid": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dominate-monster",
@@ -3242,7 +3242,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "dominate-person",
@@ -3257,7 +3257,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "doom",
@@ -3274,7 +3274,7 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "medium",
@@ -3308,7 +3308,7 @@
         "fear",
         "mind-affecting"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "dream",
@@ -3323,7 +3323,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "eagles-splendor",
@@ -3340,7 +3340,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "eagles-splendor-mass",
@@ -3356,7 +3356,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "earthquake",
@@ -3370,7 +3370,7 @@
         "druid": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "elemental-body-i",
@@ -3384,7 +3384,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "elemental-body-ii",
@@ -3398,7 +3398,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "elemental-body-iii",
@@ -3412,7 +3412,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "elemental-body-iv",
@@ -3426,7 +3426,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "elemental-swarm",
@@ -3439,7 +3439,7 @@
         "druid": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "endure-elements",
@@ -3457,7 +3457,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "energy-drain",
@@ -3472,7 +3472,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "enervation",
@@ -3486,7 +3486,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "enlarge-person",
@@ -3530,38 +3530,38 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "str",
+          "stat": "str",
           "value": 2,
           "bonusType": "size"
         },
         {
           "type": "modifier",
-          "to": "dex",
+          "stat": "dex",
           "value": -2,
           "bonusType": "size",
-          "minimum": 1
+          "min": 1
         },
         {
           "type": "modifier",
-          "to": "attack",
+          "stat": "attack",
           "value": -1,
           "bonusType": "size"
         },
         {
           "type": "modifier",
-          "to": "ac",
+          "stat": "ac",
           "value": -1,
           "bonusType": "size"
         },
         {
           "type": "rule",
           "id": "large-size",
-          "text": "Large size: melee weapons one step stronger, reach 2 hexes"
+          "text": "Large size: melee weapon damage one step higher, reach 2 hexes"
         }
       ],
       "text": "A humanoid grows to Large: +2 Str, -2 Dex, -1 attack and AC, bigger weapon damage.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "enlarge-person-mass",
@@ -3575,7 +3575,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "entangle",
@@ -3589,7 +3589,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "enthrall",
@@ -3603,7 +3603,7 @@
         "cleric": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "entropic-shield",
@@ -3616,7 +3616,7 @@
         "cleric": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "erase",
@@ -3631,7 +3631,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "ethereal-jaunt",
@@ -3646,7 +3646,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "etherealness",
@@ -3661,7 +3661,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "expeditious-retreat",
@@ -3685,7 +3685,7 @@
         "type": "personal"
       },
       "targets": {
-        "type": "you"
+        "type": "self"
       },
       "duration": {
         "unit": "minutes",
@@ -3698,14 +3698,14 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "speed",
+          "stat": "speed",
           "value": 6,
           "bonusType": "enhancement"
         }
       ],
       "text": "+6 hexes (30 ft) to your land speed.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "explosive-runes",
@@ -3719,7 +3719,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "eyebite",
@@ -3734,7 +3734,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "fabricate",
@@ -3748,7 +3748,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "faerie-fire",
@@ -3761,7 +3761,7 @@
         "druid": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "false-life",
@@ -3785,7 +3785,7 @@
         "type": "personal"
       },
       "targets": {
-        "type": "you"
+        "type": "self"
       },
       "duration": {
         "unit": "hours",
@@ -3797,7 +3797,7 @@
       "spellResistance": false,
       "effects": [
         {
-          "type": "temporary-hp",
+          "type": "temp-hp",
           "dice": "1d10",
           "perLevel": 1,
           "maxBonus": 10
@@ -3805,7 +3805,7 @@
       ],
       "text": "1d10 + caster level temporary hit points (max +10).",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "false-vision",
@@ -3820,7 +3820,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "fear",
@@ -3835,7 +3835,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "feather-fall",
@@ -3850,7 +3850,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "feeblemind",
@@ -3864,7 +3864,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "find-the-path",
@@ -3879,7 +3879,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "find-traps",
@@ -3901,7 +3901,7 @@
         "type": "personal"
       },
       "targets": {
-        "type": "you"
+        "type": "self"
       },
       "duration": {
         "unit": "minutes",
@@ -3913,9 +3913,9 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "perception",
+          "stat": "perception",
           "value": "half level (max 10)",
-          "bonusType": "sense-motive",
+          "bonusType": "insight",
           "when": "find-traps"
         },
         {
@@ -3926,7 +3926,7 @@
       ],
       "text": "Insight bonus on Perception to find traps (half caster level, max +10) and automatic checks within 2 hexes.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "finger-of-death",
@@ -3941,7 +3941,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "fire-seeds",
@@ -3954,7 +3954,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "fire-shield",
@@ -3968,7 +3968,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "fire-storm",
@@ -3982,7 +3982,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "fire-trap",
@@ -3997,7 +3997,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "fireball",
@@ -4011,7 +4011,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "flame-arrow",
@@ -4025,7 +4025,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "flame-blade",
@@ -4038,7 +4038,7 @@
         "druid": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "flame-strike",
@@ -4052,7 +4052,7 @@
         "druid": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "flaming-sphere",
@@ -4071,7 +4071,7 @@
       "components": [
         "V",
         "S",
-        "M/FD"
+        "M/DF"
       ],
       "range": {
         "type": "medium",
@@ -4080,7 +4080,7 @@
       },
       "targets": {
         "type": "effect",
-        "name": "sphere of fire"
+        "name": "flaming sphere"
       },
       "duration": {
         "unit": "rounds",
@@ -4097,19 +4097,19 @@
           "type": "damage",
           "dice": "3d6",
           "damageType": "fire",
-          "repeated": "every round on the chosen target"
+          "repeats": "every round on the chosen target"
         },
         {
           "type": "rule",
-          "id": "directed-sphere",
-          "text": "As a move action the sphere strikes a different enemy; without orders it stays on the previous target"
+          "id": "guided-sphere",
+          "text": "As a move action the sphere strikes a different foe; without orders it stays on its previous target"
         }
       ],
       "text": "A rolling sphere deals 3d6 fire to a foe each round (Reflex negates); a move action redirects it.",
       "descriptors": [
         "fire"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "flare",
@@ -4160,7 +4160,7 @@
       "descriptors": [
         "light"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "flesh-to-stone",
@@ -4174,7 +4174,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "floating-disk",
@@ -4188,7 +4188,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "fly",
@@ -4202,7 +4202,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "fog-cloud",
@@ -4217,7 +4217,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "forbiddance",
@@ -4230,7 +4230,7 @@
         "cleric": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "forcecage",
@@ -4244,7 +4244,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "forceful-hand",
@@ -4258,7 +4258,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "foresight",
@@ -4273,7 +4273,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "form-of-the-dragon-i",
@@ -4287,7 +4287,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "form-of-the-dragon-ii",
@@ -4301,7 +4301,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "form-of-the-dragon-iii",
@@ -4315,7 +4315,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "foxs-cunning",
@@ -4330,7 +4330,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "foxs-cunning-mass",
@@ -4345,7 +4345,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "freedom",
@@ -4359,7 +4359,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "freedom-of-movement",
@@ -4375,7 +4375,7 @@
         "ranger": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "freezing-sphere",
@@ -4389,7 +4389,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "gaseous-form",
@@ -4404,7 +4404,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "gate",
@@ -4419,7 +4419,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "geas-lesser",
@@ -4434,7 +4434,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "geas-quest",
@@ -4450,7 +4450,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "gentle-repose",
@@ -4465,7 +4465,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "ghost-sound",
@@ -4480,7 +4480,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "ghoul-touch",
@@ -4494,7 +4494,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "giant-form-i",
@@ -4508,7 +4508,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "giant-form-ii",
@@ -4522,7 +4522,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "giant-vermin",
@@ -4536,7 +4536,7 @@
         "druid": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "glibness",
@@ -4549,7 +4549,7 @@
         "bard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "glitterdust",
@@ -4579,7 +4579,7 @@
         "type": "area",
         "who": "enemies",
         "count": 3,
-        "originalShape": "2-hex-radius spread"
+        "originalForm": "2-hex-radius spread"
       },
       "duration": {
         "unit": "rounds",
@@ -4601,11 +4601,11 @@
         {
           "type": "rule",
           "id": "reveals-invisible",
-          "text": "Le creature invisibili nell'area diventano visibili"
+          "text": "Invisible creatures in the area become visible"
         },
         {
           "type": "modifier",
-          "to": "stealth",
+          "stat": "stealth",
           "value": -40,
           "bonusType": "penalty"
         }
@@ -4613,7 +4613,7 @@
       "text": "Blinds creatures that fail a Will save (new save each round) and reveals invisible ones.",
       "descriptors": [],
       "subschool": "creation",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "globe-of-invulnerability",
@@ -4627,7 +4627,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "globe-of-invulnerability-lesser",
@@ -4641,7 +4641,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "glyph-of-warding",
@@ -4654,7 +4654,7 @@
         "cleric": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "glyph-of-warding-greater",
@@ -4667,7 +4667,7 @@
         "cleric": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "good-hope",
@@ -4680,7 +4680,7 @@
         "bard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "goodberry",
@@ -4693,7 +4693,7 @@
         "druid": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "grasping-hand",
@@ -4707,7 +4707,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "grease",
@@ -4737,7 +4737,7 @@
         "type": "area-or-object",
         "who": "enemies",
         "count": 2,
-        "originalShape": "2x2-hex square or one object"
+        "originalForm": "2x2-hex square or one object"
       },
       "duration": {
         "unit": "minutes",
@@ -4759,13 +4759,13 @@
         {
           "type": "rule",
           "id": "slippery-surface",
-          "text": "Creatures that stay in the area save again; a greased object is dropped if its wielder fails a Reflex save"
+          "text": "Creatures staying in the area save again; a greased object is dropped if its wielder fails a Reflex save"
         }
       ],
       "text": "Creatures in the area must pass a Reflex save or fall prone; a greased object can slip from a foe's hands.",
       "descriptors": [],
       "subschool": "creation",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "guards-and-wards",
@@ -4779,7 +4779,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "guidance",
@@ -4819,7 +4819,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "chosen-roll",
+          "stat": "chosen-roll",
           "value": 1,
           "bonusType": "competence",
           "uses": 1,
@@ -4828,7 +4828,7 @@
       ],
       "text": "+1 competence bonus on one attack roll, saving throw or skill check within 1 minute.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "gust-of-wind",
@@ -4843,7 +4843,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hallow",
@@ -4857,7 +4857,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hallucinatory-terrain",
@@ -4872,7 +4872,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "halt-undead",
@@ -4886,7 +4886,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "harm",
@@ -4899,7 +4899,7 @@
         "cleric": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "haste",
@@ -4914,7 +4914,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "heal",
@@ -4928,7 +4928,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "heal-mass",
@@ -4941,7 +4941,7 @@
         "cleric": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "heal-mount",
@@ -4954,7 +4954,7 @@
         "paladin": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "heat-metal",
@@ -4967,7 +4967,7 @@
         "druid": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "helping-hand",
@@ -4980,7 +4980,7 @@
         "cleric": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "heroes-feast",
@@ -4994,7 +4994,7 @@
         "cleric": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "heroism",
@@ -5009,7 +5009,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "heroism-greater",
@@ -5024,7 +5024,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hide-from-animals",
@@ -5038,7 +5038,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hide-from-undead",
@@ -5051,7 +5051,7 @@
         "cleric": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hideous-laughter",
@@ -5099,17 +5099,17 @@
         {
           "type": "rule",
           "id": "takes-no-actions",
-          "text": "Cannot act but is not helpless; can retry the save each round as a full-round action"
+          "text": "Cannot act but is not helpless; each round it can retry the save as a full-round action"
         },
         {
           "type": "rule",
-          "id": "immune-int-2-or-less"
+          "id": "immune-if-int-2-or-lower"
         },
         {
           "type": "modifier",
-          "to": "target-save",
+          "stat": "target-save",
           "value": 4,
-          "bonusType": "none",
+          "bonusType": "untyped",
           "when": "creature-type-other-than-caster"
         }
       ],
@@ -5118,7 +5118,7 @@
         "mind-affecting"
       ],
       "subschool": "compulsion",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "hold-animal",
@@ -5132,7 +5132,7 @@
         "ranger": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hold-monster",
@@ -5147,7 +5147,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hold-monster-mass",
@@ -5161,7 +5161,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hold-person",
@@ -5181,7 +5181,7 @@
       "components": [
         "V",
         "S",
-        "F/FD"
+        "F/DF"
       ],
       "range": {
         "type": "medium",
@@ -5220,7 +5220,7 @@
         "mind-affecting"
       ],
       "subschool": "compulsion",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "hold-person-mass",
@@ -5234,7 +5234,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hold-portal",
@@ -5248,7 +5248,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "holy-aura",
@@ -5261,7 +5261,7 @@
         "cleric": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "holy-smite",
@@ -5274,7 +5274,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "holy-sword",
@@ -5287,7 +5287,7 @@
         "paladin": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "holy-word",
@@ -5300,7 +5300,7 @@
         "cleric": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "horrid-wilting",
@@ -5314,7 +5314,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hypnotic-pattern",
@@ -5329,7 +5329,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "hypnotism",
@@ -5344,7 +5344,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "ice-storm",
@@ -5359,7 +5359,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "identify",
@@ -5386,7 +5386,7 @@
       },
       "targets": {
         "type": "area",
-        "originalShape": "12-hex cone"
+        "originalForm": "12-hex cone"
       },
       "duration": {
         "unit": "rounds",
@@ -5403,7 +5403,7 @@
         },
         {
           "type": "modifier",
-          "to": "spellcraft",
+          "stat": "spellcraft",
           "value": 10,
           "bonusType": "enhancement",
           "when": "identify-magic-items"
@@ -5411,7 +5411,7 @@
       ],
       "text": "As detect magic, plus +10 on Spellcraft checks to identify magic items.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "illusory-script",
@@ -5426,7 +5426,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "illusory-wall",
@@ -5440,7 +5440,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "imbue-with-spell-ability",
@@ -5453,7 +5453,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "implosion",
@@ -5466,7 +5466,7 @@
         "cleric": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "imprisonment",
@@ -5480,7 +5480,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "incendiary-cloud",
@@ -5494,7 +5494,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "inflict-critical-wounds",
@@ -5507,7 +5507,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "inflict-critical-wounds-mass",
@@ -5520,7 +5520,7 @@
         "cleric": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "inflict-light-wounds",
@@ -5570,7 +5570,7 @@
       ],
       "text": "Melee touch: 1d8 + caster level (max +5) negative energy damage; heals undead.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "inflict-light-wounds-mass",
@@ -5583,7 +5583,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "inflict-moderate-wounds",
@@ -5633,7 +5633,7 @@
       ],
       "text": "Melee touch: 2d8 + caster level (max +10) negative energy damage; heals undead.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "inflict-moderate-wounds-mass",
@@ -5646,7 +5646,7 @@
         "cleric": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "inflict-serious-wounds",
@@ -5659,7 +5659,7 @@
         "cleric": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "inflict-serious-wounds-mass",
@@ -5672,7 +5672,7 @@
         "cleric": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "insanity",
@@ -5686,7 +5686,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "insect-plague",
@@ -5700,7 +5700,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "instant-summons",
@@ -5714,7 +5714,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "interposing-hand",
@@ -5728,7 +5728,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "invisibility",
@@ -5747,7 +5747,7 @@
       "components": [
         "V",
         "S",
-        "M/FD"
+        "M/DF"
       ],
       "range": {
         "type": "touch"
@@ -5776,14 +5776,14 @@
         },
         {
           "type": "rule",
-          "id": "ends-if-attacking",
+          "id": "ends-if-it-attacks",
           "text": "Ends if the target directly attacks a creature"
         }
       ],
       "text": "The target turns invisible until it attacks.",
       "descriptors": [],
       "subschool": "glamer",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "invisibility-greater",
@@ -5798,7 +5798,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "invisibility-mass",
@@ -5812,7 +5812,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "invisibility-purge",
@@ -5825,7 +5825,7 @@
         "cleric": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "invisibility-sphere",
@@ -5840,7 +5840,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "iron-body",
@@ -5854,7 +5854,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "ironwood",
@@ -5867,7 +5867,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "irresistible-dance",
@@ -5882,7 +5882,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "jump",
@@ -5898,7 +5898,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "keen-edge",
@@ -5912,7 +5912,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "knock",
@@ -5954,7 +5954,7 @@
       ],
       "text": "Opens a locked door or chest: caster level check +10 against the lock DC.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "know-direction",
@@ -5968,7 +5968,7 @@
         "druid": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "legend-lore",
@@ -5983,7 +5983,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "levitate",
@@ -5997,7 +5997,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "light",
@@ -6017,7 +6017,7 @@
       "castingTime": "standard",
       "components": [
         "V",
-        "M/FD"
+        "M/DF"
       ],
       "range": {
         "type": "touch"
@@ -6039,14 +6039,14 @@
           "id": "light",
           "radius": 4,
           "dimRadius": 4,
-          "note": "only one light active; counters darkness of equal or lower level"
+          "note": "only one light active at a time; counters darkness of equal or lower level"
         }
       ],
       "text": "An object sheds normal light in 4 hexes and raises the light one step for 4 more.",
       "descriptors": [
         "light"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "lightning-bolt",
@@ -6060,7 +6060,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "limited-wish",
@@ -6074,7 +6074,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "liveoak",
@@ -6087,7 +6087,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "locate-creature",
@@ -6102,7 +6102,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "locate-object",
@@ -6118,7 +6118,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "longstrider",
@@ -6132,7 +6132,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "lullaby",
@@ -6145,7 +6145,7 @@
         "bard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mage-armor",
@@ -6187,7 +6187,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "ac",
+          "stat": "ac",
           "value": 4,
           "bonusType": "armor"
         }
@@ -6197,7 +6197,7 @@
         "force"
       ],
       "subschool": "creation",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "mage-hand",
@@ -6212,7 +6212,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mages-disjunction",
@@ -6226,7 +6226,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mages-faithful-hound",
@@ -6240,7 +6240,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mages-lucubration",
@@ -6254,7 +6254,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mages-magnificent-mansion",
@@ -6268,7 +6268,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mages-private-sanctum",
@@ -6282,7 +6282,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mages-sword",
@@ -6296,7 +6296,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-aura",
@@ -6311,7 +6311,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-circle-against-chaos",
@@ -6327,7 +6327,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-circle-against-evil",
@@ -6343,7 +6343,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-circle-against-good",
@@ -6358,7 +6358,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-circle-against-law",
@@ -6373,7 +6373,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-fang",
@@ -6387,7 +6387,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-fang-greater",
@@ -6401,7 +6401,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-jar",
@@ -6415,7 +6415,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-missile",
@@ -6442,7 +6442,7 @@
       "targets": {
         "type": "creatures",
         "max": 5,
-        "distanceBetweenTargets": 3
+        "maxDistanceBetweenTargets": 3
       },
       "duration": {
         "unit": "instantaneous"
@@ -6467,7 +6467,7 @@
       "descriptors": [
         "force"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "magic-mouth",
@@ -6482,7 +6482,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-stone",
@@ -6496,7 +6496,7 @@
         "druid": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-vestment",
@@ -6509,7 +6509,7 @@
         "cleric": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-weapon",
@@ -6525,7 +6525,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "magic-weapon-greater",
@@ -6541,7 +6541,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "major-creation",
@@ -6555,7 +6555,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "major-image",
@@ -6570,7 +6570,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "make-whole",
@@ -6585,7 +6585,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mark-of-justice",
@@ -6599,7 +6599,7 @@
         "paladin": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "maze",
@@ -6613,7 +6613,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "meld-into-stone",
@@ -6627,7 +6627,7 @@
         "druid": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mending",
@@ -6644,7 +6644,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "message",
@@ -6659,7 +6659,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "meteor-swarm",
@@ -6673,7 +6673,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mind-blank",
@@ -6687,7 +6687,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mind-fog",
@@ -6702,7 +6702,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "minor-creation",
@@ -6716,7 +6716,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "minor-image",
@@ -6731,7 +6731,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "miracle",
@@ -6744,7 +6744,7 @@
         "cleric": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mirage-arcana",
@@ -6759,7 +6759,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mirror-image",
@@ -6783,7 +6783,7 @@
         "type": "personal"
       },
       "targets": {
-        "type": "you"
+        "type": "self"
       },
       "duration": {
         "unit": "minutes",
@@ -6797,13 +6797,13 @@
           "type": "rule",
           "id": "mirror-images",
           "images": "1d4 + 1 per 3 levels (max 8)",
-          "text": "A hit picks at random between you and the images; an image that is hit vanishes"
+          "text": "A hit randomly picks between you and the images; an image that is hit vanishes"
         }
       ],
       "text": "1d4 + 1 per 3 levels illusory doubles (max 8) soak attacks at random.",
       "descriptors": [],
       "subschool": "figment",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "misdirection",
@@ -6818,7 +6818,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mislead",
@@ -6833,7 +6833,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mnemonic-enhancer",
@@ -6847,7 +6847,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "modify-memory",
@@ -6860,7 +6860,7 @@
         "bard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "moment-of-prescience",
@@ -6874,7 +6874,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "mount",
@@ -6888,7 +6888,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "move-earth",
@@ -6903,7 +6903,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "neutralize-poison",
@@ -6920,7 +6920,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "nightmare",
@@ -6935,7 +6935,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "nondetection",
@@ -6950,7 +6950,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "obscure-object",
@@ -6966,7 +6966,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "obscuring-mist",
@@ -6982,7 +6982,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "open-close",
@@ -6997,7 +6997,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "orders-wrath",
@@ -7010,7 +7010,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "overland-flight",
@@ -7024,7 +7024,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "owls-wisdom",
@@ -7042,7 +7042,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "owls-wisdom-mass",
@@ -7058,7 +7058,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "pass-without-trace",
@@ -7072,7 +7072,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "passwall",
@@ -7086,7 +7086,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "permanency",
@@ -7100,7 +7100,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "permanent-image",
@@ -7115,7 +7115,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "persistent-image",
@@ -7130,7 +7130,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "phantasmal-killer",
@@ -7144,7 +7144,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "phantom-steed",
@@ -7159,7 +7159,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "phantom-trap",
@@ -7173,7 +7173,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "phase-door",
@@ -7187,7 +7187,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "planar-ally",
@@ -7200,7 +7200,7 @@
         "cleric": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "planar-ally-greater",
@@ -7213,7 +7213,7 @@
         "cleric": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "planar-ally-lesser",
@@ -7226,7 +7226,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "planar-binding",
@@ -7240,7 +7240,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "planar-binding-greater",
@@ -7254,7 +7254,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "planar-binding-lesser",
@@ -7268,7 +7268,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "plane-shift",
@@ -7283,7 +7283,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "plant-growth",
@@ -7297,7 +7297,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "plant-shape-i",
@@ -7311,7 +7311,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "plant-shape-ii",
@@ -7325,7 +7325,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "plant-shape-iii",
@@ -7339,7 +7339,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "poison",
@@ -7353,7 +7353,7 @@
         "druid": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "polar-ray",
@@ -7367,7 +7367,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "polymorph",
@@ -7381,7 +7381,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "polymorph-any-object",
@@ -7395,7 +7395,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "polymorph-greater",
@@ -7409,7 +7409,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "power-word-blind",
@@ -7423,7 +7423,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "power-word-kill",
@@ -7437,7 +7437,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "power-word-stun",
@@ -7451,7 +7451,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "prayer",
@@ -7465,7 +7465,7 @@
         "paladin": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "prestidigitation",
@@ -7480,7 +7480,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "prismatic-sphere",
@@ -7494,7 +7494,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "prismatic-spray",
@@ -7508,7 +7508,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "prismatic-wall",
@@ -7522,7 +7522,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "produce-flame",
@@ -7535,7 +7535,7 @@
         "druid": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "programmed-image",
@@ -7550,7 +7550,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "project-image",
@@ -7565,7 +7565,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "protection-from-arrows",
@@ -7608,14 +7608,14 @@
         {
           "type": "rule",
           "id": "damage-reduction",
-          "value": "10/magia",
-          "control": "ranged-weapons",
+          "value": "10/magic",
+          "controls": "ranged-weapons",
           "absorbMax": "10 per level (max 100)"
         }
       ],
       "text": "DR 10/magic against ranged weapons until it has blocked 10 damage per level (max 100).",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "protection-from-chaos",
@@ -7631,7 +7631,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "protection-from-energy",
@@ -7648,7 +7648,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "protection-from-evil",
@@ -7668,7 +7668,7 @@
       "components": [
         "V",
         "S",
-        "M/FD"
+        "M/DF"
       ],
       "range": {
         "type": "touch"
@@ -7692,14 +7692,14 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "ac",
+          "stat": "ac",
           "value": 2,
           "bonusType": "deflection",
           "when": "vs-evil-creatures"
         },
         {
           "type": "modifier",
-          "to": "saving-throws",
+          "stat": "saves",
           "value": 2,
           "bonusType": "resistance",
           "when": "vs-evil-creatures"
@@ -7710,14 +7710,14 @@
         },
         {
           "type": "rule",
-          "id": "repels-evil-summoned"
+          "id": "wards-off-evil-summoned"
         }
       ],
       "text": "+2 deflection AC and +2 resistance on saves against evil creatures; blocks mental control and evil summoned creatures.",
       "descriptors": [
         "good"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "protection-from-good",
@@ -7732,7 +7732,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "protection-from-law",
@@ -7747,7 +7747,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "protection-from-spells",
@@ -7761,7 +7761,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "prying-eyes",
@@ -7775,7 +7775,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "prying-eyes-greater",
@@ -7789,7 +7789,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "purify-food-and-drink",
@@ -7803,7 +7803,7 @@
         "druid": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "pyrotechnics",
@@ -7818,7 +7818,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "quench",
@@ -7831,7 +7831,7 @@
         "druid": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "rage",
@@ -7846,7 +7846,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "rainbow-pattern",
@@ -7861,7 +7861,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "raise-dead",
@@ -7874,7 +7874,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "ray-of-enfeeblement",
@@ -7915,16 +7915,16 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "str",
+          "stat": "str",
           "value": "-(1d6 + 1 per 2 levels, max +5)",
           "bonusType": "penalty",
           "attack": "ranged-touch",
-          "minimum": 1
+          "min": 1
         }
       ],
       "text": "Ranged touch: Strength penalty of 1d6 + 1 per two levels (max +5); Fortitude half.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "ray-of-exhaustion",
@@ -7938,7 +7938,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "ray-of-frost",
@@ -7983,7 +7983,7 @@
       "descriptors": [
         "cold"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "read-magic",
@@ -8002,7 +8002,7 @@
         "wizard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "reduce-animal",
@@ -8016,7 +8016,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "reduce-person",
@@ -8030,7 +8030,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "reduce-person-mass",
@@ -8044,7 +8044,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "refuge",
@@ -8059,7 +8059,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "regenerate",
@@ -8073,7 +8073,7 @@
         "druid": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "reincarnate",
@@ -8086,7 +8086,7 @@
         "druid": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "remove-blindness-deafness",
@@ -8100,7 +8100,7 @@
         "paladin": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "remove-curse",
@@ -8117,7 +8117,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "remove-disease",
@@ -8132,7 +8132,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "remove-fear",
@@ -8173,7 +8173,7 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "saving-throws",
+          "stat": "saves",
           "value": 4,
           "bonusType": "morale",
           "when": "vs-fear"
@@ -8190,7 +8190,7 @@
       ],
       "text": "+4 morale on saves against fear; suppresses active fear effects.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "remove-paralysis",
@@ -8204,7 +8204,7 @@
         "paladin": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "repel-metal-or-stone",
@@ -8217,7 +8217,7 @@
         "druid": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "repel-vermin",
@@ -8233,7 +8233,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "repel-wood",
@@ -8246,7 +8246,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "repulsion",
@@ -8261,7 +8261,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "resilient-sphere",
@@ -8275,7 +8275,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "resist-energy",
@@ -8297,7 +8297,7 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "touch"
@@ -8331,7 +8331,7 @@
       ],
       "text": "Resistance 10 to one energy type (20 at 7th level, 30 at 11th).",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "resistance",
@@ -8353,7 +8353,7 @@
       "components": [
         "V",
         "S",
-        "M/FD"
+        "M/DF"
       ],
       "range": {
         "type": "touch"
@@ -8375,14 +8375,14 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "saving-throws",
+          "stat": "saves",
           "value": 1,
           "bonusType": "resistance"
         }
       ],
       "text": "+1 resistance bonus on saving throws for 1 minute.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "restoration",
@@ -8396,7 +8396,7 @@
         "paladin": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "restoration-greater",
@@ -8409,7 +8409,7 @@
         "cleric": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "restoration-lesser",
@@ -8424,7 +8424,7 @@
         "paladin": 1
       },
       "source": "pf1-core",
-      "castingTime": "3-rounds",
+      "castingTime": "3-round",
       "components": [
         "V",
         "S"
@@ -8449,18 +8449,18 @@
         {
           "type": "rule",
           "id": "restores-ability",
-          "text": "Dispels a magical effect reducing an ability score or cures 1d4 temporary ability damage"
+          "text": "Dispels a magical effect reducing an ability score, or cures 1d4 points of temporary ability damage"
         },
         {
           "type": "rule",
           "id": "removes-fatigue",
-          "text": "Rimuove affaticato; esausto diventa affaticato"
+          "text": "Removes fatigued; exhausted becomes fatigued"
         }
       ],
       "text": "Removes a magical ability penalty or 1d4 ability damage, and eases fatigue.",
       "descriptors": [],
       "subschool": "healing",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "resurrection",
@@ -8473,7 +8473,7 @@
         "cleric": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "reverse-gravity",
@@ -8488,7 +8488,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "righteous-might",
@@ -8501,7 +8501,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "rope-trick",
@@ -8515,7 +8515,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "rusting-grasp",
@@ -8528,7 +8528,7 @@
         "druid": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sanctuary",
@@ -8545,7 +8545,7 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "touch"
@@ -8567,13 +8567,13 @@
       "effects": [
         {
           "type": "rule",
-          "id": "sanctuary",
-          "text": "Anyone attacking the target must succeed on a Will save or lose the attack and cannot attack it for the duration; ends if the target attacks; area effects still affect it"
+          "id": "sanctuary-ward",
+          "text": "A foe trying to attack the target must pass a Will save or loses the attack and cannot attack it for the duration; ends if the target attacks; area effects still affect it"
         }
       ],
       "text": "Foes must pass a Will save to attack the warded creature; ends if it attacks.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "scare",
@@ -8602,8 +8602,8 @@
       "targets": {
         "type": "creatures",
         "max": "1 per 3 levels",
-        "filter": "living-under-6-hd",
-        "distanceBetweenTargets": 6
+        "filter": "living-below-6-hd",
+        "maxDistanceBetweenTargets": 6
       },
       "duration": {
         "unit": "rounds",
@@ -8637,7 +8637,7 @@
         "fear",
         "mind-affecting"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "scintillating-pattern",
@@ -8651,7 +8651,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "scorching-ray",
@@ -8702,7 +8702,7 @@
       "descriptors": [
         "fire"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "screen",
@@ -8716,7 +8716,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "scrying",
@@ -8733,7 +8733,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "scrying-greater",
@@ -8750,7 +8750,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sculpt-sound",
@@ -8763,7 +8763,7 @@
         "bard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "searing-light",
@@ -8776,7 +8776,7 @@
         "cleric": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "secret-chest",
@@ -8790,7 +8790,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "secret-page",
@@ -8805,7 +8805,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "secure-shelter",
@@ -8820,7 +8820,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "see-invisibility",
@@ -8835,7 +8835,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "seeming",
@@ -8850,7 +8850,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sending",
@@ -8865,7 +8865,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sepia-snake-sigil",
@@ -8880,7 +8880,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sequester",
@@ -8894,7 +8894,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shades",
@@ -8908,7 +8908,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shadow-conjuration",
@@ -8923,7 +8923,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shadow-conjuration-greater",
@@ -8937,7 +8937,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shadow-evocation",
@@ -8952,7 +8952,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shadow-evocation-greater",
@@ -8966,7 +8966,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shadow-walk",
@@ -8981,7 +8981,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shambler",
@@ -8994,7 +8994,7 @@
         "druid": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shapechange",
@@ -9009,7 +9009,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shatter",
@@ -9025,7 +9025,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shield",
@@ -9048,7 +9048,7 @@
         "type": "personal"
       },
       "targets": {
-        "type": "you"
+        "type": "self"
       },
       "duration": {
         "unit": "minutes",
@@ -9061,20 +9061,20 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "ac",
+          "stat": "ac",
           "value": 4,
           "bonusType": "shield"
         },
         {
           "type": "immunity",
-          "to": "magic-missile"
+          "stat": "magic-missile"
         }
       ],
       "text": "+4 shield bonus to AC; blocks magic missile.",
       "descriptors": [
         "force"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "shield-of-faith",
@@ -9114,14 +9114,14 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "ac",
+          "stat": "ac",
           "value": "2 + 1 per 6 levels (max 5)",
           "bonusType": "deflection"
         }
       ],
       "text": "+2 deflection bonus to AC, +1 every 6 caster levels (max +5).",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "shield-of-law",
@@ -9134,7 +9134,7 @@
         "cleric": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shield-other",
@@ -9148,7 +9148,7 @@
         "paladin": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shillelagh",
@@ -9161,7 +9161,7 @@
         "druid": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shocking-grasp",
@@ -9203,9 +9203,9 @@
         },
         {
           "type": "modifier",
-          "to": "attack",
+          "stat": "attack",
           "value": 3,
-          "bonusType": "none",
+          "bonusType": "untyped",
           "when": "target-with-metal-armor-or-weapon"
         }
       ],
@@ -9213,7 +9213,7 @@
       "descriptors": [
         "electricity"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "shout",
@@ -9228,7 +9228,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shout-greater",
@@ -9243,7 +9243,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "shrink-item",
@@ -9257,7 +9257,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "silence",
@@ -9271,7 +9271,7 @@
         "cleric": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "silent-image",
@@ -9286,7 +9286,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "simulacrum",
@@ -9300,7 +9300,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "slay-living",
@@ -9313,7 +9313,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sleep",
@@ -9346,7 +9346,7 @@
         "totalHitDice": 4,
         "order": "lowest HD first",
         "filter": "living",
-        "originalShape": "2-hex-radius burst"
+        "originalForm": "2-hex-radius burst"
       },
       "duration": {
         "unit": "minutes",
@@ -9374,7 +9374,7 @@
         "mind-affecting"
       ],
       "subschool": "compulsion",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "sleet-storm",
@@ -9389,7 +9389,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "slow",
@@ -9404,7 +9404,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "snare",
@@ -9418,7 +9418,7 @@
         "ranger": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "soften-earth-and-stone",
@@ -9431,7 +9431,7 @@
         "druid": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "solid-fog",
@@ -9445,7 +9445,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "song-of-discord",
@@ -9458,7 +9458,7 @@
         "bard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "soul-bind",
@@ -9473,7 +9473,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sound-burst",
@@ -9491,7 +9491,7 @@
       "components": [
         "V",
         "S",
-        "F/FD"
+        "F/DF"
       ],
       "range": {
         "type": "close",
@@ -9502,7 +9502,7 @@
         "type": "area",
         "who": "enemies",
         "count": 3,
-        "originalShape": "2-hex-radius spread"
+        "originalForm": "2-hex-radius spread"
       },
       "duration": {
         "unit": "instantaneous"
@@ -9532,7 +9532,7 @@
       "descriptors": [
         "sonic"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "speak-with-animals",
@@ -9547,7 +9547,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "speak-with-dead",
@@ -9560,7 +9560,7 @@
         "cleric": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "speak-with-plants",
@@ -9575,7 +9575,7 @@
         "ranger": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spectral-hand",
@@ -9589,7 +9589,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spell-immunity",
@@ -9602,7 +9602,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spell-immunity-greater",
@@ -9615,7 +9615,7 @@
         "cleric": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spell-resistance",
@@ -9628,7 +9628,7 @@
         "cleric": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spell-turning",
@@ -9642,7 +9642,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spellstaff",
@@ -9655,7 +9655,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spider-climb",
@@ -9670,7 +9670,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spike-growth",
@@ -9684,7 +9684,7 @@
         "ranger": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spike-stones",
@@ -9697,7 +9697,7 @@
         "druid": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "spiritual-weapon",
@@ -9714,7 +9714,7 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "medium",
@@ -9740,11 +9740,11 @@
           "damageType": "force",
           "bonus": "1 per 3 levels (max 5)",
           "attack": "bab + wisMod",
-          "repeated": "every round"
+          "repeats": "every round"
         },
         {
           "type": "rule",
-          "id": "spiritual-weapon",
+          "id": "spiritual-weapon-attack",
           "text": "Attacks the chosen target every round; switching targets costs a move action"
         }
       ],
@@ -9752,7 +9752,7 @@
       "descriptors": [
         "force"
       ],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "stabilize",
@@ -9794,13 +9794,13 @@
         {
           "type": "rule",
           "id": "stabilizes",
-          "text": "A target at -1 hp or below stops dying; if it takes damage it starts dying again"
+          "text": "A target at -1 hp or lower stops dying; if it takes damage it starts dying again"
         }
       ],
       "text": "A dying creature stops losing hit points.",
       "descriptors": [],
       "subschool": "healing",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "statue",
@@ -9814,7 +9814,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "status",
@@ -9827,7 +9827,7 @@
         "cleric": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "stinking-cloud",
@@ -9841,7 +9841,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "stone-shape",
@@ -9857,7 +9857,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "stone-tell",
@@ -9870,7 +9870,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "stone-to-flesh",
@@ -9884,7 +9884,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "stoneskin",
@@ -9899,7 +9899,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "storm-of-vengeance",
@@ -9913,7 +9913,7 @@
         "druid": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "suggestion",
@@ -9928,7 +9928,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "suggestion-mass",
@@ -9943,7 +9943,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-instrument",
@@ -9956,7 +9956,7 @@
         "bard": 0
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-monster-i",
@@ -9972,7 +9972,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-monster-ii",
@@ -9988,7 +9988,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-monster-iii",
@@ -10004,7 +10004,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-monster-iv",
@@ -10020,7 +10020,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-monster-ix",
@@ -10035,7 +10035,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-monster-v",
@@ -10051,7 +10051,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-monster-vi",
@@ -10067,7 +10067,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-monster-vii",
@@ -10082,7 +10082,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-monster-viii",
@@ -10097,7 +10097,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-natures-ally-i",
@@ -10111,7 +10111,7 @@
         "ranger": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-natures-ally-ii",
@@ -10125,7 +10125,7 @@
         "ranger": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-natures-ally-iii",
@@ -10139,7 +10139,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-natures-ally-iv",
@@ -10153,7 +10153,7 @@
         "ranger": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-natures-ally-ix",
@@ -10166,7 +10166,7 @@
         "druid": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-natures-ally-v",
@@ -10179,7 +10179,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-natures-ally-vi",
@@ -10192,7 +10192,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-natures-ally-vii",
@@ -10205,7 +10205,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-natures-ally-viii",
@@ -10218,7 +10218,7 @@
         "druid": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "summon-swarm",
@@ -10234,7 +10234,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sunbeam",
@@ -10247,7 +10247,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sunburst",
@@ -10262,7 +10262,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "symbol-of-death",
@@ -10277,7 +10277,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "symbol-of-fear",
@@ -10292,7 +10292,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "symbol-of-insanity",
@@ -10307,7 +10307,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "symbol-of-pain",
@@ -10322,7 +10322,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "symbol-of-persuasion",
@@ -10337,7 +10337,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "symbol-of-sleep",
@@ -10352,7 +10352,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "symbol-of-stunning",
@@ -10367,7 +10367,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "symbol-of-weakness",
@@ -10382,7 +10382,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sympathetic-vibration",
@@ -10395,7 +10395,7 @@
         "bard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "sympathy",
@@ -10410,7 +10410,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "telekinesis",
@@ -10424,7 +10424,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "telekinetic-sphere",
@@ -10438,7 +10438,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "telepathic-bond",
@@ -10452,7 +10452,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "teleport",
@@ -10466,7 +10466,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "teleport-greater",
@@ -10480,7 +10480,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "teleport-object",
@@ -10494,7 +10494,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "teleportation-circle",
@@ -10508,7 +10508,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "temporal-stasis",
@@ -10522,7 +10522,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "time-stop",
@@ -10536,7 +10536,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "tiny-hut",
@@ -10551,7 +10551,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "tongues",
@@ -10567,7 +10567,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "touch-of-fatigue",
@@ -10613,7 +10613,7 @@
       ],
       "text": "Melee touch: the target is fatigued.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "touch-of-idiocy",
@@ -10627,7 +10627,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "transformation",
@@ -10641,7 +10641,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "transmute-metal-to-wood",
@@ -10654,7 +10654,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "transmute-mud-to-rock",
@@ -10669,7 +10669,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "transmute-rock-to-mud",
@@ -10684,7 +10684,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "transport-via-plants",
@@ -10697,7 +10697,7 @@
         "druid": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "trap-the-soul",
@@ -10711,7 +10711,7 @@
         "wizard": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "tree-shape",
@@ -10725,7 +10725,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "tree-stride",
@@ -10739,7 +10739,7 @@
         "ranger": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "true-resurrection",
@@ -10752,7 +10752,7 @@
         "cleric": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "true-seeing",
@@ -10768,7 +10768,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "true-strike",
@@ -10791,7 +10791,7 @@
         "type": "personal"
       },
       "targets": {
-        "type": "you"
+        "type": "self"
       },
       "duration": {
         "unit": "special",
@@ -10803,9 +10803,9 @@
       "effects": [
         {
           "type": "modifier",
-          "to": "next-attack",
+          "stat": "next-attack",
           "value": 20,
-          "bonusType": "sense-motive"
+          "bonusType": "insight"
         },
         {
           "type": "rule",
@@ -10814,7 +10814,7 @@
       ],
       "text": "+20 insight bonus on your next attack roll this or next round; ignores concealment.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "undeath-to-death",
@@ -10829,7 +10829,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "undetectable-alignment",
@@ -10844,7 +10844,7 @@
         "paladin": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "unhallow",
@@ -10858,7 +10858,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "unholy-aura",
@@ -10871,7 +10871,7 @@
         "cleric": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "unholy-blight",
@@ -10884,7 +10884,7 @@
         "cleric": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "unseen-servant",
@@ -10899,7 +10899,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "vampiric-touch",
@@ -10913,7 +10913,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "veil",
@@ -10928,7 +10928,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "ventriloquism",
@@ -10943,7 +10943,7 @@
         "wizard": 1
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "virtue",
@@ -10962,7 +10962,7 @@
       "components": [
         "V",
         "S",
-        "FD"
+        "DF"
       ],
       "range": {
         "type": "touch"
@@ -10979,13 +10979,13 @@
       "spellResistance": true,
       "effects": [
         {
-          "type": "temporary-hp",
+          "type": "temp-hp",
           "value": 1
         }
       ],
       "text": "The target gains 1 temporary hit point for 1 minute.",
       "descriptors": [],
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "vision",
@@ -10999,7 +10999,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wail-of-the-banshee",
@@ -11013,7 +11013,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wall-of-fire",
@@ -11028,7 +11028,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wall-of-force",
@@ -11042,7 +11042,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wall-of-ice",
@@ -11056,7 +11056,7 @@
         "wizard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wall-of-iron",
@@ -11070,7 +11070,7 @@
         "wizard": 6
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wall-of-stone",
@@ -11086,7 +11086,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wall-of-thorns",
@@ -11099,7 +11099,7 @@
         "druid": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "warp-wood",
@@ -11112,7 +11112,7 @@
         "druid": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "water-breathing",
@@ -11128,7 +11128,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "water-walk",
@@ -11142,7 +11142,7 @@
         "ranger": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "waves-of-exhaustion",
@@ -11156,7 +11156,7 @@
         "wizard": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "waves-of-fatigue",
@@ -11170,7 +11170,7 @@
         "wizard": 5
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "web",
@@ -11199,7 +11199,7 @@
         "type": "area",
         "who": "enemies",
         "count": 3,
-        "originalShape": "4-hex-radius spread"
+        "originalForm": "4-hex-radius spread"
       },
       "duration": {
         "unit": "minutes",
@@ -11221,7 +11221,7 @@
         {
           "type": "rule",
           "id": "escape",
-          "text": "Standard action: combat maneuver or Escape Artist against the spell DC"
+          "text": "Standard action: combat maneuver or Escape Artist check against the spell DC"
         },
         {
           "type": "rule",
@@ -11232,7 +11232,7 @@
       "text": "Sticky webs grapple creatures that fail a Reflex save; escaping takes a check against the spell DC.",
       "descriptors": [],
       "subschool": "creation",
-      "entry": "complete"
+      "detail": "full"
     },
     {
       "id": "weird",
@@ -11246,7 +11246,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "whirlwind",
@@ -11259,7 +11259,7 @@
         "druid": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "whispering-wind",
@@ -11274,7 +11274,7 @@
         "wizard": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wind-walk",
@@ -11288,7 +11288,7 @@
         "druid": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wind-wall",
@@ -11305,7 +11305,7 @@
         "wizard": 3
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wish",
@@ -11319,7 +11319,7 @@
         "wizard": 9
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "wood-shape",
@@ -11332,7 +11332,7 @@
         "druid": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "word-of-chaos",
@@ -11345,7 +11345,7 @@
         "cleric": 7
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "word-of-recall",
@@ -11359,7 +11359,7 @@
         "druid": 8
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "zone-of-silence",
@@ -11372,7 +11372,7 @@
         "bard": 4
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     },
     {
       "id": "zone-of-truth",
@@ -11386,7 +11386,7 @@
         "paladin": 2
       },
       "source": "pf1-core",
-      "entry": "index"
+      "detail": "index"
     }
   ]
 }

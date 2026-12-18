@@ -1948,5 +1948,5 @@
     "water",
     "weather"
   ],
-  "note": "Spells refer to ids in spells.json; limit = domain restriction"
+  "note": "Spells refer to ids in spells.json; limit = the domain's restriction"
 }

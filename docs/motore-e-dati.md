@@ -57,37 +57,111 @@ Il riassunto di uno scontro parte insieme allo spostamento successivo (`previous
 ## Database mostri
 
 Ogni mostro è una scheda di numeri pronti per i calcoli; il testo serve solo alla descrizione. Distanze in esagoni.
-Schema proposto (chiavi inglesi come il resto dei dati; si fissa con i primi 10 mostri in `data/monsters/`):
+Le schede sono in `data/monsters.json`: l'indice del Bestiary 1 fino a GS 5 (181 voci, `"detail": "index"`) e le
+schede complete verificate pagina per pagina (`"detail": "full"`, `"verified": true`; 44 per ora). Esempio reale:
 
 ```json
 {
   "id": "goblin",
-  "name": { "en": "Goblin", "it": "Goblin" },
-  "cr": 0.33,
+  "name": {
+    "en": "Goblin",
+    "it": null
+  },
+  "cr": "1/3",
   "xp": 135,
-  "size": "small",
   "type": "humanoid",
-  "subtypes": ["goblinoid"],
-  "initiative": 6,
-  "senses": { "darkvision": 12 },
-  "ac": { "normal": 16, "touch": 13, "flatFooted": 14 },
-  "hp": { "dice": "1d10+1", "average": 6 },
-  "saves": { "fortitude": 3, "reflex": 2, "will": -1 },
-  "speed": 6,
-  "attacks": [
-    { "name": "short sword", "type": "melee", "bonus": 2, "damage": "1d4", "critical": { "from": 19, "x": 2 } },
-    { "name": "short bow", "type": "ranged", "bonus": 4, "damage": "1d4", "critical": { "from": 20, "x": 3 }, "rangeIncrement": 12 }
+  "source": "pf1-bestiary",
+  "verified": true,
+  "detail": "full",
+  "size": "small",
+  "subtypes": [
+    "goblinoid"
   ],
-  "abilityScores": { "str": 11, "dex": 15, "con": 12, "int": 10, "wis": 9, "cha": 6 },
-  "bab": 1, "cmb": 0, "cmd": 12,
-  "abilities": ["improved-initiative"],
-  "tactics": "cowardly-archer",
-  "floors": [1, 3],
-  "source": "pf1-bestiary"
+  "alignment": "ne",
+  "initiative": 6,
+  "senses": {
+    "darkvision": 12
+  },
+  "perception": -1,
+  "ac": {
+    "normal": 16,
+    "touch": 13,
+    "flatFooted": 14
+  },
+  "hp": {
+    "dice": "1d10+1",
+    "average": 6
+  },
+  "saves": {
+    "fortitude": 3,
+    "reflex": 2,
+    "will": -1
+  },
+  "speed": {
+    "land": 6
+  },
+  "attacks": [
+    {
+      "name": "short sword",
+      "type": "melee",
+      "bonus": 2,
+      "damage": "1d4",
+      "critical": {
+        "from": 19,
+        "x": 2
+      }
+    },
+    {
+      "name": "shortbow",
+      "type": "ranged",
+      "bonus": 4,
+      "damage": "1d4",
+      "critical": {
+        "from": 20,
+        "x": 3
+      },
+      "rangeIncrement": 12
+    }
+  ],
+  "abilityScores": {
+    "str": 11,
+    "dex": 15,
+    "con": 12,
+    "int": 10,
+    "wis": 9,
+    "cha": 6
+  },
+  "bab": 1,
+  "cmb": 0,
+  "cmd": 12,
+  "feats": [
+    "improved-initiative"
+  ],
+  "skills": {
+    "ride": 10,
+    "stealth": 10,
+    "swim": 4
+  },
+  "tactic": "cowardly-archer",
+  "floors": [
+    1,
+    3
+  ],
+  "equipment": [
+    "leather-armor",
+    "light-wooden-shield",
+    "short-sword",
+    "shortbow"
+  ]
 }
 ```
 
-Campi nostri (non dalle regole): `tactics`, `floors`, sprite e descrizione.
+- `cr` è una stringa come sul manuale (`"1/3"`, `"2"`); `speed` è un oggetto (`land`, `fly`, `swim`, `climb`,
+  `burrow`); `tactic` rimanda a `data/tactics.json`; `floors` è il primo e l'ultimo piano in cui compare.
+- Le schede complete possono avere anche `defenses`, `damageReduction`, `immunities`, `resistances`, `weaknesses`,
+  `specialAbilities`, `spellLikeAbilities`, `poisons`, `diseases`, `auras`, `alternateAttacks`.
+- Campi nostri (non dalle regole): `tactic`, `floors`, poi sprite e descrizione.
+- Nuove schede: uno script che importa `tools/data/monster_kit.py` (controlla GS e tipo contro l'indice).
 
 **Come si riempiono:** prima dal pacchetto npm **psrd-db** (dati del PRD Paizo in formato adatto ai programmi), poi da
 d20pfsrd per ciò che manca, con uno script lento (solo pagine Paizo, una pagina ogni qualche secondo, rispettando
@@ -96,8 +170,8 @@ robots.txt). L'AI converte ogni scheda nel formato del gioco e un test controlla
 ## Database incantesimi
 
 Si separa il testo (mostrato al giocatore) dagli effetti (eseguiti dal motore). Gli incantesimi sono in
-`data/character/spells.json`: l'indice dei 623 del Core Rulebook (scuola e livello per classe, `"entry": "index"`)
-e 64 schede complete per l'MVP (`"entry": "complete"`). `name.it` arriva dopo.
+`data/spells.json`: l'indice dei 623 del Core Rulebook (scuola e livello per classe, `"detail": "index"`)
+e 64 schede complete per l'MVP (`"detail": "full"`). `name.it` arriva dopo.
 
 ```json
 {
@@ -149,7 +223,8 @@ e 64 schede complete per l'MVP (`"entry": "complete"`). `name.it` arriva dopo.
     }
   ],
   "text": "Missiles that never miss: 1d4+1 force each; one missile, +1 every two levels beyond 1st (max 5).",
-  "entry": "complete",
+  "descriptors": ["force"],
+  "detail": "full",
   "source": "pf1-core"
 }
 ```
@@ -157,7 +232,7 @@ e 64 schede complete per l'MVP (`"entry": "complete"`). `name.it` arriva dopo.
 - `range.type`: touch, personal, close, medium, long, fixed. `duration` è un oggetto (`unit`, `value`, `perLevel`,
   `dismissible`). `savingThrow`: `{ type, outcome, harmless }` oppure `null`. `text` al massimo 160 caratteri.
 - **Aree:** colpiscono un numero fisso di bersagli (raggio di 2 esagoni = 3; cono di 3 esagoni o quadrato 2x2 = 2;
-  solo alleati o solo nemici = tutti). La forma originale resta in `targets.originalShape` per la mappa tattica v2.
+  solo alleati o solo nemici = tutti). La forma originale resta in `targets.originalForm` per la mappa tattica v2.
 - Le evocazioni dell'MVP aspettano il database mostri.
 
 ### Primitive di effetto
@@ -167,10 +242,10 @@ Linguaggio comune a incantesimi, poteri, talenti, tratti e capacità dei mostri:
 | Primitiva | Significato |
 | --- | --- |
 | `damage` | dadi, tipo di danno, scala con il livello |
-| `healing` | dadi, scala con il livello |
+| `heal` | dadi, scala con il livello |
 | `condition` | applica o rimuove uno stato (frightened, prone, blinded…) con durata |
 | `modifier` | bonus o penalità a CA, tiri per colpire, tiri salvezza… per una durata |
-| `temporary-hp` | punti ferita temporanei |
+| `temp-hp` | punti ferita temporanei |
 | `ability-damage` | danno o penalità a un punteggio di caratteristica |
 | `immunity` | immunità a condizioni, danni o effetti |
 | `rule` | regola speciale descritta a testo, da implementare a mano |
@@ -178,7 +253,7 @@ Linguaggio comune a incantesimi, poteri, talenti, tratti e capacità dei mostri:
 | `movement` | (in arrivo) spinta o teletrasporto di una creatura |
 | `summon` | (in arrivo) crea una creatura alleata per qualche round |
 
-Le 64 schede dell'MVP usano le prime otto; `valida.py` rifiuta primitive sconosciute.
+Le 64 schede dell'MVP usano le prime otto; `tools/data/validate.py` rifiuta primitive sconosciute.
 
 ## Database poteri e capacità
 
@@ -211,14 +286,15 @@ supernatural: conta nelle zone antimagia), `activation` (passive, standard, move
 
 ## Profili tattici
 
-Quarta tabella: un elenco breve di regole in ordine di priorità, condiviso tra mostri e compagno. Esempio,
-`cowardly-archer` (arciere codardo): tieni 4 esagoni di distanza, tira con l'arco, fuggi sotto il 25% dei PF.
+`data/tactics.json`: per ogni profilo un elenco breve di regole in ordine di priorità, condiviso tra mostri e
+compagno (`aggressive`, `archer`, `coward`, `cowardly-archer`, `pack`, `predator`, `mindless`, `caster`). Per ora le
+regole sono frasi; il motore le traduce in scelte. `data/conditions.json` contiene le 35 condizioni del Core Rulebook
+con i loro effetti nelle primitive.
 
 ## Database creazione del personaggio
 
-Blocchi 1–3 e incantesimi pronti e controllati in `data/character/`, in inglese (generati da
-`tools/character-data/`, vedi `CLAUDE.md`):
-regole, 26 abilità (Conoscenze divisa in 10), 7 razze, 11 classi base 1–20 con kit, 174 talenti, domini, stirpi,
+Blocchi 1–3 e incantesimi pronti e controllati in `data/`, in inglese (vedi `CLAUDE.md`):
+regole, 26 abilità (Conoscenze divisa in 10), 7 razze, 11 classi base 1–20 con kit, 174 talenti (più 2 del Bestiary usati dai mostri), domini, stirpi,
 scuole arcane, poteri d'ira, talenti del ladro, compagni animali e famigli. Le pagine delle classi su d20pfsrd mostrano
 anche regole di altri manuali: restano fuori e arrivano con il loro blocco.
 

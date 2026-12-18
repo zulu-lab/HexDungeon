@@ -578,52 +578,52 @@
       {
         "id": "black",
         "energy": "acid",
-        "breathWeapon": "12-hex line"
+        "breath": "12-hex line"
       },
       {
         "id": "blue",
         "energy": "electricity",
-        "breathWeapon": "12-hex line"
+        "breath": "12-hex line"
       },
       {
         "id": "green",
         "energy": "acid",
-        "breathWeapon": "6-hex cone"
+        "breath": "6-hex cone"
       },
       {
         "id": "red",
         "energy": "fire",
-        "breathWeapon": "6-hex cone"
+        "breath": "6-hex cone"
       },
       {
         "id": "white",
         "energy": "cold",
-        "breathWeapon": "6-hex cone"
+        "breath": "6-hex cone"
       },
       {
         "id": "brass",
         "energy": "fire",
-        "breathWeapon": "12-hex line"
+        "breath": "12-hex line"
       },
       {
         "id": "bronze",
         "energy": "electricity",
-        "breathWeapon": "12-hex line"
+        "breath": "12-hex line"
       },
       {
         "id": "copper",
         "energy": "acid",
-        "breathWeapon": "12-hex line"
+        "breath": "12-hex line"
       },
       {
         "id": "gold",
         "energy": "fire",
-        "breathWeapon": "6-hex cone"
+        "breath": "6-hex cone"
       },
       {
         "id": "silver",
         "energy": "cold",
-        "breathWeapon": "6-hex cone"
+        "breath": "6-hex cone"
       }
     ]
   },

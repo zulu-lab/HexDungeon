@@ -7,9 +7,9 @@
     },
     "alignment": {
       "forbidden": [
-        "lawful-good",
-        "lawful-neutral",
-        "lawful-evil"
+        "lg",
+        "ln",
+        "le"
       ]
     },
     "hitDie": 12,
@@ -42,7 +42,7 @@
         "simple",
         "martial"
       ],
-      "armors": [
+      "armor": [
         "light",
         "medium"
       ],
@@ -569,7 +569,7 @@
         "shortbow",
         "whip"
       ],
-      "armors": [
+      "armor": [
         "light"
       ],
       "shields": [
@@ -582,7 +582,7 @@
       "ability": "cha",
       "mode": "spontaneous",
       "list": "bard",
-      "minimumLevel": 1,
+      "minLevel": 1,
       "perDay": [
         [
           1
@@ -701,7 +701,7 @@
         ]
       ],
       "known": {
-        "minimumLevel": 0,
+        "minLevel": 0,
         "table": [
           [
             4,
@@ -1386,7 +1386,7 @@
     "alignment": {
       "rule": "within one step of the alignment of the ideal served"
     },
-    "notes": "In Nethrune clerics serve an ideal (justice, war, knowledge...) rather than a named deity: the Core Rulebook allows it, and it avoids Paizo proper names.",
+    "notes": "In Nethrune clerics serve an ideal (justice, war, knowledge...) rather than a named deity: the Core Rulebook allows it, and it avoids Paizo's proper names.",
     "hitDie": 8,
     "skillRanks": 2,
     "progression": {
@@ -1419,7 +1419,7 @@
       "weapons": [
         "simple"
       ],
-      "armors": [
+      "armor": [
         "light",
         "medium"
       ],
@@ -1437,7 +1437,7 @@
       "ability": "wis",
       "mode": "prepared",
       "list": "cleric",
-      "minimumLevel": 0,
+      "minLevel": 0,
       "perDay": [
         [
           3,
@@ -1944,11 +1944,11 @@
     },
     "alignment": {
       "allowed": [
-        "neutral-good",
-        "lawful-neutral",
-        "neutral",
-        "chaotic-neutral",
-        "neutral-evil"
+        "ng",
+        "ln",
+        "n",
+        "cn",
+        "ne"
       ]
     },
     "hitDie": 8,
@@ -1992,7 +1992,7 @@
         "sling",
         "spear"
       ],
-      "armors": [
+      "armor": [
         "light",
         "medium"
       ],
@@ -2012,7 +2012,7 @@
       "ability": "wis",
       "mode": "prepared",
       "list": "druid",
-      "minimumLevel": 0,
+      "minLevel": 0,
       "perDay": [
         [
           3,
@@ -2632,7 +2632,7 @@
         "simple",
         "martial"
       ],
-      "armors": [
+      "armor": [
         "light",
         "medium",
         "heavy"
@@ -3039,9 +3039,9 @@
     },
     "alignment": {
       "allowed": [
-        "lawful-good",
-        "lawful-neutral",
-        "lawful-evil"
+        "lg",
+        "ln",
+        "le"
       ]
     },
     "hitDie": 8,
@@ -3095,9 +3095,9 @@
         "spear",
         "temple-sword"
       ],
-      "armors": [],
+      "armor": [],
       "shields": [],
-      "notes": "With armor, a shield or a medium or heavy load, loses the AC bonus, fast movement and flurry of blows"
+      "notes": "In armor, with a shield or with a medium or heavy load, loses the AC bonus, fast movement and flurry of blows"
     },
     "extraTable": [
       {
@@ -3107,7 +3107,7 @@
           -1
         ],
         "unarmedDamage": {
-          "average": "1d6",
+          "medium": "1d6",
           "small": "1d4"
         },
         "acBonus": 0,
@@ -3120,7 +3120,7 @@
           0
         ],
         "unarmedDamage": {
-          "average": "1d6",
+          "medium": "1d6",
           "small": "1d4"
         },
         "acBonus": 0,
@@ -3133,7 +3133,7 @@
           1
         ],
         "unarmedDamage": {
-          "average": "1d6",
+          "medium": "1d6",
           "small": "1d4"
         },
         "acBonus": 0,
@@ -3146,7 +3146,7 @@
           2
         ],
         "unarmedDamage": {
-          "average": "1d8",
+          "medium": "1d8",
           "small": "1d6"
         },
         "acBonus": 1,
@@ -3159,7 +3159,7 @@
           3
         ],
         "unarmedDamage": {
-          "average": "1d8",
+          "medium": "1d8",
           "small": "1d6"
         },
         "acBonus": 1,
@@ -3173,7 +3173,7 @@
           -1
         ],
         "unarmedDamage": {
-          "average": "1d8",
+          "medium": "1d8",
           "small": "1d6"
         },
         "acBonus": 1,
@@ -3187,7 +3187,7 @@
           0
         ],
         "unarmedDamage": {
-          "average": "1d8",
+          "medium": "1d8",
           "small": "1d6"
         },
         "acBonus": 1,
@@ -3202,7 +3202,7 @@
           1
         ],
         "unarmedDamage": {
-          "average": "1d10",
+          "medium": "1d10",
           "small": "1d8"
         },
         "acBonus": 2,
@@ -3217,7 +3217,7 @@
           2
         ],
         "unarmedDamage": {
-          "average": "1d10",
+          "medium": "1d10",
           "small": "1d8"
         },
         "acBonus": 2,
@@ -3232,7 +3232,7 @@
           3
         ],
         "unarmedDamage": {
-          "average": "1d10",
+          "medium": "1d10",
           "small": "1d8"
         },
         "acBonus": 2,
@@ -3248,7 +3248,7 @@
           -1
         ],
         "unarmedDamage": {
-          "average": "1d10",
+          "medium": "1d10",
           "small": "1d8"
         },
         "acBonus": 2,
@@ -3264,7 +3264,7 @@
           0
         ],
         "unarmedDamage": {
-          "average": "2d6",
+          "medium": "2d6",
           "small": "1d10"
         },
         "acBonus": 3,
@@ -3280,7 +3280,7 @@
           1
         ],
         "unarmedDamage": {
-          "average": "2d6",
+          "medium": "2d6",
           "small": "1d10"
         },
         "acBonus": 3,
@@ -3296,7 +3296,7 @@
           2
         ],
         "unarmedDamage": {
-          "average": "2d6",
+          "medium": "2d6",
           "small": "1d10"
         },
         "acBonus": 3,
@@ -3313,7 +3313,7 @@
           3
         ],
         "unarmedDamage": {
-          "average": "2d6",
+          "medium": "2d6",
           "small": "1d10"
         },
         "acBonus": 3,
@@ -3331,7 +3331,7 @@
           -1
         ],
         "unarmedDamage": {
-          "average": "2d8",
+          "medium": "2d8",
           "small": "2d6"
         },
         "acBonus": 4,
@@ -3349,7 +3349,7 @@
           0
         ],
         "unarmedDamage": {
-          "average": "2d8",
+          "medium": "2d8",
           "small": "2d6"
         },
         "acBonus": 4,
@@ -3367,7 +3367,7 @@
           1
         ],
         "unarmedDamage": {
-          "average": "2d8",
+          "medium": "2d8",
           "small": "2d6"
         },
         "acBonus": 4,
@@ -3385,7 +3385,7 @@
           2
         ],
         "unarmedDamage": {
-          "average": "2d8",
+          "medium": "2d8",
           "small": "2d6"
         },
         "acBonus": 4,
@@ -3403,7 +3403,7 @@
           3
         ],
         "unarmedDamage": {
-          "average": "2d10",
+          "medium": "2d10",
           "small": "2d8"
         },
         "acBonus": 5,
@@ -3438,7 +3438,7 @@
           8,
           15
         ],
-        "text": "As a full attack, one extra attack using monk level as base attack bonus; more extra attacks at 8th and 15th (see tabellaExtra)."
+        "text": "As a full attack, one extra attack using monk level as base attack bonus; more extra attacks at 8th and 15th (see extraTable)."
       },
       {
         "id": "unarmed-strike",
@@ -3454,7 +3454,7 @@
           16,
           20
         ],
-        "text": "Gains Improved Unarmed Strike; unarmed damage grows with level (see tabellaExtra).",
+        "text": "Gains Improved Unarmed Strike; unarmed damage grows with level (see extraTable).",
         "values": {
           "feat": "improved-unarmed-strike"
         }
@@ -3546,7 +3546,7 @@
           15,
           18
         ],
-        "text": "Speed bonus when unarmored (see tabellaExtra)."
+        "text": "Speed bonus when unarmored (see extraTable)."
       },
       {
         "id": "maneuver-training",
@@ -4059,7 +4059,7 @@
     },
     "alignment": {
       "allowed": [
-        "lawful-good"
+        "lg"
       ]
     },
     "hitDie": 10,
@@ -4092,7 +4092,7 @@
         "simple",
         "martial"
       ],
-      "armors": [
+      "armor": [
         "light",
         "medium",
         "heavy"
@@ -4106,7 +4106,7 @@
       "ability": "cha",
       "mode": "prepared",
       "list": "paladin",
-      "minimumLevel": 1,
+      "minLevel": 1,
       "perDay": [
         [],
         [],
@@ -4197,7 +4197,7 @@
         ]
       ],
       "casterLevel": "level - 3",
-      "note": "0 = only bonus spells from high Charisma"
+      "note": "0 = bonus spells from a high Charisma only"
     },
     "features": [
       {
@@ -4753,7 +4753,7 @@
         "simple",
         "martial"
       ],
-      "armors": [
+      "armor": [
         "light",
         "medium"
       ],
@@ -4766,7 +4766,7 @@
       "ability": "wis",
       "mode": "prepared",
       "list": "ranger",
-      "minimumLevel": 1,
+      "minLevel": 1,
       "perDay": [
         [],
         [],
@@ -4857,7 +4857,7 @@
         ]
       ],
       "casterLevel": "level - 3",
-      "note": "0 = only bonus spells from high Wisdom"
+      "note": "0 = bonus spells from a high Wisdom only"
     },
     "features": [
       {
@@ -4892,7 +4892,7 @@
             "humanoid-orc",
             "humanoid-reptilian",
             "humanoid-human",
-            "humanoid-other-subtype",
+            "humanoid-other",
             "magical-beast",
             "monstrous-humanoid",
             "ooze",
@@ -5473,7 +5473,7 @@
         "shortbow",
         "short-sword"
       ],
-      "armors": [
+      "armor": [
         "light"
       ],
       "shields": []
@@ -5934,7 +5934,7 @@
       "weapons": [
         "simple"
       ],
-      "armors": [],
+      "armor": [],
       "shields": []
     },
     "spells": {
@@ -5942,7 +5942,7 @@
       "ability": "cha",
       "mode": "spontaneous",
       "list": "sorcerer-wizard",
-      "minimumLevel": 1,
+      "minLevel": 1,
       "perDay": [
         [
           3
@@ -6086,7 +6086,7 @@
         ]
       ],
       "known": {
-        "minimumLevel": 0,
+        "minLevel": 0,
         "table": [
           [
             4,
@@ -6665,7 +6665,7 @@
         "light-crossbow",
         "quarterstaff"
       ],
-      "armors": [],
+      "armor": [],
       "shields": []
     },
     "bonusLanguages": [
@@ -6676,7 +6676,7 @@
       "ability": "int",
       "mode": "prepared",
       "list": "sorcerer-wizard",
-      "minimumLevel": 0,
+      "minLevel": 0,
       "perDay": [
         [
           3,
@@ -6849,7 +6849,7 @@
       ],
       "schoolSlot": 1,
       "casterLevel": "level",
-      "spellbook": {
+      "book": {
         "starting": "all cantrips (except opposition schools) + 3 1st-level spells + intMod 1st-level spells",
         "perLevel": 2
       }

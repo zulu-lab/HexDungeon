@@ -8,7 +8,7 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Sneak attacks also cause bleed equal to the sneak attack dice.",
-    "sneakAttackModifier": true
+    "modifiesSneakAttack": true
   },
   {
     "id": "combat-trick",
@@ -19,7 +19,7 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Gain a bonus combat feat.",
-    "feat": "chosen-combat"
+    "feat": "any-combat"
   },
   {
     "id": "fast-stealth",
@@ -124,7 +124,7 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Foes hit by a sneak attack cannot make attacks of opportunity for 1 round.",
-    "sneakAttackModifier": true
+    "modifiesSneakAttack": true
   },
   {
     "id": "stand-up",
@@ -201,7 +201,7 @@
         "major-magic"
       ]
     },
-    "sneakAttackModifier": true
+    "modifiesSneakAttack": true
   },
   {
     "id": "improved-evasion",

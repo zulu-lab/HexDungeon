@@ -17,7 +17,3 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - name: Rebuilt and translated data match the repository
-        run: |
-          npm run data:build
-          git diff --exit-code data/

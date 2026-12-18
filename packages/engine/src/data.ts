@@ -2,10 +2,13 @@
  * Typed access to the game data in data/. The types cover only the fields the engine uses:
  * extend them when a rule needs more.
  */
-import rulesJson from '../../../data/character/rules.json' with { type: 'json' };
-import classesJson from '../../../data/character/classes.json' with { type: 'json' };
-import racesJson from '../../../data/character/races.json' with { type: 'json' };
-import spellsJson from '../../../data/character/spells.json' with { type: 'json' };
+import rulesJson from '../../../data/rules.json' with { type: 'json' };
+import classesJson from '../../../data/classes.json' with { type: 'json' };
+import racesJson from '../../../data/races.json' with { type: 'json' };
+import spellsJson from '../../../data/spells.json' with { type: 'json' };
+import conditionsJson from '../../../data/conditions.json' with { type: 'json' };
+import monstersJson from '../../../data/monsters.json' with { type: 'json' };
+import tacticsJson from '../../../data/tactics.json' with { type: 'json' };
 
 export type AbilityId = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 /** English name plus the Italian one (null until translated). */
@@ -65,9 +68,9 @@ export interface Spell {
   name: Name;
   school: string;
   levels: Record<string, number>;
-  entry: 'index' | 'complete';
+  detail: 'index' | 'full';
   source: string;
-  /** Complete entries only: */
+  /** Full records only: */
   castingTime?: string;
   components?: string[];
   range?: { type: string; base?: number; perLevel?: number };
@@ -78,10 +81,69 @@ export interface Spell {
   text?: string;
 }
 
+export interface Condition {
+  id: string;
+  name: Name;
+  text: string;
+  effects: Effect[];
+  source: string;
+}
+
+export interface MonsterAttack {
+  name: string;
+  type: string;
+  bonus: number;
+  damage: string;
+  critical?: { from: number; x: number };
+  count?: number;
+  rangeIncrement?: number;
+  secondary?: boolean;
+  special?: string;
+}
+
+/** A Bestiary monster. Index entries carry only id, name, cr, xp, type, source, verified and detail. */
+export interface Monster {
+  id: string;
+  name: Name;
+  /** Challenge rating as written: "1/3", "2". */
+  cr: string;
+  xp: number;
+  type: string;
+  source: string;
+  verified: boolean;
+  detail: 'index' | 'full';
+  /** Full records only: */
+  size?: string;
+  alignment?: string;
+  initiative?: number;
+  ac?: { normal: number; touch: number; flatFooted: number };
+  hp?: { dice: string; average: number };
+  saves?: { fortitude: number; reflex: number; will: number };
+  speed?: Record<string, number>;
+  attacks?: MonsterAttack[];
+  abilityScores?: Partial<Record<AbilityId, number | null>>;
+  bab?: number;
+  cmb?: number;
+  cmd?: number;
+  feats?: string[];
+  tactic?: string;
+  /** First and last dungeon floor where the monster appears. */
+  floors?: [number, number];
+}
+
+/** A tactical profile: plain-language rules the engine turns into choices (docs/motore-e-dati.md). */
+export interface Tactic {
+  id: string;
+  rules: string[];
+}
+
 export const rules = rulesJson as unknown as Rules;
 export const classes = classesJson as unknown as CharacterClass[];
 export const races = racesJson as unknown as Race[];
 export const spells = (spellsJson as unknown as { spells: Spell[] }).spells;
+export const conditions = conditionsJson as unknown as Condition[];
+export const monsters = (monstersJson as unknown as { monsters: Monster[] }).monsters;
+export const tactics = tacticsJson as unknown as Tactic[];
 
 /** The 4 MVP classes (docs/piano.md). */
 export const MVP_CLASSES = ['fighter', 'rogue', 'cleric', 'wizard'] as const;
@@ -96,8 +158,11 @@ function find<T extends { id: string }>(list: T[], id: string, what: string): T 
 export const characterClass = (id: string): CharacterClass => find(classes, id, 'class');
 export const race = (id: string): Race => find(races, id, 'race');
 export const spell = (id: string): Spell => find(spells, id, 'spell');
+export const condition = (id: string): Condition => find(conditions, id, 'condition');
+export const monster = (id: string): Monster => find(monsters, id, 'monster');
+export const tactic = (id: string): Tactic => find(tactics, id, 'tactic');
 
-/** Spells with a complete entry that a class can cast at the given spell level. */
+/** Spells with a full record that a class can cast at the given spell level. */
 export function playableSpells(classId: string, level: number): Spell[] {
-  return spells.filter((s) => s.entry === 'complete' && s.levels[classId] === level);
+  return spells.filter((s) => s.detail === 'full' && s.levels[classId] === level);
 }

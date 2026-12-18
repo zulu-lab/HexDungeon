@@ -15,16 +15,19 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 ## Fase 1 – lavori
 
 - [x] Struttura del repository allineata al piano (questo commit)
-- [x] Dati di creazione del personaggio, blocchi 1–3 (`data/character/`)
-- [x] Dati e codice in inglese: `translate.py` traduce la build italiana dell'agent dei dati con un glossario
+- [x] Dati di creazione del personaggio, blocchi 1–3 (`data/`)
+- [x] Dati e codice in inglese; da dicembre 2026 l'agent dei dati consegna direttamente i JSON inglesi
 - [x] Prompt del narratore v1 e casi di prova (`narrator/`)
 - [x] Scheletro del motore: dadi con seme e caricamento dei dati (`packages/engine/`)
 - [ ] Settimana di test del prompt su Llama 3.3 70B (vedi `docs/narratore.md`)
 - [x] Indice dei 623 incantesimi del Core Rulebook e 64 schede complete per l'MVP (livelli 0–2 di chierico e mago),
-      con effetti nelle primitive (`data/character/spells.json`)
+      con effetti nelle primitive (`data/spells.json`)
 - [ ] Evocazioni dell'MVP (in attesa del database mostri)
-- [ ] Schemi JSON di mostri, poteri e profili tattici, con test
-- [ ] Primi 10 mostri (da psrd-db, poi d20pfsrd per ciò che manca)
+- [x] 35 condizioni con effetti (`data/conditions.json`) e 8 profili tattici (`data/tactics.json`)
+- [x] Indice del Bestiary 1 fino a GS 5 (181 voci) e 44 schede complete verificate (`data/monsters.json`), con test
+- [ ] Altre schede mostro fino a GS 5, draghi giovani, evocazioni (blocco M-B)
+- [ ] Schema dei poteri (capacità di classe, tratti, poteri dei mostri) con test
+- [ ] Profili tattici come regole eseguibili dal motore, non solo frasi
 - [ ] Testo completo dell'OGL 1.0a e schermata Licenze
 - [ ] Dominio e marchio
 
@@ -45,6 +48,9 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 | 11 | Classi di prestigio Paizo, senza nomi di Golarion | Da fare |
 | I-A | Indice di tutti gli incantesimi del Core Rulebook: scuola e livello per classe | Fatto |
 | I-B | Statistiche ed effetti dei 64 incantesimi dell'MVP (evocazioni in attesa dei mostri) | Fatto |
+| C | Condizioni del Core Rulebook con effetti | Fatto |
+| M-A | Indice dei mostri del Bestiary 1 fino a GS 5 | Fatto |
+| M-B | Schede complete dei mostri fino a GS 5, verificate pagina per pagina; draghi giovani; evocazioni | In corso (44) |
 | I-C | Statistiche ed effetti degli altri incantesimi del Core Rulebook; nomi italiani | Da fare |
 
-Lo stato autorevole dei blocchi è anche in `data/character/sources.json`.
+Lo stato autorevole dei blocchi è anche in `data/sources.json`.

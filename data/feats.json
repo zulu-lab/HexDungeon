@@ -14,16 +14,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "acrobatics",
+        "stat": "acrobatics",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "fly",
+        "stat": "fly",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -43,16 +43,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "perception",
+        "stat": "perception",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "sense-motive",
+        "stat": "sense-motive",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -89,16 +89,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "handle-animal",
+        "stat": "handle-animal",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "ride",
+        "stat": "ride",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -165,16 +165,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "climb",
+        "stat": "climb",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "swim",
+        "stat": "swim",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -211,10 +211,10 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "concentration",
+        "stat": "concentration",
         "value": 4,
-        "bonusType": "none",
-        "when": "defensively-or-grappled"
+        "bonusType": "untyped",
+        "when": "fighting-defensively-or-grappling"
       }
     ]
   },
@@ -250,16 +250,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "bluff",
+        "stat": "bluff",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "disguise",
+        "stat": "disguise",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -279,16 +279,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "disable-device",
+        "stat": "disable-device",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "sleight-of-hand",
+        "stat": "sleight-of-hand",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -482,9 +482,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "speed",
+        "stat": "speed",
         "value": 1,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "when": "light-or-no-armor"
       }
     ]
@@ -504,9 +504,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "fortitude",
+        "stat": "fortitude",
         "value": 2,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ]
   },
@@ -546,9 +546,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "channel-dc",
+        "stat": "channel-dc",
         "value": 2,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ]
   },
@@ -576,7 +576,7 @@
     ],
     "source": "pf1-core",
     "prerequisites": {
-      "other": "ability to acquire a new familiar, compatible alignment, sufficient level"
+      "other": "able to acquire a new familiar, compatible alignment, sufficiently high level"
     },
     "benefit": "Gain a more powerful familiar."
   },
@@ -595,9 +595,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "will",
+        "stat": "will",
         "value": 2,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ]
   },
@@ -648,9 +648,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "reflex",
+        "stat": "reflex",
         "value": 2,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ]
   },
@@ -686,16 +686,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "spellcraft",
+        "stat": "spellcraft",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "use-magic-device",
+        "stat": "use-magic-device",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -801,16 +801,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "diplomacy",
+        "stat": "diplomacy",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "intimidate",
+        "stat": "intimidate",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -863,16 +863,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "heal",
+        "stat": "heal",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "survival",
+        "stat": "survival",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -918,9 +918,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "chosen-skill",
+        "stat": "chosen-skill",
         "value": 3,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 6
       }
     ],
@@ -941,9 +941,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "chosen-school-dc",
+        "stat": "chosen-school-dc",
         "value": 1,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ],
     "repeatable": true
@@ -967,9 +967,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "chosen-school-dc",
+        "stat": "chosen-school-dc",
         "value": 1,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ],
     "repeatable": true
@@ -1005,9 +1005,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "caster-level-check",
+        "stat": "caster-level-check",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "when": "overcome-spell-resistance"
       }
     ]
@@ -1031,9 +1031,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "caster-level-check",
+        "stat": "caster-level-check",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "when": "overcome-spell-resistance"
       }
     ]
@@ -1053,16 +1053,16 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "escape-artist",
+        "stat": "escape-artist",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       },
       {
         "type": "modifier",
-        "to": "stealth",
+        "stat": "stealth",
         "value": 2,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "valueWith10Ranks": 4
       }
     ]
@@ -1165,7 +1165,7 @@
     ],
     "source": "pf1-core",
     "prerequisites": {
-      "other": "ability to cast arcane spells"
+      "other": "able to cast arcane spells"
     },
     "benefit": "Swift action: weapons deal +1 damage (more at higher caster level) and count as magic for 1 round."
   },
@@ -1428,9 +1428,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "critical-confirmation",
+        "stat": "critical-confirmation",
         "value": 4,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ]
   },
@@ -1696,7 +1696,7 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "ac",
+        "stat": "ac",
         "value": 1,
         "bonusType": "dodge"
       }
@@ -1835,9 +1835,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "initiative",
+        "stat": "initiative",
         "value": 4,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ]
   },
@@ -2049,9 +2049,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "intimidate",
+        "stat": "intimidate",
         "value": "strMod",
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ]
   },
@@ -2209,9 +2209,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "ranged-attack-and-damage",
+        "stat": "ranged-attack-and-damage",
         "value": 1,
-        "bonusType": "none",
+        "bonusType": "untyped",
         "when": "within-6-hexes"
       }
     ]
@@ -2585,9 +2585,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "shield-ac",
+        "stat": "shield-ac",
         "value": 1,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ]
   },
@@ -2615,9 +2615,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "shield-ac",
+        "stat": "shield-ac",
         "value": 1,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ]
   },
@@ -2945,9 +2945,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "chosen-weapon-attack",
+        "stat": "chosen-weapon-attack",
         "value": 1,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ],
     "repeatable": true
@@ -3031,9 +3031,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "chosen-weapon-attack",
+        "stat": "chosen-weapon-attack",
         "value": 1,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ],
     "repeatable": true
@@ -3102,9 +3102,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "chosen-weapon-damage",
+        "stat": "chosen-weapon-damage",
         "value": 2,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ],
     "repeatable": true
@@ -3133,9 +3133,9 @@
     "effects": [
       {
         "type": "modifier",
-        "to": "chosen-weapon-damage",
+        "stat": "chosen-weapon-damage",
         "value": 2,
-        "bonusType": "none"
+        "bonusType": "untyped"
       }
     ],
     "repeatable": true
@@ -3385,5 +3385,35 @@
     "prerequisites": {},
     "benefit": "Doubles the area of the spell.",
     "levelIncrease": 3
+  },
+  {
+    "id": "multiattack",
+    "name": {
+      "en": "Multiattack",
+      "it": "Multiattacco"
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-bestiary",
+    "prerequisites": {
+      "other": "three or more natural attacks"
+    },
+    "benefit": "Secondary natural attacks take only -2 instead of -5."
+  },
+  {
+    "id": "flyby-attack",
+    "name": {
+      "en": "Flyby Attack",
+      "it": "Attacco in volo"
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-bestiary",
+    "prerequisites": {
+      "other": "fly speed"
+    },
+    "benefit": "While flying, take a standard action at any point during a move."
   }
 ]
