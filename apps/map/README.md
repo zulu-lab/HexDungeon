@@ -21,6 +21,10 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
 - **Compagno AI:** nella finestra «New run» si sceglie il compagno (pronto, dalla scheda, da un codice o nessuno),
   il nome, il profilo in combattimento (difensore, guaritore, arciere) e il carattere per il narratore. Gioca i suoi
   turni da solo; nel riquadro «Party» ha i suoi PF, le sue pozioni, i suoi incantesimi e le sue scelte di livello.
+- **Incantesimi ed effetti:** fra uno scontro e l'altro l'eroe (e il compagno lanciatore) può lanciare incantesimi
+  che curano o durano, scelti da un elenco del motore (pulsante «Cast»). CA, attacco, danni e tiri salvezza dei
+  pannelli contano gli effetti attivi, mostrati con il tempo che resta; durano oltre lo scontro e finiscono col
+  riposo sulle scale. Sotto 0 PF un eroe è morente; muore a −10.
 - **Modalità di prova:** l'eroe non cade, per esplorare tutti i piani (la verifica della fase 2).
 - **Fatti per il narratore:** l'oggetto FACTS della casella attuale, da usare nella settimana di prova del prompt.
 - **Schermata di scontro:** la linea con le pedine (esagoni numerati, PF sopra ogni pedina), l'ordine di

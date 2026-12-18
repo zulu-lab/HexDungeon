@@ -4,9 +4,10 @@
  * (character.ts), so the map, the combat screen and the sheet read the same rules.
  */
 import {
-  buildProblems, deriveCharacter, pendingChoices, playProblems, type AbilityScores, type CharacterBuild, type CharacterSheet,
+  abilityModifier, buildProblems, deriveCharacter, pendingChoices, playProblems, type AbilityScores, type CharacterBuild, type CharacterSheet,
 } from './character.ts';
 import { dungeonRules, MVP_MAX_LEVEL, rules, type AbilityId, type CompanionTactic } from './data.ts';
+import { acShift, describeModifier, describeRounds, stackModifiers, type ActiveEffect } from './effects.ts';
 
 export interface Hero {
   name: string;
@@ -24,6 +25,10 @@ export interface Hero {
   items: string[];
   /** Spells cast since the last rest, by spell level ("1": 2). Cantrips are not counted. */
   spellsUsed: Record<string, number>;
+  /** Spells that still last (mage armor for hours, bless for minutes): they go into the next fight and run down on the map. */
+  effects?: ActiveEffect[];
+  /** Temporary hit points that still last (false life), lost first. */
+  tempHp?: number;
 }
 
 /**
@@ -64,6 +69,8 @@ export const heroSheet = (h: Hero): CharacterSheet => deriveCharacter({ ...h.bui
 
 export interface HeroStats {
   ac: number;
+  touchAc: number;
+  flatFootedAc: number;
   bab: number;
   attackBonus: number;
   /** Weapon damage with the ability bonus, at least 1 on a hit. */
@@ -72,26 +79,67 @@ export interface HeroStats {
   fortitude: number;
   reflex: number;
   will: number;
+  /** The spells that change these numbers, for the panels: "Mage Armor: AC +4 (armor), 3 h 50 min". */
+  effects: { source: string; text: string; left: string }[];
 }
 
-/** The numbers the map uses (traps, mishaps), read from the character sheet. */
+/** The modifiers of every lasting effect, in one list. */
+const effectList = (h: Hero) => (h.effects ?? []).flatMap((b) => b.effects);
+
+/** Change to an ability modifier from effects (bull's strength +4 Str: +2 to hit and damage). */
+export function abilityShift(h: Hero, sheet: CharacterSheet, a: AbilityId): number {
+  const delta = stackModifiers(effectList(h), a);
+  return delta ? abilityModifier(Math.max(1, sheet.abilities[a] + delta)) - abilityModifier(sheet.abilities[a]) : 0;
+}
+
+/** Armor and shield worn, for the bonuses of spells that do not stack with them. */
+export const wornAc = (sheet: CharacterSheet) => ({ armor: sheet.armor?.acBonus ?? 0, shield: sheet.shield?.acBonus ?? 0 });
+
+/**
+ * The numbers of the hero now: the sheet plus the spells that last (data/spells.json effects). The map uses them for
+ * traps and mishaps, the panels show them; the combat screen adds them the same way (combat.ts).
+ */
 export function heroStats(h: Hero): HeroStats {
   const c = heroSheet(h);
+  const list = effectList(h);
   const attack = c.attacks.find((a) => a.weapon === h.weapon && a.mode !== 'thrown') ?? c.attacks[0]!;
+  const ranged = attack.mode !== 'melee';
+  const dex = abilityShift(h, c, 'dex');
+  const str = abilityShift(h, c, 'str');
+  const worn = wornAc(c);
+  const ac = c.ac + dex + acShift(list, worn);
+  const touch = c.touchAc + dex + acShift(list, worn, [], ['armor', 'shield', 'natural']);
+  const flat = c.flatFootedAc + acShift(list, worn, [], ['dodge']);
+  const damageBonus = (ranged && attack.mode !== 'thrown' ? 0 : str) + stackModifiers(list, 'weapon-damage');
+  const saves = stackModifiers(list, 'saves');
   return {
-    ac: c.ac,
+    ac,
+    touchAc: touch,
+    flatFootedAc: flat,
     bab: c.bab[0]!,
-    attackBonus: attack.attack,
-    damage: attack.damage,
+    attackBonus: attack.attack + (ranged ? dex : str) + stackModifiers(list, 'attack') + (ranged ? 0 : stackModifiers(list, 'melee-attack')),
+    damage: damageBonus ? addBonus(attack.damage, damageBonus) : attack.damage,
     perception: c.skills.perception!.total ?? c.modifiers.wis,
-    ...c.saves,
+    fortitude: c.saves.fortitude + saves,
+    reflex: c.saves.reflex + saves + dex,
+    will: c.saves.will + saves,
+    effects: (h.effects ?? []).map((b) => ({ source: b.source, text: b.effects.map(describeModifier).join(', '), left: describeRounds(b.rounds) })),
   };
+}
+
+/** "1d8+3" plus 2 is "1d8+5". */
+function addBonus(damage: string, bonus: number): string {
+  const m = /^(.*?)([+-]\d+)?$/.exec(damage)!;
+  const total = Number(m[2] ?? 0) + bonus;
+  return `${m[1]}${total > 0 ? `+${total}` : total < 0 ? total : ''}`;
 }
 
 /** Words for the narrator and the screen: the narrator never sees hit points. */
 export function heroCondition(h: Hero): string {
   const r = h.hp / h.maxHp;
-  if (h.hp <= 0) return 'fallen';
+  if (h.hp <= dungeonRules.combat.deathAt) return 'dead';
+  if (h.hp < 0) return 'dying';
+  if (h.hp === 0) return 'disabled';
   if (r >= 1) return 'healthy';
   if (r >= 0.75) return 'scratched';
   if (r >= 0.5) return 'hurt';

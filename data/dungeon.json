@@ -5,7 +5,9 @@
     "cells": "min(40, 28 + 2 * depth)",
     "lastFloor": 7,
     "restOnDescent": "4 * level",
-    "restNote": "Going down the stairs the hero rests for a moment and recovers this many hit points"
+    "restNote": "Going down the stairs the hero rests for a moment and recovers this many hit points; the spells still lasting end",
+    "roundsPerMove": 10,
+    "timeNote": "Rounds that pass on each move on the map (10 rounds = 1 minute, a careful look at a room): spells that last run down by this much between fights"
   },
   "events": {
     "weights": {
@@ -114,6 +116,8 @@
     "startDistance": "1 + 1d4",
     "rangedStartDistance": "4 + 1d4",
     "escapeDistance": 12,
-    "maxRounds": 50
+    "maxRounds": 50,
+    "deathAt": -10,
+    "deathNote": "House rule: a hero dies at deathAt hit points (-10) instead of at minus its Constitution score. At 0 hp a hero is disabled, below 0 dying (data/conditions.json); foes die at 0"
   }
 }

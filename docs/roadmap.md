@@ -67,7 +67,12 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [x] Compagno con il suo profilo (difensore, guaritore, arciere): sceglie solo tra le azioni legali, PE divisi,
       passaggio di livello e pozioni suoi, si rialza dopo lo scontro; 100 scontri simulati con il compagno
       (`combat.test.ts`)
-- [ ] Capacità magiche, veleni, malattie e danni alle caratteristiche dei mostri sull'eroe; morente e stabilizzarsi
+- [x] Morente e stabilizzarsi, con la morte a −10 PF (regola della casa, `combat.deathAt`); il compagno può curare
+      chi è a terra
+- [x] Effetti degli incantesimi nelle statistiche (CA, attacco, tiri salvezza, con le regole di cumulo e l'armatura
+      indossata) e oltre lo scontro: durano sulla mappa, scendono a ogni mossa, finiscono col riposo; incantesimi
+      fra gli scontri (`effects.test.ts`)
+- [ ] Capacità magiche, veleni, malattie e danni alle caratteristiche dei mostri sull'eroe
 - [ ] Bilanciamento: con l'autopilota nessuna classe arriva in fondo su 200 semi, anche con il compagno. Da decidere:
       riposi o cure tra gli scontri, numero di scontri per piano, traccia di esperienza, budget con il compagno
 

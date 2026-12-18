@@ -291,7 +291,7 @@ export interface DungeonSave {
 
 /** The hex dungeon's house rules (data/dungeon.json). */
 export interface DungeonRules {
-  floor: { cells: string | number; lastFloor: number; restOnDescent: string | number };
+  floor: { cells: string | number; lastFloor: number; restOnDescent: string | number; roundsPerMove: number };
   events: { weights: Record<string, number> };
   encounter: { xpBudget: string | number; maxCreatures: number; excludedCreatures: string[] };
   treasure: { coinsCp: string | number; items: { id: string; chance: number }[] };
@@ -313,7 +313,7 @@ export interface DungeonRules {
     recoverHp: number;
   };
   /** The combat screen's line (combat.ts): distances in hexes. */
-  combat: { startDistance: string | number; rangedStartDistance: string | number; escapeDistance: number; maxRounds: number };
+  combat: { startDistance: string | number; rangedStartDistance: string | number; escapeDistance: number; maxRounds: number; deathAt: number };
 }
 
 export const rules = rulesJson as unknown as Rules;

@@ -6,7 +6,8 @@
  */
 import { createRng, roll, type Roll } from './dice.ts';
 import { applyLevelChoices, gainXp, heroCondition, heroStats, type Companion, type Hero, type LevelChoices } from './hero.ts';
-import { autoHeroAction, beginFight, heroAct, type Combat, type Fight, type FoeGroup, type HeroAction } from './combat.ts';
+import { autoHeroAction, beginFight, castBetweenFights, heroAct, type Combat, type Fight, type FoeGroup, type HeroAction } from './combat.ts';
+import { tickEffects } from './effects.ts';
 import type { LogEntry } from './log.ts';
 import { dungeonRules, item, monster, type DungeonSave, type Effect } from './data.ts';
 import { cellEvent, generateFloor, seedFrom, type CellEvent, type Floor } from './dungeon.ts';
@@ -188,10 +189,17 @@ export function canMoveTo(s: RunState, key: string): boolean {
 
 const emptyOutcome = (event: CellEvent): Outcome => ({ event, result: '', notable: [], log: [], hpLost: 0, xpGained: 0, coinsCp: 0, items: [] });
 
+/** Time passes on the map: the spells that last run down, and end at 0 (the panels show the time left). */
+function passTime(s: RunState, rounds: number): RunState {
+  const tick = <H extends Hero>(h: H): H => (h.effects?.length ? { ...h, effects: tickEffects(h.effects, rounds) } : h);
+  return { ...s, hero: tick(s.hero), companion: s.companion && tick(s.companion) };
+}
+
 /** Moves to a neighbouring cell. A new cell triggers its event; a visited one triggers nothing. A fight opens the combat screen. */
 export function moveTo(s: RunState, key: string): RunState {
   if (!canMoveTo(s, key)) throw new Error(`Cannot move from ${s.position} to ${key}`);
   const turn = s.turn + 1;
+  s = passTime(s, dungeonRules.floor.roundsPerMove);
   if (s.visited.includes(key)) return { ...s, turn, position: key, revisit: true };
   const floor = currentFloor(s);
   const event = cellEvent(floor, key, s.seed, partySize(s));
@@ -263,12 +271,21 @@ function endIfOver(s: RunState): RunState {
     }
   }
   if (outcome.result === 'victory' && hero.hp / hero.maxHp < 0.25) outcome.notable.push('hero ended barely standing');
-  if (companion && companion.hp <= 0) {
-    // the companion was down: it gets back up after the fight (house rule, data/dungeon.json companion.recoverHp)
-    companion = { ...companion, hp: Math.min(companion.maxHp, dungeonRules.companion.recoverHp) };
-    outcome.notable.push('companion was knocked down');
-    if (c.status !== 'defeat') outcome.log = [...outcome.log, { text: `${companion.name} gets back up with ${companion.hp} hp` }];
+  // whoever was down but alive gets back up after the fight (house rule, data/dungeon.json companion.recoverHp)
+  const recover = <H extends Hero>(h: H, notable: string): H => {
+    if (h.hp > 0 || c.status === 'defeat') return h;
+    outcome.notable.push(notable);
+    const up = { ...h, hp: Math.min(h.maxHp, dungeonRules.companion.recoverHp) };
+    outcome.log = [...outcome.log, { text: `${h.name} gets back up with ${up.hp} hp` }];
+    return up;
+  };
+  if (companion && companion.hp <= dungeonRules.combat.deathAt) {
+    outcome.notable.push('companion died');
+    outcome.log = [...outcome.log, { text: `${companion.name} is dead: the party goes on without them` }];
+    companion = null;
   }
+  if (companion) companion = recover(companion, 'companion was knocked down');
+  if (hero.hp > dungeonRules.combat.deathAt) hero = recover(hero, 'hero was knocked down');
   const base = { ...s, hero, companion, combat: null, last: { cell: s.last!.cell, outcome } };
   if (c.status === 'defeat') return { ...base, status: 'dead' };
   if (c.status === 'escaped') {
@@ -315,6 +332,16 @@ export function usePotion(s: RunState, who: Who = 'hero'): RunState {
   return who === 'companion' ? { ...next, companion: { ...s.companion!, hp, items } } : { ...next, hero: { ...s.hero, hp, items } };
 }
 
+/** Casts a spell between fights (mage armor before opening the next door, a cure after a fight); it lasts on the map. */
+export function castSpellBetweenFights(s: RunState, who: Who, choice: { spell: string; target?: string }): RunState {
+  if (s.status !== 'exploring') throw new Error('Spells outside a fight are cast while exploring');
+  if (who === 'companion' && !s.companion) throw new Error('No companion');
+  const turn = s.turn + 1;
+  const r = castBetweenFights(s.hero, s.companion, who, choice, seedFrom(s.seed, 'turn', turn));
+  const last = s.last && { ...s.last, outcome: { ...s.last.outcome, log: [...s.last.outcome.log, ...r.log] } };
+  return { ...s, turn, hero: r.hero, companion: r.companion as Companion | null, last };
+}
+
 export const isOnStairs = (s: RunState): boolean => currentFloor(s).stairs === s.position;
 
 /** Goes down the stairs; past the last floor the run is won. */
@@ -324,6 +351,7 @@ export function descend(s: RunState): RunState {
   // a rest on the stairs: hit points and the day's spells come back
   const rest = <H extends Hero>(h: H): H => ({
     ...h, hp: Math.min(h.maxHp, h.hp + evaluateFormula(dungeonRules.floor.restOnDescent, { level: h.level }).value), spellsUsed: {},
+    effects: [], tempHp: 0,
   });
   const next = { ...s, hero: rest(s.hero), companion: s.companion && rest(s.companion), depth: s.depth + 1, turn: s.turn + 1 };
   const floor = currentFloor(next);

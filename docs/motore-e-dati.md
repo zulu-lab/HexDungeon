@@ -108,12 +108,34 @@ seme dà gli stessi tiri nel browser e sul server.
 - **La linea fa da fronte:** nessuno supera un nemico, quindi chi sta dietro l'eroe non si raggiunge in mischia
   finché l'eroe resiste. Si può tirare oltre, ma tirare a un nemico che ha accanto un alleato del tiratore costa −4
   (tiro nella mischia), salvo il talento Tiro Preciso.
+- **Effetti che durano:** i modificatori di un incantesimo (`Mage Armor`, `Bless`, `Bull's Strength`…) restano
+  sull'eroe con i round che mancano (`Hero.effects`, modulo `effects.ts`), insieme ai PF temporanei (`Hero.tempHp`).
+  Entrano nello scontro successivo, ne escono con i round rimasti e scendono di `floor.roundsPerMove` round (10 = 1
+  minuto) a ogni mossa sulla mappa; il riposo sulle scale li chiude. Le azioni che durano fino al turno dopo (difesa
+  totale, carica) finiscono con lo scontro.
+- **Regole di cumulo** (`effects.ts`, le stesse per scontro, mappa e pannelli): bonus dello stesso tipo non si
+  sommano (vale il più alto), schivata, bonus senza tipo e penalità sì. Un bonus di armatura o di scudo da un
+  incantesimo conta solo per quanto supera l'armatura o lo scudo indossati: `Mage Armor` dà +4 a un mago senza
+  armatura e niente a un guerriero in cotta di maglia. `heroStats` dà i numeri con gli effetti (CA, contatto, colto
+  alla sprovvista, attacco, danni, tiri salvezza) e la lista degli effetti con il tempo che resta; in uno scontro
+  `fighterStats(scontro, id)`.
+- **Incantesimi fra gli scontri:** `spellsBetweenFights(eroe, compagno, chi)` elenca gli incantesimi benefici che
+  curano o durano, con i bersagli; `castSpellBetweenFights(stato, chi, scelta)` usa lo slot e mette gli effetti (lo
+  stesso `castSpell` dello scontro, con il gruppo da solo sulla linea).
+- **Morente (regola della casa: si muore a −10 PF, `combat.deathAt`):** a 0 PF un eroe è inabile (un'azione per
+  turno; un'azione standard costa 1 PF); sotto 0 è privo di sensi e morente: a ogni suo turno una prova di
+  Costituzione CD 10 con i PF negativi come penalità (20 naturale riesce sempre); se fallisce perde 1 PF, se riesce
+  è stabile. Una cura che lo lascia sotto 0 lo stabilizza; un colpo a un eroe stabile lo fa sanguinare di nuovo. A
+  −10 muore. I mostri muoiono a 0. Chi era a terra ma vivo, dopo una vittoria o una fuga, si rialza con `recoverHp`
+  PF.
 - **Fine:** vittoria (XP dei mostri, divisi fra gli eroi; con un nuovo livello PF pieni e scelte sulla schermata di
-  passaggio di livello), sconfitta (l'eroe a 0 PF cade e la partita finisce), fuga (dopo una ritirata, quando tutti i
+  passaggio di livello), sconfitta (l'eroe muore a −10 PF, oppure nessun eroe resta in piedi: i nemici finiscono chi
+  è a terra; da solo, quindi, l'eroe sotto 0 perde lo scontro), fuga (dopo una ritirata, quando tutti i
   nemici sono ad almeno 12 esagoni; il compagno fugge con l'eroe).
 - **Semplificazioni della prima versione:** i lanciatori preparati lanciano qualsiasi incantesimo lanciabile della
-  lista con gli slot del giorno (niente slot di dominio o di scuola); gli effetti durano al massimo fino alla fine
-  dello scontro; nessuna regola del morente; niente incantesimi che si ripetono a ogni round, evocazioni, ragnatela
+  lista con gli slot del giorno (niente slot di dominio o di scuola); gli effetti con una condizione (`when`, per
+  esempio «contro il male») e quelli su statistiche fuori da `MODIFIER_STATS` (Costituzione, abilità) non sono
+  ancora applicati; niente incantesimi che si ripetono a ogni round, evocazioni, ragnatela
   e simili; le capacità magiche, i veleni, le malattie e i danni alle caratteristiche dei mostri non colpiscono
   ancora l'eroe; munizioni e ricariche ignorate; un solo attacco per round per l'eroe (BAB sotto +6 nell'MVP).
 - **Arena di prova:** `startPractice(seme, eroe, gruppi, compagno)` apre lo stesso scontro fuori dal dungeon, contro
@@ -142,8 +164,9 @@ impostazioni stanno in `data/dungeon.json` (`companion`) e in `data/tactics.json
 - **Partita:** PE divisi in parti uguali; ognuno ha le sue pozioni (`usePotion(stato, "companion")`), i suoi
   incantesimi del giorno e il suo passaggio di livello (`chooseLevelUp(stato, scelte, "companion")`). Riposa con
   l'eroe sulle scale.
-- **Se cade:** è fuori dallo scontro; alla fine si rialza con `recoverHp` PF (1; regola della casa, perché manca la
-  regola del morente). La partita finisce solo se cade l'eroe.
+- **Se cade:** segue le regole del morente come l'eroe, e il guaritore può curarlo (o curare l'eroe a terra). Dopo
+  lo scontro, se è vivo, si rialza con `recoverHp` PF (1, regola della casa); se è arrivato a −10 è morto e la
+  partita continua senza di lui.
 - **Narratore:** `speak` è vero dopo uno scontro e quando il compagno è gravemente ferito, così non commenta ogni
   casella. Il carattere si sceglie da `companion.personalities`.
 - **Predefiniti:** la classe del compagno segue quella dell'eroe (`defaultClass`: guerriero → chierico, ladro, chierico e

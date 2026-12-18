@@ -4,6 +4,7 @@ import {
   descend, dungeonRules, featOptions, fightAction, fightOf, heroActions, heroCondition, heroSheet, heroStats, hexToPixel, isOnStairs,
   item, levelUpChoices, monster, monsters, moveTo, narratorFacts, normalizeBuild, playProblems, pregeneratedBuild, race,
   revealedCells, rules, skills, spellSlots, spellsLeft, startPractice, startRun, usePotion,
+  castSpellBetweenFights, describeRounds, fighterStats, spell, spellsBetweenFights,
 } from '../../dist/web/engine/index.js';
 import { monsterSprite, sprite } from '../shared/sprites.js';
 
@@ -130,7 +131,7 @@ function eventTitle(e) {
 function render() {
   const s = save.state;
   const floor = currentFloor(s);
-  const st = heroStats(s.hero);
+  const st = memberStats(s, 'hero');
   const potions = s.hero.items.filter((i) => i === POTION).length;
   const ratio = Math.max(0, s.hero.hp / s.hero.maxHp);
   const track = rules.experience.tracks[rules.experience.track];
@@ -164,6 +165,8 @@ function render() {
       <button type="button" id="potion" ${potions && s.status === 'exploring' && s.hero.hp < s.hero.maxHp ? '' : 'disabled'}>Drink potion (${potions})</button>
       ${save.practice ? '' : `<button type="button" class="go" id="descend" ${isOnStairs(s) && s.status === 'exploring' ? '' : 'disabled'}>Go down the stairs</button>`}
     </div>
+    ${effectsNote(st)}
+    ${castBox(s, 'hero')}
     ${spellNote(s.hero)}
     ${pendingNote(s.hero, 'hero')}
     ${s.companion ? companionPanel(s) : ''}
@@ -171,6 +174,12 @@ function render() {
   $('potion').onclick = () => attempt((x) => usePotion(x, 'hero'));
   $('companionPotion')?.addEventListener('click', () => attempt((x) => usePotion(x, 'companion')));
   $('descend')?.addEventListener('click', () => attempt(descend));
+  for (const b of $('hero').querySelectorAll('[data-cast]')) {
+    b.addEventListener('click', () => {
+      const pick = $(`cast-${b.dataset.cast}`).value;
+      if (pick) attempt((x) => castSpellBetweenFights(x, b.dataset.cast, JSON.parse(pick)));
+    });
+  }
   for (const b of $('hero').querySelectorAll('[data-levelup]')) b.addEventListener('click', () => openLevelUp(b.dataset.levelup));
 
   const c = floor.cells[s.position];
@@ -189,15 +198,38 @@ function companionPanel(s) {
   const k = s.companion;
   const ratio = Math.max(0, k.hp / k.maxHp);
   const potions = k.items.filter((i) => i === POTION).length;
-  const st = heroStats(k);
+  const st = memberStats(s, 'companion');
   return `<div class="companion">
     <div><b>${esc(k.name)}</b> <span class="muted">companion · level ${k.level} ${esc(race(k.build.race).name.en.toLowerCase())} ${esc(k.classId)} · ${esc(k.tactic)} · ${esc(heroCondition(k))}</span></div>
     <div class="muted">Hit points ${k.hp} / ${k.maxHp} · AC ${st.ac} · attack ${st.attackBonus >= 0 ? '+' : ''}${st.attackBonus} (${esc(st.damage)}) · XP ${k.xp} · <i>${esc(k.personality)}</i></div>
     <div class="bar ${ratio < 0.34 ? 'low' : ''}" role="img" aria-label="Companion hit points ${k.hp} of ${k.maxHp}"><i style="width:${(ratio * 100).toFixed(0)}%"></i></div>
     <div class="row"><button type="button" id="companionPotion" ${potions && s.status === 'exploring' && k.hp < k.maxHp ? '' : 'disabled'}>${esc(k.name)}: potion (${potions})</button></div>
+    ${effectsNote(st)}
+    ${castBox(s, 'companion')}
     ${spellNote(k)}
     ${pendingNote(k, 'companion')}
   </div>`;
+}
+
+/** The numbers of a party member now: in a fight with the spells on its fighter, else with the spells that last. */
+const memberStats = (s, who) => (s.status === 'fighting' && s.combat ? fighterStats(fightOf(s), who) : heroStats(memberOf(s, who)));
+
+/** The spells on a party member, with what they change and the time left: they last after the fight, and run down on the map. */
+function effectsNote(st) {
+  if (!st.effects.length) return '';
+  return `<div class="effects">${st.effects.map((e) => `<span class="chip buff" title="${esc(e.text)}">${esc(spellName(e.source))}: ${esc(e.text || 'active')} · ${esc(e.left)}</span>`).join(' ')}</div>`;
+}
+
+const spellName = (id) => { try { return spell(id).name.en; } catch { return id === 'total-defense' ? 'Total defense' : id === 'charge' ? 'Charge' : id; } };
+
+/** Spells cast between fights (mage armor before the next door, a cure after a fight): the engine lists the legal ones. */
+function castBox(s, who) {
+  if (s.status !== 'exploring') return '';
+  const k = memberOf(s, who);
+  const options = spellsBetweenFights(s.hero, s.companion, who);
+  if (!options.length) return '';
+  return `<div class="row cast"><select id="cast-${who}" aria-label="${esc(k.name)}: spell to cast">${options.map((o) => `<option value="${esc(JSON.stringify({ spell: o.spell, ...(o.target ? { target: o.target } : {}) }))}">${esc(o.label)}</option>`).join('')}</select>
+    <button type="button" data-cast="${who}">${who === 'hero' ? 'Cast' : `${esc(k.name)}: cast`}</button></div>`;
 }
 
 /** Spells left today, for casters. */
@@ -278,7 +310,7 @@ function renderFight(s) {
   $('fightOrder').innerHTML = c.order.map((id, i) => {
     const f = c.fighters.find((x) => x.id === id);
     const conds = f.conditions.map((x) => `<span class="chip">${esc(conditionName(x.id))}${x.rounds != null ? ` ${x.rounds}` : ''}</span>`);
-    const buffs = f.buffs.map((b) => `<span class="chip buff">${esc(b.source)}</span>`);
+    const buffs = f.buffs.map((b) => `<span class="chip buff">${esc(spellName(b.source))}${b.rounds != null ? ` · ${esc(describeRounds(b.rounds))}` : ''}</span>`);
     const d = Math.abs(f.pos - hero.pos);
     const state = f.out === 'dead' ? ' · down' : f.out === 'fled' ? ' · fled' : ` · ${f.hp} / ${f.maxHp} hp${f.id === 'hero' ? '' : f.side === 'hero' ? ` · ${d === 0 ? 'beside you' : `${d} ${d === 1 ? 'hex' : 'hexes'} from you`}` : ` · ${d} ${d === 1 ? 'hex' : 'hexes'} away`}`;
     const who = f.side === 'foe' && !f.out

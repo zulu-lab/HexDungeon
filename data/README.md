@@ -18,7 +18,7 @@ di verità: li consegna l'agent dei dati, il Master li integra (procedura in `CL
 | `spells.json` | Indice dei 623 incantesimi del Core Rulebook; 66 schede complete dell'MVP (con Evocazione mostri I e II) |
 | `conditions.json` | 35 condizioni con effetti |
 | `monsters.json` | Indice del Bestiary 1 fino a GS 5; tutte le 190 schede complete, verificate pagina per pagina |
-| `dungeon.json` | Regole della casa del dungeon a esagoni: dimensione dei piani, pesi degli eventi, budget degli scontri, tesori, trappole, imprevisti, incontri fortuiti, compagno AI (profili, predefiniti, caratteri), schermata di scontro |
+| `dungeon.json` | Regole della casa del dungeon a esagoni: dimensione dei piani, pesi degli eventi, budget degli scontri, tesori, trappole, imprevisti, incontri fortuiti, compagno AI (profili, predefiniti, caratteri), schermata di scontro (con la morte a −10 PF, `combat.deathAt`), tempo che passa a ogni mossa (`floor.roundsPerMove`) |
 | `templates.json` | Modelli di creatura celestiale e immonda, applicati dalle evocazioni |
 | `tactics.json` | Profili tattici di mostri e compagno (`defender` e `healer` sono solo del compagno, `archer` è di entrambi) |
 | `sources.json` | Fonti con la loro riga della Section 15 (OGL, SRD, PRD, manuali, creature del Tome of Horrors), esclusioni e piano dei blocchi |

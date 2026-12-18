@@ -15,7 +15,8 @@ import {
 } from './data.ts';
 import { seedFrom } from './dungeon.ts';
 import { evaluateFormula } from './formula.ts';
-import { heroSheet, spellsLeft, type Companion, type Hero } from './hero.ts';
+import { acShift, lastingEffects, stackModifiers, type ActiveEffect } from './effects.ts';
+import { heroSheet, heroStats, spellsLeft, wornAc, type Companion, type Hero, type HeroStats } from './hero.ts';
 import type { LogEntry } from './log.ts';
 
 // ---------------------------------------------------------------- state
@@ -30,12 +31,8 @@ export interface ActiveCondition {
   save?: { type: SaveType; dc: number };
 }
 
-export interface ActiveBuff {
-  source: string;
-  /** Modifier effects with their values already worked out. */
-  effects: Effect[];
-  rounds: number | null;
-}
+/** A spell or action that changes a fighter's numbers for some rounds (effects.ts). */
+export type ActiveBuff = ActiveEffect;
 
 export interface Fighter {
   id: string;
@@ -49,6 +46,8 @@ export interface Fighter {
   maxHp: number;
   tempHp: number;
   initiative: number;
+  /** The last state the log told of ("down", "disabled", "dead"), so each change is told once. */
+  shown?: string;
   /** Flat-footed until it acts for the first time. */
   acted: boolean;
   aooUsed: boolean;
@@ -95,9 +94,19 @@ type Party = Record<string, Hero>;
 const partyOf = (fight: Fight): Party => (fight.companion ? { hero: fight.hero, companion: fight.companion } : { hero: fight.hero });
 /** Back from the party to the fight, with the hit points of the line. */
 function fightFrom(c: Combat, party: Party): Fight {
-  const hp = (id: string) => Math.max(0, fighter(c, id).hp);
-  const companion = party.companion ? { ...(party.companion as Companion), hp: hp('companion') } : null;
-  return { combat: c, hero: { ...party.hero!, hp: hp('hero') }, companion };
+  // hit points, and the spells and temporary hit points that will last after the fight
+  const line = (id: string) => {
+    const f = fighter(c, id);
+    return { hp: Math.max(cfg().deathAt, f.hp), effects: lastingEffects(f.buffs), tempHp: f.tempHp };
+  };
+  const companion = party.companion ? { ...(party.companion as Companion), ...line('companion') } : null;
+  return { combat: c, hero: { ...party.hero!, ...line('hero') }, companion };
+}
+
+/** The numbers of a hero of the fight now, with the spells on it (the combat screen's panel). */
+export function fighterStats(fight: Fight, id = 'hero'): HeroStats {
+  const f = fighter(fight.combat, id);
+  return heroStats({ ...partyOf(fight)[id]!, effects: f.buffs });
 }
 
 export type HeroAction =
@@ -152,7 +161,10 @@ const CONDITION_IMMUNITY: Record<string, string> = { asleep: 'sleep', paralyzed:
 
 const rngFor = (c: Combat) => createRng(seedFrom(c.seed, 'step', c.step));
 const d20 = (rng: () => number) => roll('1d20', rng);
-const alive = (f: Fighter) => f.out === null;
+/** Still in the fight, also when down and dying. */
+const inFight = (f: Fighter) => f.out === null;
+/** On its feet: a hero below 0 hit points is down (dying or stable) and no longer fights, threatens or blocks. */
+const alive = (f: Fighter) => f.out === null && !(f.side === 'hero' && f.hp < 0);
 const foesOf = (c: Combat, f: Fighter) => c.fighters.filter((x) => x.side !== f.side && alive(x));
 const dist = (a: Fighter, b: Fighter) => Math.abs(a.pos - b.pos);
 const has = (f: Fighter, id: string) => f.conditions.some((x) => x.id === id);
@@ -182,21 +194,11 @@ function immunities(f: Fighter): Set<string> {
  * counts); dodge, untyped bonuses and penalties add up. Modifiers with a "when" count only in that situation.
  */
 function modifier(f: Fighter, stat: string, situations: string[] = [], exclude: string[] = []): number {
-  const effects = [
-    ...f.conditions.flatMap((c) => conditionById(c.id).effects),
-    ...f.buffs.flatMap((b) => b.effects),
-  ].filter((e) => e.type === 'modifier' && e.stat === stat && (!e.when || situations.includes(String(e.when)))
-    && !exclude.includes(String(e.bonusType ?? 'untyped')));
-  const best: Record<string, number> = {};
-  let sum = 0;
-  for (const e of effects) {
-    const v = Number(e.value);
-    const t = String(e.bonusType ?? 'untyped');
-    if (t === 'dodge' || t === 'untyped' || t === 'penalty' || v < 0) sum += v;
-    else best[t] = Math.max(best[t] ?? 0, v);
-  }
-  return sum + Object.values(best).reduce((s, v) => s + v, 0);
+  return stackModifiers(effectsOn(f), stat, situations, exclude);
 }
+
+/** The modifiers on a fighter: its conditions' and its spells'. */
+const effectsOn = (f: Fighter): Effect[] => [...f.conditions.flatMap((c) => conditionById(c.id).effects), ...f.buffs.flatMap((b) => b.effects)];
 
 /** Change to an ability modifier from ability bonuses and penalties (bull's strength, ray of enfeeblement, fatigue). */
 function abilityShift(f: Fighter, a: AbilityId, sheet: CharacterSheet | null): number {
@@ -213,8 +215,10 @@ function abilityShift(f: Fighter, a: AbilityId, sheet: CharacterSheet | null): n
 function armorClass(f: Fighter, party: Party, kind: 'melee' | 'ranged', touch: boolean): number {
   const noDex = losesDex(f);
   let ac: number;
+  let worn = { armor: 0, shield: 0 };
   if (f.side === 'hero') {
     const s = heroSheet(party[f.id]!);
+    worn = wornAc(s);
     ac = noDex ? (touch ? s.touchAc - (s.ac - s.flatFootedAc) : s.flatFootedAc) : touch ? s.touchAc : s.ac;
     if (!noDex) ac += abilityShift(f, 'dex', s);
   } else {
@@ -224,7 +228,8 @@ function armorClass(f: Fighter, party: Party, kind: 'melee' | 'ranged', touch: b
   }
   if ([...conditionRules(f)].includes('helpless')) ac -= 5;
   const exclude = [...(touch ? ['armor', 'shield', 'natural'] : []), ...(noDex ? ['dodge'] : [])];
-  return ac + modifier(f, 'ac', [kind === 'melee' ? 'vs-melee' : 'vs-ranged'], exclude);
+  // an armor or shield bonus from a spell counts only over the armor and shield worn (effects.ts)
+  return ac + acShift(effectsOn(f), worn, [kind === 'melee' ? 'vs-melee' : 'vs-ranged'], exclude);
 }
 
 function saveBonus(f: Fighter, party: Party, type: SaveType): number {
@@ -257,12 +262,55 @@ function threatens(f: Fighter, target: Fighter): boolean {
   return dist(f, target) <= reachOf(f);
 }
 
+/** What the log tells of a fighter's health: foes fall at 0; heroes are disabled at 0, down below 0, dead at deathAt. */
+const healthState = (f: Fighter) => (f.out === 'dead' ? 'dead' : f.side !== 'hero' ? '' : f.hp < 0 ? 'down' : f.hp === 0 ? 'disabled' : '');
+
 function log(c: Combat, text: string, rolls?: Roll[]) {
   c.log.push(rolls && rolls.length ? { text, rolls } : { text });
-  // whoever dropped to 0 hit points in what this line tells falls right after it
+  announce(c);
+}
+
+/** Tells the changes of health since the last line: a hero down, disabled or dead, a foe fallen. */
+function announce(c: Combat) {
   for (const f of c.fighters) {
-    if (f.out === 'dead' && !c.log.some((l) => l.text === `${f.name} falls`)) c.log.push({ text: `${f.name} falls` });
+    const now = healthState(f);
+    if (now === (f.shown ?? '')) continue;
+    f.shown = now;
+    if (now === 'dead') c.log.push({ text: f.side === 'hero' ? `${f.name} dies` : `${f.name} falls` });
+    else if (now === 'down') c.log.push({ text: `${f.name} falls unconscious (${f.hp} hp)${has(f, 'stable') ? ', stable' : ', dying'}` });
+    else if (now === 'disabled') c.log.push({ text: `${f.name} is disabled at 0 hp: one action a turn, and a standard action costs 1 hp` });
   }
+}
+
+/**
+ * The conditions that follow a hero's hit points (Core Rulebook, with death at deathAt, -10, as a house rule): at 0
+ * disabled; below 0 unconscious and dying, or stable once a check or some healing stops the bleeding; dead at deathAt.
+ * `healed`: the change came from healing, which stabilizes a hero that stays below 0.
+ */
+function syncHealth(f: Fighter, healed = false) {
+  if (f.side !== 'hero' || f.out !== null) return;
+  const keep = (ids: string[]) => { f.conditions = f.conditions.filter((x) => !['dying', 'stable', 'disabled'].includes(x.id) || ids.includes(x.id)); };
+  if (f.hp <= cfg().deathAt) {
+    f.out = 'dead';
+    f.conditions = [];
+  } else if (f.hp < 0) {
+    const stable = healed || (has(f, 'stable') && !has(f, 'dying'));
+    keep([]);
+    f.conditions.push({ id: stable ? 'stable' : 'dying', rounds: null });
+  } else if (f.hp === 0) {
+    keep(['disabled']);
+    if (!has(f, 'disabled')) f.conditions.push({ id: 'disabled', rounds: null });
+  } else {
+    keep([]);
+  }
+}
+
+/** Healing on a fighter, with the conditions of its new hit points. */
+function heal(f: Fighter, amount: number): number {
+  const before = f.hp;
+  f.hp = Math.min(f.maxHp, f.hp + amount);
+  syncHealth(f, true);
+  return f.hp - before;
 }
 
 // ---------------------------------------------------------------- damage
@@ -305,7 +353,11 @@ function hurt(c: Combat, target: Fighter, amount: number, type: string, opts: { 
     target.conditions = target.conditions.filter((x) => x.id !== 'asleep');
     log(c, `${target.name} wakes up`);
   }
-  if (target.hp <= 0 && alive(target)) target.out = 'dead';
+  if (target.side === 'hero') {
+    // a stable hero hit again starts dying again
+    if (dealt > 0 && has(target, 'stable')) target.conditions = target.conditions.filter((x) => x.id !== 'stable');
+    syncHealth(target);
+  } else if (target.hp <= 0 && inFight(target)) target.out = 'dead';
   return dealt;
 }
 
@@ -492,8 +544,8 @@ export function startCombat(seed: number, hero: Hero, groups: FoeGroup[], compan
   c.step++;
   const party: Party = companion ? { hero, companion } : { hero };
   const member = (id: string, h: Hero, pos: number): Fighter => ({
-    id, side: 'hero', name: h.name, pos, hp: h.hp, maxHp: h.maxHp, tempHp: 0,
-    initiative: 0, acted: false, aooUsed: false, conditions: [], buffs: [], out: h.hp > 0 ? null : 'dead',
+    id, side: 'hero', name: h.name, pos, hp: h.hp, maxHp: h.maxHp, tempHp: h.tempHp ?? 0,
+    initiative: 0, acted: false, aooUsed: false, conditions: [], buffs: structuredClone(h.effects ?? []), out: h.hp > cfg().deathAt ? null : 'dead',
   });
   c.fighters.push(member('hero', hero, 0));
   // the defender stands next to the hero; the healer and the archer 1 hex behind
@@ -558,11 +610,18 @@ function beginTurn(c: Combat, f: Fighter, party: Party, rng: () => number) {
   for (const x of ended) log(c, `${f.name} is no longer ${x.id}`);
 }
 
-/** The fight ends when the hero falls (the companion may fall and get up later) or no foe is left. */
+/**
+ * The fight is lost when the hero dies or no hero is left on its feet (the foes finish the fallen), won when no foe
+ * is left. A hero down while the companion fights on can still be healed, or stabilize alone.
+ */
 function checkEnd(c: Combat) {
   if (c.status !== 'active') return;
   const hero = heroOf(c);
-  if (!alive(hero)) { c.status = 'defeat'; return; }
+  if (hero.out === 'dead' || !c.fighters.some((f) => f.side === 'hero' && alive(f))) {
+    c.status = 'defeat';
+    log(c, hero.out === 'dead' ? `${hero.name} is dead` : 'Nobody is left standing: the foes finish the fallen');
+    return;
+  }
   if (!c.fighters.some((f) => f.side === 'foe' && alive(f))) {
     c.status = 'victory';
     c.xp = c.fighters.filter((f) => f.side === 'foe').reduce((s, f) => s + mon(f)!.xp, 0);
@@ -585,6 +644,26 @@ function nextTurn(c: Combat) {
   }
 }
 
+/** A dying hero's turn: a Constitution check, DC 10 with its negative hit points as a penalty, or it loses 1 hp. */
+function dyingCheck(c: Combat, f: Fighter, party: Party, rng: () => number) {
+  if (!has(f, 'dying')) { log(c, `${f.name} lies unconscious (${f.hp} hp, stable)`); return; }
+  const dc = Number(conditionById('dying').effects.find((e) => e.id === 'stabilization-check')?.dc ?? 10);
+  const r = d20(rng);
+  const con = heroSheet(party[f.id]!).modifiers.con;
+  const total = r.total + con + f.hp;
+  const ok = r.dice[0] === 20 || total >= dc;
+  if (ok) {
+    f.conditions = f.conditions.filter((x) => x.id !== 'dying');
+    f.conditions.push({ id: 'stable', rounds: null });
+    log(c, `${f.name} fights for life: Constitution ${r.total}${signed(con)}${signed(f.hp)} = ${total} vs DC ${dc}, stable`, [r]);
+  } else {
+    f.hp -= 1;
+    log(c, `${f.name} fights for life: Constitution ${r.total}${signed(con)}${signed(f.hp + 1)} = ${total} vs DC ${dc}, loses 1 hp (${f.hp})`, [r]);
+    syncHealth(f);
+    announce(c);
+  }
+}
+
 /** The action budget of a new turn. */
 function freshTurn(f: Fighter): HeroTurn {
   const staggered = [...conditionRules(f)].includes('single-action');
@@ -599,11 +678,15 @@ function advance(fight: Fight, first = false): Fight {
   else nextTurn(c);
   for (let guard = 0; guard < 500 && c.status === 'active'; guard++) {
     const f = fighter(c, c.order[c.current]!);
-    if (!alive(f)) { nextTurn(c); continue; }
+    if (!inFight(f)) { nextTurn(c); continue; }
     const rng = rngFor(c);
     c.step++;
     beginTurn(c, f, party, rng);
-    if (!canAct(f)) {
+    if (f.side === 'hero' && f.hp < 0) {
+      dyingCheck(c, f, party, rng);
+      checkEnd(c);
+      if (c.status !== 'active') break;
+    } else if (!canAct(f)) {
       log(c, `${f.name} cannot act (${f.conditions.map((x) => x.id).join(', ')})`);
     } else if (f.id === 'hero') {
       c.turn = freshTurn(f);
@@ -846,7 +929,7 @@ function durationRounds(d: Spell['duration'] | undefined, level: number): number
 function allyTargets(c: Combat, h: Fighter, s: Spell, level: number): Fighter[] {
   if (s.range?.type === 'personal') return [h];
   const range = Math.max(spellRange(s, level), 1);
-  return c.fighters.filter((f) => f.side === h.side && alive(f) && dist(h, f) <= range);
+  return c.fighters.filter((f) => f.side === h.side && inFight(f) && dist(h, f) <= range);
 }
 
 function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLevel: number, targetId: string | undefined, rng: () => number) {
@@ -880,9 +963,8 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
       for (const e of s.effects ?? []) {
         if (e.type === 'heal') {
           const r = rollExpr(`${String(e.dice)}${e.bonus === undefined ? '' : `+${evaluateFormula(e.bonus as string, vars).value}`}`, rng);
-          const before = t.hp;
-          t.hp = Math.min(t.maxHp, t.hp + r.total);
-          log(c, `${t.name} heals ${t.hp - before}`, r.rolls);
+          const healed = heal(t, r.total);
+          log(c, `${t.name} heals ${healed}`, r.rolls);
         } else if (e.type === 'temp-hp') {
           const base = e.dice ? rollExpr(String(e.dice), rng) : { total: evaluateFormula(e.value as string, vars).value, rolls: [] };
           const bonus = e.bonus === undefined ? 0 : evaluateFormula(e.bonus as string, vars).value;
@@ -1132,6 +1214,8 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
   const useMove = () => { if (t.move) t.move = false; else t.standard = false; };
   const speed = speedOf(h, party);
   const near = nearest(c, h);
+  const disabled = has(h, 'disabled');
+  const hadStandard = t.standard;
   switch (action.type) {
     case 'attack': {
       const target = fighter(c, action.target);
@@ -1199,9 +1283,7 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
       hero = { ...hero, items: hero.items.filter((_, j) => j !== i) };
       if (alive(h)) {
         const r = roll('1d8+1', rng);
-        const before = h.hp;
-        h.hp = Math.min(h.maxHp, h.hp + r.total);
-        log(c, `${h.name} drinks a potion: +${h.hp - before} hp`, [r]);
+        log(c, `${h.name} drinks a potion: +${heal(h, r.total)} hp`, [r]);
       }
       useStandard();
       break;
@@ -1219,7 +1301,75 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
       t.standard = false; t.move = false;
       break;
   }
+  // disabled at 0 hp: a standard action is a strain that costs 1 hp
+  if (disabled && hadStandard && !t.standard && action.type !== 'end-turn' && h.hp === 0 && inFight(h)) {
+    h.hp -= 1;
+    log(c, `${h.name} strains: 1 hp lost`);
+    syncHealth(h);
+    announce(c);
+  }
   party[id] = hero;
+}
+
+// ---------------------------------------------------------------- spells between fights
+
+/** The party alone on the line, side by side: what a spell cast between fights works on. */
+function partyLine(seed: number, party: Party): Combat {
+  const c: Combat = {
+    version: 1, seed, step: 0, round: 1, order: Object.keys(party), current: 0, fighters: [],
+    turn: { standard: true, move: true, moved: false, stepped: false }, log: [], status: 'active', xp: 0, notable: [],
+  };
+  for (const [id, h] of Object.entries(party)) {
+    c.fighters.push({
+      id, side: 'hero', name: h.name, pos: 0, hp: h.hp, maxHp: h.maxHp, tempHp: h.tempHp ?? 0, initiative: 0, acted: true,
+      aooUsed: false, conditions: [], buffs: structuredClone(h.effects ?? []), out: null, shown: healthState({ side: 'hero', hp: h.hp, out: null } as Fighter),
+    });
+  }
+  return c;
+}
+
+/** Spells worth casting between fights: the beneficial ones that heal or last (mage armor, bless, cure light wounds). */
+const lastsOrHeals = (s: Spell) => beneficial(s) && (s.effects ?? []).some((e) => e.type === 'heal' || e.type === 'temp-hp'
+  || (e.type === 'modifier' && !e.when && e.stat !== 'next-attack' && MODIFIER_STATS.has(String(e.stat))));
+
+export interface OutsideSpell { spell: string; target?: string; label: string }
+
+/** The spells a hero of the party can cast between fights, with their targets (the same choices as on the combat screen). */
+export function spellsBetweenFights(hero: Hero, companion: Companion | null, id = 'hero'): OutsideSpell[] {
+  const party: Party = companion ? { hero, companion } : { hero };
+  const caster = party[id];
+  if (!caster || caster.hp <= 0) return [];
+  const fight: Fight = { combat: partyLine(0, party), hero, companion };
+  const c = fight.combat;
+  const h = fighter(c, id);
+  const casterLevel = evaluateFormula(heroSheet(caster).cls.spells?.casterLevel ?? 0, { level: caster.level }).value;
+  const out: OutsideSpell[] = [];
+  for (const x of castableSpells(fight, id).filter((x) => lastsOrHeals(x.spell))) {
+    const lvl = x.level === 0 ? 'cantrip' : `level ${x.level}, ${spellsLeft(caster, x.level)} left`;
+    if (x.spell.targets?.who === 'allies') { out.push({ spell: x.spell.id, label: `${x.spell.name.en} on the party (${lvl})` }); continue; }
+    for (const a of allyTargets(c, h, x.spell, casterLevel)) {
+      out.push(a === h ? { spell: x.spell.id, label: `${x.spell.name.en} on ${companion ? 'yourself' : caster.name} (${lvl})` }
+        : { spell: x.spell.id, target: a.id, label: `${x.spell.name.en} on ${a.name} (${lvl})` });
+    }
+  }
+  return out;
+}
+
+/** Casts a spell between fights: a slot is used up, the effects go on the heroes and last as long as the spell. */
+export function castBetweenFights(hero: Hero, companion: Companion | null, id: string, choice: { spell: string; target?: string }, seed: number):
+  { hero: Hero; companion: Companion | null; log: LogEntry[] } {
+  if (!spellsBetweenFights(hero, companion, id).some((o) => o.spell === choice.spell && o.target === choice.target)) {
+    throw new Error(`Cannot cast ${choice.spell} now`);
+  }
+  const party: Party = companion ? { hero, companion } : { hero };
+  const caster = party[id]!;
+  const s = allSpells.find((x) => x.id === choice.spell)!;
+  const level = s.levels[caster.classId]!;
+  if (level > 0) party[id] = { ...caster, spellsUsed: { ...caster.spellsUsed, [String(level)]: (caster.spellsUsed[String(level)] ?? 0) + 1 } };
+  const c = partyLine(seed, party);
+  castSpell(c, party, id, s, level, choice.target, createRng(seed));
+  const f = fightFrom(c, party);
+  return { hero: f.hero, companion: f.companion, log: c.log };
 }
 
 /** Plays one of the hero's actions, then the foes and the companion until it is the hero's turn again or the fight ends. */
@@ -1282,7 +1432,8 @@ export function companionAction(fight: Fight, id = 'companion'): HeroAction {
   const pickOn = (list: ActionOption[]) => (list.find(onFocus) ?? list[0])?.action;
 
   if (tactic === 'healer') {
-    const hurt = c.fighters.filter((f) => f.side === me.side && alive(f) && f.hp / f.maxHp < 0.5).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+    // the fallen first: a hero below 0 hit points has the lowest share
+    const hurt = c.fighters.filter((f) => f.side === me.side && inFight(f) && f.hp / f.maxHp < 0.5).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
     for (const a of hurt) {
       const heal = options.filter((o) => isCast(o) && healing(spellOf(o)) && (targetOf(o) ?? id) === a.id).sort((x, y) => levelOf(y) - levelOf(x))[0];
       if (heal) return heal.action;

@@ -25,7 +25,7 @@ test('phase 3 check: 100 simulated fights without rule errors', () => {
         const a = autoHeroAction(f);
         f = heroAct(f, a);
         for (const x of f.combat.fighters) assert.ok(x.hp <= x.maxHp, `${x.name} above its maximum`);
-        assert.ok(f.hero.hp >= 0 && f.hero.hp <= f.hero.maxHp);
+        assert.ok(f.hero.hp >= dungeonRules.combat.deathAt && f.hero.hp <= f.hero.maxHp);
       }
       assert.notEqual(f.combat.status, 'active', 'the fight ends');
       // every roll is shown: lines that tell of a hit or a miss carry their dice
@@ -153,7 +153,7 @@ test('companion: 100 simulated fights, every profile and class, only legal actio
       // the companion's choice is always one of its legal actions (checked again inside the engine on its turns)
       f = autoFight(f);
       assert.notEqual(f.combat.status, 'active');
-      assert.ok(f.companion!.hp >= 0 && f.companion!.hp <= f.companion!.maxHp);
+      assert.ok(f.companion!.hp >= dungeonRules.combat.deathAt && f.companion!.hp <= f.companion!.maxHp);
       assert.equal(f.companion!.tactic, pal.tactic);
       results[f.combat.status] = (results[f.combat.status] ?? 0) + 1;
       fights++;

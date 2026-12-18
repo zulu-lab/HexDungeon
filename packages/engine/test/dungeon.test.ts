@@ -101,7 +101,7 @@ test('phase 2 check: five floors explored cell by cell without errors', () => {
         s = autoResolveFight(s);
         assert.ok(['victory', 'escaped'].includes(s.last!.outcome.result), s.last!.outcome.result);
       }
-      assert.ok(s.hero.hp >= 0 && s.hero.hp <= s.hero.maxHp);
+      assert.ok(s.hero.hp >= dungeonRules.combat.deathAt && s.hero.hp <= s.hero.maxHp);
       // a new level sets the class hit points again: keep the hero standing
       if (s.hero.maxHp < 10_000) s = { ...s, hero: { ...s.hero, hp: 10_000, maxHp: 10_000 } };
       assert.ok(s.hero.xp >= xp && s.hero.coinsCp >= 0);
