@@ -6,7 +6,9 @@
       "it": "Aberrante"
     },
     "source": "pf1-core",
-    "classSkills": "knowledge-dungeoneering",
+    "classSkills": [
+      "knowledge-dungeoneering"
+    ],
     "spells": {
       "3": {
         "id": "enlarge-person"
@@ -102,7 +104,9 @@
       "it": "Abissale"
     },
     "source": "pf1-core",
-    "classSkills": "knowledge-planes",
+    "classSkills": [
+      "knowledge-planes"
+    ],
     "spells": {
       "3": {
         "id": "cause-fear"
@@ -198,7 +202,9 @@
       "it": "Arcana"
     },
     "source": "pf1-core",
-    "classSkills": "one Knowledge skill of choice",
+    "classSkills": [
+      "knowledge:any"
+    ],
     "spells": {
       "3": {
         "id": "identify"
@@ -294,7 +300,9 @@
       "it": "Celestiale"
     },
     "source": "pf1-core",
-    "classSkills": "heal",
+    "classSkills": [
+      "heal"
+    ],
     "spells": {
       "3": {
         "id": "bless"
@@ -390,7 +398,9 @@
       "it": "Predestinata"
     },
     "source": "pf1-core",
-    "classSkills": "knowledge-history",
+    "classSkills": [
+      "knowledge-history"
+    ],
     "spells": {
       "3": {
         "id": "alarm"
@@ -486,7 +496,9 @@
       "it": "Draconica"
     },
     "source": "pf1-core",
-    "classSkills": "perception",
+    "classSkills": [
+      "perception"
+    ],
     "spells": {
       "3": {
         "id": "mage-armor"
@@ -634,7 +646,9 @@
       "it": "Elementale"
     },
     "source": "pf1-core",
-    "classSkills": "knowledge-planes",
+    "classSkills": [
+      "knowledge-planes"
+    ],
     "spells": {
       "3": {
         "id": "burning-hands"
@@ -753,7 +767,9 @@
       "it": "Fatata"
     },
     "source": "pf1-core",
-    "classSkills": "knowledge-nature",
+    "classSkills": [
+      "knowledge-nature"
+    ],
     "spells": {
       "3": {
         "id": "entangle"
@@ -849,7 +865,9 @@
       "it": "Infernale"
     },
     "source": "pf1-core",
-    "classSkills": "diplomacy",
+    "classSkills": [
+      "diplomacy"
+    ],
     "spells": {
       "3": {
         "id": "protection-from-good"
@@ -946,7 +964,9 @@
       "it": "Non morta"
     },
     "source": "pf1-core",
-    "classSkills": "knowledge-religion",
+    "classSkills": [
+      "knowledge-religion"
+    ],
     "spells": {
       "3": {
         "id": "chill-touch"

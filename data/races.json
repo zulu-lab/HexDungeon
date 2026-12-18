@@ -454,11 +454,15 @@
             "bonusType": "untyped"
           },
           {
-            "type": "spell-like",
-            "requirement": {
-              "cha": 11
+            "type": "rule",
+            "id": "spell-like-abilities",
+            "prerequisites": {
+              "abilityScores": {
+                "cha": 11
+              }
             },
-            "uses": "1/day each",
+            "uses": "1/day",
+            "each": true,
             "spells": [
               "dancing-lights",
               "ghost-sound",
@@ -466,7 +470,7 @@
               "speak-with-animals"
             ],
             "casterLevel": "level",
-            "dc": "10 + spell level + chaMod"
+            "dc": "10 + spellLevel + chaMod"
           }
         ]
       },
@@ -550,7 +554,8 @@
         "text": "Gains Skill Focus as a bonus feat at 1st level.",
         "effects": [
           {
-            "type": "bonus-feat",
+            "type": "rule",
+            "id": "bonus-feat",
             "feat": "skill-focus",
             "level": 1
           }
@@ -769,7 +774,7 @@
             "type": "modifier",
             "stat": "saves",
             "value": 2,
-            "bonusType": "racial-stacking",
+            "bonusType": "racial",
             "when": "vs-fear"
           }
         ]
@@ -882,7 +887,8 @@
         "text": "Gains one extra feat at 1st level.",
         "effects": [
           {
-            "type": "bonus-feat",
+            "type": "rule",
+            "id": "bonus-feat",
             "feat": "any",
             "level": 1
           }

@@ -111,7 +111,12 @@
     },
     "source": "pf1-core",
     "text": "Darkvision 12 hexes while raging.",
-    "requires": "low-light-vision (power or racial trait)"
+    "prerequisites": {
+      "ragePowers": [
+        "low-light-vision"
+      ],
+      "other": "or low-light vision as a racial trait"
+    }
   },
   {
     "id": "no-escape",
@@ -249,7 +254,11 @@
     "source": "pf1-core",
     "text": "Shaken foes within 6 hexes must save (Will DC 10 + half level + Str modifier) or be panicked for 1d4+1 rounds.",
     "minLevel": 8,
-    "requires": "intimidating-glare"
+    "prerequisites": {
+      "ragePowers": [
+        "intimidating-glare"
+      ]
+    }
   },
   {
     "id": "unexpected-strike",

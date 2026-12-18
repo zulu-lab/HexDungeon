@@ -186,7 +186,7 @@ for c in classes:
 for r in races:
     for tr in r["traits"]:
         for e in tr.get("effects", []):
-            if e["type"] == "bonus-feat" and e["feat"] != "any":
+            if e.get("id") == "bonus-feat" and e["feat"] != "any":
                 feat_ref(e["feat"], f"race {r['id']}")
 
 # ---------------------------------------------------------------- class options
@@ -199,7 +199,8 @@ for d in domains["domains"]:
     for p in d["powers"]:
         if "feat" in p:
             feat_ref(p["feat"], f"domain {d['id']}")
-    if isinstance(d.get("classSkills"), list):
+    if "classSkills" in d:
+        check(isinstance(d["classSkills"], list), f"domain {d['id']}: classSkills is a list")
         for s in d["classSkills"]:
             check(s in skill_ids, f"domain {d['id']}: skill {s}")
 check(set(domains["druidDomains"]) <= domain_ids, "druid domains do not exist")
@@ -210,8 +211,9 @@ for b in bloodlines:
     check(len(b["spells"]) == 9 and len(b["powers"]) == 5 and len(b["feats"]) == 8, f"bloodline {b['id']}: incomplete")
     for ref in b["feats"]:
         feat_ref(ref, f"bloodline {b['id']}")
-    if "-" in b["classSkills"] or b["classSkills"] in skill_ids:
-        check(b["classSkills"] in skill_ids, f"bloodline {b['id']}: skill {b['classSkills']}")
+    check(isinstance(b["classSkills"], list), f"bloodline {b['id']}: classSkills is a list")
+    for s in b["classSkills"]:
+        check(s in skill_ids or s == "knowledge:any", f"bloodline {b['id']}: skill {s}")
 
 schools = load("arcane-schools.json")
 check({s["id"] for s in schools} == SCHOOLS | {"universalist"}, "arcane schools incomplete")
@@ -377,7 +379,7 @@ for m in full_monsters:
 # ---------------------------------------------------------------- shared vocabularies
 # One spelling per concept across files. A numeric field holds a number or a formula: numbers, dice (1d6), the
 # variables below, + - * /, parentheses and floor/min/max.
-FORMULA_VARS = {"level", "hitDice", "bab", "classRanks", "strMod", "dexMod", "conMod", "intMod", "wisMod", "chaMod"}
+FORMULA_VARS = {"level", "hitDice", "bab", "classRanks", "spellLevel", "opponentCmb", "strMod", "dexMod", "conMod", "intMod", "wisMod", "chaMod"}
 FORMULA_TOKEN = re.compile(r"\s*(\d+d\d+|\d+|[A-Za-z]+|[-+*/(),])")
 
 
@@ -420,6 +422,10 @@ def check_attack(a, where, needs_bonus=True):
         check((a.get("bonus") is None) == (a.get("type") == "swarm"),
               f"{where}: attack {a.get('name')} bonus is null only for swarms")
     check("range" not in a, f"{where}: attack {a.get('name')} uses range (rangeIncrement or maxRange)")
+    for x in a.get("extraDamage", []):
+        check(bool(DICE_ONLY.fullmatch(x.get("dice", ""))) and x.get("damageType") in DAMAGE_TYPES,
+              f"{where}: attack {a.get('name')} extra damage {x}")
+    check(not re.match(r"\d+d\d+", a.get("special") or ""), f"{where}: attack {a.get('name')} has damage in special")
 
 
 def walk_attacks(lst):
@@ -474,6 +480,67 @@ for sid, s in full_spells.items():
             for k in FORMULA_KEYS & set(holder):
                 if e["type"] in ("modifier", "damage") or k != "value":
                     check(formula_ok(holder[k]), f"spell {sid}: {k} {holder[k]!r} is not a number or formula")
+
+# effects everywhere use the primitives; uses, DCs and afflictions are structured
+USES = re.compile(r"(at-will|constant|\d+/(round|minute|hour|day|week))")
+DURATION_UNITS = {"instantaneous", "rounds", "minutes", "hours", "days", "weeks", "permanent", "concentration", "special"}
+
+
+def all_effects(x, where):
+    if isinstance(x, dict):
+        for e in x.get("effects", []) if isinstance(x.get("effects"), list) else []:
+            if isinstance(e, dict):
+                yield e, where
+        for k, v in x.items():
+            yield from all_effects(v, where)
+    elif isinstance(x, list):
+        for v in x:
+            yield from all_effects(v, where)
+
+
+for fn in sorted(os.listdir(D)):
+    if not fn.endswith(".json"):
+        continue
+    for e, where in all_effects(load(fn), fn):
+        if "type" in e:
+            check(e["type"] in PRIMITIVES, f"{where}: effect type {e['type']} is not a primitive (use rule)")
+        if isinstance(e.get("dc"), str):
+            check(formula_ok(e["dc"]), f"{where}: dc {e['dc']!r} is not a formula")
+        if isinstance(e.get("uses"), str):
+            check(bool(USES.fullmatch(e["uses"])) or formula_ok(e["uses"]), f"{where}: uses {e['uses']!r}")
+        if isinstance(e.get("duration"), dict):
+            check(e["duration"].get("unit") in DURATION_UNITS, f"{where}: duration unit {e['duration']}")
+
+
+def duration_ok(d):
+    return isinstance(d, dict) and d.get("unit") in DURATION_UNITS and formula_ok(d.get("value", 0))
+
+
+for m in full_monsters:
+    where = f"monster {m['id']}"
+    for key in ("poisons", "diseases"):
+        for p in m.get(key, []):
+            check(isinstance(p.get("cure"), int), f"{where}: {key} cure {p.get('cure')!r} (number of consecutive saves)")
+            check(bool(p.get("effects")), f"{where}: {key} without effects")
+            if "onset" in p:
+                check(duration_ok(p["onset"]), f"{where}: {key} onset {p['onset']!r}")
+            if "frequency" in p:
+                f = p["frequency"]
+                check(isinstance(f, dict) and f.get("per") in {"round", "minute", "hour", "day", "week"}
+                      and ("for" not in f or duration_ok(f["for"])), f"{where}: {key} frequency {f!r}")
+    if "paralysis" in m:
+        check(duration_ok(m["paralysis"].get("duration")), f"{where}: paralysis duration {m['paralysis'].get('duration')!r}")
+    for sla_ in m.get("spellLikeAbilities", []):
+        check(bool(USES.fullmatch(str(sla_["uses"]))), f"{where}: spell-like uses {sla_['uses']!r}")
+
+for x in rogue_talents:
+    for t in x.get("prerequisites", {}).get("rogueTalents", []):
+        check(t in {y["id"] for y in rogue_talents}, f"rogue talent {x['id']}: prerequisite {t}")
+    check("requires" not in x, f"rogue talent {x['id']}: requires (use prerequisites)")
+for x in rage_powers:
+    for t in x.get("prerequisites", {}).get("ragePowers", []):
+        check(t in {y["id"] for y in rage_powers}, f"rage power {x['id']}: prerequisite {t}")
+    check("requires" not in x, f"rage power {x['id']}: requires (use prerequisites)")
 
 # ---------------------------------------------------------------- English only (name.it is the one exception)
 ITALIAN = re.compile(

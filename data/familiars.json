@@ -114,12 +114,13 @@
         "it": "Pipistrello"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +3 on Fly checks.",
+      "text": "Master gains +3 on Fly checks.",
       "effects": [
         {
           "type": "modifier",
           "stat": "fly",
-          "value": 3
+          "value": 3,
+          "bonusType": "untyped"
         }
       ]
     },
@@ -130,12 +131,13 @@
         "it": "Gatto"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +3 on Stealth checks.",
+      "text": "Master gains +3 on Stealth checks.",
       "effects": [
         {
           "type": "modifier",
           "stat": "stealth",
-          "value": 3
+          "value": 3,
+          "bonusType": "untyped"
         }
       ]
     },
@@ -146,13 +148,14 @@
         "it": "Falco"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +3 on sight-based Perception checks in bright light.",
+      "text": "Master gains +3 on sight-based Perception checks in bright light.",
       "effects": [
         {
           "type": "modifier",
           "stat": "perception",
           "value": 3,
-          "when": "sight-in-bright-light"
+          "when": "sight-in-bright-light",
+          "bonusType": "untyped"
         }
       ]
     },
@@ -163,12 +166,13 @@
         "it": "Lucertola"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +3 on Climb checks.",
+      "text": "Master gains +3 on Climb checks.",
       "effects": [
         {
           "type": "modifier",
           "stat": "climb",
-          "value": 3
+          "value": 3,
+          "bonusType": "untyped"
         }
       ]
     },
@@ -179,12 +183,13 @@
         "it": "Scimmietta"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +3 on Acrobatics checks.",
+      "text": "Master gains +3 on Acrobatics checks.",
       "effects": [
         {
           "type": "modifier",
           "stat": "acrobatics",
-          "value": 3
+          "value": 3,
+          "bonusType": "untyped"
         }
       ]
     },
@@ -195,13 +200,14 @@
         "it": "Gufo"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +3 on sight-based Perception checks in shadows or darkness.",
+      "text": "Master gains +3 on sight-based Perception checks in shadows or darkness.",
       "effects": [
         {
           "type": "modifier",
           "stat": "perception",
           "value": 3,
-          "when": "sight-in-shadow-or-darkness"
+          "when": "sight-in-shadow-or-darkness",
+          "bonusType": "untyped"
         }
       ]
     },
@@ -212,12 +218,13 @@
         "it": "Ratto"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +2 on Fortitude saves.",
+      "text": "Master gains +2 on Fortitude saves.",
       "effects": [
         {
           "type": "modifier",
           "stat": "fortitude",
-          "value": 2
+          "value": 2,
+          "bonusType": "untyped"
         }
       ]
     },
@@ -228,12 +235,13 @@
         "it": "Corvo"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +3 on Appraise checks; the raven speaks one language.",
+      "text": "Master gains +3 on Appraise checks; the raven speaks one language.",
       "effects": [
         {
           "type": "modifier",
           "stat": "appraise",
-          "value": 3
+          "value": 3,
+          "bonusType": "untyped"
         }
       ]
     },
@@ -244,7 +252,7 @@
         "it": "Rospo"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +3 hit points.",
+      "text": "Master gains +3 hit points.",
       "effects": [
         {
           "type": "rule",
@@ -260,12 +268,13 @@
         "it": "Vipera"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +3 on Bluff checks.",
+      "text": "Master gains +3 on Bluff checks.",
       "effects": [
         {
           "type": "modifier",
           "stat": "bluff",
-          "value": 3
+          "value": 3,
+          "bonusType": "untyped"
         }
       ]
     },
@@ -276,12 +285,13 @@
         "it": "Donnola"
       },
       "source": "pf1-core",
-      "bonus": "Master gains +2 on Reflex saves.",
+      "text": "Master gains +2 on Reflex saves.",
       "effects": [
         {
           "type": "modifier",
           "stat": "reflex",
-          "value": 2
+          "value": 2,
+          "bonusType": "untyped"
         }
       ]
     }

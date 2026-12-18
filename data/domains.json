@@ -950,7 +950,18 @@
           "id": "foresight"
         }
       },
-      "classSkills": "all Knowledge skills"
+      "classSkills": [
+        "knowledge-arcana",
+        "knowledge-dungeoneering",
+        "knowledge-engineering",
+        "knowledge-geography",
+        "knowledge-history",
+        "knowledge-local",
+        "knowledge-nature",
+        "knowledge-nobility",
+        "knowledge-planes",
+        "knowledge-religion"
+      ]
     },
     {
       "id": "law",

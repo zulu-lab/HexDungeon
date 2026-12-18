@@ -1,12 +1,12 @@
 /**
- * Formulas in the data (CLAUDE.md, «Convenzioni dei dati»): numbers, dice ("1d4"), variables (level, hitDice, bab,
+ * Formulas in the data (CLAUDE.md, «Convenzioni dei dati»): numbers, dice ("1d4"), variables (level, hitDice, bab, spellLevel, opponentCmb,
  * classRanks, strMod…chaMod), + - * /, parentheses and floor/min/max. A numeric field holds a number or a formula.
  * Examples: "min(5, floor(level / 3))", "bab + wisMod", "2d8+1d10+3".
  */
 import type { Roll } from './dice.ts';
 
 export const FORMULA_VARIABLES = [
-  'level', 'hitDice', 'bab', 'classRanks', 'strMod', 'dexMod', 'conMod', 'intMod', 'wisMod', 'chaMod',
+  'level', 'hitDice', 'bab', 'classRanks', 'spellLevel', 'opponentCmb', 'strMod', 'dexMod', 'conMod', 'intMod', 'wisMod', 'chaMod',
 ] as const;
 export type FormulaVariable = (typeof FORMULA_VARIABLES)[number];
 export type FormulaVariables = Partial<Record<FormulaVariable, number>>;

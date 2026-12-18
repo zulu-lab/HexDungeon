@@ -314,7 +314,7 @@
       "spellLikeAbilities": [
         {
           "spell": "prestidigitation",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 1
         },
         {
@@ -416,10 +416,27 @@
             "type": "fortitude",
             "dc": 11
           },
-          "onset": "1d3 days",
-          "frequency": "1/day",
+          "onset": {
+            "unit": "days",
+            "value": "1d3"
+          },
+          "frequency": {
+            "per": "day"
+          },
           "effect": "1d3 Dex and 1d3 Con damage",
-          "cure": "2 consecutive saves"
+          "cure": 2,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d3"
+            },
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d3"
+            }
+          ]
         }
       ]
     },
@@ -617,7 +634,34 @@
             "type": "fortitude",
             "dc": 13
           },
-          "effect": "unconscious for 1 minute, then for 2d4 hours"
+          "effect": "unconscious for 1 minute, then for 2d4 hours",
+          "effects": [
+            {
+              "type": "condition",
+              "id": "unconscious",
+              "duration": {
+                "unit": "minutes",
+                "value": 1
+              }
+            },
+            {
+              "type": "condition",
+              "id": "unconscious",
+              "duration": {
+                "unit": "hours",
+                "value": "2d4"
+              },
+              "secondary": true
+            }
+          ],
+          "frequency": {
+            "per": "minute",
+            "for": {
+              "unit": "minutes",
+              "value": 2
+            }
+          },
+          "cure": 1
         }
       ],
       "equipment": [
@@ -1370,9 +1414,22 @@
             "type": "fortitude",
             "dc": 13
           },
-          "frequency": "1/round for 6 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
           "effect": "1d3 Dex damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d3"
+            }
+          ]
         }
       ]
     },
@@ -1648,9 +1705,22 @@
             "type": "fortitude",
             "dc": 10
           },
-          "frequency": "1/round for 6 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
           "effect": "1d2 Con damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d2"
+            }
+          ]
         }
       ]
     },
@@ -2326,7 +2396,10 @@
           "type": "fortitude",
           "dc": 13
         },
-        "duration": "1d4+1 rounds",
+        "duration": {
+          "unit": "rounds",
+          "value": "1d4+1"
+        },
         "immune": [
           "elves"
         ]
@@ -2338,10 +2411,27 @@
             "type": "fortitude",
             "dc": 13
           },
-          "onset": "1 day",
-          "frequency": "1/day",
+          "onset": {
+            "unit": "days",
+            "value": 1
+          },
+          "frequency": {
+            "per": "day"
+          },
           "effect": "1d3 Con and 1d3 Dex damage",
-          "cure": "2 consecutive saves"
+          "cure": 2,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d3"
+            },
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d3"
+            }
+          ]
         }
       ]
     },
@@ -2544,9 +2634,22 @@
             "type": "fortitude",
             "dc": 14
           },
-          "frequency": "1/round for 4 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 4
+            }
+          },
           "effect": "1d2 Str damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d2"
+            }
+          ]
         }
       ]
     },
@@ -2805,9 +2908,25 @@
             "type": "fortitude",
             "dc": 13
           },
-          "frequency": "1/minute for 60 minutes",
+          "frequency": {
+            "per": "minute",
+            "for": {
+              "unit": "minutes",
+              "value": 60
+            }
+          },
           "effect": "asleep for 1 minute",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "condition",
+              "id": "asleep",
+              "duration": {
+                "unit": "minutes",
+                "value": 1
+              }
+            }
+          ]
         }
       ],
       "flyManeuverability": "good"
@@ -3297,8 +3416,25 @@
             "type": "fortitude",
             "dc": 14
           },
-          "frequency": "1/minute for 10 minutes",
-          "effect": "asleep for 1 minute"
+          "frequency": {
+            "per": "minute",
+            "for": {
+              "unit": "minutes",
+              "value": 10
+            }
+          },
+          "effect": "asleep for 1 minute",
+          "effects": [
+            {
+              "type": "condition",
+              "id": "asleep",
+              "duration": {
+                "unit": "minutes",
+                "value": 1
+              }
+            }
+          ],
+          "cure": 1
         }
       ],
       "flyManeuverability": "good"
@@ -3808,9 +3944,22 @@
             "type": "fortitude",
             "dc": 11
           },
-          "frequency": "1/round for 2 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 2
+            }
+          },
           "effect": "1d2 Str damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d2"
+            }
+          ]
         }
       ]
     },
@@ -4180,9 +4329,22 @@
             "type": "fortitude",
             "dc": 13
           },
-          "frequency": "1/round for 6 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
           "effect": "1d2 Con damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d2"
+            }
+          ]
         }
       ]
     },
@@ -5249,12 +5411,12 @@
       "spellLikeAbilities": [
         {
           "spell": "darkness",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 3
         },
         {
           "spell": "detect-magic",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 3
         }
       ],
@@ -5264,9 +5426,22 @@
             "type": "fortitude",
             "dc": 15
           },
-          "frequency": "1/round for 6 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
           "effect": "1d2 Str damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d2"
+            }
+          ]
         }
       ],
       "specialAbilities": [
@@ -5667,7 +5842,10 @@
           "type": "fortitude",
           "dc": 15
         },
-        "duration": "1d4+1 rounds"
+        "duration": {
+          "unit": "rounds",
+          "value": "1d4+1"
+        }
       },
       "diseases": [
         {
@@ -5676,10 +5854,27 @@
             "type": "fortitude",
             "dc": 15
           },
-          "onset": "1 day",
-          "frequency": "1/day",
+          "onset": {
+            "unit": "days",
+            "value": 1
+          },
+          "frequency": {
+            "per": "day"
+          },
           "effect": "1d3 Con and 1d3 Dex damage",
-          "cure": "2 consecutive saves"
+          "cure": 2,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d3"
+            },
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d3"
+            }
+          ]
         }
       ],
       "auras": [
@@ -5794,9 +5989,22 @@
             "type": "fortitude",
             "dc": 14
           },
-          "frequency": "1/round for 4 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 4
+            }
+          },
           "effect": "1d2 Str damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d2"
+            }
+          ]
         }
       ]
     },
@@ -6164,7 +6372,7 @@
         },
         {
           "spell": "invisibility",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 6,
           "limit": "self only"
         },
@@ -6192,9 +6400,22 @@
             "type": "fortitude",
             "dc": 13
           },
-          "frequency": "1/round for 6 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
           "effect": "1d2 Dex damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d2"
+            }
+          ]
         }
       ],
       "specialAbilities": [
@@ -6285,10 +6506,23 @@
             "type": "fortitude",
             "dc": 11
           },
-          "frequency": "1/round for 6 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
           "effect": "1d2 Con damage",
-          "cure": "1 save",
-          "doses": 3
+          "cure": 1,
+          "doses": 3,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d2"
+            }
+          ]
         }
       ],
       "specialAbilities": [
@@ -6404,22 +6638,22 @@
       "spellLikeAbilities": [
         {
           "spell": "aid",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 3
         },
         {
           "spell": "continual-flame",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 3
         },
         {
           "spell": "detect-evil",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 3
         },
         {
           "spell": "teleport-greater",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 3,
           "limit": "self plus 50 lb of objects"
         }
@@ -6616,10 +6850,26 @@
             "type": "fortitude",
             "dc": 14
           },
-          "frequency": "1/hour for 6 hours",
+          "frequency": {
+            "per": "hour",
+            "for": {
+              "unit": "hours",
+              "value": 6
+            }
+          },
           "effect": "1d2 Dex damage",
-          "cure": "1 save",
-          "onset": "1 minute"
+          "cure": 1,
+          "onset": {
+            "unit": "minutes",
+            "value": 1
+          },
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d2"
+            }
+          ]
         }
       ]
     },
@@ -6840,17 +7090,17 @@
       "spellLikeAbilities": [
         {
           "spell": "detect-good",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 6
         },
         {
           "spell": "detect-magic",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 6
         },
         {
           "spell": "invisibility",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 6,
           "limit": "self only"
         },
@@ -6874,9 +7124,22 @@
             "type": "fortitude",
             "dc": 13
           },
-          "frequency": "1/round for 6 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
           "effect": "1d2 Dex damage",
-          "cure": "2 consecutive saves"
+          "cure": 2,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d2"
+            }
+          ]
         }
       ],
       "specialAbilities": [
@@ -6980,10 +7243,27 @@
             "type": "fortitude",
             "dc": 12
           },
-          "onset": "1d3 days",
-          "frequency": "1/day",
+          "onset": {
+            "unit": "days",
+            "value": "1d3"
+          },
+          "frequency": {
+            "per": "day"
+          },
           "effect": "1d3 Dex and 1d3 Con damage",
-          "cure": "2 consecutive saves"
+          "cure": 2,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d3"
+            },
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d3"
+            }
+          ]
         }
       ]
     },
@@ -7586,7 +7866,7 @@
             "dc": 12
           },
           "effect": "bite damage can be healed by magic only with a DC 20 caster level check",
-          "cure": "1 save"
+          "cure": 1
         }
       ],
       "specialAttacks": [
@@ -8268,7 +8548,13 @@
             "from": 20,
             "x": 2
           },
-          "special": "1d4 acid and grab"
+          "special": "grab",
+          "extraDamage": [
+            {
+              "dice": "1d4",
+              "damageType": "acid"
+            }
+          ]
         }
       ],
       "abilityScores": {
@@ -8803,12 +9089,12 @@
       "spellLikeAbilities": [
         {
           "spell": "darkness",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 3
         },
         {
           "spell": "ghost-sound",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 3,
           "dc": 13
         },
@@ -8831,10 +9117,23 @@
             "type": "fortitude",
             "dc": 14
           },
-          "frequency": "1/round for 4 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 4
+            }
+          },
           "effect": "1d2 Str damage",
-          "cure": "1 save",
-          "id": "medium-spider-venom"
+          "cure": 1,
+          "id": "medium-spider-venom",
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d2"
+            }
+          ]
         }
       ],
       "specialAbilities": [
@@ -9188,7 +9487,7 @@
       "spellLikeAbilities": [
         {
           "spell": "detect-thoughts",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 18,
           "dc": 13
         }
@@ -9300,18 +9599,18 @@
         },
         {
           "spell": "entangle",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 6,
           "dc": 15
         },
         {
           "spell": "tree-shape",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 6
         },
         {
           "spell": "wood-shape",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 6,
           "limit": "1 lb only"
         },
@@ -9457,9 +9756,22 @@
             "type": "fortitude",
             "dc": 15
           },
-          "frequency": "1/round for 10 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 10
+            }
+          },
           "effect": "1d2 Dex damage",
-          "cure": "2 consecutive saves"
+          "cure": 2,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d2"
+            }
+          ]
         }
       ],
       "specialAttacks": [
@@ -9516,7 +9828,13 @@
             "from": 20,
             "x": 2
           },
-          "special": "1d6 acid and paralysis"
+          "special": "paralysis",
+          "extraDamage": [
+            {
+              "dice": "1d6",
+              "damageType": "acid"
+            }
+          ]
         }
       ],
       "abilityScores": {
@@ -9547,7 +9865,10 @@
           "type": "fortitude",
           "dc": 20
         },
-        "duration": "3d6 rounds"
+        "duration": {
+          "unit": "rounds",
+          "value": "3d6"
+        }
       },
       "specialAttacks": [
         "engulf: standard action against Large or smaller creatures in its path; Reflex DC 12 to step aside; engulfed creatures are paralyzed, pinned and take acid damage",
@@ -9854,9 +10175,22 @@
             "type": "fortitude",
             "dc": 17
           },
-          "frequency": "1/round for 6 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
           "effect": "1d2 Str damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d2"
+            }
+          ]
         }
       ]
     },
@@ -9941,9 +10275,22 @@
             "type": "fortitude",
             "dc": 18
           },
-          "frequency": "1/round for 6 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 6
+            }
+          },
           "effect": "1d2 Dex damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": "1d2"
+            }
+          ]
         }
       ],
       "flyManeuverability": "good"
@@ -10001,7 +10348,12 @@
             "from": 20,
             "x": 2
           },
-          "special": "1d6 fire"
+          "extraDamage": [
+            {
+              "dice": "1d6",
+              "damageType": "fire"
+            }
+          ]
         }
       ],
       "abilityScores": {
@@ -11995,7 +12347,13 @@
             "from": 20,
             "x": 2
           },
-          "special": "1d6 Str damage"
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d6"
+            }
+          ]
         }
       ],
       "abilityScores": {
@@ -12146,12 +12504,12 @@
       "spellLikeAbilities": [
         {
           "spell": "detect-evil",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 9
         },
         {
           "spell": "light",
-          "uses": "at will",
+          "uses": "at-will",
           "casterLevel": 9
         },
         {
@@ -12262,8 +12620,20 @@
             "dc": 15
           },
           "effect": "1d4 Str and 1d4 Con damage",
-          "cure": "1 save",
-          "id": "rot"
+          "cure": 1,
+          "id": "rot",
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d4"
+            },
+            {
+              "type": "ability-damage",
+              "stat": "con",
+              "value": "1d4"
+            }
+          ]
         }
       ],
       "specialAttacks": [
@@ -12359,9 +12729,22 @@
             "type": "fortitude",
             "dc": 13
           },
-          "frequency": "1/round for 4 rounds",
+          "frequency": {
+            "per": "round",
+            "for": {
+              "unit": "rounds",
+              "value": 4
+            }
+          },
           "effect": "1 Dex damage",
-          "cure": "1 save"
+          "cure": 1,
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "dex",
+              "value": 1
+            }
+          ]
         }
       ],
       "flyManeuverability": "good"

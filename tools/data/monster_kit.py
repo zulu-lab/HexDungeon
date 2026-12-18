@@ -12,7 +12,14 @@ the current format:
 - `speed` holds only hexes: the flight class moves to `flyManeuverability`;
 - defenses are ids, with a value written as id:value ("channel-resistance +2" becomes "channel-resistance:2");
   a condition in brackets moves to specialAbilities ("fast healing: only underwater");
-- immunities are ids, with a limit written as id:qualifier ("petrification:cockatrice").
+- immunities are ids, with a limit written as id:qualifier ("petrification:cockatrice");
+- poisons, diseases and paralysis use structured durations like spells: "1d4+1 rounds" becomes
+  {"unit": "rounds", "value": "1d4+1"}, "1/round for 6 rounds" becomes {"per": "round", "for": {...}}, "1 save" and
+  "2 consecutive saves" become the number of consecutive saves; the effect text stays in `effect` and its ability
+  damage or condition is added in `effects` with the primitives;
+- spell-like ability uses are "at-will", "constant" or "N/period";
+- extra damage written in an attack's `special` ("1d6 acid and paralysis") moves to `extraDamage`
+  ([{"dice": "1d6", "damageType": "acid"}]), ability damage ("1d6 Str damage") to `effects`.
 """
 import json
 import math
@@ -33,8 +40,32 @@ DEFENSE_ALIASES = {"+2 deflection to AC and +2 resistance on saves against evil"
 IMMUNITY_ALIASES = {"cockatrice-petrification": "petrification:cockatrice"}
 
 
+DAMAGE_TYPES = ("acid", "cold", "electricity", "fire", "sonic", "force", "negative-energy", "positive-energy")
+
+
+def split_special(a):
+    """Extra damage or ability damage written in `special` moves to `extraDamage` or `effects`."""
+    sp = a.get("special")
+    if not isinstance(sp, str):
+        return
+    m = re.match(r"(\d+d\d+(?:[+-]\d+)?)\s+(" + "|".join(DAMAGE_TYPES) + r")\b(?:\s+and\s+(.+))?$", sp)
+    if m:
+        a.setdefault("extraDamage", []).append({"dice": m.group(1), "damageType": m.group(2)})
+    else:
+        m = re.match(r"(\d+d\d+|\d+)\s+(Str|Dex|Con|Int|Wis|Cha)\s+damage(?:\s+and\s+(.+))?$", sp)
+        if not m:
+            return
+        a.setdefault("effects", []).append({"type": "ability-damage", "stat": m.group(2).lower(),
+                                            "value": int(m.group(1)) if m.group(1).isdigit() else m.group(1)})
+    if m.group(3):
+        a["special"] = m.group(3)
+    else:
+        del a["special"]
+
+
 def normalize_attack(a):
     a = dict(a)
+    split_special(a)
     if a.get("type") == "touch":
         a["type"] = "melee-touch"
     if "range" in a and "maxRange" not in a:
@@ -70,6 +101,60 @@ def normalize_defense(d, m=None):
     return f"{m.group(1).replace(' ', '-')}:{m.group(2)}" if m else d
 
 
+UNITS = {"round": "rounds", "minute": "minutes", "hour": "hours", "day": "days", "week": "weeks"}
+AMOUNT = r"(\d+d\d+(?:[+-]\d+)?|\d+)"
+ABILITY = {"Str": "str", "Dex": "dex", "Con": "con", "Int": "int", "Wis": "wis", "Cha": "cha"}
+
+
+def amount(x):
+    return int(x) if x.isdigit() else x
+
+
+def duration(text):
+    """"1d4+1 rounds" -> {"unit": "rounds", "value": "1d4+1"}; anything else is returned unchanged."""
+    if not isinstance(text, str):
+        return text
+    m = re.fullmatch(AMOUNT + r"\s+(round|minute|hour|day|week)s?", text.strip())
+    return {"unit": UNITS[m.group(2)], "value": amount(m.group(1))} if m else text
+
+
+def frequency(text):
+    if not isinstance(text, str):
+        return text
+    m = re.fullmatch(r"1/(round|minute|hour|day|week)(?:\s+for\s+(.+))?", text.strip())
+    if not m:
+        return text
+    f = {"per": m.group(1)}
+    if m.group(2):
+        f["for"] = duration(m.group(2))
+    return f
+
+
+def affliction_effects(text):
+    effects = [{"type": "ability-damage", "stat": ABILITY[a], "value": amount(n)}
+               for n, a in re.findall(AMOUNT + r"\s+(Str|Dex|Con|Int|Wis|Cha)\b", text)]
+    m = re.match(r"(asleep|unconscious|paralyzed|nauseated|sickened|staggered|confused) for " + AMOUNT +
+                 r"\s+(round|minute|hour|day)s?", text)
+    if m:
+        effects.append({"type": "condition", "id": m.group(1), "duration": duration(f"{m.group(2)} {m.group(3)}")})
+    return effects
+
+
+def normalize_affliction(p):
+    if isinstance(p.get("cure"), str):
+        m = re.fullmatch(r"(\d+)\s+(?:consecutive\s+)?saves?", p["cure"].strip())
+        if m:
+            p["cure"] = int(m.group(1))
+    for key, fn in (("onset", duration), ("frequency", frequency), ("duration", duration)):
+        if key in p:
+            p[key] = fn(p[key])
+    if isinstance(p.get("effect"), str) and "effects" not in p:
+        effects = affliction_effects(p["effect"])
+        if effects:
+            p["effects"] = effects
+    return p
+
+
 def normalize_attacks(lst):
     return [normalize_attacks(x) if isinstance(x, list) else normalize_attack(x) for x in lst]
 
@@ -84,6 +169,14 @@ def normalize_monster(m):
         m["flyManeuverability"] = speed.pop("maneuverability")
     if "defenses" in m:
         m["defenses"] = [normalize_defense(d, m) for d in m["defenses"]]
+    for key in ("poisons", "diseases"):
+        for p in m.get(key, []):
+            normalize_affliction(p)
+    if isinstance(m.get("paralysis"), dict):
+        normalize_affliction(m["paralysis"])
+    for sla_ in m.get("spellLikeAbilities", []):
+        if sla_.get("uses") == "at will":
+            sla_["uses"] = "at-will"
     if "immunities" in m:
         m["immunities"] = [IMMUNITY_ALIASES.get(i, i) for i in m["immunities"]]
     return m

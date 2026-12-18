@@ -61,11 +61,11 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Cast one 1st-level sorcerer/wizard spell twice per day (caster level = rogue level).",
-    "requires": {
-      "cha": {
+    "prerequisites": {
+      "abilityScores": {
         "int": 11
       },
-      "feats": [
+      "rogueTalents": [
         "minor-magic"
       ]
     }
@@ -79,8 +79,8 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Cast one 0-level sorcerer/wizard spell three times per day.",
-    "requires": {
-      "cha": {
+    "prerequisites": {
+      "abilityScores": {
         "int": 10
       }
     }
@@ -196,8 +196,8 @@
     "source": "pf1-core",
     "advanced": true,
     "text": "A sneak attack also dispels the target's lowest-level active spell.",
-    "requires": {
-      "feats": [
+    "prerequisites": {
+      "rogueTalents": [
         "major-magic"
       ]
     },

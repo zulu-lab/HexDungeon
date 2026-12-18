@@ -2291,7 +2291,7 @@
             "14": 6,
             "16": 7,
             "18": 8,
-            "20": "at will"
+            "20": "at-will"
           },
           "forms": {
             "4": "Small or Medium animal",
@@ -3603,15 +3603,15 @@
         ],
         "text": "Near a wall, falls take less damage.",
         "values": {
-          "4": "4 hexes",
-          "6": "6 hexes",
-          "8": "8 hexes",
-          "10": "10 hexes",
-          "12": "12 hexes",
-          "14": "14 hexes",
-          "16": "16 hexes",
-          "18": "18 hexes",
-          "20": "any distance"
+          "4": 4,
+          "6": 6,
+          "8": 8,
+          "10": 10,
+          "12": 12,
+          "14": 14,
+          "16": 16,
+          "18": 18,
+          "20": "any"
         }
       },
       {
@@ -6850,7 +6850,10 @@
       "schoolSlot": 1,
       "casterLevel": "level",
       "book": {
-        "starting": "all cantrips (except opposition schools) + 3 1st-level spells + intMod 1st-level spells",
+        "starting": {
+          "cantrips": "all-except-opposition-schools",
+          "firstLevel": "3 + intMod"
+        },
         "perLevel": 2
       }
     },

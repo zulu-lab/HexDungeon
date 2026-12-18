@@ -58,7 +58,7 @@ non concordano, si chiede a Federico prima di agire.
 - Primitive di effetto: `damage`, `heal`, `condition`, `modifier`, `rule`, `temp-hp`, `immunity`,
   `ability-damage` (e, in arrivo, `area`, `movement`, `summon`).
 - **Un campo numerico contiene un numero o una formula**, mai una frase: numeri, dadi (`1d4`), variabili `level`,
-  `hitDice`, `bab`, `classRanks`, `strMod`…`chaMod`, operatori `+ - * /`, parentesi e `floor`/`min`/`max`
+  `hitDice`, `bab`, `classRanks`, `spellLevel`, `opponentCmb`, `strMod`…`chaMod`, operatori `+ - * /`, parentesi e `floor`/`min`/`max`
   (`"min(5, floor(level / 3))"`, `"bab + wisMod"`, `"2d8+1d10+3"`). Il motore le calcola con `evaluateFormula`.
 - **Un concetto, un solo id in tutti i file:** immunità (`sleep`, non `magic-sleep`), tipi di danno, condizioni.
   `validate.py` tiene gli elenchi chiusi (`IMMUNITIES`, `DAMAGE_TYPES`, `ATTACK_TYPES`): un id nuovo si aggiunge lì,
@@ -68,7 +68,17 @@ non concordano, si chiede a Federico prima di agire.
   `damageType` e gli effetti in `special`; gittata in `rangeIncrement` o `maxRange`, portata in `reach`.
 - **Mostri:** `speed` contiene solo esagoni (classe di volo in `flyManeuverability`); `defenses` sono id, con un
   valore scritto `id:valore` (`channel-resistance:2`, `fast-healing:2`); ogni `size` esiste in `rules.sizes`
-  (tutte e nove le taglie, con spazio e portata in esagoni).
+  (tutte e nove le taglie, con spazio e portata in esagoni). Danni aggiuntivi in `extraDamage`
+  (`[{ "dice": "1d6", "damageType": "acid" }]`), danni alle caratteristiche di un colpo in `effects`.
+- **Effetti:** in ogni file `type` è una primitiva; ciò che non lo è diventa `rule` con un `id`
+  (`{ "type": "rule", "id": "bonus-feat", "feat": "skill-focus" }`).
+- **Durate** come negli incantesimi: `{ "unit": "rounds", "value": "1d4+1" }`. Veleni e malattie: `onset` è una
+  durata, `frequency` è `{ "per": "round", "for": durata }`, `cure` è il numero di tiri salvezza consecutivi, il
+  testo resta in `effect` e gli effetti stanno in `effects`. Usi: `at-will`, `constant`, `N/round|minute|hour|day|week`
+  o una formula.
+- **Prerequisiti** sempre in `prerequisites`, con lo schema dei talenti (`abilityScores`, `bab`, `feats`, `other`, e
+  `rogueTalents`/`ragePowers` per le opzioni di classe). Abilità di classe sempre in elenco; una Conoscenza a
+  scelta si scrive `knowledge:any`.
 - Incantesimi dell'MVP: le aree colpiscono un numero fisso di bersagli (raggio 2 esagoni = 3; cono 3 esagoni o
   quadrato 2x2 = 2; solo alleati o solo nemici = tutti); la forma originale resta in `originalForm`.
 

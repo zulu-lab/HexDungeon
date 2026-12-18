@@ -15,7 +15,7 @@
       {
         "type": "rule",
         "id": "ended-by",
-        "cure": true,
+        "endedByHealing": true,
         "healDc": 15
       }
     ]
@@ -291,7 +291,7 @@
       {
         "type": "rule",
         "id": "concentration-to-cast",
-        "dc": "15 + spell level"
+        "dc": "15 + spellLevel"
       }
     ]
   },
@@ -469,7 +469,7 @@
       {
         "type": "rule",
         "id": "concentration-to-cast",
-        "dc": "10 + opponent's CMB + spell level"
+        "dc": "10 + opponentCmb + spellLevel"
       }
     ]
   },

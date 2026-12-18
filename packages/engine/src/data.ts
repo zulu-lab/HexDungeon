@@ -102,6 +102,10 @@ export interface MonsterAttack {
   /** Dice ("1d6+2"), a fixed amount (1) or null for an attack that deals no damage. */
   damage: string | number | null;
   damageType?: string;
+  /** Damage added to a hit, such as "plus 1d6 fire". */
+  extraDamage?: { dice: string; damageType: string }[];
+  /** Other effects of a hit, with the primitives (ability damage…). */
+  effects?: Effect[];
   critical?: { from: number; x: number };
   count?: number;
   rangeIncrement?: number;
