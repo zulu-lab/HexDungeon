@@ -73,6 +73,7 @@ for (cid, lvl), (b, f, r, w) in REF.items():
 WEALTH = {"barbarian": 105, "bard": 105, "cleric": 140, "druid": 70, "fighter": 175, "monk": 35,
           "paladin": 175, "ranger": 175, "rogue": 140, "sorcerer": 70, "wizard": 70}
 check(len(classes) == 11, "expected 11 classes")
+spell_level_of = {s["id"]: s["levels"] for s in load("spells.json")["spells"]}
 for c in classes:
     check(c["startingWealth"]["averageGp"] == WEALTH[c["id"]], f"{c['id']}: wrong average starting wealth")
     for s in c["classSkills"]:
@@ -97,6 +98,16 @@ for c in classes:
                   f"{c['id']}: spells per day drop from level {lv} to {lv + 1}")
         if "known" in sp:
             check(len(sp["known"]["table"]) == 20, f"{c['id']}: spells known table incomplete")
+            check(sp["known"].get("minLevel") == 0, f"{c['id']}: the spells known table starts at level 0 (known.minLevel)")
+        check(sp["mode"] in {"prepared", "spontaneous"}, f"{c['id']}: spells mode {sp['mode']!r}")
+        check(sp["mode"] != "spontaneous" or "known" in sp, f"{c['id']}: a spontaneous caster has a spells known table")
+        for energy, by_level in sp.get("spontaneous", {}).items():
+            if energy == "note":
+                continue
+            check(energy in {"positive", "negative"}, f"{c['id']}: spontaneous casting energy {energy}")
+            for lv, sid in by_level.items():
+                check(sid in spell_level_of and spell_level_of[sid].get(c["id"]) == int(lv),
+                      f"{c['id']}: spontaneous {energy} level {lv}: {sid} is not a level-{lv} {c['id']} spell")
 
 
 # kits: items exist, cost within average wealth, proficiencies respected

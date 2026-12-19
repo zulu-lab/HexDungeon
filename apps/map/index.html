@@ -27,6 +27,7 @@ button,a.btn{cursor:pointer;font-family:var(--px);font-size:11px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 textarea{width:100%;font-size:13px;word-break:break-all}
 .bad{color:var(--red)}
+.prep{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .checks{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;margin:4px 0}.checks .ok{color:var(--gold)}
 button.go{border-color:var(--gold);color:var(--gold)}
 button:disabled{opacity:.4;cursor:default}
@@ -226,6 +227,16 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
     <div id="levelUpBody" style="display:grid;gap:10px"></div>
     <p class="bad" id="levelUpError" aria-live="assertive"></p>
     <div class="row"><button class="go" value="apply">Apply</button><button value="later">Later</button></div>
+  </form>
+</dialog>
+
+<dialog id="prepare" class="wide">
+  <form method="dialog" id="prepareForm">
+    <h2 id="prepareTitle">Prepare spells</h2>
+    <p class="muted">Choose once after each rest, before casting: the spells prepared are used up when cast and come back with the next rest.</p>
+    <div id="prepareBody" style="display:grid;gap:10px"></div>
+    <p class="bad" id="prepareError" aria-live="assertive"></p>
+    <div class="row"><button class="go" value="apply">Prepare</button><button value="later">Later</button></div>
   </form>
 </dialog>
 

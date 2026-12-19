@@ -4,7 +4,7 @@ import {
   MVP_CLASSES, autoFight, autoHeroAction, beginFight, castableSpells, cellEvent, chooseLevelUp, createHero, generateFloor, heroAct,
   heroActions, levelUpChoices, monster, pregeneratedBuild, spell, spellSupport, startRun, gainXp, type Fight,
   companionAction, createCompanion, dungeonRules, fightAction, fightOf, memberActions, moveTo, narratorFacts, startPractice,
-  autoResolveFight, usePotion, descend, type RunState,
+  autoResolveFight, usePotion, descend, prepareSpells, type RunState,
 } from '../src/index.ts';
 
 const hero = (cls: string) => createHero(pregeneratedBuild(cls, 'Test'));
@@ -89,15 +89,16 @@ test('damage reduction, immunities and spell support come from the data', () => 
   assert.equal(spellSupport(spell('summon-monster-i')).castable, false);
   assert.equal(spellSupport(spell('web')).castable, false);
   assert.ok(spellSupport(spell('bless')).ignored.length > 0);
-  // the wizard's spells: cantrips at will, 1st level from the slots
-  const w = beginFight(3, hero('wizard'), [{ creature: 'goblin', count: 1 }]);
+  // the wizard's spells: the cantrips prepared at will, the 1st-level spells prepared after the rest
+  const wiz = prepareSpells(hero('wizard'), { 0: ['ray-of-frost', 'daze', 'acid-splash'], 1: ['sleep', 'mage-armor', 'magic-missile'] });
+  const w = beginFight(3, wiz, [{ creature: 'goblin', count: 1 }]);
   const ids = castableSpells(w).map((x) => x.spell.id);
   for (const id of ['magic-missile', 'ray-of-frost', 'sleep', 'mage-armor']) assert.ok(ids.includes(id), id);
   assert.ok(!ids.includes('cure-light-wounds'));
 });
 
 test('sleep: mindless undead are immune; goblins fall asleep or save', () => {
-  const wizard = { ...hero('wizard'), hp: 500, maxHp: 500 };
+  const wizard = { ...prepareSpells(hero('wizard'), { 1: ['sleep', 'sleep', 'magic-missile'] }), hp: 500, maxHp: 500 };
   for (let seed = 1; seed < 40; seed++) {
     let f = beginFight(seed, wizard, [{ creature: 'human-zombie', count: 1 }]);
     const cast = heroActions(f).find((o) => o.action.type === 'cast' && o.action.spell === 'sleep');
@@ -127,7 +128,7 @@ test('level-up screen: the new feat slot opens and the choice follows the rules'
   assert.throws(() => chooseLevelUp(s, { feats: { 'class-2': 'toughness' } }), /not a combat feat|taken twice/);
   assert.throws(() => chooseLevelUp(s, { feats: { 'general-3': 'power-attack' } }), /No feat slot/);
   const next = chooseLevelUp(s, { feats: { 'class-2': 'power-attack' }, ranks: { climb: 1, intimidate: 1, perception: 1 } });
-  assert.deepEqual(levelUpChoices(next.hero), { feats: [], increases: [], ranks: 0, cantrips: 0 });
+  assert.deepEqual(levelUpChoices(next.hero), { feats: [], increases: [], ranks: 0, cantrips: 0, spellbook: 0, spellsKnown: {} });
   // a choice made is final: the slot cannot take another feat, and no rank beyond the level's budget
   assert.throws(() => chooseLevelUp(next, { feats: { 'class-2': 'weapon-focus:longsword' } }), /already chosen/);
   assert.throws(() => chooseLevelUp(next, { ranks: { swim: 1 } }), /rank/i);

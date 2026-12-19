@@ -16,7 +16,8 @@ import {
 import { seedFrom } from './dungeon.ts';
 import { evaluateFormula } from './formula.ts';
 import { acShift, lastingEffects, stackModifiers, type ActiveEffect } from './effects.ts';
-import { gearBuff, heroSheet, heroStats, spellsLeft, TOUCH_EXCLUDED, wornAc, type Companion, type Hero, type HeroStats } from './hero.ts';
+import { gearBuff, heroSheet, heroStats, TOUCH_EXCLUDED, wornAc, type Companion, type Hero, type HeroStats } from './hero.ts';
+import { canCast, spellLevelFor, spellsLeft, spendSpell } from './spellcasting.ts';
 import { itemInfo, isItem, type ItemInfo } from './items.ts';
 import type { LogEntry } from './log.ts';
 
@@ -904,10 +905,10 @@ export function castableSpells(fight: Fight, id = 'hero'): { spell: Spell; level
   const sheet = heroSheet(hero);
   if (!sheet.cls.spells) return [];
   const prepared = allSpells
-    .filter((s) => s.detail === 'full' && s.levels[hero.classId] !== undefined)
-    .map((s) => ({ spell: s, level: s.levels[hero.classId]!, support: spellSupport(s) }))
-    // cantrips: only the ones chosen in the build, each at will
-    .filter((x) => x.support.castable && (x.level === 0 ? (hero.build.cantrips ?? []).includes(x.spell.id) : spellsLeft(hero, x.level) > 0))
+    .filter((s) => s.detail === 'full' && spellLevelFor(hero, s) !== undefined)
+    .map((s) => ({ spell: s, level: spellLevelFor(hero, s)!, support: spellSupport(s) }))
+    // prepared, known or converted (spellcasting.ts); cantrips at will
+    .filter((x) => x.support.castable && canCast(hero, x.spell, x.level))
     .sort((a, b) => a.level - b.level || a.spell.name.en.localeCompare(b.spell.name.en));
   return [...prepared, ...scrollsOf(hero)];
 }
@@ -1330,12 +1331,12 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
     }
     case 'cast': {
       const s = allSpells.find((x) => x.id === action.spell)!;
-      const level = s.levels[hero.classId]!;
       const scroll = action.item ? itemInfo(action.item) : null;
+      const level = scroll ? s.levels[hero.classId]! : spellLevelFor(hero, s)!;
       if (scroll) {
         const i = hero.items.indexOf(scroll.id);
         hero = { ...hero, items: hero.items.filter((_, j) => j !== i) };
-      } else if (level > 0) hero = { ...hero, spellsUsed: { ...hero.spellsUsed, [String(level)]: (hero.spellsUsed[String(level)] ?? 0) + 1 } };
+      } else hero = spendSpell(hero, s, level);
       party[id] = hero;
       castSpell(c, party, id, s, scroll ? scroll.spellLevel! : level, action.target, rng, scroll ? { ...itemCast(scroll), name: scroll.name } : undefined);
       if (s.castingTime === 'full-round') { t.standard = false; t.move = false; } else useStandard();
@@ -1416,12 +1417,12 @@ export function castBetweenFights(hero: Hero, companion: Companion | null, id: s
   const party: Party = companion ? { hero, companion } : { hero };
   const caster = party[id]!;
   const s = allSpells.find((x) => x.id === choice.spell)!;
-  const level = s.levels[caster.classId] ?? 0;
   const it = choice.item ? itemInfo(choice.item) : null;
+  const level = it ? s.levels[caster.classId] ?? 0 : spellLevelFor(caster, s) ?? 0;
   if (it) {
     const i = caster.items.indexOf(it.id);
     party[id] = { ...caster, items: caster.items.filter((_, j) => j !== i) };
-  } else if (level > 0) party[id] = { ...caster, spellsUsed: { ...caster.spellsUsed, [String(level)]: (caster.spellsUsed[String(level)] ?? 0) + 1 } };
+  } else party[id] = spendSpell(caster, s, level);
   const c = partyLine(seed, party);
   castSpell(c, party, id, s, it ? it.spellLevel! : level, choice.target, createRng(seed),
     it ? { ...itemCast(it), potion: it.kind === 'potion', name: it.name } : undefined);
@@ -1472,7 +1473,7 @@ export function companionAction(fight: Fight, id = 'companion'): HeroAction {
   const companion = partyOf(fight)[id] as Companion;
   const tactic = companion.tactic;
   const pick = (p: (o: ActionOption) => boolean) => options.find(p)?.action;
-  const levelOf = (o: ActionOption) => spellOf(o).levels[companion.classId] ?? 0;
+  const levelOf = (o: ActionOption) => spellLevelFor(companion, spellOf(o)) ?? 0;
   if (me.hp / me.maxHp < 0.35) {
     const potion = pick(healsDrinker);
     if (potion) return potion;
@@ -1553,7 +1554,7 @@ export function autoHeroAction(fight: Fight): HeroAction {
     const potion = pick(healsDrinker);
     if (potion) return potion;
   }
-  const levelOf = (o: ActionOption) => spellOf(o).levels[fight.hero.classId]!;
+  const levelOf = (o: ActionOption) => spellLevelFor(fight.hero, spellOf(o)) ?? 0;
   const harmful = options.filter((o) => isCast(o) && targetOf(o) && fighter(fight.combat, targetOf(o)!).side !== 'hero')
     .sort((a, b) => levelOf(b) - levelOf(a));
   const melee = pick((o) => o.action.type === 'attack' && (o.action as { mode: string }).mode === 'melee');

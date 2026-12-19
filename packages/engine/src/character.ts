@@ -76,6 +76,10 @@ export interface CharacterBuild {
    * casters prepare perDay's level-0 count, spontaneous ones know the level-0 count of their spells-known table.
    */
   cantrips: string[];
+  /** Wizards: the spells of level 1 and up in the spellbook (all cantrips are in it too). Prepared from after each rest. */
+  spellbook: string[];
+  /** Spontaneous casters (sorcerer, bard): the spells known of level 1 and up, by spell level; chosen at each new level. */
+  spellsKnown: Record<string, string[]>;
 }
 
 export interface FeatSlot {
@@ -189,6 +193,36 @@ export function cantripCount(cls: CharacterClass, level: number): number {
   if (sp.known && (sp.known.minLevel ?? 0) === 0) return sp.known.table[level - 1]?.[0] ?? 0;
   return 0;
 }
+
+/** The highest spell level a class casts at a character level (-1: none yet). */
+export function maxSpellLevel(cls: CharacterClass, level: number): number {
+  const sp = cls.spells;
+  if (!sp) return -1;
+  const row = sp.perDay[level - 1] ?? [];
+  return row.length ? sp.minLevel + row.length - 1 : -1;
+}
+
+/** Full spell records of a class at one spell level, by id. */
+const classSpellIds = (classId: string, level: number): string[] =>
+  allSpells.filter((x) => x.detail === 'full' && x.levels[classId] === level).map((x) => x.id);
+
+/** Wizards: how many spells of level 1 and up the book holds at a level (3 + Int modifier at 1st, then 2 per level). */
+export function spellbookCapacity(cls: CharacterClass, level: number, intMod: number): number {
+  const book = cls.spells?.book;
+  if (!book) return 0;
+  return evaluateFormula(book.starting.firstLevel, { intMod }).value + book.perLevel * (level - 1);
+}
+
+/** Spontaneous casters: the spells known of one spell level (1 and up) at a character level. */
+export function knownCount(cls: CharacterClass, level: number, spellLevel: number): number {
+  const sp = cls.spells;
+  if (!sp || sp.mode !== 'spontaneous' || !sp.known) return 0;
+  return sp.known.table[level - 1]?.[spellLevel - (sp.known.minLevel ?? 0)] ?? 0;
+}
+
+/** The spell levels (1 and up) a class casts at a character level. */
+const castLevels = (cls: CharacterClass, level: number): number[] =>
+  Array.from({ length: Math.max(0, maxSpellLevel(cls, level)) }, (_, i) => i + 1);
 
 /** The cantrips a class can choose: the full records of its level-0 spells (index entries do not play). */
 export const cantripOptions = (classId: string): string[] =>
@@ -391,15 +425,66 @@ export function buildProblems(b: CharacterBuild): string[] {
   for (const id of chosen) if (!options.includes(id)) out.push(`${id} is not a cantrip of the ${b.classId}`);
   if (new Set(chosen).size < chosen.length) out.push('A cantrip is chosen twice');
   if (chosen.length > c.cantripSlots) out.push(`Cantrips: ${chosen.length} chosen, ${c.cantripSlots} at this level`);
+  // the wizard's spellbook
+  const book = b.spellbook ?? [];
+  const sp = c.cls.spells;
+  if (book.length && !sp?.book) out.push(`The ${b.classId} has no spellbook`);
+  if (sp?.book) {
+    const top = maxSpellLevel(c.cls, c.level);
+    for (const id of book) {
+      const l = allSpells.find((x) => x.id === id && x.detail === 'full')?.levels[b.classId];
+      if (l === undefined || l < 1 || l > top) out.push(`${id} is not a ${b.classId} spell of level 1 to ${top}`);
+    }
+    if (new Set(book).size < book.length) out.push('A spell is twice in the spellbook');
+    const cap = spellbookCapacity(c.cls, c.level, c.modifiers.int);
+    if (book.length > cap) out.push(`Spellbook: ${book.length} spells, ${cap} at this level`);
+    const higher = book.filter((id) => (allSpells.find((x) => x.id === id)?.levels[b.classId] ?? 1) > 1).length;
+    if (higher > sp.book.perLevel * (c.level - 1)) out.push('Spellbook: the spells of the 1st level choice must be 1st-level spells');
+  }
+  // a spontaneous caster's spells known
+  for (const [l, ids] of Object.entries(b.spellsKnown ?? {})) {
+    if (!ids.length) continue;
+    if (sp?.mode !== 'spontaneous') { out.push(`The ${b.classId} prepares spells: it has no spells known`); break; }
+    const cap = knownCount(c.cls, c.level, Number(l));
+    for (const id of ids) if (!classSpellIds(b.classId, Number(l)).includes(id)) out.push(`${id} is not a level-${l} ${b.classId} spell`);
+    if (new Set(ids).size < ids.length) out.push(`A level-${l} spell is known twice`);
+    if (ids.length > cap) out.push(`Spells known of level ${l}: ${ids.length}, ${cap} at this level`);
+  }
   return out;
 }
 
 /** Choices still open (not errors): empty feat slots, ability increases, unspent skill ranks. */
-export function pendingChoices(b: CharacterBuild): { feats: string[]; increases: number[]; ranks: number; cantrips: number } {
+export interface PendingChoices {
+  feats: string[];
+  increases: number[];
+  ranks: number;
+  /** Cantrips known still to choose (spontaneous casters: a prepared caster prepares them after each rest). */
+  cantrips: number;
+  /** Wizards: spells still to write in the spellbook. */
+  spellbook: number;
+  /** Spontaneous casters: spells known still to choose, by spell level. */
+  spellsKnown: Record<string, number>;
+}
+
+export function pendingChoices(b: CharacterBuild): PendingChoices {
   const c = deriveCharacter(b);
+  const sp = c.cls.spells;
+  const book = b.spellbook ?? [];
+  // what is open, never more than the full records the class has to choose from
+  const bookRoom = sp?.book ? castLevels(c.cls, c.level).flatMap((l) => classSpellIds(b.classId, l)).filter((id) => !book.includes(id)).length : 0;
+  const known: Record<string, number> = {};
+  if (sp?.mode === 'spontaneous') {
+    for (const l of castLevels(c.cls, c.level)) {
+      const have = (b.spellsKnown ?? {})[String(l)] ?? [];
+      const open = Math.min(knownCount(c.cls, c.level, l), classSpellIds(b.classId, l).length) - have.length;
+      if (open > 0) known[String(l)] = open;
+    }
+  }
   return {
     // a class with fewer full cantrip records than slots leaves nothing open
-    cantrips: Math.max(0, Math.min(c.cantripSlots, cantripOptions(b.classId).length) - (b.cantrips ?? []).length),
+    cantrips: sp?.mode === 'spontaneous' ? Math.max(0, Math.min(c.cantripSlots, cantripOptions(b.classId).length) - (b.cantrips ?? []).length) : 0,
+    spellbook: Math.max(0, Math.min(spellbookCapacity(c.cls, c.level, c.modifiers.int) - book.length, bookRoom)),
+    spellsKnown: known,
     feats: c.featSlots.filter((s) => !b.feats[s.id]).map((s) => s.label),
     increases: rules.abilityScores.increases.levels.filter((l) => l <= c.level && !b.increases[String(l)]),
     ranks: Math.max(0, c.skillBudget - c.ranksSpent),
@@ -422,7 +507,7 @@ const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'class
   fighter: {
     alignment: 'ln', raceChoice: 'str', scores: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 8 },
     feats: { 'general-1': 'toughness', race: 'dodge', 'class-1': 'weapon-focus:longsword' },
-    ranks: { perception: 1, climb: 1, intimidate: 1 }, domains: [], school: null, weapon: 'longsword', cantrips: [],
+    ranks: { perception: 1, climb: 1, intimidate: 1 }, domains: [], school: null, weapon: 'longsword', cantrips: [], spellbook: [], spellsKnown: {},
   },
   rogue: {
     alignment: 'cn', raceChoice: 'dex', scores: { str: 12, dex: 16, con: 12, int: 14, wis: 10, cha: 10 },
@@ -431,13 +516,13 @@ const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'class
       perception: 1, stealth: 1, 'disable-device': 1, acrobatics: 1, 'sense-motive': 1, climb: 1, 'escape-artist': 1,
       'sleight-of-hand': 1, bluff: 1, diplomacy: 1, 'knowledge-dungeoneering': 1,
     },
-    domains: [], school: null, weapon: 'short-sword', cantrips: [],
+    domains: [], school: null, weapon: 'short-sword', cantrips: [], spellbook: [], spellsKnown: {},
   },
   cleric: {
     alignment: 'ng', raceChoice: 'wis', scores: { str: 14, dex: 10, con: 14, int: 10, wis: 16, cha: 10 },
     feats: { 'general-1': 'toughness', race: 'improved-initiative' },
     ranks: { perception: 1, heal: 1, 'knowledge-religion': 1 }, domains: ['good', 'healing'], school: null, weapon: 'heavy-mace',
-    cantrips: ['guidance', 'stabilize', 'virtue'],
+    cantrips: ['resistance', 'virtue', 'guidance'], spellbook: [], spellsKnown: {},
   },
   wizard: {
     alignment: 'n', raceChoice: 'int', scores: { str: 10, dex: 14, con: 14, int: 16, wis: 10, cha: 10 },
@@ -446,6 +531,7 @@ const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'class
       'knowledge-arcana': 1, spellcraft: 1, perception: 1, 'knowledge-dungeoneering': 1, 'knowledge-planes': 1, linguistics: 1, appraise: 1,
     },
     domains: [], school: 'evocation', weapon: 'quarterstaff', cantrips: ['acid-splash', 'ray-of-frost', 'daze'],
+    spellbook: ['magic-missile', 'mage-armor', 'sleep', 'color-spray', 'burning-hands', 'shield', 'shocking-grasp'], spellsKnown: {},
   },
 };
 
@@ -492,5 +578,7 @@ export function normalizeBuild(raw: unknown): CharacterBuild {
     favored: o.favored === 'skill' ? 'skill' : 'hp', feats: { ...(o.feats ?? {}) }, ranks: { ...(o.ranks ?? {}) },
     domains: [...(o.domains ?? [])], school: o.school ?? null, weapon: o.weapon ?? null,
     cantrips: Array.isArray(o.cantrips) ? o.cantrips.map(String) : [],
+    spellbook: Array.isArray(o.spellbook) ? o.spellbook.map(String) : [],
+    spellsKnown: Object.fromEntries(Object.entries(o.spellsKnown ?? {}).map(([l, ids]) => [l, Array.isArray(ids) ? ids.map(String) : []])),
   };
 }

@@ -7,6 +7,7 @@ import {
   castSpellBetweenFights, describeRounds, fighterStats, spell, spellsBetweenFights,
   buyItem, enterLobby, itemInfo, isItem, leaveLobby, lobbyStock, newDungeonDepth, recruitCompanion, restCost, restInLobby, sellableItems,
   sellItem, wornMagicItems, MVP_CLASSES, checkName, cantripOptions, spellSupport,
+  canPrepare, casterMode, maxSpellLevel, planOf, playableSpells, preparedSlots, prepareRunSpells, repertoire,
 } from '../../dist/web/engine/index.js';
 import { monsterSprite, sprite } from '../shared/sprites.js';
 import { DEV, dropDevOptions } from '../shared/dev.js';
@@ -228,6 +229,7 @@ function render() {
     });
   }
   for (const b of $('hero').querySelectorAll('[data-levelup]')) b.addEventListener('click', () => openLevelUp(b.dataset.levelup));
+  for (const b of $('hero').querySelectorAll('[data-prepare]')) b.addEventListener('click', () => openPrepare(b.dataset.prepare));
 
   if (inLobby) {
     $('cell').innerHTML = '<p class="muted">The party is in the lobby, between dungeons.</p>';
@@ -261,7 +263,7 @@ function companionPanel(s) {
     ${packNote(k)}
     ${effectsNote(st)}
     ${castBox(s, 'companion')}
-    ${spellNote(k)}
+    ${spellNote(k, 'companion')}
     ${pendingNote(k, 'companion')}
   </div>`;
 }
@@ -287,22 +289,81 @@ function castBox(s, who) {
     <button type="button" data-cast="${who}">${who === 'hero' ? 'Use' : `${esc(k.name)}: use`}</button></div>`;
 }
 
-/** Spells left today, for casters. */
-function spellNote(hero) {
-  const slots = Object.entries(spellSlots(hero)).filter(([l]) => l !== '0');
-  if (!slots.length) return '';
-  const cantrips = (hero.build.cantrips ?? []).map((id) => spell(id).name.en);
-  return `<p class="muted">Spells left today: ${slots.map(([l]) => `level ${l}: ${spellsLeft(hero, Number(l))}`).join(', ')}; the stairs down give a rest. ${cantrips.length ? `At will: ${esc(cantrips.join(', '))}.` : ''}</p>`;
+/** Spells until the next rest: what a prepared caster prepared (and the button to prepare), or a spontaneous caster's slots and spells. */
+function spellNote(hero, who = 'hero') {
+  const mode = casterMode(hero);
+  if (!mode) return '';
+  const name = (id) => spell(id).name.en;
+  const levels = Object.keys(spellSlots(hero)).map(Number).filter((l) => l > 0);
+  let text;
+  if (mode === 'prepared') {
+    const plan = planOf(hero);
+    const parts = levels.map((l) => {
+      const ids = plan[String(l)] ?? [];
+      const counts = ids.reduce((m, id) => m.set(id, (m.get(id) ?? 0) + 1), new Map());
+      const list = [...counts].map(([id, n]) => {
+        const left = n - (hero.spellsUsed[`${l}:${id}`] ?? 0);
+        return `${name(id)}${n > 1 ? ` ×${n}` : ''}${left < n ? ` (${left} left)` : ''}`;
+      });
+      return `level ${l}: ${list.join(', ') || 'none'}`;
+    });
+    const atWill = (plan['0'] ?? []).map(name);
+    const open = canPrepare(hero) && (save.state.status === 'exploring' || save.state.status === 'lobby');
+    text = `<p class="muted">Prepared until the next rest: ${esc(parts.join('; '))}.${atWill.length ? ` At will: ${esc(atWill.join(', '))}.` : ''}
+      ${hero.build.domains.length ? ' A prepared spell can be given up for a cure of its level.' : ''}</p>
+      ${open ? `<button type="button" data-prepare="${who}">Prepare spells${who === 'companion' ? `: ${esc(hero.name)}` : ''}</button> <span class="muted">once after each rest, before the first spell</span>` : ''}`;
+  } else {
+    const known = levels.map((l) => `level ${l}: ${repertoire(hero, l).map(name).join(', ') || 'none'} (${spellsLeft(hero, l)} left)`);
+    text = `<p class="muted">Spells known: ${esc(known.join('; '))}. At will: ${esc((hero.build.cantrips ?? []).map(name).join(', ') || 'none')}.</p>`;
+  }
+  return `${text}<p class="muted">Rest on the stairs down or in the lobby to get every spell back.</p>`;
 }
 
-const hasChoices = (hero) => { const p = levelUpChoices(hero); return p.feats.length > 0 || p.increases.length > 0 || p.ranks > 0 || p.cantrips > 0; };
+/** The preparation after a rest: one select per slot, the domain or school slot apart, cantrips without repeats. */
+function openPrepare(who) {
+  const hero = memberOf(save.state, who);
+  const slots = preparedSlots(hero);
+  const plan = planOf(hero);
+  const opt = (ids, value, empty) => `${empty ? '<option value="">(empty)</option>' : ''}${ids.map((id) => `<option value="${esc(id)}" ${id === value ? 'selected' : ''}>${esc(spell(id).name.en)}${spellSupport(spell(id)).castable ? '' : ' (no use in the dungeon yet)'}</option>`).join('')}`;
+  $('prepareTitle').textContent = `Prepare spells: ${hero.name}`;
+  $('prepare').dataset.who = who;
+  $('prepareBody').innerHTML = Object.entries(slots).map(([l, slot]) => {
+    const reps = repertoire(hero, Number(l));
+    const have = [...(plan[l] ?? [])];
+    const special = slot.extra ? have.find((id) => slot.eligible.includes(id)) : undefined;
+    if (special && have.length > slot.base) have.splice(have.lastIndexOf(special), 1);
+    const base = Array.from({ length: slot.base }, (_, i) => `<select data-level="${l}" aria-label="Level ${l} spell ${i + 1}">${opt(reps, have[i], true)}</select>`).join('');
+    const extra = slot.extra ? `<label>${hero.build.domains.length ? 'Domain' : 'School'} slot <select data-level="${l}" data-extra="1">${opt(slot.eligible.filter((id) => reps.includes(id)), special, true)}</select></label>` : '';
+    return `<fieldset><legend>${l === '0' ? `Cantrips (${slot.base}, each at will, all different)` : `Level ${l} (${slot.base} spells${slot.extra ? ' + 1 domain or school spell' : ''}; the same spell can fill more slots)`}</legend><div class="prep">${base}</div>${extra}</fieldset>`;
+  }).join('') + (reps0Empty(hero) ? '<p class="muted">The spellbook has no spells of this level yet: write some on the level-up screen.</p>' : '');
+  $('prepareError').textContent = '';
+  $('prepare').showModal();
+}
+const reps0Empty = (hero) => casterMode(hero) === 'prepared' && hero.classId === 'wizard' && !repertoire(hero, 1).length;
+
+$('prepareForm').addEventListener('submit', (e) => {
+  if (e.submitter?.value !== 'apply') return;
+  e.preventDefault();
+  const plan = {};
+  for (const el of $('prepareBody').querySelectorAll('[data-level]')) if (el.value) (plan[el.dataset.level] ??= []).push(el.value);
+  try {
+    const next = prepareRunSpells(save.state, plan, $('prepare').dataset.who);
+    $('prepare').close();
+    apply(next);
+  } catch (err) {
+    $('prepareError').textContent = err.message;
+  }
+});
+
+const hasChoices = (hero) => { const p = levelUpChoices(hero); return p.feats.length > 0 || p.increases.length > 0 || p.ranks > 0 || p.cantrips > 0 || p.spellbook > 0 || Object.keys(p.spellsKnown).length > 0; };
 
 /** New feats, ability increases and skill ranks: chosen on the level-up screen, between fights. */
 function pendingNote(hero, who) {
   const p = levelUpChoices(hero);
   const parts = [p.feats.length && `${p.feats.length} feat${p.feats.length > 1 ? 's' : ''}`,
     p.increases.length && `+1 ability at level ${p.increases.join(', ')}`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''}`,
-    p.cantrips && `${p.cantrips} cantrip${p.cantrips > 1 ? 's' : ''}`].filter(Boolean);
+    p.cantrips && `${p.cantrips} cantrip${p.cantrips > 1 ? 's' : ''}`, p.spellbook && `${p.spellbook} spell${p.spellbook > 1 ? 's' : ''} for the spellbook`,
+    ...Object.entries(p.spellsKnown).map(([l, n]) => `${n} level-${l} spell${n > 1 ? 's' : ''} to learn`)].filter(Boolean);
   if (!parts.length) return '';
   const can = save.state.status === 'exploring' || save.state.status === 'lobby';
   return `<p class="muted">Choices still open${who === 'companion' ? ` for ${esc(hero.name)}` : ''}: ${esc(parts.join(', '))}.</p>
@@ -510,13 +571,26 @@ function openLevelUp(who = 'hero') {
   const cantrips = p.cantrips ? `<fieldset><legend>Cantrips: choose ${p.cantrips} more, each cast at will</legend>
     ${cantripOptions(hero.classId).filter((id) => !have.includes(id)).map((id) => `<label class="check"><input type="checkbox" data-cantrip="${esc(id)}"> ${esc(spell(id).name.en)}${spellSupport(spell(id)).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</label>`).join('')}
     ${have.length ? `<p class="muted">Already chosen: ${esc(have.map((id) => spell(id).name.en).join(', '))}</p>` : ''}</fieldset>` : '';
+  const pickBox = (title, attr, ids, limit, more = '') => `<fieldset data-limit="${limit}"><legend>${title}</legend>
+    ${ids.map((id) => `<label class="check"><input type="checkbox" ${attr}="${esc(id)}" ${more}> ${esc(spell(id).name.en)} <span class="muted">(level ${spell(id).levels[hero.classId]})</span>${spellSupport(spell(id)).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</label>`).join('')}</fieldset>`;
+  const top = maxSpellLevel(characterClass(hero.classId), hero.level);
+  const book = hero.build.spellbook ?? [];
+  const bookPart = p.spellbook ? pickBox(`Spellbook: write ${p.spellbook} spell${p.spellbook > 1 ? 's' : ''} (you prepare from the book after each rest)`, 'data-book',
+    Array.from({ length: Math.max(0, top) }, (_, i) => playableSpells(hero.classId, i + 1).map((x) => x.id)).flat().filter((id) => !book.includes(id)), p.spellbook) : '';
+  const knownPart = Object.entries(p.spellsKnown).map(([l, n]) => pickBox(`Level ${l}: learn ${n} spell${n > 1 ? 's' : ''} (cast them with the slots of the day)`, 'data-spell',
+    playableSpells(hero.classId, Number(l)).map((x) => x.id).filter((id) => !(hero.build.spellsKnown?.[l] ?? []).includes(id)), n, `data-known="${l}"`)).join('');
   $('levelUpBody').innerHTML = `<p class="muted">${esc(hero.name)}, level ${hero.level} ${esc(hero.classId)}${who === 'companion' ? ' (your companion)' : ''}. What you leave for later stays open; what you choose is final.</p>
-    ${feats.join('')}${increases.join('')}${cantrips}${ranks}`;
+    ${feats.join('')}${increases.join('')}${cantrips}${bookPart}${knownPart}${ranks}`;
   $('levelUpError').textContent = '';
   $('levelUpBody').oninput = () => {
     const boxes = [...$('levelUpBody').querySelectorAll('[data-cantrip]')];
     const picked = boxes.filter((b) => b.checked).length;
     for (const b of boxes) b.disabled = !b.checked && picked >= p.cantrips;
+    for (const fs of $('levelUpBody').querySelectorAll('fieldset[data-limit]')) {
+      const list = [...fs.querySelectorAll('input[type=checkbox]')];
+      const n = list.filter((b) => b.checked).length;
+      for (const b of list) b.disabled = !b.checked && n >= Number(fs.dataset.limit);
+    }
     const used = [...$('levelUpBody').querySelectorAll('[data-rank]')].reduce((n, i) => n + (Number(i.value) || 0), 0);
     if ($('ranksLeft')) $('ranksLeft').textContent = String(p.ranks - used);
   };
@@ -529,6 +603,9 @@ $('levelUpForm').addEventListener('submit', (e) => {
   const body = $('levelUpBody');
   const choices = { feats: {}, increases: {}, ranks: {}, cantrips: [] };
   for (const el of body.querySelectorAll('[data-cantrip]')) if (el.checked) choices.cantrips.push(el.dataset.cantrip);
+  choices.spellbook = [...body.querySelectorAll('[data-book]')].filter((el) => el.checked).map((el) => el.dataset.book);
+  choices.spellsKnown = {};
+  for (const el of body.querySelectorAll('[data-known]')) if (el.checked) (choices.spellsKnown[el.dataset.known] ??= []).push(el.dataset.spell);
   for (const el of body.querySelectorAll('[data-slot]')) if (el.value) choices.feats[el.dataset.slot] = el.value;
   for (const el of body.querySelectorAll('[data-increase]')) if (el.value) choices.increases[el.dataset.increase] = el.value;
   for (const el of body.querySelectorAll('[data-rank]')) if (Number(el.value) > 0) choices.ranks[el.dataset.rank] = Number(el.value);

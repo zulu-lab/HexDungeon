@@ -3,7 +3,7 @@
 // mode (?dev=1, apps/shared/dev.js) brings back every class and level, the monster list and the hero codes.
 import {
   allowedAlignments, buildProblems, dungeonRules, featOptions, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
-  normalizeBuild, pendingChoices, playProblems, pregeneratedBuild, cantripOptions, spellSupport, races, rules, skills, spells, tactics, unmetPrerequisites,
+  normalizeBuild, pendingChoices, playProblems, pregeneratedBuild, cantripOptions, spellSupport, knownCount, maxSpellLevel, spellbookCapacity, races, rules, skills, spells, tactics, unmetPrerequisites,
 } from '../../dist/web/engine/index.js';
 import { sprite } from '../shared/sprites.js';
 import { DEV } from '../shared/dev.js';
@@ -45,7 +45,7 @@ import { DEV } from '../shared/dev.js';
   // ---------------------------------------------------------------- state
   const fresh = () => ({ name: '', race: 'human', classId: 'fighter', level: 1, alignment: 'n', raceChoice: 'str',
     scores: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 8 }, increases: {}, favored: 'hp', feats: {}, ranks: {},
-    domains: [], school: null, weapon: null, cantrips: [] });
+    domains: [], school: null, weapon: null, cantrips: [], spellbook: [], spellsKnown: {} });
   /** Version 1 kept feats as a list in slot order and used shorter keys: move them to the engine's build. */
   function fromV1(o) {
     const b = { ...fresh(), name: o.name ?? '', race: o.race, classId: o.cls, level: o.level, alignment: o.align, raceChoice: o.raceChoice,
@@ -83,7 +83,7 @@ import { DEV } from '../shared/dev.js';
   /** The player's start: a level-1 build of an MVP class (developer mode keeps any class and level). */
   function playerBuild() {
     if (!D.racesById[S.race] || !D.classesById[S.classId]) S = blank();
-    if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null, cantrips: [] };
+    if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null, cantrips: [], spellbook: [], spellsKnown: {} };
     if (!DEV) S.level = 1;
     // feats that need a choice and were saved without one leave their slot open
     for (const [k, v] of Object.entries(S.feats)) if (v === 'weapon-focus' || v === 'skill-focus') delete S.feats[k];
@@ -237,7 +237,8 @@ import { DEV } from '../shared/dev.js';
     const blockers = playProblems(S).filter((x) => !errors.includes(x));
     const p = pendingChoices(S);
     const open = [p.feats.length && `${p.feats.length} feat slot${p.feats.length > 1 ? 's' : ''} empty`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''} unspent`,
-      p.cantrips && `${p.cantrips} cantrip${p.cantrips > 1 ? 's' : ''} to choose`].filter(Boolean);
+      p.cantrips && `${p.cantrips} cantrip${p.cantrips > 1 ? 's' : ''} to choose`, p.spellbook && `${p.spellbook} spell${p.spellbook > 1 ? 's' : ''} for the spellbook`,
+      ...Object.entries(p.spellsKnown).map(([l, n]) => `${n} level-${l} spell${n > 1 ? 's' : ''} to learn`)].filter(Boolean);
     $('problems').innerHTML = errors.length ? `<ul class="plain why">${errors.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
       : `<p class="ok">The build follows the rules.</p>`;
     $('playInfo').innerHTML = [...blockers.map((x) => `<span class="why">${esc(x)}</span>`), open.length ? `<span class="muted">Still open: ${esc(open.join(', '))} (you can play anyway; what you choose later is final).</span>` : ''].filter(Boolean).join('<br>');
@@ -331,7 +332,7 @@ import { DEV } from '../shared/dev.js';
       return `<details><summary><b>Level ${L}</b>: ${n + extra} per day${extra ? ` (${n} + ${extra} bonus)` : ''}${known ? `, ${knownAt(L)} known` : ''}${S.classId === 'cleric' && L > 0 ? ' + 1 domain' : ''}${S.classId === 'wizard' && L > 0 ? ' + 1 school' : ''} <span class="muted">· ${DEV ? `${list.length} spells, ${full.length} full` : `${list.length} spells`}</span></summary>
         ${list.map((s) => `<span class="tag${s.detail === 'full' ? ' full' : ''}" title="${esc(s.text ?? 'index only')}">${esc(s.name.en)}</span>`).join('')}</details>`;
     }).join('');
-    $('spellsSheet').innerHTML = `<p class="muted">${esc(sp.type)} · ${esc(sp.mode)} · ${sp.ability.toUpperCase()} ${sign(am)} · caster level ${formula(sp.casterLevel, { level: c.lvl })} · save DC 10 + spell level ${sign(am)}</p>${cantripPart(c)}${lines || '<p class="muted">No spells at this level yet.</p>'}
+    $('spellsSheet').innerHTML = `<p class="muted">${esc(sp.type)} · ${esc(sp.mode)} · ${sp.ability.toUpperCase()} ${sign(am)} · caster level ${formula(sp.casterLevel, { level: c.lvl })} · save DC 10 + spell level ${sign(am)}</p>${cantripPart(c)}${repertoirePart(c)}${lines || '<p class="muted">No spells at this level yet.</p>'}
       <p class="muted">${DEV ? 'Gold tags have full records; open' : 'Open'} the Spells tab for details.</p>`;
   }
 
@@ -349,7 +350,41 @@ import { DEV } from '../shared/dev.js';
       return `<label class="check"><input type="checkbox" data-cantrip="${esc(id)}" ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
         <span title="${esc(sp.text ?? '')}">${esc(sp.name.en)}${plays ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</span></label>`;
     }).join('');
-    return `<fieldset class="cantrips"><legend><b>${word}</b>: choose ${n} (${chosen.length} chosen). Each one is cast at will, as often as you like.</legend>${boxes}</fieldset>`;
+    const how = c.cls.spells.mode === 'prepared'
+      ? `the ${n} you prepare first (${chosen.length} chosen; after each rest you prepare them again). Each one is cast at will.`
+      : `choose ${n} you know for good (${chosen.length} chosen). Each one is cast at will, as often as you like.`;
+    return `<fieldset class="cantrips"><legend><b>${word}</b>: ${how}</legend>${boxes}</fieldset>`;
+  }
+
+  /** A checkbox list with a limit: the wizard's spellbook, a spontaneous caster's spells known of one level. */
+  function pickList(title, attr, ids, chosen, limit, more = '') {
+    const full = chosen.length >= limit;
+    return `<fieldset class="cantrips"><legend>${title}</legend>${ids.map((id) => {
+      const sp = D.spellsById[id];
+      const on = chosen.includes(id);
+      return `<label class="check"><input type="checkbox" ${attr}="${esc(id)}" ${more} ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
+        <span title="${esc(sp.text ?? '')}">${esc(sp.name.en)}${spellSupport(sp).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</span></label>`;
+    }).join('')}</fieldset>`;
+  }
+  const classSpells = (L) => D.spells.spells.filter((x) => x.detail === 'full' && x.levels[S.classId] === L).map((x) => x.id);
+
+  /** Wizards write spells in a spellbook and prepare from it; spontaneous casters learn spells known, level by level. */
+  function repertoirePart(c) {
+    const sp = c.cls.spells;
+    if (sp.book) {
+      const cap = spellbookCapacity(c.cls, c.lvl, c.m.int);
+      const top = maxSpellLevel(c.cls, c.lvl);
+      const ids = Array.from({ length: Math.max(0, top) }, (_, i) => classSpells(i + 1)).flat();
+      return pickList(`<b>Spellbook</b>: ${cap} spells (${(S.spellbook ?? []).length} written). After each rest you prepare from the book; each new level writes 2 more.`, 'data-book', ids, S.spellbook ?? [], cap);
+    }
+    if (sp.mode === 'spontaneous') {
+      return Array.from({ length: Math.max(0, maxSpellLevel(c.cls, c.lvl)) }, (_, i) => i + 1).map((L) => {
+        const n = knownCount(c.cls, c.lvl, L);
+        const have = S.spellsKnown?.[String(L)] ?? [];
+        return n ? pickList(`<b>Level ${L} spells known</b>: ${n} (${have.length} chosen), cast with the slots of the day; you learn more at new levels.`, 'data-spell', classSpells(L), have, n, `data-known="${L}"`) : '';
+      }).join('');
+    }
+    return `<p class="muted">You prepare from the whole ${esc(c.cls.name.en.toLowerCase())} list after each rest${S.classId === 'cleric' ? ', plus one domain spell per level; a prepared spell can be given up for a cure of its level' : ''}.</p>`;
   }
 
   function renderKit(c) {
@@ -450,7 +485,7 @@ import { DEV } from '../shared/dev.js';
     for (const [id, key, num] of [['race', 'race'], ['cls', 'classId'], ['level', 'level', true], ['align', 'alignment'], ['raceChoice', 'raceChoice'], ['favored', 'favored'], ['weapon', 'weapon']]) {
       $(id).addEventListener('change', (e) => {
         S[key] = num ? Number(e.target.value) : e.target.value;
-        if (key === 'classId') { S.feats = {}; S.domains = []; S.school = null; S.weapon = null; S.cantrips = []; }
+        if (key === 'classId') { S.feats = {}; S.domains = []; S.school = null; S.weapon = null; S.cantrips = []; S.spellbook = []; S.spellsKnown = {}; }
         renderSheet();
       });
     }
@@ -467,6 +502,11 @@ import { DEV } from '../shared/dev.js';
       else if (t.dataset.feat !== undefined) { if (t.value) S.feats[t.dataset.feat] = t.value; else delete S.feats[t.dataset.feat]; }
       else if (t.dataset.dom !== undefined) S.domains[Number(t.dataset.dom)] = t.value;
       else if (t.dataset.school) S.school = t.value;
+      else if (t.dataset.book) S.spellbook = t.checked ? [...(S.spellbook ?? []), t.dataset.book] : (S.spellbook ?? []).filter((x) => x !== t.dataset.book);
+      else if (t.dataset.known) {
+        const L = t.dataset.known, have = S.spellsKnown?.[L] ?? [];
+        S.spellsKnown = { ...(S.spellsKnown ?? {}), [L]: t.checked ? [...have, t.dataset.spell] : have.filter((x) => x !== t.dataset.spell) };
+      }
       else if (t.dataset.cantrip) S.cantrips = t.checked ? [...(S.cantrips ?? []), t.dataset.cantrip] : (S.cantrips ?? []).filter((x) => x !== t.dataset.cantrip);
       else if (t.dataset.rank) S.ranks[t.dataset.rank] = Math.max(0, Math.min(S.level, Number(t.value) || 0));
       else return;

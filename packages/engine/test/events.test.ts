@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  beginFight, castableSpells, chooseLevelUp, gainXp, levelUpChoices, createCompanion, createHero, createRng, heroSheet, narratorFacts, pregeneratedBuild, resolveEvent, skillBonus, startRun, type CellEvent, type Outcome,
+  beginFight, castableSpells, chooseLevelUp, prepareSpells, gainXp, levelUpChoices, createCompanion, createHero, createRng, heroSheet, narratorFacts, pregeneratedBuild, resolveEvent, skillBonus, startRun, type CellEvent, type Outcome,
 } from '../src/index.ts';
 
 const hero = (cls: string, name = 'Test') => createHero(pregeneratedBuild(cls, name));
@@ -91,22 +91,22 @@ test("mishaps: the hero's own skill avoids them, and the companion cannot do it 
   assert.ok(pouch.some((o) => o.result === 'suffered' && o.log.some((l) => l.text.includes('(half)'))));
 });
 
-test('cantrips in a fight: only the ones chosen, at will', () => {
+test('cantrips in a fight: only the ones prepared, at will', () => {
   const w = hero('wizard');
+  // not prepared yet: the game prepares the build's cantrips
   const f = beginFight(3, w, [{ creature: 'goblin', count: 1 }]);
-  const cantrips = castableSpells(f).filter((x) => x.level === 0).map((x) => x.spell.id).sort();
-  assert.deepEqual(cantrips, ['acid-splash', 'daze', 'ray-of-frost']);
-  const none = beginFight(3, { ...w, build: { ...w.build, cantrips: [] } }, [{ creature: 'goblin', count: 1 }]);
-  assert.equal(castableSpells(none).filter((x) => x.level === 0).length, 0);
+  assert.deepEqual(castableSpells(f).filter((x) => x.level === 0).map((x) => x.spell.id).sort(), ['acid-splash', 'daze', 'ray-of-frost']);
+  const flare = beginFight(3, prepareSpells(w, { 0: ['flare'] }), [{ creature: 'goblin', count: 1 }]);
+  assert.deepEqual(castableSpells(flare).filter((x) => x.level === 0).map((x) => x.spell.id), ['flare']);
 });
 
-test('a new level opens one more cantrip, and the ones chosen stay', () => {
+test('a new level writes two spells in the spellbook, and the ones written stay', () => {
   let s = startRun(4, hero('wizard'));
   s = { ...s, hero: gainXp(s.hero, 2000).hero };
-  assert.equal(levelUpChoices(s.hero).cantrips, 1); // 3 at level 1, 4 at level 2
-  assert.throws(() => chooseLevelUp(s, { cantrips: ['daze'] }), /already chosen/);
-  assert.throws(() => chooseLevelUp(s, { cantrips: ['flare', 'light'] }), /5 chosen, 4/);
-  const next = chooseLevelUp(s, { cantrips: ['flare'] });
-  assert.deepEqual(next.hero.build.cantrips, ['acid-splash', 'ray-of-frost', 'daze', 'flare']);
-  assert.equal(levelUpChoices(next.hero).cantrips, 0);
+  assert.equal(levelUpChoices(s.hero).spellbook, 2);
+  assert.throws(() => chooseLevelUp(s, { spellbook: ['sleep'] }), /already in the spellbook/);
+  assert.throws(() => chooseLevelUp(s, { spellbook: ['grease', 'identify', 'true-strike'] }), /10 spells, 9/);
+  const next = chooseLevelUp(s, { spellbook: ['grease', 'true-strike'] });
+  assert.equal(next.hero.build.spellbook.length, 9);
+  assert.equal(levelUpChoices(next.hero).spellbook, 0);
 });

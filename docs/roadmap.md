@@ -72,9 +72,11 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       collegare Conoscenze (riconoscere i mostri) e Furtività (evitare o sorprendere)
 - [x] Trucchetti come numero preciso di incantesimi a volontà, scelti nella build e al passaggio di livello
       (`cantripCount`, `cantripOptions`); ordine fisso della nuova avventura: avvio → scheda di eroe e compagno → discesa
-- [ ] Incantesimi preparati: oggi chierico e mago lanciano qualunque incantesimo della lista finché hanno slot, come
-      un lanciatore spontaneo; gli slot extra di dominio e di scuola compaiono sulla scheda ma il motore non li dà.
-      Le orazioni Guidance, Stabilize, Light e Detect Magic hanno la scheda ma non hanno ancora effetto nel dungeon
+- [x] Incantesimi preparati e spontanei (`spellcasting.ts`): chi prepara sceglie una volta dopo ogni riposo (dalla lista
+      il chierico, dal grimorio il mago), con lo slot di dominio o di scuola; il chierico converte un incantesimo
+      preparato in una cura; chi lancia spontaneamente sceglie i conosciuti a ogni livello; tutto torna col riposo
+- [ ] Le orazioni Guidance, Stabilize, Light e Detect Magic hanno la scheda ma non hanno ancora effetto nel dungeon;
+      scuole opposte del mago e grimori trovati da ricopiare
 - [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
       con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone,
       tesoro tarato sulla ricchezza per livello, materiali (`materials.json`). Serve `data/quest-schemas.json` dall'agent dei dati

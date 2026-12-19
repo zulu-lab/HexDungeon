@@ -1609,6 +1609,11 @@
         ]
       ],
       "domainSlot": 1,
+      "spontaneous": {
+        "note": "Spontaneous casting: a prepared spell (not the domain slot) can be lost to cast the spell of the same level listed here. Positive energy for clerics who are not evil, negative energy for evil ones (house rule: the choice of a neutral cleric of the Core Rulebook is made by the alignment)",
+        "positive": { "1": "cure-light-wounds", "2": "cure-moderate-wounds", "3": "cure-serious-wounds", "4": "cure-critical-wounds" },
+        "negative": { "1": "inflict-light-wounds", "2": "inflict-moderate-wounds", "3": "inflict-serious-wounds", "4": "inflict-critical-wounds" }
+      },
       "casterLevel": "level"
     },
     "features": [

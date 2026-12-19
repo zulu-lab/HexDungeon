@@ -8,6 +8,7 @@ import { createRng, roll, type Roll } from './dice.ts';
 import { applyLevelChoices, gainXp, heroCondition, heroStats, skillBonus, type Companion, type Hero, type LevelChoices } from './hero.ts';
 import { autoHeroAction, beginFight, castBetweenFights, heroAct, type Combat, type Fight, type FoeGroup, type HeroAction } from './combat.ts';
 import { tickEffects } from './effects.ts';
+import { prepareSpells, restSpells, type SpellPlan } from './spellcasting.ts';
 import type { LogEntry } from './log.ts';
 import { dungeonRules, item, monster, skills, type DungeonSave, type Effect, type SkillCheck } from './data.ts';
 import { cellEvent, generateFloor, seedFrom, type CellEvent, type Floor, type PartyContext } from './dungeon.ts';
@@ -444,6 +445,16 @@ export function chooseLevelUp(s: RunState, choices: LevelChoices, who: Who = 'he
   return { ...s, turn: s.turn + 1, hero: applyLevelChoices(s.hero, choices) };
 }
 
+/** A prepared caster of the party chooses its spells, once after each rest (spellcasting.ts), between fights. */
+export function prepareRunSpells(s: RunState, plan: SpellPlan, who: Who = 'hero'): RunState {
+  if (s.status !== 'exploring' && s.status !== 'lobby') throw new Error('Spells are prepared between fights');
+  if (who === 'companion') {
+    if (!s.companion) throw new Error('No companion');
+    return { ...s, turn: s.turn + 1, companion: prepareSpells(s.companion, plan) };
+  }
+  return { ...s, turn: s.turn + 1, hero: prepareSpells(s.hero, plan) };
+}
+
 /** Drinks a potion of cure light wounds from the drinker's own pack, if it has one. */
 export function usePotion(s: RunState, who: Who = 'hero'): RunState {
   const id = 'potion-of-cure-light-wounds';
@@ -479,7 +490,7 @@ export function descend(s: RunState): RunState {
   if (s.depth >= dungeonRules.floor.lastFloor) return { ...s, turn: s.turn + 1, status: 'won' };
   // a rest on the stairs: hit points and the day's spells come back
   const rest = <H extends Hero>(h: H): H => ({
-    ...h, hp: Math.min(h.maxHp, h.hp + evaluateFormula(dungeonRules.floor.restOnDescent, { level: h.level }).value), spellsUsed: {},
+    ...restSpells(h), hp: Math.min(h.maxHp, h.hp + evaluateFormula(dungeonRules.floor.restOnDescent, { level: h.level }).value),
     effects: [], tempHp: 0,
   });
   const next = { ...s, hero: rest(s.hero), companion: s.companion && rest(s.companion), depth: s.depth + 1, turn: s.turn + 1, floorWins: [] };

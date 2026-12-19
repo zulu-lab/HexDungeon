@@ -37,7 +37,7 @@ test('pregenerated heroes are valid builds for every MVP class', () => {
   for (const id of MVP_CLASSES) {
     const b = pregen(id);
     assert.deepEqual(playProblems(b), [], id);
-    assert.deepEqual(pendingChoices(b), { feats: [], increases: [], ranks: 0, cantrips: 0 }, id);
+    assert.deepEqual(pendingChoices(b), { feats: [], increases: [], ranks: 0, cantrips: 0, spellbook: 0, spellsKnown: {} }, id);
   }
 });
 
@@ -57,8 +57,19 @@ test('cantrips: a fixed number from the level-0 column, chosen once, then at wil
   assert.match(buildProblems({ ...w, cantrips: ['acid-splash', 'daze', 'flare', 'light'] }).join(), /4 chosen, 3 at this level/);
   assert.match(buildProblems({ ...w, cantrips: ['daze', 'daze'] }).join(), /twice/);
   assert.match(buildProblems({ ...w, cantrips: ['guidance'] }).join(), /not a cantrip of the wizard/);
-  // none chosen yet: an open choice, not an error
-  assert.equal(pendingChoices({ ...w, cantrips: [] }).cantrips, 3);
+  // a prepared caster prepares its cantrips after each rest: nothing to choose once and for all
+  assert.equal(pendingChoices({ ...w, cantrips: [] }).cantrips, 0);
+  // a spontaneous caster knows them: an open choice, not an error, like its spells known
+  const sorcerer = { ...w, classId: 'sorcerer', raceChoice: 'cha' as const, cantrips: [], spellbook: [], school: null, ranks: {} };
+  assert.deepEqual(buildProblems(sorcerer), []);
+  assert.equal(pendingChoices(sorcerer).cantrips, 4);
+  assert.deepEqual(pendingChoices(sorcerer).spellsKnown, { 1: 2 });
+  assert.match(buildProblems({ ...sorcerer, spellsKnown: { 1: ['magic-missile', 'sleep', 'shield'] } }).join(), /3, 2 at this level/);
+  assert.match(buildProblems({ ...sorcerer, spellsKnown: { 1: ['cure-light-wounds'] } }).join(), /not a level-1 sorcerer spell/);
+  // the wizard's spellbook: 3 + Int modifier 1st-level spells at level 1
+  assert.equal(pendingChoices({ ...w, spellbook: [] }).spellbook, 7);
+  assert.match(buildProblems({ ...w, spellbook: ['acid-arrow'] }).join(), /level 1 to 1/);
+  assert.match(buildProblems({ ...w, classId: 'cleric', school: null, domains: ['good', 'healing'], cantrips: [], spellbook: ['bless'] }).join(), /no spellbook/);
   assert.deepEqual(normalizeBuild({ ...w, cantrips: undefined }).cantrips, []);
 });
 

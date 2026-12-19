@@ -163,8 +163,26 @@ seme dà gli stessi tiri nel browser e sul server.
   incantesimi al giorno, cioè quanti ne prepara (3 al 1° livello, 4 dal 2°); per chi lancia spontaneamente (stregone,
   bardo) è la colonna 0 degli incantesimi conosciuti (`known.minLevel` vale 0: la tabella dei conosciuti parte dal
   livello 0, quella al giorno dal 1°). Si scelgono nella build (`cantrips`), fra le schede complete della classe
-  (`cantripOptions`), sulla scheda o al passaggio di livello; scelti, restano. In scontro e fuori si lanciano solo quelli.
-  Regola della casa: il mago e il chierico del manuale potrebbero cambiarli ogni giorno; qui la scelta è fissa.
+  (`cantripOptions`). Chi lancia spontaneamente li conosce per sempre (scheda e passaggio di livello); chi prepara
+  li prepara di nuovo a ogni riposo, come gli altri incantesimi (vedi sotto), e quelli della scheda sono la prima preparazione.
+- **Preparati e spontanei** (`spellcasting.ts`; tutto si ricarica col riposo: scale e lobby, `restSpells`):
+  - *Chi prepara* (chierico, druido, mago) sceglie **una volta dopo ogni riposo**, prima di lanciare, gli incantesimi
+    di ogni livello (`prepareSpells`, `prepareRunSpells`): tanti quanti gli incantesimi al giorno con il bonus della
+    caratteristica, lo stesso anche più volte, più lo slot di dominio (chierico, `domainSlot`) o di scuola (mago
+    specialista, `schoolSlot`) solo per un incantesimo del dominio o della scuola. Ogni incantesimo preparato si
+    consuma quando si lancia (`spellsUsed` conta per livello e per incantesimo, `"1:bless"`). Il chierico prepara da
+    tutta la lista della classe più gli incantesimi dei suoi domini (lanciati al livello del dominio, `spellLevelFor`);
+    il mago dal **grimorio** (`build.spellbook`): 3 + modificatore di Intelligenza incantesimi di 1° livello alla
+    creazione, 2 a ogni livello nuovo, di un livello che sa lanciare (`spellbookCapacity`, dati `book`). Chi non sceglie
+    usa la preparazione del gioco (`defaultPlan`: tiene quella di prima e riempie gli slot nuovi, prima gli incantesimi
+    con un effetto); lanciare un incantesimo prima di preparare la accetta fino al riposo successivo. Il compagno prepara così.
+  - *Lancio spontaneo del chierico* (dati `spontaneous` della classe): un incantesimo preparato, non quello di dominio,
+    si può perdere per lanciare la cura del suo livello (infliggere per un chierico malvagio; regola della casa per
+    il neutrale: decide l'allineamento). Il guaritore così resta tale anche senza cure preparate.
+  - *Chi lancia spontaneamente* (stregone, bardo) sceglie gli **incantesimi conosciuti** a ogni livello nuovo
+    (`build.spellsKnown`, quanti dice la tabella dei conosciuti, `knownCount`) e li lancia con gli slot del giorno.
+  - Lasciato per dopo: le scuole opposte del mago (gli costano due slot), ricopiare nel grimorio da pergamene e
+    grimori trovati, il druido (fuori dall'MVP) e la scelta dell'energia del chierico neutrale.
 - **Mostri:** seguono il loro profilo tattico (vedi «Profili tattici»): l'arciere tiene la distanza e si ritira, il
   codardo fugge ferito, il branco punta il più debole, il predatore carica. `caster` per ora gioca come `aggressive`.
   Il bersaglio dipende dal profilo, tra chi il mostro può raggiungere in questo turno: il predatore punta chi ha

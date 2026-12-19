@@ -7,6 +7,7 @@ export * from './hex.ts';
 export * from './dungeon.ts';
 export * from './log.ts';
 export * from './hero.ts';
+export * from './spellcasting.ts';
 export * from './combat.ts';
 export * from './run.ts';
 export * from './effects.ts';

@@ -17,6 +17,7 @@ import featsJson from '../../../data/feats.json' with { type: 'json' };
 import kitsJson from '../../../data/kits.json' with { type: 'json' };
 import craftingJson from '../../../data/crafting.json' with { type: 'json' };
 import materialsJson from '../../../data/materials.json' with { type: 'json' };
+import domainsJson from '../../../data/domains.json' with { type: 'json' };
 
 export type AbilityId = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 /** English name plus the Italian one (null until translated). */
@@ -71,7 +72,16 @@ export interface CharacterClass {
   proficiencies: { weapons: string[]; armor: string[]; shields: string[] };
   features: ClassFeature[];
   /** Casters only; casterLevel is a formula on level. */
-  spells?: { type: string; ability: AbilityId; mode: string; minLevel: number; perDay: number[][]; casterLevel: string; known?: { minLevel?: number; table: number[][] } };
+  spells?: {
+    type: string; ability: AbilityId; mode: 'prepared' | 'spontaneous'; list: string; minLevel: number; perDay: number[][]; casterLevel: string;
+    known?: { minLevel?: number; table: number[][] };
+    /** One extra slot per spell level for a spell of the cleric's domains or of the wizard's school. */
+    domainSlot?: number; schoolSlot?: number;
+    /** Wizards: the spells in the book at level 1 (firstLevel is a formula) and the ones added at each new level. */
+    book?: { starting: { cantrips: string; firstLevel: string }; perLevel: number };
+    /** Clerics: a prepared spell can be lost for the spell of the same level listed here, by energy. */
+    spontaneous?: { positive?: Record<string, string>; negative?: Record<string, string> };
+  };
   table: ClassTableRow[];
   source: string;
 }
@@ -323,6 +333,13 @@ export interface SkillCheck {
   outcome?: 'negates' | 'half';
 }
 
+export interface Domain {
+  id: string;
+  name: Name;
+  spells: Record<string, { id: string; limit?: string }>;
+  [field: string]: unknown;
+}
+
 /** The hex dungeon's house rules (data/dungeon.json). */
 export interface DungeonRules {
   floor: { cells: string | number; lastFloor: number; restOnDescent: string | number; roundsPerMove: number };
@@ -443,6 +460,8 @@ export const feats = featsJson as unknown as Feat[];
 export const kits = kitsJson as unknown as Kit[];
 export const crafting = craftingJson as unknown as Crafting;
 export const materials = (materialsJson as unknown as { materials: Material[] }).materials;
+/** Cleric domains: the domain spell of each spell level. */
+export const domains = (domainsJson as unknown as { domains: Domain[] }).domains;
 
 /** The 4 MVP classes (docs/piano.md). */
 export const MVP_CLASSES = ['fighter', 'rogue', 'cleric', 'wizard'] as const;

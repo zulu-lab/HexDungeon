@@ -11,6 +11,7 @@ import { dungeonRules, spells, type CompanionTactic } from './data.ts';
 import { evaluateFormula } from './formula.ts';
 import { createCompanion, gainXp, xpForLevel, type Companion, type Hero } from './hero.ts';
 import { itemInfo, isItem, spellItemLevel, type ItemInfo } from './items.ts';
+import { restSpells } from './spellcasting.ts';
 import { currentFloor, partySize, type RunState, type Who } from './run.ts';
 
 const cfg = () => dungeonRules.lobby;
@@ -37,7 +38,7 @@ export function restInLobby(s: RunState): RunState {
   inLobby(s);
   const cost = restCost(s);
   if (s.hero.coinsCp < cost) throw new Error('Not enough coins for a rest');
-  const rest = <H extends Hero>(h: H): H => ({ ...h, hp: h.maxHp, spellsUsed: {}, effects: [], tempHp: 0 });
+  const rest = <H extends Hero>(h: H): H => ({ ...restSpells(h), hp: h.maxHp, effects: [], tempHp: 0 });
   return { ...s, turn: s.turn + 1, hero: { ...rest(s.hero), coinsCp: s.hero.coinsCp - cost }, companion: s.companion && rest(s.companion) };
 }
 

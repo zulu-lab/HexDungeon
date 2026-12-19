@@ -24,8 +24,15 @@ export interface Hero {
   coinsCp: number;
   /** Item ids, one entry per item (potions are used up). */
   items: string[];
-  /** Spells cast since the last rest, by spell level ("1": 2). Cantrips are not counted. */
+  /**
+   * Spells cast since the last rest, by spell level ("1": 2), and for prepared casters by prepared spell too
+   * ("1:bless": 1). Cantrips are not counted.
+   */
   spellsUsed: Record<string, number>;
+  /** Prepared casters: the spells prepared after the last rest, by level (spellcasting.ts); none yet: the game's choice. */
+  prepared?: Record<string, string[]>;
+  /** Prepared casters: whether the preparation can still be chosen (after a rest, before the first spell cast). */
+  prepareOpen?: boolean;
   /** Spells that still last (mage armor for hours, bless for minutes): they go into the next fight and run down on the map. */
   effects?: ActiveEffect[];
   /** Temporary hit points that still last (false life), lost first. */
@@ -196,6 +203,10 @@ export interface LevelChoices {
   ranks?: Record<string, number>;
   /** Cantrips added to the ones already chosen. */
   cantrips?: string[];
+  /** Wizards: spells written in the spellbook. */
+  spellbook?: string[];
+  /** Spontaneous casters: spells learned, by spell level. */
+  spellsKnown?: Record<string, string[]>;
 }
 
 /**
@@ -207,13 +218,20 @@ export function applyLevelChoices<H extends Hero>(h: H, choices: LevelChoices): 
   for (const id of Object.keys(choices.feats ?? {})) if (h.build.feats[id]) throw new Error(`The feat of slot ${id} is already chosen`);
   for (const l of Object.keys(choices.increases ?? {})) if (h.build.increases[l]) throw new Error(`The ability increase of level ${l} is already chosen`);
   for (const id of choices.cantrips ?? []) if ((h.build.cantrips ?? []).includes(id)) throw new Error(`The cantrip ${id} is already chosen`);
+  for (const id of choices.spellbook ?? []) if ((h.build.spellbook ?? []).includes(id)) throw new Error(`${id} is already in the spellbook`);
+  for (const [l, ids] of Object.entries(choices.spellsKnown ?? {})) {
+    for (const id of ids) if ((h.build.spellsKnown?.[l] ?? []).includes(id)) throw new Error(`${id} is already known`);
+  }
   const build: CharacterBuild = {
     ...h.build,
     feats: { ...h.build.feats, ...(choices.feats ?? {}) },
     increases: { ...h.build.increases, ...(choices.increases ?? {}) },
     ranks: { ...h.build.ranks },
     cantrips: [...(h.build.cantrips ?? []), ...(choices.cantrips ?? [])],
+    spellbook: [...(h.build.spellbook ?? []), ...(choices.spellbook ?? [])],
+    spellsKnown: { ...(h.build.spellsKnown ?? {}) },
   };
+  for (const [l, ids] of Object.entries(choices.spellsKnown ?? {})) build.spellsKnown[l] = [...(build.spellsKnown[l] ?? []), ...ids];
   for (const [id, n] of Object.entries(choices.ranks ?? {})) build.ranks[id] = (build.ranks[id] ?? 0) + n;
   // only choices for slots and levels the hero has reached
   const slots = new Set(deriveCharacter({ ...build, level: h.level }).featSlots.map((s) => s.id));
@@ -250,4 +268,3 @@ export function spellSlots(h: Hero): Record<number, number> {
 }
 
 /** Spells of a level the hero can still cast before the next rest. */
-export const spellsLeft = (h: Hero, level: number): number => (spellSlots(h)[level] ?? 0) - (level === 0 ? 0 : h.spellsUsed[String(level)] ?? 0);
