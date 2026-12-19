@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nethrune character sheet</title>
+<meta name="claude:search" content="A temporary character sheet for a retro dungeon crawler: pick race, class and level, spend a 20-point buy, choose feats, skills and spells, see hit points, armor class, saves and attacks worked out, then take the hero into the hex dungeon. Tabs browse every spell, monster, feat and condition in the game data. Pixel-art styling on dark stone and parchment, like an 8-bit RPG character screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17130f;--panel:#241d16;--line:#4a3b2b;--ink:#efe3c8;--dim:#bba98a;--red:#e0483e;--gold:#e8b04a;--blue:#6fa8dc;--px:"Press Start 2P",ui-monospace,monospace;--tx:"Pixelify Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#efe3c8;--panel:#fbf4e3;--line:#c9b58f;--ink:#231d16;--dim:#6d5c44;--red:#b3261e;--gold:#8a5a00;--blue:#285f99}
+:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#efe3c8;--panel:#fbf4e3;--line:#c9b58f;--ink:#231d16;--dim:#6d5c44;--red:#b3261e;--gold:#8a5a00;--blue:#285f99}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--tx);overflow-x:clip}
+h1,h2,h3{font-family:var(--px);font-weight:400;line-height:1.3;margin:0}
+h1{font-size:clamp(18px,3.2vw,28px)}
+h2{font-size:14px;color:var(--gold);margin:0 0 12px}
+h3{font-size:12px;margin:0 0 6px}
+header{padding:20px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+header p{margin:6px 0 0;color:var(--dim);font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{font-family:var(--px);font-size:11px;color:var(--ink);text-decoration:none;padding:12px 12px;border:2px solid var(--line);background:var(--panel)}
+nav a[aria-current=page]{border-color:var(--gold);color:var(--gold)}
+main{padding:16px max(4vw,16px) 48px;max-width:1300px}
+.view{display:none}.view.on{display:block}
+.box{background:var(--panel);border:2px solid var(--line);padding:16px;box-shadow:4px 4px 0 #0006}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.hero{display:grid;gap:16px;grid-template-columns:minmax(0,180px) minmax(0,1fr);align-items:start;margin-bottom:16px}
+@media(max-width:620px){.hero{grid-template-columns:minmax(0,1fr)}}
+.portrait{background:var(--bg);border:2px solid var(--line);padding:10px;display:grid;place-items:center}
+.portrait svg{width:100%;max-width:160px;height:auto;image-rendering:pixelated}
+.fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+input,select,button,textarea{font:16px var(--tx);color:var(--ink);background:var(--bg);border:2px solid var(--line);min-height:44px;padding:6px 8px;border-radius:0}
+button{cursor:pointer;font-family:var(--px);font-size:11px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.big{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));margin-top:14px}
+.stat{border:2px solid var(--line);background:var(--bg);padding:8px;text-align:center}
+.stat b{display:block;font-family:var(--px);font-size:20px;color:var(--gold);margin:4px 0}
+.stat span{font-size:13px;color:var(--dim)}
+.ab{display:grid;grid-template-columns:3.2em 44px 3em 44px 1fr;gap:6px;align-items:center;margin-bottom:6px}
+.ab .n{font-family:var(--px);font-size:11px}
+.ab output{text-align:center;font-family:var(--px);font-size:13px}
+.ab small{color:var(--dim);font-size:14px}
+.pts{font-family:var(--px);font-size:12px;margin:0 0 10px}
+.pts.bad{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:400;font-size:13px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.cs{color:var(--gold)}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);padding:0 5px;margin:2px 4px 2px 0;color:var(--dim)}
+.tag.full{border-color:var(--gold);color:var(--gold)}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain li{padding:6px 0;border-bottom:1px solid var(--line)}
+ul.plain li:last-child{border:0}
+.muted{color:var(--dim);font-size:14px}
+.warn{color:var(--red)}
+details{border-bottom:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;min-height:32px}
+summary b{font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:end}
+.filters label{flex:1 1 160px}
+.featrow{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:8px}
+.why{font-size:13px;color:var(--red)}
+.noeffect,.noeffect b,.noeffect td{color:#7d7a72}
+option.noeffect{color:#8a8680}
+.ok{color:var(--gold);margin:0}
+.play{margin-bottom:16px}.play .row{display:flex;flex-wrap:wrap;gap:8px}
+button.go{border-color:var(--gold);color:var(--gold)}
+textarea{width:100%;font-size:13px;word-break:break-all;margin-top:6px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:4px 12px;font-size:15px;margin:6px 0}
+#loading{font-family:var(--px);font-size:12px;padding:40px max(4vw,16px)}
+.ranks{width:64px;min-height:36px;padding:2px 4px}
+footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.who{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:16px}
+.who p{flex:1 1 100%;margin:0}
+.seg{display:flex}.seg button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.cantrips{border:2px solid var(--line);margin:0 0 10px;padding:8px 10px;display:grid;gap:4px}.cantrips legend{font-size:14px;color:var(--dim);padding:0 4px}
+.cantrips label{display:flex;gap:8px;align-items:center;color:var(--ink)}.cantrips input{min-height:0;width:20px;height:20px;padding:0}
+#partyBox{display:grid;gap:10px;margin-bottom:12px}
+label.tick{display:flex;gap:8px;align-items:center;color:var(--ink)}label.tick input{min-height:0;width:20px;height:20px;padding:0}
+.steps{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;padding:0;list-style:none;font-size:14px;color:var(--dim)}.steps .on{color:var(--gold)}
+[hidden]{display:none!important}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Nethrune: your hero</h1>
+    <p>Build the hero who goes into the deep: every number follows the rules, and the dungeon starts at level 1.</p>
+  </div>
+  <nav id="nav">
+    <a href="#sheet">Sheet</a><a href="#spells">Spells</a><a href="#monsters" class="dev-only">Monsters</a><a href="#feats">Feats</a><a href="#conditions">Conditions</a><a href="../map/" id="mapLink">Dungeon</a>
+  </nav>
+</header>
+<div id="loading">Loading game data…</div>
+<main id="app" hidden>
+  <section class="view" id="v-sheet">
+    <ol class="steps" id="steps" aria-label="New adventure"><li>New adventure</li><li data-step="hero">1 · Build your hero</li><li data-step="companion">2 · Build your companion</li><li>3 · Descend into the dungeon</li></ol>
+    <div class="box who">
+      <div class="seg" role="group" aria-label="Whose sheet">
+        <button type="button" data-who="hero" aria-pressed="true">1 · Your hero</button>
+        <button type="button" data-who="companion" aria-pressed="false">2 · Your companion</button>
+      </div>
+      <label>Start from a template <select id="template"></select></label>
+      <button type="button" id="loadTemplate">Use template</button>
+      <p class="muted" id="whoNote"></p>
+      <p id="topStatus"></p>
+    </div>
+    <div class="hero">
+      <div class="portrait" id="portrait"></div>
+      <div class="box">
+        <div class="fields">
+          <label>Name <input id="name" maxlength="40" placeholder="Hero"></label>
+          <label>Race <select id="race"></select></label>
+          <label>Class <select id="cls"></select></label>
+          <label class="dev-only">Level <select id="level"></select></label>
+          <label>Alignment <select id="align"></select></label>
+          <label id="choiceWrap">Racial +2 to <select id="raceChoice"></select></label>
+          <label id="weaponWrap">Weapon in the dungeon <select id="weapon"></select></label>
+        </div>
+        <div class="big" id="bigstats"></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="box">
+        <h2>Ability scores</h2>
+        <p class="pts" id="points"></p>
+        <div id="abilities"></div>
+        <div id="increases"></div>
+        <label>Favored class bonus each level <select id="favored"><option value="hp">+1 hit point</option><option value="skill">+1 skill rank</option></select></label>
+      </div>
+      <div class="box">
+        <h2>Defense and offense</h2>
+        <div class="scroll"><table id="combat"></table></div>
+        <h3 style="margin-top:14px">Attacks with the kit</h3>
+        <div class="scroll"><table class="stack" id="attacks"></table></div>
+      </div>
+      <div class="box">
+        <h2>Feats</h2>
+        <div id="feats"></div>
+      </div>
+      <div class="box">
+        <h2>Class features</h2>
+        <div id="features"></div>
+      </div>
+      <div class="box" id="optionsBox">
+        <h2 id="optionsTitle">Class options</h2>
+        <div id="options"></div>
+      </div>
+      <div class="box">
+        <h2>Race traits</h2>
+        <div id="traits"></div>
+      </div>
+      <div class="box" id="spellBox">
+        <h2>Spells</h2>
+        <div id="spellsSheet"></div>
+      </div>
+      <div class="box">
+        <h2>Starting kit</h2>
+        <div id="kit"></div>
+      </div>
+    </div>
+    <div class="box" style="margin-top:16px">
+      <h2>Skills</h2>
+      <p class="pts" id="skillPoints"></p>
+      <div class="scroll"><table id="skills"></table></div>
+    </div>
+    <div class="box play" id="playBox" style="margin-top:16px">
+      <h2 id="playTitle">Into the dungeon</h2>
+      <div id="problems"></div>
+      <p id="playInfo"></p>
+      <div id="partyBox" hidden>
+        <p id="partyLine"></p>
+        <label class="tick"><input type="checkbox" id="takeCompanion" checked> Take this companion into the dungeon</label>
+        <div class="fields" id="companionMore">
+          <label>In a fight <select id="cTactic"></select></label>
+          <label>Personality <select id="cPersonality"></select></label>
+        </div>
+        <label class="tick" id="endRunWrap" hidden><input type="checkbox" id="endRun"> End the adventure in progress and start this one</label>
+      </div>
+      <div class="row">
+        <button type="button" id="back" hidden>Back: your hero</button>
+        <button type="button" class="go" id="play">Enter the dungeon</button>
+        <button type="button" id="copyCode" class="dev-only">Copy hero code</button>
+      </div>
+      <label id="heroCodeWrap" class="dev-only" hidden>Hero code: paste it in the map's New run dialog <textarea id="heroCode" rows="2" readonly></textarea></label>
+    </div>
+  </section>
+
+  <section class="view" id="v-spells">
+    <div class="box">
+      <div class="filters">
+        <label>Search <input id="sq" type="search" placeholder="magic missile"></label>
+        <label>Class <select id="scls"></select></label>
+        <label>Level <select id="slvl"></select></label>
+        <label class="dev-only">Records <select id="sfull"><option value="">All 623</option><option value="full">Full records only</option></select></label>
+      </div>
+      <p class="muted" id="scount"></p>
+      <div id="slist"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-monsters">
+    <div class="box">
+      <div class="filters">
+        <label>Search <input id="mq" type="search" placeholder="goblin"></label>
+        <label>Challenge rating <select id="mcr"></select></label>
+        <label>Type <select id="mtype"></select></label>
+        <label>Records <select id="mfull"><option value="full">Full records only</option><option value="">Index too</option></select></label>
+      </div>
+      <p class="muted" id="mcount"></p>
+      <div id="mlist"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-feats">
+    <div class="box">
+      <div class="filters">
+        <label>Search <input id="fq" type="search" placeholder="power attack"></label>
+        <label>Type <select id="ftype"></select></label>
+      </div>
+      <p class="muted" id="fcount"></p>
+      <div id="flist"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-conditions">
+    <div class="box">
+      <div class="filters"><label>Search <input id="cq" type="search" placeholder="shaken"></label></div>
+      <div id="clist"></div>
+    </div>
+  </section>
+</main>
+<footer>Game rules are Open Game Content under the OGL 1.0a.</footer>
+<script type="module" src="sheet.js"></script>
+</body>
+</html>

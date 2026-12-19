@@ -1,0 +1,243 @@
+{
+  "note": "House rules for the hex dungeon, described in docs/motore-e-dati.md. Formulas may use depth, the floor number from 1.",
+  "source": "nethrune",
+  "floor": {
+    "cells": "min(40, 28 + 2 * depth)",
+    "lastFloor": 7,
+    "restOnDescent": "4 * level",
+    "restNote": "Going down the stairs the hero rests for a moment and recovers this many hit points; the spells still lasting end",
+    "roundsPerMove": 10,
+    "timeNote": "Rounds that pass on each move on the map (10 rounds = 1 minute, a careful look at a room): spells that last run down by this much between fights"
+  },
+  "events": {
+    "weights": {
+      "encounter": 30,
+      "treasure": 25,
+      "trap": 10,
+      "chance-encounter": 25,
+      "mishap": 10
+    },
+    "revisit": "A visited cell keeps its event: entering it again triggers nothing new"
+  },
+  "encounter": {
+    "note": "Core Rulebook encounter building: the budget of a fight is the XP of its CR, the party level (APL) plus the offset of the difficulty, filled with creatures whose total XP does not go over it. The difficulty of a cell comes from the zone it lies in (see zones). One kind of creature per fight, as many as the budget allows, at most maxCreatures, filling at least minFill of the budget when a creature allows it",
+    "apl": {
+      "note": "Average level of the heroes (rounded); a party of smallParty members or fewer counts adjustSmall, one of largeParty or more adjustLarge",
+      "smallParty": 3,
+      "adjustSmall": -1,
+      "largeParty": 6,
+      "adjustLarge": 1
+    },
+    "crXp": [
+      { "cr": "1/8", "xp": 50 }, { "cr": "1/6", "xp": 65 }, { "cr": "1/4", "xp": 100 }, { "cr": "1/3", "xp": 135 },
+      { "cr": "1/2", "xp": 200 }, { "cr": "1", "xp": 400 }, { "cr": "2", "xp": 600 }, { "cr": "3", "xp": 800 },
+      { "cr": "4", "xp": 1200 }, { "cr": "5", "xp": 1600 }, { "cr": "6", "xp": 2400 }, { "cr": "7", "xp": 3200 },
+      { "cr": "8", "xp": 4800 }, { "cr": "9", "xp": 6400 }, { "cr": "10", "xp": 9600 }
+    ],
+    "crNote": "Below CR 1 the CR of APL + offset steps down the list: 0 is CR 1/2, -1 is CR 1/3, and so on",
+    "difficulties": [
+      { "id": "easy", "crOffset": -1 },
+      { "id": "average", "crOffset": 0 },
+      { "id": "challenging", "crOffset": 1 },
+      { "id": "hard", "crOffset": 2 },
+      { "id": "epic", "crOffset": 3 }
+    ],
+    "zones": {
+      "note": "House rule. A floor holds a few zones, like the camps or villages of one people: each has a lair and a theme of creatures (a creature type, kept while it has creatures for the budget). Cells belong to the nearest lair; the closer a cell to its lair, the harder its fights (rings, by closeness: 0 at the edge of the zone, 1 next to the lair). A lair is a hard fight, and an epic one only after climaxAfter fights won in its zone; bigger zones give longer series. Anywhere else a wandering creature of any type can make a fight hard (wanderingChance, percent). A hero alone gets a fight one step easier with soloEasierChance percent, epic fights excepted",
+      "count": "2 + 1d2",
+      "rings": [
+        { "closeness": 0, "weights": { "easy": 50, "average": 40, "challenging": 10 } },
+        { "closeness": 0.34, "weights": { "easy": 20, "average": 45, "challenging": 30, "hard": 5 } },
+        { "closeness": 0.67, "weights": { "average": 30, "challenging": 45, "hard": 25 } }
+      ],
+      "lair": "hard",
+      "climax": "epic",
+      "climaxAfter": 3,
+      "wandering": "hard",
+      "wanderingChance": 5,
+      "soloEasierChance": 50
+    },
+    "maxCreatures": 4,
+    "minFill": 0.5,
+    "excludedCreatures": ["bat-familiar", "cat-familiar", "hawk-familiar", "lizard-familiar", "monkey-familiar", "owl-familiar", "rat-familiar", "raven-familiar", "toad-familiar", "viper-familiar", "weasel-familiar"]
+  },
+  "skillChecks": {
+    "note": "House rule. A check outside a fight is d20 + the skill total of the sheet (ranks, ability, class skill, armor check penalty, feats and spells that last) against a DC formula on depth. skills lists the skills (or abilities, for a plain ability check) that can do the job: the one with the best total is used. by: party means the member of the party with the best total tries (the companion can find a trap or open a lock for the hero); by: hero means the hero alone, for what happens to the hero's own body. A skill that needs training (trainedOnly in skills.json) cannot be tried without a rank. No taking 10 or 20: every check is rolled and shown"
+  },
+  "treasure": {
+    "coinsCp": "1d6 * 100 * depth",
+    "items": [
+      { "id": "potion-of-cure-light-wounds", "chance": 40 }
+    ],
+    "lockedChest": {
+      "chance": 35,
+      "text": "A locked chest stands among the coins",
+      "check": { "skills": ["disable-device", "str"], "dc": "15 + depth", "by": "party" },
+      "coinsCp": "2d6 * 100 * depth",
+      "items": [{ "id": "potion-of-cure-light-wounds", "chance": 50 }],
+      "spellbook": {
+        "note": "A wizard's spellbook left in the chest: spells of the wizard list (full records) up to maxSpellLevel. A wizard of the party copies them in the lobby like a scroll (lobby.spellLearning), and the book is not used up; anyone can sell it",
+        "chance": 15,
+        "class": "wizard",
+        "spells": "1d3",
+        "maxSpellLevel": "min(2, floor((depth + 1) / 2))"
+      }
+    }
+  },
+  "traps": [
+    {
+      "id": "pit-trap",
+      "name": { "en": "pit trap", "it": "trappola a fossa" },
+      "spot": { "skills": ["perception"], "dc": "15 + depth", "by": "party" },
+      "disarm": { "check": { "skills": ["disable-device"], "dc": "18 + depth", "by": "party" }, "xp": "100 * depth", "springsOnFailureBy": 5 },
+      "save": { "type": "reflex", "dc": "15 + depth", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(5, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
+    },
+    {
+      "id": "arrow-trap",
+      "name": { "en": "arrow trap", "it": "trappola a frecce" },
+      "spot": { "skills": ["perception"], "dc": "15 + depth", "by": "party" },
+      "disarm": { "check": { "skills": ["disable-device"], "dc": "18 + depth", "by": "party" }, "xp": "100 * depth", "springsOnFailureBy": 5 },
+      "save": { "type": "reflex", "dc": "14 + depth", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d8", "bonus": "floor((depth - 1) / 2)", "damageType": "piercing" }]
+    },
+    {
+      "id": "fire-rune",
+      "name": { "en": "fire rune", "it": "runa di fuoco" },
+      "spot": { "skills": ["perception"], "dc": "18 + depth", "by": "party" },
+      "disarm": { "check": { "skills": ["disable-device", "spellcraft"], "dc": "22 + depth", "by": "party" }, "xp": "150 * depth", "springsOnFailureBy": 5 },
+      "save": { "type": "reflex", "dc": "12 + depth", "outcome": "half" },
+      "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(5, floor((depth + 1) / 2))", "damageType": "fire" }]
+    }
+  ],
+  "mishaps": [
+    {
+      "id": "loose-stones",
+      "name": { "en": "loose stones", "it": "pietre instabili" },
+      "text": "The floor gives way under your feet",
+      "check": { "skills": ["acrobatics"], "dc": "12 + depth", "by": "hero", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d3", "diceCount": "min(3, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
+    },
+    {
+      "id": "falling-debris",
+      "name": { "en": "falling debris", "it": "detriti dal soffitto" },
+      "text": "Part of the ceiling comes down",
+      "save": { "type": "reflex", "dc": "10 + depth", "outcome": "half" },
+      "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(3, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
+    },
+    {
+      "id": "torn-pouch",
+      "name": { "en": "torn pouch", "it": "borsa strappata" },
+      "text": "Your coin pouch snags on a jagged edge and spills towards a crack",
+      "check": { "skills": ["sleight-of-hand", "dex"], "dc": "12 + depth", "by": "hero", "outcome": "half" },
+      "effects": [{ "type": "rule", "id": "lose-coins", "value": "1d6 * 10 * depth" }]
+    },
+    {
+      "id": "crumbling-ledge",
+      "name": { "en": "crumbling ledge", "it": "cornicione che si sbriciola" },
+      "text": "The only way on is a narrow ledge along a rough wall",
+      "check": { "skills": ["climb"], "dc": "12 + depth", "by": "hero", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(4, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
+    },
+    {
+      "id": "flooded-passage",
+      "name": { "en": "flooded passage", "it": "passaggio allagato" },
+      "text": "Dark water fills the passage and the current is strong",
+      "check": { "skills": ["swim"], "dc": "10 + depth", "by": "hero", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d4", "diceCount": "min(3, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
+    }
+  ],
+  "chanceEncounters": {
+    "creatures": [
+      { "id": "lost-explorer", "name": { "en": "lost explorer", "it": "esploratore smarrito" } },
+      { "id": "hermit", "name": { "en": "hermit", "it": "eremita" } },
+      { "id": "wandering-peddler", "name": { "en": "wandering peddler", "it": "venditore ambulante" } },
+      { "id": "frightened-prisoner", "name": { "en": "frightened prisoner", "it": "prigioniero spaventato" } }
+    ],
+    "attitudes": { "friendly": 3, "indifferent": 4, "unfriendly": 2 },
+    "attitudeNote": "A stranger who is not friendly can be won over by one step (unfriendly to indifferent, indifferent to friendly) with the check of its attitude, as with the Diplomacy rules of the Core Rulebook; one still unfriendly afterwards does what unfriendly says",
+    "improve": {
+      "indifferent": { "skills": ["diplomacy", "intimidate"], "dc": "15", "by": "party" },
+      "unfriendly": { "skills": ["diplomacy", "intimidate"], "dc": "20", "by": "party" }
+    },
+    "friendly": {
+      "text": "Shares food and bandages",
+      "effects": [{ "type": "heal", "dice": "1d8" }],
+      "bonus": {
+        "text": "Bandages tied by a skilled hand",
+        "check": { "skills": ["heal"], "dc": "15", "by": "party" },
+        "effects": [{ "type": "heal", "dice": "1d8" }]
+      }
+    },
+    "unfriendly": {
+      "text": "Takes what it can and slips away",
+      "effects": [{ "type": "rule", "id": "lose-coins", "value": "1d4 * 10 * depth" }]
+    }
+  },
+  "cells": {
+    "terrains": [
+      "crumbling hall", "flooded crypt", "collapsed guardroom", "narrow tunnel", "fungus cave", "old shrine",
+      "bone-strewn den", "flooded cistern", "carved stairwell", "rubble-filled chamber", "dripping grotto",
+      "abandoned barracks", "root-choked passage", "cold vault"
+    ],
+    "lights": [
+      { "id": "torchlit", "weight": "max(1, 6 - depth)" },
+      { "id": "dim", "weight": 3 },
+      { "id": "dark", "weight": "depth" }
+    ]
+  },
+  "companion": {
+    "note": "The AI companion: a second hero of the MVP classes, built on the sheet or ready-made, that plays its turns from the legal actions with a tactical profile. A companion down at the end of a fight gets back up with recoverHp hit points; the run ends only when the hero falls.",
+    "tactics": ["defender", "healer", "archer"],
+    "defaultTactic": { "fighter": "defender", "rogue": "archer", "cleric": "healer", "wizard": "archer" },
+    "defaultClass": { "fighter": "cleric", "rogue": "fighter", "cleric": "fighter", "wizard": "fighter" },
+    "personalities": ["nervous, devout, dry humour", "gruff, loyal, few words", "cheerful, curious, reckless", "cold, precise, quietly kind"],
+    "recoverHp": 1
+  },
+  "lobby": {
+    "note": "The lobby (docs/motore-e-dati.md, «Lobby»): the hero goes back there from any cell except during a fight; the dungeon left behind is gone, and the next descent opens a new one at newDungeonDepth. There the party rests, a new companion joins at the hero's level when there is none, and three merchants sell goods that follow the hero's level. Prices in copper pieces from data/crafting.json; the merchants buy at the sale price (half the price; a crafting material at its saleValueCp).",
+    "newDungeonDepth": "level",
+    "rest": { "costCp": 0, "note": "A rest brings back all hit points and the day's spells; the spells still lasting end. Free for now: a cost makes it an inn" },
+    "spellItems": {
+      "maxSpellLevel": "min(3, floor((level + 1) / 2))",
+      "casterLevel": "max(1, 2 * spellLevel - 1)",
+      "note": "Potions and scrolls of the MVP spells (full records) up to the spell level a full caster of the hero's level can cast, at the lowest caster level for the spell; potions only of spells on others (not personal) that help the drinker, scrolls only of spells on the list of a class in the party"
+    },
+    "merchants": [
+      { "id": "potions", "name": { "en": "Potion seller", "it": "Venditore di pozioni" }, "sells": "potion" },
+      { "id": "scrolls", "name": { "en": "Scroll seller", "it": "Venditore di pergamene" }, "sells": "scroll" },
+      { "id": "magic-items", "name": { "en": "Magic item dealer", "it": "Mercante di oggetti magici" }, "sells": "magic-item" }
+    ],
+    "magicItemsNote": "Provisional list made by the Master until the data agent delivers the Core Rulebook magic items: one item per slot counts (two rings). A weapon or armor item is bought for a weapon or armor of the party (id plus-1-weapon:longsword) and counts only while that one is held; its price adds the masterwork cost and the base item's.",
+    "magicItems": [
+      { "id": "cloak-of-resistance-1", "name": { "en": "Cloak of Resistance +1", "it": "Mantello della resistenza +1" }, "slot": "shoulders", "pricing": "save-bonus-resistance", "bonus": 1, "costCp": 100000, "minLevel": 2, "effects": [{ "type": "modifier", "stat": "saves", "bonusType": "resistance", "value": 1 }] },
+      { "id": "plus-1-armor", "name": { "en": "+1 armor", "it": "Armatura +1" }, "slot": "armor", "appliesTo": "armor", "pricing": "armor-bonus-enhancement", "bonus": 1, "costCp": 100000, "minLevel": 2, "effects": [{ "type": "modifier", "stat": "ac", "bonusType": "enhancement", "value": 1 }] },
+      { "id": "ring-of-protection-1", "name": { "en": "Ring of Protection +1", "it": "Anello di protezione +1" }, "slot": "ring", "pricing": "ac-bonus-deflection", "bonus": 1, "costCp": 200000, "minLevel": 3, "effects": [{ "type": "modifier", "stat": "ac", "bonusType": "deflection", "value": 1 }] },
+      { "id": "amulet-of-natural-armor-1", "name": { "en": "Amulet of Natural Armor +1", "it": "Amuleto dell'armatura naturale +1" }, "slot": "neck", "pricing": "natural-armor-enhancement", "bonus": 1, "costCp": 200000, "minLevel": 3, "effects": [{ "type": "modifier", "stat": "ac", "bonusType": "natural-armor", "value": 1 }] },
+      { "id": "plus-1-weapon", "name": { "en": "+1 weapon", "it": "Arma +1" }, "slot": "weapon", "appliesTo": "weapon", "pricing": "weapon-bonus-enhancement", "bonus": 1, "costCp": 200000, "minLevel": 3, "effects": [{ "type": "modifier", "stat": "attack", "bonusType": "enhancement", "value": 1 }, { "type": "modifier", "stat": "weapon-damage", "bonusType": "enhancement", "value": 1 }] },
+      { "id": "cloak-of-resistance-2", "name": { "en": "Cloak of Resistance +2", "it": "Mantello della resistenza +2" }, "slot": "shoulders", "pricing": "save-bonus-resistance", "bonus": 2, "costCp": 400000, "minLevel": 4, "effects": [{ "type": "modifier", "stat": "saves", "bonusType": "resistance", "value": 2 }] },
+      { "id": "belt-of-giant-strength-2", "name": { "en": "Belt of Giant Strength +2", "it": "Cintura della forza del gigante +2" }, "slot": "belt", "pricing": "ability-bonus-enhancement", "bonus": 2, "costCp": 400000, "minLevel": 4, "effects": [{ "type": "modifier", "stat": "str", "bonusType": "enhancement", "value": 2 }] },
+      { "id": "belt-of-incredible-dexterity-2", "name": { "en": "Belt of Incredible Dexterity +2", "it": "Cintura della destrezza incredibile +2" }, "slot": "belt", "pricing": "ability-bonus-enhancement", "bonus": 2, "costCp": 400000, "minLevel": 4, "effects": [{ "type": "modifier", "stat": "dex", "bonusType": "enhancement", "value": 2 }] }
+    ],
+    "spellLearning": {
+      "note": "Wizards only: a cleric prepares from the whole list, a spontaneous caster learns its spells known at new levels. Beyond the free spells of each level (spells.book in classes.json) a wizard learns a spell in the lobby by copying it into the spellbook: from a scroll in the pack (the scroll is used up on a success) or from a teacher's spellbook (a fee on top of the writing cost). Core Rulebook: a Spellcraft check against 15 + the spell level, the writing cost of the Spellbooks table (spell level squared x 10 gp), paid only on a success; after a failure that spell can be tried again only with a new rank in Spellcraft. Only spells of a level the wizard can cast",
+      "check": { "skills": ["spellcraft"], "dc": "15 + spellLevel", "by": "hero" },
+      "writingCostCp": "spellLevel * spellLevel * 1000",
+      "teacher": {
+        "name": { "en": "Spell teacher", "it": "Maestro di incantesimi" },
+        "feeCp": "spellLevel * spellLevel * 500",
+        "feeNote": "Half the writing cost, the usual fee of the Core Rulebook to copy from another wizard's spellbook"
+      }
+    },
+    "slots": { "ring": 2, "shoulders": 1, "neck": 1, "belt": 1, "weapon": 1, "armor": 1 }
+  },
+  "combat": {
+    "note": "The combat screen puts everyone on one line, without a grid: positions and distances are in hexes. Foes start startDistance hexes away (rangedStartDistance when they would rather shoot); a side that gets escapeDistance hexes away from every foe leaves the fight; after maxRounds the foes withdraw.",
+    "startDistance": "1 + 1d4",
+    "rangedStartDistance": "4 + 1d4",
+    "escapeDistance": 12,
+    "maxRounds": 50,
+    "deathAt": -10,
+    "deathNote": "House rule: a hero dies at deathAt hit points (-10) instead of at minus its Constitution score. At 0 hp a hero is disabled, below 0 dying (data/conditions.json); foes die at 0"
+  }
+}

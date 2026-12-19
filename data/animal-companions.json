@@ -1,0 +1,1255 @@
+{
+  "table": [
+    {
+      "level": 1,
+      "hitDice": 2,
+      "bab": 1,
+      "fortitude": 3,
+      "reflex": 3,
+      "will": 0,
+      "skills": 2,
+      "feats": 1,
+      "naturalArmor": 0,
+      "strDex": 0,
+      "bonusTricks": 1,
+      "special": [
+        "link",
+        "share-spells"
+      ]
+    },
+    {
+      "level": 2,
+      "hitDice": 3,
+      "bab": 2,
+      "fortitude": 3,
+      "reflex": 3,
+      "will": 1,
+      "skills": 3,
+      "feats": 2,
+      "naturalArmor": 0,
+      "strDex": 0,
+      "bonusTricks": 1,
+      "special": []
+    },
+    {
+      "level": 3,
+      "hitDice": 3,
+      "bab": 2,
+      "fortitude": 3,
+      "reflex": 3,
+      "will": 1,
+      "skills": 3,
+      "feats": 2,
+      "naturalArmor": 2,
+      "strDex": 1,
+      "bonusTricks": 2,
+      "special": [
+        "evasion"
+      ]
+    },
+    {
+      "level": 4,
+      "hitDice": 4,
+      "bab": 3,
+      "fortitude": 4,
+      "reflex": 4,
+      "will": 1,
+      "skills": 4,
+      "feats": 2,
+      "naturalArmor": 2,
+      "strDex": 1,
+      "bonusTricks": 2,
+      "special": [
+        "ability-score-increase"
+      ]
+    },
+    {
+      "level": 5,
+      "hitDice": 5,
+      "bab": 3,
+      "fortitude": 4,
+      "reflex": 4,
+      "will": 1,
+      "skills": 5,
+      "feats": 3,
+      "naturalArmor": 2,
+      "strDex": 1,
+      "bonusTricks": 2,
+      "special": []
+    },
+    {
+      "level": 6,
+      "hitDice": 6,
+      "bab": 4,
+      "fortitude": 5,
+      "reflex": 5,
+      "will": 2,
+      "skills": 6,
+      "feats": 3,
+      "naturalArmor": 4,
+      "strDex": 2,
+      "bonusTricks": 3,
+      "special": [
+        "devotion"
+      ]
+    },
+    {
+      "level": 7,
+      "hitDice": 6,
+      "bab": 4,
+      "fortitude": 5,
+      "reflex": 5,
+      "will": 2,
+      "skills": 6,
+      "feats": 3,
+      "naturalArmor": 4,
+      "strDex": 2,
+      "bonusTricks": 3,
+      "special": []
+    },
+    {
+      "level": 8,
+      "hitDice": 7,
+      "bab": 5,
+      "fortitude": 5,
+      "reflex": 5,
+      "will": 2,
+      "skills": 7,
+      "feats": 4,
+      "naturalArmor": 4,
+      "strDex": 2,
+      "bonusTricks": 3,
+      "special": []
+    },
+    {
+      "level": 9,
+      "hitDice": 8,
+      "bab": 6,
+      "fortitude": 6,
+      "reflex": 6,
+      "will": 2,
+      "skills": 8,
+      "feats": 4,
+      "naturalArmor": 6,
+      "strDex": 3,
+      "bonusTricks": 4,
+      "special": [
+        "ability-score-increase",
+        "multiattack"
+      ]
+    },
+    {
+      "level": 10,
+      "hitDice": 9,
+      "bab": 6,
+      "fortitude": 6,
+      "reflex": 6,
+      "will": 3,
+      "skills": 9,
+      "feats": 5,
+      "naturalArmor": 6,
+      "strDex": 3,
+      "bonusTricks": 4,
+      "special": []
+    },
+    {
+      "level": 11,
+      "hitDice": 9,
+      "bab": 6,
+      "fortitude": 6,
+      "reflex": 6,
+      "will": 3,
+      "skills": 9,
+      "feats": 5,
+      "naturalArmor": 6,
+      "strDex": 3,
+      "bonusTricks": 4,
+      "special": []
+    },
+    {
+      "level": 12,
+      "hitDice": 10,
+      "bab": 7,
+      "fortitude": 7,
+      "reflex": 7,
+      "will": 3,
+      "skills": 10,
+      "feats": 5,
+      "naturalArmor": 8,
+      "strDex": 4,
+      "bonusTricks": 5,
+      "special": []
+    },
+    {
+      "level": 13,
+      "hitDice": 11,
+      "bab": 8,
+      "fortitude": 7,
+      "reflex": 7,
+      "will": 3,
+      "skills": 11,
+      "feats": 6,
+      "naturalArmor": 8,
+      "strDex": 4,
+      "bonusTricks": 5,
+      "special": []
+    },
+    {
+      "level": 14,
+      "hitDice": 12,
+      "bab": 9,
+      "fortitude": 8,
+      "reflex": 8,
+      "will": 4,
+      "skills": 12,
+      "feats": 6,
+      "naturalArmor": 8,
+      "strDex": 4,
+      "bonusTricks": 5,
+      "special": [
+        "ability-score-increase"
+      ]
+    },
+    {
+      "level": 15,
+      "hitDice": 12,
+      "bab": 9,
+      "fortitude": 8,
+      "reflex": 8,
+      "will": 4,
+      "skills": 12,
+      "feats": 6,
+      "naturalArmor": 10,
+      "strDex": 5,
+      "bonusTricks": 6,
+      "special": [
+        "improved-evasion"
+      ]
+    },
+    {
+      "level": 16,
+      "hitDice": 13,
+      "bab": 9,
+      "fortitude": 8,
+      "reflex": 8,
+      "will": 4,
+      "skills": 13,
+      "feats": 7,
+      "naturalArmor": 10,
+      "strDex": 5,
+      "bonusTricks": 6,
+      "special": []
+    },
+    {
+      "level": 17,
+      "hitDice": 14,
+      "bab": 10,
+      "fortitude": 9,
+      "reflex": 9,
+      "will": 4,
+      "skills": 14,
+      "feats": 7,
+      "naturalArmor": 10,
+      "strDex": 5,
+      "bonusTricks": 6,
+      "special": []
+    },
+    {
+      "level": 18,
+      "hitDice": 15,
+      "bab": 11,
+      "fortitude": 9,
+      "reflex": 9,
+      "will": 5,
+      "skills": 15,
+      "feats": 8,
+      "naturalArmor": 12,
+      "strDex": 6,
+      "bonusTricks": 7,
+      "special": []
+    },
+    {
+      "level": 19,
+      "hitDice": 15,
+      "bab": 11,
+      "fortitude": 9,
+      "reflex": 9,
+      "will": 5,
+      "skills": 15,
+      "feats": 8,
+      "naturalArmor": 12,
+      "strDex": 6,
+      "bonusTricks": 7,
+      "special": []
+    },
+    {
+      "level": 20,
+      "hitDice": 16,
+      "bab": 12,
+      "fortitude": 10,
+      "reflex": 10,
+      "will": 5,
+      "skills": 16,
+      "feats": 8,
+      "naturalArmor": 12,
+      "strDex": 6,
+      "bonusTricks": 7,
+      "special": [
+        "ability-score-increase"
+      ]
+    }
+  ],
+  "companions": [
+    {
+      "id": "ape",
+      "name": {
+        "en": "Ape",
+        "it": "Scimmia"
+      },
+      "source": "pf1-core",
+      "size": "medium",
+      "speed": {
+        "land": 6,
+        "climb": 6
+      },
+      "naturalArmor": 1,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "type": "melee"
+        },
+        {
+          "name": "claw",
+          "damage": "1d4",
+          "count": 2,
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 17,
+        "con": 10,
+        "int": 2,
+        "wis": 12,
+        "cha": 7
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "large",
+        "naturalArmor": 2,
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d6",
+            "type": "melee"
+          },
+          {
+            "name": "claw",
+            "damage": "1d6",
+            "count": 2,
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 8,
+          "dex": -2,
+          "con": 4
+        }
+      }
+    },
+    {
+      "id": "badger",
+      "name": {
+        "en": "Badger (Wolverine)",
+        "it": "Tasso (ghiottone)"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "land": 6,
+        "burrow": 2,
+        "climb": 2
+      },
+      "naturalArmor": 2,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "type": "melee"
+        },
+        {
+          "name": "claw",
+          "damage": "1d3",
+          "count": 2,
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 10,
+        "dex": 17,
+        "con": 15,
+        "int": 2,
+        "wis": 12,
+        "cha": 10
+      },
+      "specialQualities": [
+        "rage 6 rounds per day",
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "medium",
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d6",
+            "type": "melee"
+          },
+          {
+            "name": "claw",
+            "damage": "1d4",
+            "count": 2,
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 4,
+          "dex": -2,
+          "con": 2
+        }
+      }
+    },
+    {
+      "id": "bear",
+      "name": {
+        "en": "Bear",
+        "it": "Orso"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "land": 8
+      },
+      "naturalArmor": 2,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "type": "melee"
+        },
+        {
+          "name": "claw",
+          "damage": "1d3",
+          "count": 2,
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 15,
+        "dex": 15,
+        "con": 13,
+        "int": 2,
+        "wis": 12,
+        "cha": 6
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "medium",
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d6",
+            "type": "melee"
+          },
+          {
+            "name": "claw",
+            "damage": "1d4",
+            "count": 2,
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 4,
+          "dex": -2,
+          "con": 2
+        }
+      }
+    },
+    {
+      "id": "bird",
+      "name": {
+        "en": "Bird (eagle, hawk, owl)",
+        "it": "Uccello (aquila, falco, gufo)"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "land": 2,
+        "fly": 16
+      },
+      "naturalArmor": 1,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "type": "melee"
+        },
+        {
+          "name": "claw",
+          "damage": "1d4",
+          "count": 2,
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 10,
+        "dex": 15,
+        "con": 12,
+        "int": 2,
+        "wis": 14,
+        "cha": 6
+      },
+      "specialQualities": [
+        "low-light-vision"
+      ],
+      "advancement": {
+        "level": 4,
+        "abilityScores": {
+          "str": 2,
+          "con": 2
+        }
+      }
+    },
+    {
+      "id": "boar",
+      "name": {
+        "en": "Boar",
+        "it": "Cinghiale"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "land": 8
+      },
+      "naturalArmor": 6,
+      "attacks": [
+        {
+          "name": "gore",
+          "damage": "1d6",
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 12,
+        "con": 15,
+        "int": 2,
+        "wis": 13,
+        "cha": 4
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "medium",
+        "attacks": [
+          {
+            "name": "gore",
+            "damage": "1d8",
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 4,
+          "dex": -2,
+          "con": 2
+        },
+        "specialQualities": [
+          "ferocity"
+        ]
+      }
+    },
+    {
+      "id": "camel",
+      "name": {
+        "en": "Camel",
+        "it": "Cammello"
+      },
+      "source": "pf1-core",
+      "size": "large",
+      "speed": {
+        "land": 10
+      },
+      "naturalArmor": 1,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "type": "melee"
+        },
+        {
+          "name": "spit",
+          "damage": null,
+          "type": "ranged-touch",
+          "maxRange": 2,
+          "special": "nauseated for 1d4 rounds"
+        }
+      ],
+      "abilityScores": {
+        "str": 18,
+        "dex": 16,
+        "con": 14,
+        "int": 2,
+        "wis": 11,
+        "cha": 4
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "abilityScores": {
+          "str": 2,
+          "con": 2
+        }
+      }
+    },
+    {
+      "id": "big-cat",
+      "name": {
+        "en": "Big cat (lion, tiger)",
+        "it": "Grande felino (leone, tigre)"
+      },
+      "source": "pf1-core",
+      "size": "medium",
+      "speed": {
+        "land": 8
+      },
+      "naturalArmor": 1,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d6",
+          "type": "melee"
+        },
+        {
+          "name": "claw",
+          "damage": "1d4",
+          "count": 2,
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 17,
+        "con": 13,
+        "int": 2,
+        "wis": 15,
+        "cha": 10
+      },
+      "specialQualities": [
+        "rake 1d4",
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 7,
+        "size": "large",
+        "naturalArmor": 2,
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d8",
+            "type": "melee"
+          },
+          {
+            "name": "claw",
+            "damage": "1d6",
+            "count": 2,
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 8,
+          "dex": -2,
+          "con": 4
+        },
+        "specialQualities": [
+          "grab",
+          "pounce",
+          "rake 1d6"
+        ]
+      }
+    },
+    {
+      "id": "small-cat",
+      "name": {
+        "en": "Small cat (cheetah, leopard)",
+        "it": "Piccolo felino (ghepardo, leopardo)"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "land": 10
+      },
+      "naturalArmor": 1,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "special": "trip",
+          "type": "melee"
+        },
+        {
+          "name": "claw",
+          "damage": "1d2",
+          "count": 2,
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 12,
+        "dex": 21,
+        "con": 13,
+        "int": 2,
+        "wis": 12,
+        "cha": 6
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "medium",
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d6",
+            "special": "trip",
+            "type": "melee"
+          },
+          {
+            "name": "claw",
+            "damage": "1d3",
+            "count": 2,
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 4,
+          "dex": -2,
+          "con": 2
+        },
+        "specialQualities": [
+          "sprint"
+        ]
+      }
+    },
+    {
+      "id": "crocodile",
+      "name": {
+        "en": "Crocodile (alligator)",
+        "it": "Coccodrillo (alligatore)"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "land": 4,
+        "swim": 6
+      },
+      "naturalArmor": 4,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d6",
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 15,
+        "dex": 14,
+        "con": 15,
+        "int": 1,
+        "wis": 12,
+        "cha": 2
+      },
+      "specialQualities": [
+        "hold breath",
+        "low-light-vision"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "medium",
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d8",
+            "type": "melee"
+          },
+          {
+            "name": "tail-slap",
+            "damage": "1d12",
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 4,
+          "dex": -2,
+          "con": 2
+        },
+        "specialQualities": [
+          "death-roll",
+          "grab",
+          "sprint"
+        ]
+      }
+    },
+    {
+      "id": "dinosaur",
+      "name": {
+        "en": "Dinosaur (deinonychus, velociraptor)",
+        "it": "Dinosauro (deinonico, velociraptor)"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "land": 12
+      },
+      "naturalArmor": 1,
+      "attacks": [
+        {
+          "name": "rake",
+          "damage": "1d6",
+          "count": 2,
+          "type": "melee"
+        },
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 11,
+        "dex": 17,
+        "con": 17,
+        "int": 2,
+        "wis": 12,
+        "cha": 14
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 7,
+        "size": "medium",
+        "naturalArmor": 2,
+        "attacks": [
+          {
+            "name": "rake",
+            "damage": "1d8",
+            "count": 2,
+            "type": "melee"
+          },
+          {
+            "name": "bite",
+            "damage": "1d6",
+            "type": "melee"
+          },
+          {
+            "name": "claw",
+            "damage": "1d4",
+            "count": 2,
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 4,
+          "dex": -2,
+          "con": 2
+        },
+        "specialQualities": [
+          "pounce"
+        ]
+      }
+    },
+    {
+      "id": "dog",
+      "name": {
+        "en": "Dog",
+        "it": "Cane"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "land": 8
+      },
+      "naturalArmor": 2,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 17,
+        "con": 15,
+        "int": 2,
+        "wis": 12,
+        "cha": 6
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "medium",
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d6",
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 4,
+          "dex": -2,
+          "con": 2
+        }
+      }
+    },
+    {
+      "id": "horse",
+      "name": {
+        "en": "Horse",
+        "it": "Cavallo"
+      },
+      "source": "pf1-core",
+      "size": "large",
+      "speed": {
+        "land": 10
+      },
+      "naturalArmor": 4,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "type": "melee"
+        },
+        {
+          "name": "hoof",
+          "damage": "1d6",
+          "count": 2,
+          "secondary": true,
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 16,
+        "dex": 13,
+        "con": 15,
+        "int": 2,
+        "wis": 12,
+        "cha": 6
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "abilityScores": {
+          "str": 2,
+          "con": 2
+        },
+        "specialQualities": [
+          "combat-trained"
+        ]
+      }
+    },
+    {
+      "id": "pony",
+      "name": {
+        "en": "Pony",
+        "it": "Pony"
+      },
+      "source": "pf1-core",
+      "size": "medium",
+      "speed": {
+        "land": 8
+      },
+      "naturalArmor": 2,
+      "attacks": [
+        {
+          "name": "hoof",
+          "damage": "1d3",
+          "count": 2,
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 13,
+        "con": 12,
+        "int": 2,
+        "wis": 11,
+        "cha": 4
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "abilityScores": {
+          "str": 2,
+          "con": 2
+        },
+        "specialQualities": [
+          "combat-trained"
+        ]
+      }
+    },
+    {
+      "id": "shark",
+      "name": {
+        "en": "Shark",
+        "it": "Squalo"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "swim": 12
+      },
+      "naturalArmor": 4,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d4",
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 15,
+        "con": 15,
+        "int": 1,
+        "wis": 12,
+        "cha": 2
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "medium",
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d6",
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 4,
+          "dex": -2,
+          "con": 2
+        },
+        "specialQualities": [
+          "blindsense"
+        ]
+      }
+    },
+    {
+      "id": "constrictor-snake",
+      "name": {
+        "en": "Snake, constrictor",
+        "it": "Serpente costrittore"
+      },
+      "source": "pf1-core",
+      "size": "medium",
+      "speed": {
+        "land": 4,
+        "climb": 4,
+        "swim": 4
+      },
+      "naturalArmor": 2,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d3",
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 15,
+        "dex": 17,
+        "con": 13,
+        "int": 1,
+        "wis": 12,
+        "cha": 2
+      },
+      "specialQualities": [
+        "grab",
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "large",
+        "naturalArmor": 1,
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d4",
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 8,
+          "dex": -2,
+          "con": 4
+        },
+        "specialQualities": [
+          "constrict 1d4"
+        ]
+      }
+    },
+    {
+      "id": "viper",
+      "name": {
+        "en": "Snake, viper",
+        "it": "Vipera"
+      },
+      "source": "pf1-core",
+      "size": "small",
+      "speed": {
+        "land": 4,
+        "climb": 4,
+        "swim": 4
+      },
+      "naturalArmor": 2,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d3",
+          "special": "poison",
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 8,
+        "dex": 17,
+        "con": 11,
+        "int": 1,
+        "wis": 12,
+        "cha": 2
+      },
+      "specialQualities": [
+        "poison: 1 Con per round for 6 rounds, Constitution-based DC",
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 4,
+        "size": "medium",
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d4",
+            "special": "poison",
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 4,
+          "dex": -2,
+          "con": 2
+        }
+      }
+    },
+    {
+      "id": "wolf",
+      "name": {
+        "en": "Wolf",
+        "it": "Lupo"
+      },
+      "source": "pf1-core",
+      "size": "medium",
+      "speed": {
+        "land": 10
+      },
+      "naturalArmor": 2,
+      "attacks": [
+        {
+          "name": "bite",
+          "damage": "1d6",
+          "special": "trip",
+          "type": "melee"
+        }
+      ],
+      "abilityScores": {
+        "str": 13,
+        "dex": 15,
+        "con": 15,
+        "int": 2,
+        "wis": 12,
+        "cha": 6
+      },
+      "specialQualities": [
+        "low-light-vision",
+        "scent"
+      ],
+      "advancement": {
+        "level": 7,
+        "size": "large",
+        "naturalArmor": 2,
+        "attacks": [
+          {
+            "name": "bite",
+            "damage": "1d8",
+            "special": "trip",
+            "type": "melee"
+          }
+        ],
+        "abilityScores": {
+          "str": 8,
+          "dex": -2,
+          "con": 4
+        }
+      }
+    }
+  ],
+  "rangerCompanions": [
+    "badger",
+    "bird",
+    "camel",
+    "small-cat",
+    "dog",
+    "horse",
+    "pony",
+    "constrictor-snake",
+    "viper",
+    "wolf"
+  ],
+  "note": "The dire rat, a ranger companion option, has its stats in the Bestiary: it arrives with the monster database"
+}

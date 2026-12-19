@@ -1,0 +1,640 @@
+[
+  {
+    "id": "abjuration",
+    "name": {
+      "en": "Abjuration",
+      "it": "Abiurazione"
+    },
+    "source": "pf1-core",
+    "specialist": true,
+    "powers": [
+      {
+        "id": "resistance",
+        "name": {
+          "en": "Resistance",
+          "it": "Resistenza"
+        },
+        "level": 1,
+        "text": "Resist 5 to one energy type (10 at 11th, immunity at 20th).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "choose": 1,
+            "value": 5,
+            "byLevel": {
+              "11": 10,
+              "20": "immunity"
+            },
+            "swapAction": "prepare-spells"
+          }
+        ]
+      },
+      {
+        "id": "protective-ward",
+        "name": {
+          "en": "Protective Ward",
+          "it": "Barriera protettiva"
+        },
+        "level": 1,
+        "text": "A 2-hex field grants allies +1 deflection AC (+1 every 5 levels) for Int modifier rounds, 3 + Int modifier times per day.",
+        "ability": "su",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 2
+        },
+        "targets": {
+          "type": "creatures",
+          "who": "allies"
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": "max(1, intMod)"
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "ac",
+            "value": "1 + floor(level / 5)",
+            "bonusType": "deflection"
+          }
+        ]
+      },
+      {
+        "id": "energy-absorption",
+        "name": {
+          "en": "Energy Absorption",
+          "it": "Assorbire energia"
+        },
+        "level": 6,
+        "text": "Absorb up to 3 x wizard level energy damage per day."
+      }
+    ]
+  },
+  {
+    "id": "conjuration",
+    "name": {
+      "en": "Conjuration",
+      "it": "Evocazione"
+    },
+    "source": "pf1-core",
+    "specialist": true,
+    "powers": [
+      {
+        "id": "summoners-charm",
+        "name": {
+          "en": "Summoner's Charm",
+          "it": "Fascino dell'evocatore"
+        },
+        "level": 1,
+        "text": "Summoning spells last half wizard level more rounds.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "summon-duration-bonus",
+            "rounds": "max(1, floor(level / 2))"
+          }
+        ]
+      },
+      {
+        "id": "acid-dart",
+        "name": {
+          "en": "Acid Dart",
+          "it": "Dardo acido"
+        },
+        "level": 1,
+        "text": "Ranged touch within 6 hexes: 1d6 acid + 1 per two levels, ignores spell resistance, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 6
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies"
+        },
+        "duration": {
+          "unit": "instantaneous"
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "damage",
+            "dice": "1d6",
+            "bonus": "floor(level / 2)",
+            "damageType": "acid",
+            "attack": "ranged-touch"
+          }
+        ]
+      },
+      {
+        "id": "dimensional-steps",
+        "name": {
+          "en": "Dimensional Steps",
+          "it": "Passi dimensionali"
+        },
+        "level": 8,
+        "text": "Teleport up to 6 hexes per wizard level per day, in 1-hex steps."
+      }
+    ]
+  },
+  {
+    "id": "divination",
+    "name": {
+      "en": "Divination",
+      "it": "Divinazione"
+    },
+    "source": "pf1-core",
+    "specialist": true,
+    "powers": [
+      {
+        "id": "forewarned",
+        "name": {
+          "en": "Forewarned",
+          "it": "Preavvertito"
+        },
+        "level": 1,
+        "text": "Always act in the surprise round; + half wizard level on initiative.",
+        "ability": "su",
+        "activation": "passive",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "initiative",
+            "value": "max(1, floor(level / 2))",
+            "bonusType": "untyped"
+          }
+        ]
+      },
+      {
+        "id": "diviners-fortune",
+        "name": {
+          "en": "Diviner's Fortune",
+          "it": "Fortuna del divinatore"
+        },
+        "level": 1,
+        "text": "A touch grants an insight bonus on attacks, checks and saves equal to half wizard level for 1 round, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "touch"
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": 1
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "attack",
+            "value": "max(1, floor(level / 2))",
+            "bonusType": "insight"
+          },
+          {
+            "type": "modifier",
+            "stat": "saves",
+            "value": "max(1, floor(level / 2))",
+            "bonusType": "insight"
+          }
+        ]
+      },
+      {
+        "id": "scrying-adept",
+        "name": {
+          "en": "Scrying Adept",
+          "it": "Adepto della scrutazione"
+        },
+        "level": 8,
+        "text": "Always aware of magical observation; scrying works better."
+      }
+    ]
+  },
+  {
+    "id": "enchantment",
+    "name": {
+      "en": "Enchantment",
+      "it": "Ammaliamento"
+    },
+    "source": "pf1-core",
+    "specialist": true,
+    "powers": [
+      {
+        "id": "enchanting-smile",
+        "name": {
+          "en": "Enchanting Smile",
+          "it": "Sorriso incantatore"
+        },
+        "level": 1,
+        "text": "+2 on Bluff, Diplomacy and Intimidate (+1 every 5 levels).",
+        "ability": "su",
+        "activation": "passive",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "bluff",
+            "value": "2 + floor(level / 5)",
+            "bonusType": "enhancement"
+          },
+          {
+            "type": "modifier",
+            "stat": "diplomacy",
+            "value": "2 + floor(level / 5)",
+            "bonusType": "enhancement"
+          },
+          {
+            "type": "modifier",
+            "stat": "intimidate",
+            "value": "2 + floor(level / 5)",
+            "bonusType": "enhancement"
+          }
+        ]
+      },
+      {
+        "id": "dazing-touch",
+        "name": {
+          "en": "Dazing Touch",
+          "it": "Tocco frastornante"
+        },
+        "level": 1,
+        "text": "A melee touch dazes a creature with fewer HD than your level for 1 round, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "touch"
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies",
+          "filter": "hd-below-level"
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": 1
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "condition",
+            "id": "dazed",
+            "attack": "melee-touch"
+          }
+        ]
+      },
+      {
+        "id": "aura-of-despair",
+        "name": {
+          "en": "Aura of Despair",
+          "it": "Aura di disperazione"
+        },
+        "level": 8,
+        "text": "A 6-hex aura gives enemies -2 on ability checks, attacks, damage, saves and skills, for wizard level rounds per day."
+      }
+    ]
+  },
+  {
+    "id": "evocation",
+    "name": {
+      "en": "Evocation",
+      "it": "Invocazione"
+    },
+    "source": "pf1-core",
+    "specialist": true,
+    "powers": [
+      {
+        "id": "intense-spells",
+        "name": {
+          "en": "Intense Spells",
+          "it": "Incantesimi intensi"
+        },
+        "level": 1,
+        "text": "Damaging evocation spells deal + half wizard level damage.",
+        "ability": "su",
+        "activation": "passive",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "intense-spells",
+            "value": "max(1, floor(level / 2))"
+          }
+        ]
+      },
+      {
+        "id": "force-missile",
+        "name": {
+          "en": "Force Missile",
+          "it": "Dardo di forza"
+        },
+        "level": 1,
+        "text": "A missile that always hits for 1d4 + intense spells bonus, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 6
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies"
+        },
+        "duration": {
+          "unit": "instantaneous"
+        },
+        "savingThrow": null,
+        "school": "evocation",
+        "effects": [
+          {
+            "type": "damage",
+            "dice": "1d4",
+            "damageType": "force",
+            "alwaysHits": true
+          }
+        ]
+      },
+      {
+        "id": "elemental-wall",
+        "name": {
+          "en": "Elemental Wall",
+          "it": "Muro elementale"
+        },
+        "level": 8,
+        "text": "A wall of acid, cold, electricity or fire, as wall of fire, for wizard level rounds per day."
+      }
+    ]
+  },
+  {
+    "id": "illusion",
+    "name": {
+      "en": "Illusion",
+      "it": "Illusione"
+    },
+    "source": "pf1-core",
+    "specialist": true,
+    "powers": [
+      {
+        "id": "extended-illusions",
+        "name": {
+          "en": "Extended Illusions",
+          "it": "Illusioni estese"
+        },
+        "level": 1,
+        "text": "Concentration illusions last half wizard level rounds longer.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "concentration-illusion-extra-rounds",
+            "rounds": "max(1, floor(level / 2))"
+          }
+        ]
+      },
+      {
+        "id": "blinding-ray",
+        "name": {
+          "en": "Blinding Ray",
+          "it": "Raggio accecante"
+        },
+        "level": 1,
+        "text": "Ranged touch blinds for 1 round (dazzled if more HD), 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 6
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies"
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": 1
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "condition",
+            "id": "blinded",
+            "attack": "ranged-touch"
+          }
+        ]
+      },
+      {
+        "id": "invisibility-field",
+        "name": {
+          "en": "Invisibility Field",
+          "it": "Campo di invisibilità"
+        },
+        "level": 8,
+        "text": "Swift action: greater invisibility for wizard level rounds per day."
+      }
+    ]
+  },
+  {
+    "id": "necromancy",
+    "name": {
+      "en": "Necromancy",
+      "it": "Necromanzia"
+    },
+    "source": "pf1-core",
+    "specialist": true,
+    "powers": [
+      {
+        "id": "power-over-undead",
+        "name": {
+          "en": "Power over Undead",
+          "it": "Potere sui non morti"
+        },
+        "level": 1,
+        "text": "Gain Command Undead or Turn Undead, channeling 3 + Int modifier times per day.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "bonus-feat",
+            "choose": [
+              "command-undead",
+              "turn-undead"
+            ]
+          },
+          {
+            "type": "rule",
+            "id": "channel-for-feat-only",
+            "uses": "3 + intMod"
+          }
+        ]
+      },
+      {
+        "id": "grave-touch",
+        "name": {
+          "en": "Grave Touch",
+          "it": "Tocco del sepolcro"
+        },
+        "level": 1,
+        "text": "A touch makes a living creature shaken for half wizard level rounds, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "touch"
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies",
+          "filter": "living"
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": "max(1, floor(level / 2))"
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "condition",
+            "id": "shaken",
+            "attack": "melee-touch"
+          }
+        ]
+      },
+      {
+        "id": "life-sight",
+        "name": {
+          "en": "Life Sight",
+          "it": "Vista della vita"
+        },
+        "level": 8,
+        "text": "Blindsight 2 hexes for living and undead creatures, for wizard level rounds per day (longer range at 12th and every 4 levels)."
+      }
+    ]
+  },
+  {
+    "id": "transmutation",
+    "name": {
+      "en": "Transmutation",
+      "it": "Trasmutazione"
+    },
+    "source": "pf1-core",
+    "specialist": true,
+    "powers": [
+      {
+        "id": "physical-enhancement",
+        "name": {
+          "en": "Physical Enhancement",
+          "it": "Potenziamento fisico"
+        },
+        "level": 1,
+        "text": "+1 to one physical ability score (+1 every 5 levels).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "ability-enhancement",
+            "choose": [
+              "str",
+              "dex",
+              "con"
+            ],
+            "value": "1 + floor(level / 5)"
+          }
+        ]
+      },
+      {
+        "id": "telekinetic-fist",
+        "name": {
+          "en": "Telekinetic Fist",
+          "it": "Pugno telecinetico"
+        },
+        "level": 1,
+        "text": "Ranged touch within 6 hexes: 1d4 bludgeoning + 1 per two levels, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 6
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies"
+        },
+        "duration": {
+          "unit": "instantaneous"
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "damage",
+            "dice": "1d4",
+            "bonus": "floor(level / 2)",
+            "damageType": "bludgeoning",
+            "attack": "ranged-touch"
+          }
+        ]
+      },
+      {
+        "id": "change-shape",
+        "name": {
+          "en": "Change Shape",
+          "it": "Cambiare forma"
+        },
+        "level": 8,
+        "text": "Beast shape II or elemental body I (III or II at 12th) for wizard level rounds per day."
+      }
+    ]
+  },
+  {
+    "id": "universalist",
+    "name": {
+      "en": "Universalist",
+      "it": "Universalista"
+    },
+    "source": "pf1-core",
+    "specialist": false,
+    "powers": [
+      {
+        "id": "hand-of-the-apprentice",
+        "name": {
+          "en": "Hand of the Apprentice",
+          "it": "Mano dell'apprendista"
+        },
+        "level": 1,
+        "text": "Throw a melee weapon up to 6 hexes using Int for the attack roll; it returns, 3 + Int modifier times per day.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "throw-melee-weapon",
+            "rangeHexes": 6,
+            "attackAbility": "int",
+            "returns": true,
+            "uses": "3 + intMod"
+          }
+        ]
+      },
+      {
+        "id": "metamagic-mastery",
+        "name": {
+          "en": "Metamagic Mastery",
+          "it": "Padronanza della metamagia"
+        },
+        "level": 8,
+        "text": "Apply a known metamagic feat without using a higher slot, 1/day (+1 every 2 levels beyond 8th)."
+      }
+    ]
+  }
+]

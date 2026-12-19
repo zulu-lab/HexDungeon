@@ -1,0 +1,860 @@
+[
+  {
+    "id": "bleed",
+    "name": {
+      "en": "Bleed",
+      "it": "Sanguinamento"
+    },
+    "source": "pf1-core",
+    "text": "Loses the listed damage each turn until healed or a DC 15 Heal check.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "damage-at-turn-start"
+      },
+      {
+        "type": "rule",
+        "id": "ended-by",
+        "endedByHealing": true,
+        "healDc": 15
+      }
+    ]
+  },
+  {
+    "id": "blinded",
+    "name": {
+      "en": "Blinded",
+      "it": "Accecato"
+    },
+    "source": "pf1-core",
+    "text": "-2 AC, no Dex to AC, -4 on Str/Dex skills and opposed Perception; foes have total concealment.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "loses-dex-to-ac"
+      },
+      {
+        "type": "modifier",
+        "stat": "str-dex-checks",
+        "value": -4,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "opposed-perception",
+        "value": -4,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "enemies-have-total-concealment",
+        "chance": 50
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "name": {
+      "en": "Broken",
+      "it": "Rotto"
+    },
+    "source": "pf1-core",
+    "text": "Damaged item: weapons -2 attack and damage, armor gives half AC and double penalty.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "broken-item"
+      }
+    ],
+    "forItems": true
+  },
+  {
+    "id": "confused",
+    "name": {
+      "en": "Confused",
+      "it": "Confuso"
+    },
+    "source": "pf1-core",
+    "text": "Each turn roll d%: act normally, babble, hit itself or attack the nearest creature.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "confusion-table",
+        "table": {
+          "01-25": "acts normally",
+          "26-50": "babbles incoherently and does nothing",
+          "51-75": "hits itself: 1d8 + strMod",
+          "76-100": "attacks the nearest creature"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cowering",
+    "name": {
+      "en": "Cowering",
+      "it": "Rannicchiato"
+    },
+    "source": "pf1-core",
+    "text": "Frozen in fear: no actions, -2 AC, no Dex to AC.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "no-actions"
+      },
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "loses-dex-to-ac"
+      }
+    ]
+  },
+  {
+    "id": "dazed",
+    "name": {
+      "en": "Dazed",
+      "it": "Frastornato"
+    },
+    "source": "pf1-core",
+    "text": "Can take no actions, with no AC penalty.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "no-actions"
+      }
+    ]
+  },
+  {
+    "id": "dazzled",
+    "name": {
+      "en": "Dazzled",
+      "it": "Abbagliato"
+    },
+    "source": "pf1-core",
+    "text": "-1 on attack rolls and sight-based Perception.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": -1,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "sight-perception",
+        "value": -1,
+        "bonusType": "penalty"
+      }
+    ]
+  },
+  {
+    "id": "dead",
+    "name": {
+      "en": "Dead",
+      "it": "Morto"
+    },
+    "source": "pf1-core",
+    "text": "Hit points at or below minus Con score: only resurrection helps.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "dead"
+      }
+    ]
+  },
+  {
+    "id": "deafened",
+    "name": {
+      "en": "Deafened",
+      "it": "Assordato"
+    },
+    "source": "pf1-core",
+    "text": "-4 initiative and opposed Perception; 20% failure on spells with verbal components.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "initiative",
+        "value": -4,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "opposed-perception",
+        "value": -4,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "verbal-spell-failure",
+        "chance": 20
+      }
+    ]
+  },
+  {
+    "id": "disabled",
+    "name": {
+      "en": "Disabled",
+      "it": "Inabile"
+    },
+    "source": "pf1-core",
+    "text": "At 0 hp or stable below: one move or standard action per round; a standard action costs 1 hp.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "single-action"
+      },
+      {
+        "type": "rule",
+        "id": "half-speed"
+      },
+      {
+        "type": "rule",
+        "id": "standard-action-costs-1-hp"
+      }
+    ]
+  },
+  {
+    "id": "dying",
+    "name": {
+      "en": "Dying",
+      "it": "Morente"
+    },
+    "source": "pf1-core",
+    "text": "Unconscious, loses 1 hp per turn unless a DC 10 Con check stabilizes it.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "unconscious"
+      },
+      {
+        "type": "rule",
+        "id": "stabilization-check",
+        "dc": 10
+      }
+    ]
+  },
+  {
+    "id": "energy-drained",
+    "name": {
+      "en": "Energy Drained",
+      "it": "Risucchio di energia"
+    },
+    "source": "pf1-core",
+    "text": "Negative levels: -1 per level on d20 rolls, -5 hp each; dies at negative levels equal to HD.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "negative-levels"
+      }
+    ]
+  },
+  {
+    "id": "entangled",
+    "name": {
+      "en": "Entangled",
+      "it": "Intralciato"
+    },
+    "source": "pf1-core",
+    "text": "Half speed, no run or charge, -2 attack, -4 Dex; casting needs concentration DC 15 + spell level.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "half-speed"
+      },
+      {
+        "type": "rule",
+        "id": "no-run-or-charge"
+      },
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "dex",
+        "value": -4,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "concentration-to-cast",
+        "dc": "15 + spellLevel"
+      }
+    ]
+  },
+  {
+    "id": "exhausted",
+    "name": {
+      "en": "Exhausted",
+      "it": "Esausto"
+    },
+    "source": "pf1-core",
+    "text": "Half speed, no run or charge, -6 Str and Dex; becomes fatigued after 1 hour of rest.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "half-speed"
+      },
+      {
+        "type": "rule",
+        "id": "no-run-or-charge"
+      },
+      {
+        "type": "modifier",
+        "stat": "str",
+        "value": -6,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "dex",
+        "value": -6,
+        "bonusType": "penalty"
+      }
+    ],
+    "improvesTo": "fatigued"
+  },
+  {
+    "id": "fascinated",
+    "name": {
+      "en": "Fascinated",
+      "it": "Affascinato"
+    },
+    "source": "pf1-core",
+    "text": "Stays still and attends the effect; -4 on reactive skill checks; a threat breaks it.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "no-actions"
+      },
+      {
+        "type": "modifier",
+        "stat": "reactive-checks",
+        "value": -4,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "ends-if-threatened"
+      }
+    ]
+  },
+  {
+    "id": "fatigued",
+    "name": {
+      "en": "Fatigued",
+      "it": "Affaticato"
+    },
+    "source": "pf1-core",
+    "text": "No run or charge, -2 Str and Dex; more fatigue makes it exhausted.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "no-run-or-charge"
+      },
+      {
+        "type": "modifier",
+        "stat": "str",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "dex",
+        "value": -2,
+        "bonusType": "penalty"
+      }
+    ],
+    "worsensTo": "exhausted"
+  },
+  {
+    "id": "flat-footed",
+    "name": {
+      "en": "Flat-Footed",
+      "it": "Colto alla sprovvista"
+    },
+    "source": "pf1-core",
+    "text": "No Dex to AC and CMD, no attacks of opportunity or immediate actions.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "loses-dex-to-ac"
+      },
+      {
+        "type": "rule",
+        "id": "no-attacks-of-opportunity"
+      }
+    ]
+  },
+  {
+    "id": "frightened",
+    "name": {
+      "en": "Frightened",
+      "it": "Spaventato"
+    },
+    "source": "pf1-core",
+    "text": "-2 on attacks, saves, skill and ability checks; flees if it can.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "skill-checks",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "ability-checks",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "flees"
+      }
+    ],
+    "severity": {
+      "fear": 2
+    }
+  },
+  {
+    "id": "grappled",
+    "name": {
+      "en": "Grappled",
+      "it": "In lotta"
+    },
+    "source": "pf1-core",
+    "text": "Cannot move, -4 Dex, -2 on attacks and maneuvers except grappling; casting needs concentration.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cannot-move"
+      },
+      {
+        "type": "modifier",
+        "stat": "dex",
+        "value": -4,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "concentration-to-cast",
+        "dc": "10 + opponentCmb + spellLevel"
+      }
+    ]
+  },
+  {
+    "id": "helpless",
+    "name": {
+      "en": "Helpless",
+      "it": "Indifeso"
+    },
+    "source": "pf1-core",
+    "text": "Treated as Dex 0; melee attacks get +4 against it; coup de grace possible.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "dex-zero"
+      },
+      {
+        "type": "rule",
+        "id": "melee-attacks-against",
+        "value": 4
+      },
+      {
+        "type": "rule",
+        "id": "coup-de-grace"
+      }
+    ]
+  },
+  {
+    "id": "incorporeal",
+    "name": {
+      "en": "Incorporeal",
+      "it": "Incorporeo"
+    },
+    "source": "pf1-core",
+    "text": "Immune to nonmagical attacks; half damage from magic, full from force and incorporeal sources.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "incorporeal"
+      }
+    ]
+  },
+  {
+    "id": "invisible",
+    "name": {
+      "en": "Invisible",
+      "it": "Invisibile"
+    },
+    "source": "pf1-core",
+    "text": "+2 on attack rolls against sighted foes, which lose their Dex bonus to AC.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "vs-sighted"
+      },
+      {
+        "type": "rule",
+        "id": "enemies-lose-dex-to-ac"
+      }
+    ]
+  },
+  {
+    "id": "nauseated",
+    "name": {
+      "en": "Nauseated",
+      "it": "Nauseato"
+    },
+    "source": "pf1-core",
+    "text": "Can only take a single move action per turn.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "move-action-only"
+      }
+    ]
+  },
+  {
+    "id": "panicked",
+    "name": {
+      "en": "Panicked",
+      "it": "In preda al panico"
+    },
+    "source": "pf1-core",
+    "text": "Drops what it holds and flees; -2 on saves, skill and ability checks; cowers if cornered.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "skill-checks",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "ability-checks",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "drops-items-and-flees"
+      }
+    ],
+    "severity": {
+      "fear": 3
+    }
+  },
+  {
+    "id": "paralyzed",
+    "name": {
+      "en": "Paralyzed",
+      "it": "Paralizzato"
+    },
+    "source": "pf1-core",
+    "text": "Str and Dex 0, helpless, only mental actions.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "str-dex-zero"
+      },
+      {
+        "type": "rule",
+        "id": "helpless"
+      }
+    ]
+  },
+  {
+    "id": "petrified",
+    "name": {
+      "en": "Petrified",
+      "it": "Pietrificato"
+    },
+    "source": "pf1-core",
+    "text": "Turned to stone, considered unconscious.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "unconscious"
+      }
+    ]
+  },
+  {
+    "id": "pinned",
+    "name": {
+      "en": "Pinned",
+      "it": "Immobilizzato"
+    },
+    "source": "pf1-core",
+    "text": "Cannot move, no Dex to AC and -4 more AC; only verbal and mental actions.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cannot-move"
+      },
+      {
+        "type": "rule",
+        "id": "loses-dex-to-ac"
+      },
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": -4,
+        "bonusType": "penalty"
+      }
+    ],
+    "worsensFrom": "grappled"
+  },
+  {
+    "id": "prone",
+    "name": {
+      "en": "Prone",
+      "it": "Prono"
+    },
+    "source": "pf1-core",
+    "text": "-4 on melee attacks, no ranged except crossbows; +4 AC against ranged, -4 against melee; standing provokes.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "melee-attack",
+        "value": -4,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "vs-ranged"
+      },
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": -4,
+        "bonusType": "penalty",
+        "when": "vs-melee"
+      },
+      {
+        "type": "rule",
+        "id": "standing-up-provokes"
+      }
+    ]
+  },
+  {
+    "id": "shaken",
+    "name": {
+      "en": "Shaken",
+      "it": "Scosso"
+    },
+    "source": "pf1-core",
+    "text": "-2 on attacks, saves, skill and ability checks.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "skill-checks",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "ability-checks",
+        "value": -2,
+        "bonusType": "penalty"
+      }
+    ],
+    "severity": {
+      "fear": 1
+    }
+  },
+  {
+    "id": "sickened",
+    "name": {
+      "en": "Sickened",
+      "it": "Infermo"
+    },
+    "source": "pf1-core",
+    "text": "-2 on attacks, weapon damage, saves, skill and ability checks.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "skill-checks",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "ability-checks",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "modifier",
+        "stat": "weapon-damage",
+        "value": -2,
+        "bonusType": "penalty"
+      }
+    ]
+  },
+  {
+    "id": "stable",
+    "name": {
+      "en": "Stable",
+      "it": "Stabile"
+    },
+    "source": "pf1-core",
+    "text": "Dying but no longer losing hit points; still unconscious.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "unconscious"
+      }
+    ]
+  },
+  {
+    "id": "staggered",
+    "name": {
+      "en": "Staggered",
+      "it": "Barcollante"
+    },
+    "source": "pf1-core",
+    "text": "Only one move or standard action per round, no full-round actions.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "single-action"
+      }
+    ]
+  },
+  {
+    "id": "stunned",
+    "name": {
+      "en": "Stunned",
+      "it": "Stordito"
+    },
+    "source": "pf1-core",
+    "text": "Drops everything, no actions, -2 AC, no Dex to AC.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "drops-held-items"
+      },
+      {
+        "type": "rule",
+        "id": "no-actions"
+      },
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": -2,
+        "bonusType": "penalty"
+      },
+      {
+        "type": "rule",
+        "id": "loses-dex-to-ac"
+      },
+      {
+        "type": "rule",
+        "id": "maneuvers-against",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "unconscious",
+    "name": {
+      "en": "Unconscious",
+      "it": "Privo di sensi"
+    },
+    "source": "pf1-core",
+    "text": "Knocked out and helpless.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "helpless"
+      }
+    ]
+  },
+  {
+    "id": "asleep",
+    "name": {
+      "en": "Asleep",
+      "it": "Addormentato"
+    },
+    "source": "nethrune",
+    "text": "Helpless; wakes when hit or shaken awake as a standard action.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "helpless"
+      },
+      {
+        "type": "rule",
+        "id": "wakes-if-hit"
+      }
+    ]
+  }
+]

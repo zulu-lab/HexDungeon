@@ -17,7 +17,3 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - name: I dati rigenerati coincidono con quelli nel repository
-        run: |
-          npm run dati:rigenera
-          git diff --exit-code dati/

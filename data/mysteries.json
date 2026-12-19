@@ -1,0 +1,2739 @@
+{
+  "note": "Oracle mysteries and curses (Advanced Player's Guide). A mystery's spells are keyed by the oracle level that adds them to spells known; a revelation can be taken from its minLevel. Left out: the nature revelation bonded mount.",
+  "mysteries": [
+    {
+      "id": "battle",
+      "name": {
+        "en": "Battle",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "intimidate",
+        "knowledge-engineering",
+        "perception",
+        "ride"
+      ],
+      "spells": {
+        "2": {
+          "id": "enlarge-person"
+        },
+        "4": {
+          "id": "fog-cloud"
+        },
+        "6": {
+          "id": "magic-vestment"
+        },
+        "8": {
+          "id": "wall-of-fire"
+        },
+        "10": {
+          "id": "righteous-might"
+        },
+        "12": {
+          "id": "bulls-strength-mass"
+        },
+        "14": {
+          "id": "control-weather"
+        },
+        "16": {
+          "id": "earthquake"
+        },
+        "18": {
+          "id": "storm-of-vengeance"
+        }
+      },
+      "revelations": [
+        {
+          "id": "battlecry",
+          "name": {
+            "en": "Battlecry",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action: allies within 20 hexes who hear you gain +1 morale on attacks, skill checks and saves for Cha modifier rounds (+2 at 10th); 1/day, +1 at 5th and every 5 levels after.",
+          "values": {
+            "uses": "1 + floor(level / 5)"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "granted-bonus",
+              "stats": [
+                "attack",
+                "skill-checks",
+                "saves"
+              ],
+              "value": "1 + min(1, floor(level / 10))",
+              "bonusType": "morale",
+              "rounds": "chaMod",
+              "rangeHexes": 20,
+              "uses": "1 + floor(level / 5)",
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "battlefield-clarity",
+          "name": {
+            "en": "Battlefield Clarity",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Immediate action, after failing a save against blinded, deafened, frightened, panicked, paralyzed, shaken or stunned: reroll with +4 insight and keep the second roll; 1/day, +1 at 7th and 15th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "reroll-save",
+              "bonus": 4,
+              "bonusType": "insight",
+              "action": "immediate",
+              "vs": [
+                "blinded",
+                "deafened",
+                "frightened",
+                "panicked",
+                "paralyzed",
+                "shaken",
+                "stunned"
+              ],
+              "uses": "1 + floor((level + 1) / 8)"
+            }
+          ]
+        },
+        {
+          "id": "combat-healer",
+          "name": {
+            "en": "Combat Healer",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Cast a cure spell as a swift action, as with Quicken Spell, by spending two spell slots of its level; 1/day at 7th, +1 every four levels after.",
+          "values": {
+            "uses": "1 + floor((level - 7) / 4)"
+          }
+        },
+        {
+          "id": "iron-skin",
+          "name": {
+            "en": "Iron Skin",
+            "it": null
+          },
+          "minLevel": 11,
+          "text": "1/day (2/day at 15th): DR 10/adamantine as stoneskin, caster level = oracle level."
+        },
+        {
+          "id": "maneuver-mastery",
+          "name": {
+            "en": "Maneuver Mastery",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Choose a combat maneuver: use oracle level as base attack for its CMB; the Improved feat at 7th and the Greater feat at 11th, without prerequisites.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "cmb-uses-level-as-bab",
+              "maneuver": "chosen"
+            },
+            {
+              "type": "rule",
+              "id": "bonus-feat-by-level",
+              "byLevel": {
+                "7": "improved-maneuver",
+                "11": "greater-maneuver"
+              }
+            }
+          ]
+        },
+        {
+          "id": "resiliency",
+          "name": {
+            "en": "Resiliency",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Not disabled or staggered at exactly 0 hp; Diehard at 7th (no prerequisite); at 11th a standard action while disabled costs no hp.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "not-disabled-at-0-hp"
+            },
+            {
+              "type": "rule",
+              "id": "bonus-feat-by-level",
+              "byLevel": {
+                "7": "diehard"
+              }
+            }
+          ]
+        },
+        {
+          "id": "skill-at-arms",
+          "name": {
+            "en": "Skill at Arms",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Proficient with all martial weapons and heavy armor.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "proficiency",
+              "category": "weapon",
+              "group": "martial"
+            },
+            {
+              "type": "rule",
+              "id": "proficiency",
+              "category": "armor",
+              "group": "heavy"
+            }
+          ]
+        },
+        {
+          "id": "surprising-charge",
+          "name": {
+            "en": "Surprising Charge",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "1/day, move up to your speed as an immediate action; +1 use at 7th and 15th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "move",
+              "speed": "full",
+              "action": "immediate",
+              "uses": "1 + floor((level + 1) / 8)"
+            }
+          ]
+        },
+        {
+          "id": "war-sight",
+          "name": {
+            "en": "War Sight",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Roll initiative twice and take either; at 7th always act in the surprise round (last if you missed the ambush); at 11th roll three times.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "roll-initiative-twice"
+            }
+          ]
+        },
+        {
+          "id": "weapon-mastery",
+          "name": {
+            "en": "Weapon Mastery",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Weapon Focus with a weapon you are proficient with; Improved Critical at 8th and Greater Weapon Focus at 12th, without prerequisites.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "bonus-feat",
+              "feat": "weapon-focus"
+            },
+            {
+              "type": "rule",
+              "id": "bonus-feat-by-level",
+              "byLevel": {
+                "8": "improved-critical",
+                "12": "greater-weapon-focus"
+              }
+            }
+          ]
+        }
+      ],
+      "finalRevelation": {
+        "id": "battle-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "A full attack and a move in one full-round action, in either order; your critical hits ignore DR; +4 insight to AC against confirming critical hits on you; you die only below minus twice your Constitution."
+      }
+    },
+    {
+      "id": "bones",
+      "name": {
+        "en": "Bones",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "bluff",
+        "disguise",
+        "intimidate",
+        "stealth"
+      ],
+      "spells": {
+        "2": {
+          "id": "cause-fear"
+        },
+        "4": {
+          "id": "false-life"
+        },
+        "6": {
+          "id": "animate-dead"
+        },
+        "8": {
+          "id": "fear"
+        },
+        "10": {
+          "id": "slay-living"
+        },
+        "12": {
+          "id": "circle-of-death"
+        },
+        "14": {
+          "id": "control-undead"
+        },
+        "16": {
+          "id": "horrid-wilting"
+        },
+        "18": {
+          "id": "wail-of-the-banshee"
+        }
+      },
+      "revelations": [
+        {
+          "id": "armor-of-bones",
+          "name": {
+            "en": "Armor of Bones",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+4 armor bonus (+2 at 7th and every four levels after); DR 5/bludgeoning at 13th; 1 hour per oracle level each day, in 1-hour blocks.",
+          "values": {
+            "armorBonus": "4 + 2 * max(0, floor((level - 3) / 4))"
+          },
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "ac",
+              "value": "4 + 2 * max(0, floor((level - 3) / 4))",
+              "bonusType": "armor"
+            },
+            {
+              "type": "rule",
+              "id": "hours-per-day",
+              "hours": "level",
+              "blocks": 1,
+              "drFrom13": "5/bludgeoning"
+            }
+          ]
+        },
+        {
+          "id": "bleeding-wounds",
+          "name": {
+            "en": "Bleeding Wounds",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Creatures damaged by your negative energy also bleed 1 per round (+1 at 5th and every 5 levels); a DC 15 Heal check or any healing stops it.",
+          "values": {
+            "bleed": "1 + floor(level / 5)"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "negative-energy-bleed",
+              "value": "1 + floor(level / 5)",
+              "stopHealDc": 15
+            }
+          ]
+        },
+        {
+          "id": "deaths-touch",
+          "name": {
+            "en": "Death's Touch",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Melee touch: 1d6 negative energy + 1 per two oracle levels; it heals undead instead and gives them +2 channel resistance for 1 minute; 3 + Cha modifier times per day.",
+          "values": {
+            "uses": "3 + chaMod"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "attack": "melee-touch",
+              "uses": "3 + chaMod",
+              "action": "standard",
+              "damageType": "negative-energy"
+            },
+            {
+              "type": "rule",
+              "id": "heals-undead",
+              "channelResistance": 2,
+              "duration": {
+                "unit": "minutes",
+                "value": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "near-death",
+          "name": {
+            "en": "Near Death",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+2 insight on saves against disease, mind-affecting effects and poison; also death effects, sleep and stunning at 7th; +4 at 11th.",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": "2 + 2 * min(1, floor(level / 11))",
+              "bonusType": "insight",
+              "when": "vs-disease-mind-affecting-or-poison"
+            }
+          ]
+        },
+        {
+          "id": "raise-the-dead",
+          "name": {
+            "en": "Raise the Dead",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action: summon a skeleton or zombie (templates.json) with Hit Dice = oracle level for Cha modifier rounds; a bloody skeleton or fast zombie from 7th, advanced from 15th; 1/day, 2/day at 10th.",
+          "values": {
+            "uses": "1 + min(1, floor(level / 10))",
+            "templates": [
+              "skeleton",
+              "zombie",
+              "advanced"
+            ],
+            "variantsFromLevel": {
+              "7": [
+                "bloody",
+                "fast"
+              ]
+            },
+            "advancedFromLevel": 15
+          },
+          "effects": [
+            {
+              "type": "summon",
+              "templates": [
+                "skeleton",
+                "zombie"
+              ],
+              "hitDice": "level",
+              "duration": {
+                "unit": "rounds",
+                "value": "chaMod"
+              },
+              "uses": "1 + min(1, floor(level / 10))",
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "resist-life",
+          "name": {
+            "en": "Resist Life",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Treated as undead for positive and negative energy; not affected by turn or command undead; channel resistance +2 at 7th, +4 at 11th, +6 at 15th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "treated-as-undead-for-energy"
+            },
+            {
+              "type": "rule",
+              "id": "immune-to-turn-and-command-undead"
+            }
+          ]
+        },
+        {
+          "id": "soul-siphon",
+          "name": {
+            "en": "Soul Siphon",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Ranged touch within 6 hexes: one negative level for Cha modifier minutes, and you heal hit points equal to your oracle level; 1/day, +1 at 11th and every four levels after."
+        },
+        {
+          "id": "spirit-walk",
+          "name": {
+            "en": "Spirit Walk",
+            "it": null
+          },
+          "minLevel": 11,
+          "text": "Standard action: incorporeal and invisible for oracle level rounds; you can only move; a standard action ends it; 1/day, 2/day at 15th."
+        },
+        {
+          "id": "undead-servitude",
+          "name": {
+            "en": "Undead Servitude",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Command Undead as a bonus feat; channel negative energy 3 + Cha modifier times per day, only for Command Undead.",
+          "values": {
+            "feat": "command-undead"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "bonus-feat",
+              "feat": "command-undead"
+            },
+            {
+              "type": "rule",
+              "id": "channel-for-feat-only",
+              "uses": "3 + chaMod"
+            }
+          ]
+        },
+        {
+          "id": "voice-of-the-grave",
+          "name": {
+            "en": "Voice of the Grave",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Speak with dead for oracle level rounds per day; at 5th and every 5 levels the corpse takes a cumulative -2 on its Will save.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "spell-like-abilities",
+              "spells": [
+                "speak-with-dead"
+              ],
+              "roundsPerDay": "level",
+              "targetSavePenalty": "-2 * floor(level / 5)"
+            }
+          ]
+        }
+      ],
+      "finalRevelation": {
+        "id": "bones-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "Bleed or stabilize as a free action once per round; you stabilize automatically; animate dead at will with no material component (Hit Dice limit still applies); power word kill 1/day on a creature of 150 hp or less."
+      }
+    },
+    {
+      "id": "flame",
+      "name": {
+        "en": "Flame",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "acrobatics",
+        "climb",
+        "intimidate",
+        "perform"
+      ],
+      "spells": {
+        "2": {
+          "id": "burning-hands"
+        },
+        "4": {
+          "id": "resist-energy"
+        },
+        "6": {
+          "id": "fireball"
+        },
+        "8": {
+          "id": "wall-of-fire"
+        },
+        "10": {
+          "id": "summon-monster-v",
+          "limit": "fire elementals only"
+        },
+        "12": {
+          "id": "fire-seeds"
+        },
+        "14": {
+          "id": "fire-storm"
+        },
+        "16": {
+          "id": "incendiary-cloud"
+        },
+        "18": {
+          "id": "fiery-body"
+        }
+      },
+      "revelations": [
+        {
+          "id": "burning-magic",
+          "name": {
+            "en": "Burning Magic",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "A creature that fails its save against fire damage from your spell catches fire: 1 fire per spell level at the start of its turns for 1d4 rounds; a move action and a Reflex save put it out.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "catch-fire-on-failed-save",
+              "damagePerRound": "spellLevel",
+              "rounds": "1d4"
+            }
+          ]
+        },
+        {
+          "id": "cinder-dance",
+          "name": {
+            "en": "Cinder Dance",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+2 hexes of base speed; Nimble Moves at 5th and Acrobatic Steps at 10th as bonus feats. Not with the lame curse.",
+          "values": {
+            "excludesCurse": "lame"
+          },
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "speed",
+              "value": 2,
+              "bonusType": "enhancement"
+            },
+            {
+              "type": "rule",
+              "id": "bonus-feat-by-level",
+              "byLevel": {
+                "5": "nimble-moves",
+                "10": "acrobatic-steps"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fire-breath",
+          "name": {
+            "en": "Fire Breath",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action: 3-hex cone, 1d4 fire per oracle level, Reflex half; 1/day, +1 at 5th and every 5 levels.",
+          "values": {
+            "uses": "1 + floor(level / 5)",
+            "damage": "1d4",
+            "diceCount": "level"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d4",
+              "diceCount": "level",
+              "save": "reflex-half",
+              "dc": "10 + floor(level / 2) + chaMod",
+              "uses": "1 + floor(level / 5)",
+              "coneHexes": 3,
+              "damageType": "fire",
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "firestorm",
+          "name": {
+            "en": "Firestorm",
+            "it": null
+          },
+          "minLevel": 11,
+          "text": "Standard action, 1/day: one 2-hex cube of fire per oracle level, touching each other and you; 1d6 fire per oracle level, Reflex half; lasts Cha modifier rounds."
+        },
+        {
+          "id": "form-of-flame",
+          "name": {
+            "en": "Form of Flame",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "1/day for 1 hour per level: a fire elemental, Small at 7th (elemental body I), Medium at 9th, Large at 11th, Huge at 13th."
+        },
+        {
+          "id": "gaze-of-flames",
+          "name": {
+            "en": "Gaze of Flames",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "See through fire, fog and smoke without penalty; at 7th look through any flame within 2 hexes per level as clairvoyance, oracle level rounds per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "see-through",
+              "obstacles": [
+                "fire",
+                "fog",
+                "smoke"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heat-aura",
+          "name": {
+            "en": "Heat Aura",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Swift action: 1d4 fire per two oracle levels to all within 2 hexes, Reflex half, and 20% concealment until your next turn; 1/day, +1 at 5th and every 5 levels.",
+          "values": {
+            "uses": "1 + floor(level / 5)"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d4",
+              "diceCount": "max(1, floor(level / 2))",
+              "save": "reflex-half",
+              "dc": "10 + floor(level / 2) + chaMod",
+              "uses": "1 + floor(level / 5)",
+              "areaHexes": 2,
+              "damageType": "fire",
+              "action": "swift",
+              "concealment": 20
+            }
+          ]
+        },
+        {
+          "id": "molten-skin",
+          "name": {
+            "en": "Molten Skin",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Resist fire 5, 10 at 5th, 20 at 11th; immune to fire at 17th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "energy-resistance",
+              "resistances": {
+                "fire": 5
+              },
+              "byLevel": {
+                "5": {
+                  "fire": 10
+                },
+                "11": {
+                  "fire": 20
+                },
+                "17": {
+                  "fire": "immunity"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "touch-of-flame",
+          "name": {
+            "en": "Touch of Flame",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Melee touch: 1d6 fire + 1 per two oracle levels, 3 + Cha modifier times per day; at 11th your weapons count as flaming.",
+          "values": {
+            "uses": "3 + chaMod"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "attack": "melee-touch",
+              "uses": "3 + chaMod",
+              "action": "standard",
+              "damageType": "fire"
+            }
+          ]
+        },
+        {
+          "id": "wings-of-fire",
+          "name": {
+            "en": "Wings of Fire",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Swift action: fly 12 hexes (average) for 1 minute per oracle level each day, in 1-minute blocks."
+        }
+      ],
+      "finalRevelation": {
+        "id": "flame-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "Apply Enlarge, Extend, Silent or Still Spell to any fire spell without raising its level or casting time."
+      }
+    },
+    {
+      "id": "heavens",
+      "name": {
+        "en": "Heavens",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "fly",
+        "knowledge-arcana",
+        "perception",
+        "survival"
+      ],
+      "spells": {
+        "2": {
+          "id": "color-spray"
+        },
+        "4": {
+          "id": "hypnotic-pattern"
+        },
+        "6": {
+          "id": "daylight"
+        },
+        "8": {
+          "id": "rainbow-pattern"
+        },
+        "10": {
+          "id": "overland-flight"
+        },
+        "12": {
+          "id": "chain-lightning"
+        },
+        "14": {
+          "id": "prismatic-spray"
+        },
+        "16": {
+          "id": "sunburst"
+        },
+        "18": {
+          "id": "meteor-swarm"
+        }
+      },
+      "revelations": [
+        {
+          "id": "awesome-display",
+          "name": {
+            "en": "Awesome Display",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Against your pattern illusions, creatures count their Hit Dice minus your Cha modifier.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "pattern-illusion-hit-dice-reduction",
+              "value": "chaMod"
+            }
+          ]
+        },
+        {
+          "id": "coat-of-many-stars",
+          "name": {
+            "en": "Coat of Many Stars",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+4 armor bonus (+2 at 7th and every four levels after); DR 5/slashing at 13th; 1 hour per oracle level each day.",
+          "values": {
+            "armorBonus": "4 + 2 * max(0, floor((level - 3) / 4))"
+          },
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "ac",
+              "value": "4 + 2 * max(0, floor((level - 3) / 4))",
+              "bonusType": "armor"
+            },
+            {
+              "type": "rule",
+              "id": "hours-per-day",
+              "hours": "level",
+              "blocks": 1,
+              "drFrom13": "5/slashing"
+            }
+          ]
+        },
+        {
+          "id": "dweller-in-darkness",
+          "name": {
+            "en": "Dweller in Darkness",
+            "it": null
+          },
+          "minLevel": 11,
+          "text": "1/day, phantasmal killer; at 17th more than one creature can see it, as weird."
+        },
+        {
+          "id": "guiding-star",
+          "name": {
+            "en": "Guiding Star",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Under the open night sky: know where you are and add Cha modifier to Wisdom checks; once per night cast a spell with Empower, Extend, Silent or Still Spell at no cost.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "night-sky-benefits",
+              "wisdomCheckBonus": "chaMod",
+              "freeMetamagic": [
+                "empower-spell",
+                "extend-spell",
+                "silent-spell",
+                "still-spell"
+              ],
+              "uses": "1/day"
+            }
+          ]
+        },
+        {
+          "id": "interstellar-void",
+          "name": {
+            "en": "Interstellar Void",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action: one target within 6 hexes takes 1d6 cold per oracle level, Fortitude half; fatigued at 10th, exhausted and stunned 1 round at 15th; 1/day, 2/day at 10th.",
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "diceCount": "level",
+              "damageType": "cold",
+              "rangeHexes": 6,
+              "save": "fortitude-half",
+              "dc": "10 + floor(level / 2) + chaMod",
+              "uses": "1 + min(1, floor(level / 10))",
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "lure-of-the-heavens",
+          "name": {
+            "en": "Lure of the Heavens",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "No tracks; at 5th hover a few inches above the ground or liquids; at 10th fly for oracle level minutes per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "leave-no-tracks"
+            }
+          ]
+        },
+        {
+          "id": "mantle-of-moonlight",
+          "name": {
+            "en": "Mantle of Moonlight",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Immune to lycanthropy; a touch forces a lycanthrope into humanoid form for oracle level rounds; at 5th the touch can force rage, 1/day +1 every 5 levels.",
+          "effects": [
+            {
+              "type": "immunity",
+              "stat": "disease",
+              "only": "lycanthropy"
+            },
+            {
+              "type": "rule",
+              "id": "force-humanoid-form",
+              "attack": "melee-touch",
+              "rounds": "level"
+            }
+          ]
+        },
+        {
+          "id": "moonlight-bridge",
+          "name": {
+            "en": "Moonlight Bridge",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "A 2-hex-wide bridge 2 hexes long per oracle level, until crossed or 24 hours; Cha bonus times per day; attacked, it acts as wall of force.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "bridge",
+              "widthHexes": 2,
+              "lengthHexes": "2 * level",
+              "uses": "max(1, chaMod)"
+            }
+          ]
+        },
+        {
+          "id": "spray-of-shooting-stars",
+          "name": {
+            "en": "Spray of Shooting Stars",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action: a ball within 12 hexes bursts in a 1-hex radius for 1d4 fire per level, Reflex half; one ball per day, +1 at 5th and every 5 levels; several can be fired at once.",
+          "values": {
+            "uses": "1 + floor(level / 5)"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d4",
+              "diceCount": "level",
+              "save": "reflex-half",
+              "dc": "10 + floor(level / 2) + chaMod",
+              "uses": "1 + floor(level / 5)",
+              "rangeHexes": 12,
+              "areaHexes": 1,
+              "damageType": "fire",
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "star-chart",
+          "name": {
+            "en": "Star Chart",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "1/day, 10 minutes of contemplation: the effect of commune."
+        }
+      ],
+      "finalRevelation": {
+        "id": "heavens-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "Cha modifier to all saves; you stabilize automatically; immune to fear; critical threats are confirmed automatically; if you die you are reborn 3 days later (as reincarnate)."
+      }
+    },
+    {
+      "id": "life",
+      "name": {
+        "en": "Life",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "handle-animal",
+        "knowledge-nature",
+        "survival"
+      ],
+      "spells": {
+        "2": {
+          "id": "detect-undead"
+        },
+        "4": {
+          "id": "restoration-lesser"
+        },
+        "6": {
+          "id": "neutralize-poison"
+        },
+        "8": {
+          "id": "restoration"
+        },
+        "10": {
+          "id": "breath-of-life"
+        },
+        "12": {
+          "id": "heal"
+        },
+        "14": {
+          "id": "restoration-greater"
+        },
+        "16": {
+          "id": "heal-mass"
+        },
+        "18": {
+          "id": "true-resurrection"
+        }
+      },
+      "revelations": [
+        {
+          "id": "channel",
+          "name": {
+            "en": "Channel",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Channel positive energy as a cleric of your oracle level, 1 + Cha modifier times per day.",
+          "values": {
+            "uses": "1 + chaMod"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "channel-energy",
+              "energy": "positive",
+              "clericLevel": "level",
+              "uses": "1 + chaMod"
+            }
+          ]
+        },
+        {
+          "id": "combat-healer",
+          "name": {
+            "en": "Combat Healer",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Cast a cure spell as a swift action, as with Quicken Spell, by spending two spell slots of its level; 1/day at 7th, +1 every four levels after.",
+          "values": {
+            "uses": "1 + floor((level - 7) / 4)"
+          }
+        },
+        {
+          "id": "delay-affliction",
+          "name": {
+            "en": "Delay Affliction",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Immediate action after failing a save against disease or poison: ignore it for 1 hour per oracle level; 1/day, +1 at 7th and 15th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "delay-affliction",
+              "vs": [
+                "disease",
+                "poison"
+              ],
+              "hours": "level",
+              "action": "immediate",
+              "uses": "1 + floor((level + 1) / 8)"
+            }
+          ]
+        },
+        {
+          "id": "energy-body",
+          "name": {
+            "en": "Energy Body",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action, oracle level rounds per day: become living energy; undead that hit you take 1d6 + level positive energy; allies you pass through heal 1d6 + level once per round.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "energy-body",
+              "roundsPerDay": "level",
+              "undeadDamage": "1d6 + level",
+              "allyHeal": "1d6 + level",
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "enhanced-cures",
+          "name": {
+            "en": "Enhanced Cures",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Your cure spells cap their bonus at your oracle level instead of the spell's maximum.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "cure-bonus-cap",
+              "value": "level"
+            }
+          ]
+        },
+        {
+          "id": "healing-hands",
+          "name": {
+            "en": "Healing Hands",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+4 on Heal checks; first aid or poison treatment on two creatures with one standard action; long-term care on yourself.",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "heal",
+              "value": 4,
+              "bonusType": "untyped"
+            },
+            {
+              "type": "rule",
+              "id": "heal-two-creatures",
+              "uses": [
+                "first-aid",
+                "treat-poison"
+              ]
+            },
+            {
+              "type": "rule",
+              "id": "long-term-care-self"
+            }
+          ]
+        },
+        {
+          "id": "life-link",
+          "name": {
+            "en": "Life Link",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action to bond with a creature (one bond per oracle level): if it is 5 or more hp below maximum, at the start of your turn it heals 5 and you take 5.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "life-link",
+              "bonds": "level",
+              "heal": 5,
+              "threshold": 5,
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "lifesense",
+          "name": {
+            "en": "Lifesense",
+            "it": null
+          },
+          "minLevel": 11,
+          "text": "Notice and locate living creatures within 6 hexes, as blindsight."
+        },
+        {
+          "id": "safe-curing",
+          "name": {
+            "en": "Safe Curing",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Spells that cure hit point damage do not provoke attacks of opportunity.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "cure-spells-no-attack-of-opportunity"
+            }
+          ]
+        },
+        {
+          "id": "spirit-boost",
+          "name": {
+            "en": "Spirit Boost",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Healing beyond full hit points becomes temporary hit points (up to your oracle level) for oracle level rounds.",
+          "effects": [
+            {
+              "type": "temp-hp",
+              "value": "excess-healing",
+              "max": "level",
+              "duration": {
+                "unit": "rounds",
+                "value": "level"
+              }
+            }
+          ]
+        }
+      ],
+      "finalRevelation": {
+        "id": "life-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "Immune to bleed, death attacks, exhaustion, fatigue, nausea, negative levels and sickened; ability damage and drain never lower a score below 1; you automatically pass saves against massive damage; you die only below minus twice your Constitution."
+      }
+    },
+    {
+      "id": "lore",
+      "name": {
+        "en": "Lore",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "appraise",
+        "knowledge-arcana",
+        "knowledge-dungeoneering",
+        "knowledge-engineering",
+        "knowledge-geography",
+        "knowledge-history",
+        "knowledge-local",
+        "knowledge-nature",
+        "knowledge-nobility",
+        "knowledge-planes",
+        "knowledge-religion"
+      ],
+      "spells": {
+        "2": {
+          "id": "identify"
+        },
+        "4": {
+          "id": "tongues"
+        },
+        "6": {
+          "id": "locate-object"
+        },
+        "8": {
+          "id": "legend-lore"
+        },
+        "10": {
+          "id": "contact-other-plane"
+        },
+        "12": {
+          "id": "owls-wisdom-mass"
+        },
+        "14": {
+          "id": "vision"
+        },
+        "16": {
+          "id": "moment-of-prescience"
+        },
+        "18": {
+          "id": "time-stop"
+        }
+      },
+      "revelations": [
+        {
+          "id": "arcane-archivist",
+          "name": {
+            "en": "Arcane Archivist",
+            "it": null
+          },
+          "minLevel": 11,
+          "text": "1/day cast a sorcerer/wizard spell from your spellbook with a slot one level higher; the spell is erased from the book."
+        },
+        {
+          "id": "automatic-writing",
+          "name": {
+            "en": "Automatic Writing",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "1/day, an hour of meditation: augury (90%), divination at 5th, commune with no material component at 8th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "spell-like-abilities",
+              "spells": [
+                "augury"
+              ],
+              "castingTime": "1-hour",
+              "successChance": 90,
+              "uses": "1/day"
+            }
+          ]
+        },
+        {
+          "id": "brain-drain",
+          "name": {
+            "en": "Brain Drain",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action, an intelligent foe within 20 hexes: 1d4 per oracle level, Will negates (mind-affecting); then you can use its Knowledge bonus; 1/day, +1 at 5th and every 5 levels.",
+          "values": {
+            "uses": "1 + floor(level / 5)",
+            "damage": "1d4",
+            "diceCount": "level"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d4",
+              "diceCount": "level",
+              "rangeHexes": 20,
+              "save": "will-negates",
+              "dc": "10 + floor(level / 2) + chaMod",
+              "mindAffecting": true,
+              "uses": "1 + floor(level / 5)",
+              "action": "standard"
+            },
+            {
+              "type": "rule",
+              "id": "borrow-knowledge-bonus"
+            }
+          ]
+        },
+        {
+          "id": "focused-trance",
+          "name": {
+            "en": "Focused Trance",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Trance for 1d6 rounds (move actions only): oracle level on saves against sonic and gaze attacks, then one Intelligence skill check at +20; Cha modifier times per day.",
+          "values": {
+            "uses": "chaMod"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "trance",
+              "rounds": "1d6",
+              "saveBonus": "level",
+              "vs": [
+                "sonic",
+                "gaze"
+              ],
+              "intSkillBonus": 20,
+              "uses": "chaMod"
+            }
+          ]
+        },
+        {
+          "id": "lore-keeper",
+          "name": {
+            "en": "Lore Keeper",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Use Charisma instead of Intelligence on Knowledge checks.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "knowledge-ability",
+              "ability": "cha"
+            }
+          ]
+        },
+        {
+          "id": "mental-acuity",
+          "name": {
+            "en": "Mental Acuity",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "+1 inherent bonus to Intelligence, +1 more every three oracle levels after.",
+          "values": {
+            "bonus": "1 + floor((level - 7) / 3)"
+          }
+        },
+        {
+          "id": "sidestep-secret",
+          "name": {
+            "en": "Sidestep Secret",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Add Charisma instead of Dexterity to AC and Reflex saves; armor's maximum Dex bonus applies to Charisma.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "ac-and-reflex-ability",
+              "ability": "cha",
+              "maxDexAppliesToCha": true
+            }
+          ]
+        },
+        {
+          "id": "spontaneous-symbology",
+          "name": {
+            "en": "Spontaneous Symbology",
+            "it": null
+          },
+          "minLevel": 11,
+          "text": "Cast any spell with 'symbol' in its name with a slot of its level, even if not known."
+        },
+        {
+          "id": "think-on-it",
+          "name": {
+            "en": "Think On It",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "1/day, retry a failed Knowledge check with +10.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "retry-knowledge",
+              "bonus": 10,
+              "uses": "1/day"
+            }
+          ]
+        },
+        {
+          "id": "whirlwind-lesson",
+          "name": {
+            "en": "Whirlwind Lesson",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Study a magic tome in 8 hours instead of 48; share it with one character at 7th, with oracle level characters at 15th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "study-magic-tome",
+              "hours": 8
+            }
+          ]
+        }
+      ],
+      "finalRevelation": {
+        "id": "lore-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "Take 20 on all Knowledge checks; 1/day wish with no material component (no ability score bonuses and no spells with costly components)."
+      }
+    },
+    {
+      "id": "nature",
+      "name": {
+        "en": "Nature",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "climb",
+        "fly",
+        "knowledge-nature",
+        "ride",
+        "survival",
+        "swim"
+      ],
+      "spells": {
+        "2": {
+          "id": "charm-animal"
+        },
+        "4": {
+          "id": "barkskin"
+        },
+        "6": {
+          "id": "speak-with-plants"
+        },
+        "8": {
+          "id": "grove-of-respite"
+        },
+        "10": {
+          "id": "awaken"
+        },
+        "12": {
+          "id": "stone-tell"
+        },
+        "14": {
+          "id": "creeping-doom"
+        },
+        "16": {
+          "id": "animal-shapes"
+        },
+        "18": {
+          "id": "world-wave"
+        }
+      },
+      "revelations": [
+        {
+          "id": "erosion-touch",
+          "name": {
+            "en": "Erosion Touch",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Melee touch: 1d6 per oracle level to an object or construct (a sunder against a held object); 1/day, +1 every three levels.",
+          "values": {
+            "uses": "1 + floor(level / 3)",
+            "damage": "1d6",
+            "diceCount": "level"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "diceCount": "level",
+              "attack": "melee-touch",
+              "targets": "objects-and-constructs",
+              "uses": "1 + floor(level / 3)",
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "friend-to-the-animals",
+          "name": {
+            "en": "Friend to the Animals",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "All summon nature's ally spells join her list (still learned as spells known); animals within 6 hexes add her Cha modifier to their saves.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "add-to-spell-list",
+              "spells": "summon-natures-ally-all"
+            },
+            {
+              "type": "rule",
+              "id": "animal-save-bonus",
+              "value": "chaMod",
+              "rangeHexes": 6
+            }
+          ]
+        },
+        {
+          "id": "life-leach",
+          "name": {
+            "en": "Life Leach",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Standard action, a living creature within 6 hexes: 1d6 per two oracle levels (max 10d6), Fortitude half; she gains as many temporary hit points (up to its hp + Con) for Cha modifier hours; 1/day, +1 every four levels after 7th.",
+          "values": {
+            "uses": "1 + floor((level - 7) / 4)",
+            "damage": "1d6",
+            "diceCount": "min(10, floor(level / 2))"
+          }
+        },
+        {
+          "id": "natural-divination",
+          "name": {
+            "en": "Natural Divination",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "10 minutes: within a day, Cha modifier as an insight bonus on one save, or +10 on one skill check, or +4 on one initiative check, declared before the roll; 1/day, +1 every four levels.",
+          "values": {
+            "uses": "1 + floor(level / 4)"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "natural-divination",
+              "options": {
+                "save": "chaMod",
+                "skill": 10,
+                "initiative": 4
+              },
+              "bonusType": "insight",
+              "uses": "1 + floor(level / 4)"
+            }
+          ]
+        },
+        {
+          "id": "natures-whispers",
+          "name": {
+            "en": "Nature's Whispers",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Charisma instead of Dexterity to AC and CMD; losing her Dexterity bonus loses the Charisma one.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "ac-and-cmd-ability",
+              "ability": "cha"
+            }
+          ]
+        },
+        {
+          "id": "speak-with-animals",
+          "name": {
+            "en": "Speak with Animals",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Talks with one kind of animal as speak with animals; one more kind every three levels.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "spell-like-abilities",
+              "spells": [
+                "speak-with-animals"
+              ],
+              "kinds": "1 + floor(level / 3)",
+              "uses": "constant"
+            }
+          ]
+        },
+        {
+          "id": "spirit-of-nature",
+          "name": {
+            "en": "Spirit of Nature",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "In natural places she stabilizes automatically below 0 hp; fast healing 1 for 1d4 rounds when brought below 0 at 5th, anywhere at 10th, fast healing 3 at 15th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "auto-stabilize",
+              "where": "natural-surroundings"
+            }
+          ]
+        },
+        {
+          "id": "transcendental-bond",
+          "name": {
+            "en": "Transcendental Bond",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Telepathy with Cha modifier allies (chosen by touch) for oracle level rounds a day; at 10th, once a day she can cast a touch spell on one of them at range.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "telepathic-bond",
+              "allies": "chaMod",
+              "roundsPerDay": "level"
+            }
+          ]
+        },
+        {
+          "id": "undo-artifice",
+          "name": {
+            "en": "Undo Artifice",
+            "it": null
+          },
+          "minLevel": 11,
+          "text": "Polymorph any object on nonliving objects only, permanent, no copied spells; Fortitude negates (+1 per 5,000 gp of a magic item); Cha modifier times a day.",
+          "values": {
+            "uses": "chaMod"
+          }
+        }
+      ],
+      "finalRevelation": {
+        "id": "nature-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "Once a day, a full-round action: a cocoon for 8 hours, then she emerges as a plant, animal or humanoid (a new type each time), fully healed, cured of poison, disease and ability damage."
+      }
+    },
+    {
+      "id": "stone",
+      "name": {
+        "en": "Stone",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "appraise",
+        "climb",
+        "intimidate",
+        "survival"
+      ],
+      "spells": {
+        "2": {
+          "id": "magic-stone"
+        },
+        "4": {
+          "id": "stone-call"
+        },
+        "6": {
+          "id": "meld-into-stone"
+        },
+        "8": {
+          "id": "wall-of-stone"
+        },
+        "10": {
+          "id": "stoneskin"
+        },
+        "12": {
+          "id": "stone-tell"
+        },
+        "14": {
+          "id": "statue"
+        },
+        "16": {
+          "id": "repel-metal-or-stone"
+        },
+        "18": {
+          "id": "clashing-rocks"
+        }
+      },
+      "revelations": [
+        {
+          "id": "acid-skin",
+          "name": {
+            "en": "Acid Skin",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Resist acid 5, 10 at 5th, 20 at 11th; immune to acid at 17th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "energy-resistance",
+              "resistances": {
+                "acid": 5
+              },
+              "byLevel": {
+                "5": {
+                  "acid": 10
+                },
+                "11": {
+                  "acid": 20
+                },
+                "17": {
+                  "acid": "immunity"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "clobbering-strike",
+          "name": {
+            "en": "Clobbering Strike",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "After a critical hit with an attack-roll spell, a swift action trip that does not provoke and cannot be returned.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "trip-after-spell-critical",
+              "action": "swift",
+              "provokes": false
+            }
+          ]
+        },
+        {
+          "id": "crystal-sight",
+          "name": {
+            "en": "Crystal Sight",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Sees through stone, earth or sand up to her oracle level in feet (a twelfth through metal), oracle level rounds a day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "see-through-stone",
+              "feet": "level",
+              "roundsPerDay": "level"
+            }
+          ]
+        },
+        {
+          "id": "earth-glide",
+          "name": {
+            "en": "Earth Glide",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Free action: swims through earth (not worked stone or metal) at her land speed, 1 minute per oracle level a day; passengers cost extra minutes."
+        },
+        {
+          "id": "mighty-pebble",
+          "name": {
+            "en": "Mighty Pebble",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action: a thrown pebble (range increment 4 hexes, +1 enhancement per four levels) bursts for 1d6 bludgeoning per two oracle levels (min 1d6), half to adjacent creatures (Reflex negates); 1/day, +1 at 5th and every 5 levels.",
+          "values": {
+            "uses": "1 + floor(level / 5)",
+            "damage": "1d6",
+            "diceCount": "max(1, floor(level / 2))"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "diceCount": "max(1, floor(level / 2))",
+              "damageType": "bludgeoning",
+              "attack": "ranged",
+              "rangeIncrementHexes": 4,
+              "enhancement": "floor(level / 4)",
+              "uses": "1 + floor(level / 5)",
+              "action": "standard"
+            },
+            {
+              "type": "rule",
+              "id": "splash",
+              "damage": "half",
+              "save": "reflex-negates",
+              "dc": "10 + floor(level / 2) + chaMod"
+            }
+          ]
+        },
+        {
+          "id": "rock-throwing",
+          "name": {
+            "en": "Rock Throwing",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+1 racial on attacks with thrown rocks two sizes smaller than her: range increment 4 hexes, 5 increments, 2d4 (2d3 if Small) + 1.5 times Strength bonus.",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "attack",
+              "value": 1,
+              "bonusType": "racial",
+              "when": "thrown-rocks"
+            },
+            {
+              "type": "rule",
+              "id": "rock-throwing",
+              "rangeIncrementHexes": 4,
+              "increments": 5,
+              "damage": "2d4",
+              "damageSmall": "2d3",
+              "strMultiplier": 1.5
+            }
+          ]
+        },
+        {
+          "id": "shard-explosion",
+          "name": {
+            "en": "Shard Explosion",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Swift action: a 2-hex burst deals 1d6 piercing per two oracle levels (min 1d6), Reflex half; difficult terrain until her next turn; 1/day, +1 at 5th and every 5 levels.",
+          "values": {
+            "uses": "1 + floor(level / 5)",
+            "damage": "1d6",
+            "diceCount": "max(1, floor(level / 2))"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "diceCount": "max(1, floor(level / 2))",
+              "save": "reflex-half",
+              "dc": "10 + floor(level / 2) + chaMod",
+              "uses": "1 + floor(level / 5)",
+              "areaHexes": 2,
+              "damageType": "piercing",
+              "action": "swift",
+              "difficultTerrain": true
+            }
+          ]
+        },
+        {
+          "id": "steelbreaker-skin",
+          "name": {
+            "en": "Steelbreaker Skin",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Standard action, 1/day for 1 minute per level: weapons that hit her take damage equal to her oracle level (ignoring up to 10 hardness at 15th)."
+        },
+        {
+          "id": "stone-stability",
+          "name": {
+            "en": "Stone Stability",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+4 CMD against bull rush and trip on the ground; Improved Trip at 5th and Greater Trip at 10th, without prerequisites.",
+          "values": {
+            "feat": "improved-trip"
+          },
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "cmd",
+              "value": 4,
+              "bonusType": "untyped",
+              "when": "vs-bull-rush-or-trip-on-ground"
+            },
+            {
+              "type": "rule",
+              "id": "bonus-feat-by-level",
+              "byLevel": {
+                "5": "improved-trip",
+                "10": "greater-trip"
+              }
+            }
+          ]
+        },
+        {
+          "id": "touch-of-acid",
+          "name": {
+            "en": "Touch of Acid",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Melee touch: 1d6 acid + 1 per two oracle levels, 3 + Cha modifier times a day; at 11th her weapons deal +1d6 acid.",
+          "values": {
+            "uses": "3 + chaMod"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "attack": "melee-touch",
+              "uses": "3 + chaMod",
+              "action": "standard",
+              "damageType": "acid"
+            }
+          ]
+        }
+      ],
+      "finalRevelation": {
+        "id": "stone-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "Apply Enlarge, Extend, Silent or Still Spell to any acid or earth spell without raising its level or casting time."
+      }
+    },
+    {
+      "id": "waves",
+      "name": {
+        "en": "Waves",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "acrobatics",
+        "escape-artist",
+        "knowledge-nature",
+        "swim"
+      ],
+      "spells": {
+        "2": {
+          "id": "touch-of-the-sea"
+        },
+        "4": {
+          "id": "slipstream"
+        },
+        "6": {
+          "id": "water-breathing"
+        },
+        "8": {
+          "id": "wall-of-ice"
+        },
+        "10": {
+          "id": "geyser"
+        },
+        "12": {
+          "id": "fluid-form"
+        },
+        "14": {
+          "id": "vortex"
+        },
+        "16": {
+          "id": "seamantle"
+        },
+        "18": {
+          "id": "tsunami"
+        }
+      },
+      "revelations": [
+        {
+          "id": "blizzard",
+          "name": {
+            "en": "Blizzard",
+            "it": null
+          },
+          "minLevel": 11,
+          "text": "Standard action, 1/day: one 2-hex cube of storm per oracle level, touching each other and her; 1d4 cold per oracle level, Reflex half; icy ground; total concealment beyond 1 hex; lasts Cha modifier rounds."
+        },
+        {
+          "id": "fluid-nature",
+          "name": {
+            "en": "Fluid Nature",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+4 CMD against bull rush, drag, grapple, reposition and trip; -4 to foes confirming critical hits on her; Dodge at 5th.",
+          "values": {
+            "feat": "dodge"
+          },
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "cmd",
+              "value": 4,
+              "bonusType": "untyped",
+              "when": "vs-bull-rush-drag-grapple-reposition-trip"
+            },
+            {
+              "type": "rule",
+              "id": "critical-confirmation-penalty-against-you",
+              "value": -4
+            },
+            {
+              "type": "rule",
+              "id": "bonus-feat-by-level",
+              "byLevel": {
+                "5": "dodge"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fluid-travel",
+          "name": {
+            "en": "Fluid Travel",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Walks on liquids (lava still burns) at land speed; at 7th can swim underwater at 12 hexes and breathe water; 1 hour per oracle level a day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "walk-on-liquids",
+              "hoursPerDay": "level"
+            }
+          ]
+        },
+        {
+          "id": "freezing-spells",
+          "name": {
+            "en": "Freezing Spells",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "A creature that fails its save against her cold-damage spell is slowed for 1 round (1d4 rounds at 11th).",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "slow-effect",
+              "rounds": 1,
+              "byLevel": {
+                "11": "1d4"
+              },
+              "when": "failed-save-vs-your-cold-spell"
+            }
+          ]
+        },
+        {
+          "id": "ice-armor",
+          "name": {
+            "en": "Ice Armor",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+4 armor bonus (+2 at 7th and every four levels after); DR 5/piercing at 13th; +2 in the cold, -2 in great heat; 1 hour per oracle level a day.",
+          "values": {
+            "armorBonus": "4 + 2 * max(0, floor((level - 3) / 4))"
+          },
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "ac",
+              "value": "4 + 2 * max(0, floor((level - 3) / 4))",
+              "bonusType": "armor"
+            },
+            {
+              "type": "rule",
+              "id": "hours-per-day",
+              "hours": "level",
+              "blocks": 1,
+              "drFrom13": "5/piercing"
+            },
+            {
+              "type": "rule",
+              "id": "climate-adjustment",
+              "cold": 2,
+              "heat": -2
+            }
+          ]
+        },
+        {
+          "id": "icy-skin",
+          "name": {
+            "en": "Icy Skin",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Resist cold 5, 10 at 5th, 20 at 11th; immune to cold at 17th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "energy-resistance",
+              "resistances": {
+                "cold": 5
+              },
+              "byLevel": {
+                "5": {
+                  "cold": 10
+                },
+                "11": {
+                  "cold": 20
+                },
+                "17": {
+                  "cold": "immunity"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "punitive-transformation",
+          "name": {
+            "en": "Punitive Transformation",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Turns a foe into a harmless animal as baleful polymorph for 1 round per level; Cha modifier times a day.",
+          "values": {
+            "uses": "chaMod",
+            "spells": [
+              "baleful-polymorph"
+            ]
+          }
+        },
+        {
+          "id": "water-form",
+          "name": {
+            "en": "Water Form",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "1/day for 1 hour per level: a water elemental, Small at 7th (elemental body I), Medium at 9th, Large at 11th, Huge at 13th."
+        },
+        {
+          "id": "water-sight",
+          "name": {
+            "en": "Water Sight",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Sees through fog and mist; at 7th scries through a calm pool, greater scrying at 15th; oracle level rounds a day.",
+          "values": {
+            "spells": [
+              "scrying",
+              "scrying-greater"
+            ]
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "see-through",
+              "obstacles": [
+                "fog",
+                "mist"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wintry-touch",
+          "name": {
+            "en": "Wintry Touch",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Melee touch: 1d6 cold + 1 per two oracle levels, 3 + Cha modifier times a day; at 11th her weapons are frost weapons.",
+          "values": {
+            "uses": "3 + chaMod"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "attack": "melee-touch",
+              "uses": "3 + chaMod",
+              "action": "standard",
+              "damageType": "cold"
+            }
+          ]
+        }
+      ],
+      "finalRevelation": {
+        "id": "waves-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "Apply Enlarge, Extend, Silent or Still Spell to any cold or water spell without raising its level or casting time."
+      }
+    },
+    {
+      "id": "wind",
+      "name": {
+        "en": "Wind",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "classSkills": [
+        "acrobatics",
+        "escape-artist",
+        "fly",
+        "stealth"
+      ],
+      "spells": {
+        "2": {
+          "id": "alter-winds"
+        },
+        "4": {
+          "id": "gust-of-wind"
+        },
+        "6": {
+          "id": "cloak-of-winds"
+        },
+        "8": {
+          "id": "river-of-wind"
+        },
+        "10": {
+          "id": "control-winds"
+        },
+        "12": {
+          "id": "sirocco"
+        },
+        "14": {
+          "id": "control-weather"
+        },
+        "16": {
+          "id": "whirlwind"
+        },
+        "18": {
+          "id": "winds-of-vengeance"
+        }
+      },
+      "revelations": [
+        {
+          "id": "air-barrier",
+          "name": {
+            "en": "Air Barrier",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "+4 armor bonus (+2 at 7th and every four levels after); at 13th ranged attacks against her have a 50% miss chance; 1 hour per oracle level a day.",
+          "values": {
+            "armorBonus": "4 + 2 * max(0, floor((level - 3) / 4))"
+          },
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "ac",
+              "value": "4 + 2 * max(0, floor((level - 3) / 4))",
+              "bonusType": "armor"
+            },
+            {
+              "type": "rule",
+              "id": "hours-per-day",
+              "hours": "level",
+              "blocks": 1,
+              "drFrom13": null
+            }
+          ]
+        },
+        {
+          "id": "gaseous-form",
+          "name": {
+            "en": "Gaseous Form",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Standard action: gaseous form for 1 minute per oracle level a day; passengers cost extra minutes.",
+          "values": {
+            "spells": [
+              "gaseous-form"
+            ]
+          }
+        },
+        {
+          "id": "invisibility",
+          "name": {
+            "en": "Invisibility",
+            "it": null
+          },
+          "minLevel": 3,
+          "text": "Standard action: invisibility for 1 minute per oracle level a day; from 9th greater invisibility, each round costing 1 minute.",
+          "values": {
+            "spells": [
+              "invisibility",
+              "invisibility-greater"
+            ]
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "spell-like-abilities",
+              "spells": [
+                "invisibility"
+              ],
+              "minutesPerDay": "level",
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "lightning-breath",
+          "name": {
+            "en": "Lightning Breath",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Standard action: a 6-hex line, 1d4 electricity per oracle level, Reflex half; 1/day, +1 at 5th and every 5 levels.",
+          "values": {
+            "uses": "1 + floor(level / 5)",
+            "damage": "1d4",
+            "diceCount": "level"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d4",
+              "diceCount": "level",
+              "save": "reflex-half",
+              "dc": "10 + floor(level / 2) + chaMod",
+              "uses": "1 + floor(level / 5)",
+              "lineHexes": 6,
+              "damageType": "electricity",
+              "action": "standard"
+            }
+          ]
+        },
+        {
+          "id": "spark-skin",
+          "name": {
+            "en": "Spark Skin",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Resist electricity 5, 10 at 5th, 20 at 11th; immune at 17th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "energy-resistance",
+              "resistances": {
+                "electricity": 5
+              },
+              "byLevel": {
+                "5": {
+                  "electricity": 10
+                },
+                "11": {
+                  "electricity": 20
+                },
+                "17": {
+                  "electricity": "immunity"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "thunderburst",
+          "name": {
+            "en": "Thunderburst",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Standard action: a blast within 20 hexes, 4-hex radius (+1 hex per four levels after 7th), 1d6 bludgeoning per oracle level and deafened 1 hour, Fortitude half and not deafened; 1/day, +1 at 11th and every four levels.",
+          "values": {
+            "uses": "1 + floor((level - 7) / 4)",
+            "damage": "1d6",
+            "diceCount": "level",
+            "conditions": [
+              "deafened"
+            ]
+          }
+        },
+        {
+          "id": "touch-of-electricity",
+          "name": {
+            "en": "Touch of Electricity",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Melee touch: 1d6 electricity + 1 per two oracle levels, 3 + Cha modifier times a day; at 11th her weapons are shock weapons.",
+          "values": {
+            "uses": "3 + chaMod"
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "attack": "melee-touch",
+              "uses": "3 + chaMod",
+              "action": "standard",
+              "damageType": "electricity"
+            }
+          ]
+        },
+        {
+          "id": "vortex-spells",
+          "name": {
+            "en": "Vortex Spells",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "A critical hit with an attack spell staggers the target for 1 round (1d4 rounds at 11th).",
+          "values": {
+            "conditions": [
+              "staggered"
+            ]
+          },
+          "effects": [
+            {
+              "type": "condition",
+              "id": "staggered",
+              "duration": {
+                "unit": "rounds",
+                "value": 1
+              },
+              "when": "critical-hit-with-attack-spell"
+            }
+          ]
+        },
+        {
+          "id": "wind-sight",
+          "name": {
+            "en": "Wind Sight",
+            "it": null
+          },
+          "minLevel": 1,
+          "text": "Ignores Perception penalties from wind and the first 20 hexes of distance; at 7th, standard action: sees and hears any place air can reach in range, as clairaudience/clairvoyance, oracle level rounds a day.",
+          "values": {
+            "spells": [
+              "clairaudience-clairvoyance"
+            ]
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "ignore-perception-penalties",
+              "sources": [
+                "wind"
+              ],
+              "distanceHexes": 20
+            }
+          ]
+        },
+        {
+          "id": "wings-of-air",
+          "name": {
+            "en": "Wings of Air",
+            "it": null
+          },
+          "minLevel": 7,
+          "text": "Swift action: fly 12 hexes (good), 18 hexes (perfect) at 10th, 1 minute per oracle level a day."
+        }
+      ],
+      "finalRevelation": {
+        "id": "wind-final-revelation",
+        "name": {
+          "en": "Final Revelation",
+          "it": null
+        },
+        "text": "Apply Enlarge, Extend, Silent or Still Spell to any air or electricity spell without raising its level or casting time."
+      }
+    }
+  ],
+  "curses": [
+    {
+      "id": "clouded-vision",
+      "name": {
+        "en": "Clouded Vision",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "levels": {
+        "1": "You see no farther than 6 hexes, but have darkvision to that range.",
+        "5": "Sight and darkvision reach 12 hexes.",
+        "10": "Blindsense 6 hexes.",
+        "15": "Blindsight 3 hexes."
+      },
+      "specialAbilities": {
+        "10": {
+          "id": "blindsense",
+          "rangeHexes": 6
+        },
+        "15": {
+          "id": "blindsight",
+          "rangeHexes": 3
+        }
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "sight-limit",
+          "rangeHexes": 6,
+          "byLevel": {
+            "5": 12
+          }
+        },
+        {
+          "type": "rule",
+          "id": "darkvision",
+          "rangeHexes": 6,
+          "byLevel": {
+            "5": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "deaf",
+      "name": {
+        "en": "Deaf",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "levels": {
+        "1": "Deafened (-4 initiative and the other penalties); all your spells are cast as with Silent Spell, at no cost.",
+        "5": "+3 competence on Perception checks that don't use hearing; the initiative penalty is -2.",
+        "10": "Scent; no initiative penalty.",
+        "15": "Tremorsense 6 hexes."
+      },
+      "conditions": [
+        "deafened"
+      ],
+      "specialAbilities": {
+        "10": {
+          "id": "scent"
+        },
+        "15": {
+          "id": "tremorsense",
+          "rangeHexes": 6
+        }
+      },
+      "effects": [
+        {
+          "type": "condition",
+          "id": "deafened",
+          "permanent": true
+        },
+        {
+          "type": "rule",
+          "id": "free-metamagic",
+          "feat": "silent-spell"
+        }
+      ]
+    },
+    {
+      "id": "haunted",
+      "name": {
+        "en": "Haunted",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "levels": {
+        "1": "Drawing a stored item takes a standard action; dropped items land 2 hexes away in a random direction. Adds mage hand and ghost sound to spells known.",
+        "5": "Adds levitate and minor image.",
+        "10": "Adds telekinesis.",
+        "15": "Adds reverse gravity."
+      },
+      "spellsKnown": {
+        "1": [
+          "mage-hand",
+          "ghost-sound"
+        ],
+        "5": [
+          "levitate",
+          "minor-image"
+        ],
+        "10": [
+          "telekinesis"
+        ],
+        "15": [
+          "reverse-gravity"
+        ]
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "retrieve-stored-item",
+          "action": "standard"
+        },
+        {
+          "type": "rule",
+          "id": "dropped-items-scatter",
+          "hexes": 2
+        }
+      ]
+    },
+    {
+      "id": "lame",
+      "name": {
+        "en": "Lame",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "levels": {
+        "1": "Base land speed -2 hexes (-1 if under 6); load never reduces your speed.",
+        "5": "Immune to fatigued (not exhausted).",
+        "10": "Armor never reduces your speed.",
+        "15": "Immune to exhausted."
+      },
+      "effects": [
+        {
+          "type": "modifier",
+          "stat": "speed",
+          "value": -2,
+          "bonusType": "penalty"
+        },
+        {
+          "type": "rule",
+          "id": "load-never-reduces-speed"
+        }
+      ]
+    },
+    {
+      "id": "tongues",
+      "name": {
+        "en": "Tongues",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "levels": {
+        "1": "In combat you speak and understand only one chosen language (Abyssal, Aklo, Aquan, Auran, Celestial, Ignan, Infernal or Terran), gained as a bonus language; spellcasting is not hindered.",
+        "5": "A second such language, also usable in combat.",
+        "10": "You understand any spoken language, as tongues, even in combat.",
+        "15": "You speak and understand any language, still limited in combat."
+      },
+      "languageChoices": [
+        "abyssal",
+        "aklo",
+        "aquan",
+        "auran",
+        "celestial",
+        "ignan",
+        "infernal",
+        "terran"
+      ],
+      "effects": [
+        {
+          "type": "rule",
+          "id": "combat-language-only",
+          "choices": "languageChoices"
+        }
+      ]
+    },
+    {
+      "id": "wasting",
+      "name": {
+        "en": "Wasting",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "levels": {
+        "1": "-4 on Charisma-based skill checks except Intimidate; +4 competence on saves against disease.",
+        "5": "Immune to sickened (not nauseated).",
+        "10": "Immune to disease.",
+        "15": "Immune to nauseated."
+      },
+      "effects": [
+        {
+          "type": "modifier",
+          "stat": "skill-checks",
+          "value": -4,
+          "bonusType": "penalty",
+          "when": "cha-based-except-intimidate"
+        },
+        {
+          "type": "modifier",
+          "stat": "saves",
+          "value": 4,
+          "bonusType": "competence",
+          "when": "vs-disease"
+        }
+      ]
+    }
+  ]
+}

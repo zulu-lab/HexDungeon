@@ -1,0 +1,496 @@
+[
+  {
+    "id": "animal-fury",
+    "name": {
+      "en": "Animal Fury",
+      "it": "Furia animale"
+    },
+    "source": "pf1-core",
+    "text": "Bite attack while raging: 1d4 (1d3 if Small) + half Str modifier.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "natural-attack",
+        "attack": {
+          "name": "bite",
+          "damage": "1d4",
+          "damageSmall": "1d3",
+          "damageTypes": [
+            "piercing",
+            "slashing",
+            "bludgeoning"
+          ],
+          "strMultiplier": 0.5,
+          "secondaryWithWeapons": true
+        },
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "clear-mind",
+    "name": {
+      "en": "Clear Mind",
+      "it": "Mente lucida"
+    },
+    "source": "pf1-core",
+    "text": "Once per rage, reroll a failed Will save.",
+    "minLevel": 8
+  },
+  {
+    "id": "fearless-rage",
+    "name": {
+      "en": "Fearless Rage",
+      "it": "Ira impavida"
+    },
+    "source": "pf1-core",
+    "text": "Immune to shaken and frightened while raging.",
+    "minLevel": 12
+  },
+  {
+    "id": "guarded-stance",
+    "name": {
+      "en": "Guarded Stance",
+      "it": "Posizione di guardia"
+    },
+    "source": "pf1-core",
+    "text": "+1 dodge AC against melee (+1 every 6 levels) for Con modifier rounds.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": "1 + floor(level / 6)",
+        "bonusType": "dodge",
+        "when": "vs-melee-during-guarded-stance"
+      },
+      {
+        "type": "rule",
+        "id": "stance",
+        "rounds": "max(1, conMod)",
+        "action": "move"
+      }
+    ]
+  },
+  {
+    "id": "increased-damage-reduction",
+    "name": {
+      "en": "Increased Damage Reduction",
+      "it": "Riduzione del danno aumentata"
+    },
+    "source": "pf1-core",
+    "text": "DR +1/- while raging; can be taken up to three times.",
+    "minLevel": 8
+  },
+  {
+    "id": "internal-fortitude",
+    "name": {
+      "en": "Internal Fortitude",
+      "it": "Tempra interiore"
+    },
+    "source": "pf1-core",
+    "text": "Immune to sickened and nauseated while raging.",
+    "minLevel": 8
+  },
+  {
+    "id": "intimidating-glare",
+    "name": {
+      "en": "Intimidating Glare",
+      "it": "Sguardo intimidatorio"
+    },
+    "source": "pf1-core",
+    "text": "Move action: Intimidate an adjacent foe; success leaves it shaken for 1d4 rounds or more.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "demoralize",
+        "action": "move",
+        "rangeHexes": 1,
+        "rounds": "1d4",
+        "extraRoundsPer5": 1
+      }
+    ]
+  },
+  {
+    "id": "knockback",
+    "name": {
+      "en": "Knockback",
+      "it": "Respingere"
+    },
+    "source": "pf1-core",
+    "text": "Once per round, a bull rush in place of a melee attack; success also deals Str modifier damage.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "bull-rush-instead-of-attack",
+        "perRound": 1,
+        "damage": "strMod"
+      }
+    ]
+  },
+  {
+    "id": "low-light-vision",
+    "name": {
+      "en": "Low-Light Vision",
+      "it": "Visione crepuscolare"
+    },
+    "source": "pf1-core",
+    "text": "Low-light vision while raging.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "low-light-vision",
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "mighty-swing",
+    "name": {
+      "en": "Mighty Swing",
+      "it": "Colpo possente"
+    },
+    "source": "pf1-core",
+    "text": "Once per rage, a critical threat confirms automatically.",
+    "minLevel": 12
+  },
+  {
+    "id": "moment-of-clarity",
+    "name": {
+      "en": "Moment of Clarity",
+      "it": "Momento di lucidità"
+    },
+    "source": "pf1-core",
+    "text": "Once per rage, swift action: no rage bonuses or penalties for 1 round.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "suspend-rage",
+        "rounds": 1,
+        "action": "swift",
+        "perRage": 1
+      }
+    ]
+  },
+  {
+    "id": "night-vision",
+    "name": {
+      "en": "Night Vision",
+      "it": "Visione notturna"
+    },
+    "source": "pf1-core",
+    "text": "Darkvision 12 hexes while raging.",
+    "prerequisites": {
+      "ragePowers": [
+        "low-light-vision"
+      ],
+      "other": "or low-light vision as a racial trait"
+    },
+    "effects": [
+      {
+        "type": "rule",
+        "id": "darkvision",
+        "rangeHexes": 12,
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "no-escape",
+    "name": {
+      "en": "No Escape",
+      "it": "Nessuna via di fuga"
+    },
+    "source": "pf1-core",
+    "text": "Once per rage, when an adjacent foe withdraws, move up to double speed to stay adjacent.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "follow-withdrawing-foe",
+        "speedMultiplier": 2,
+        "perRage": 1
+      }
+    ]
+  },
+  {
+    "id": "powerful-blow",
+    "name": {
+      "en": "Powerful Blow",
+      "it": "Colpo potente"
+    },
+    "source": "pf1-core",
+    "text": "Once per rage, +1 damage on one hit (+1 every 4 levels).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "weapon-damage",
+        "value": "1 + floor(level / 4)",
+        "bonusType": "untyped",
+        "when": "one-hit-per-rage"
+      }
+    ]
+  },
+  {
+    "id": "quick-reflexes",
+    "name": {
+      "en": "Quick Reflexes",
+      "it": "Riflessi rapidi"
+    },
+    "source": "pf1-core",
+    "text": "One extra attack of opportunity per round while raging.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-attacks-of-opportunity",
+        "value": 1,
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "raging-climber",
+    "name": {
+      "en": "Raging Climber",
+      "it": "Scalatore furioso"
+    },
+    "source": "pf1-core",
+    "text": "Add barbarian level on Climb checks while raging.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "climb",
+        "value": "level",
+        "bonusType": "enhancement",
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "raging-leaper",
+    "name": {
+      "en": "Raging Leaper",
+      "it": "Saltatore furioso"
+    },
+    "source": "pf1-core",
+    "text": "Add barbarian level on jump checks while raging.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "acrobatics",
+        "value": "level",
+        "bonusType": "enhancement",
+        "when": "jump-while-raging"
+      },
+      {
+        "type": "rule",
+        "id": "always-running-start",
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "raging-swimmer",
+    "name": {
+      "en": "Raging Swimmer",
+      "it": "Nuotatore furioso"
+    },
+    "source": "pf1-core",
+    "text": "Add barbarian level on Swim checks while raging.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "swim",
+        "value": "level",
+        "bonusType": "enhancement",
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "renewed-vigor",
+    "name": {
+      "en": "Renewed Vigor",
+      "it": "Vigore rinnovato"
+    },
+    "source": "pf1-core",
+    "text": "Once per day while raging, heal 1d8 + Con modifier (+1d8 every 4 levels beyond 4th, max 5d8).",
+    "minLevel": 4,
+    "effects": [
+      {
+        "type": "heal",
+        "dice": "1d8",
+        "diceCount": "min(5, 1 + floor((level - 4) / 4))",
+        "bonus": "conMod",
+        "uses": "1/day",
+        "action": "standard",
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "rolling-dodge",
+    "name": {
+      "en": "Rolling Dodge",
+      "it": "Schivata rotolante"
+    },
+    "source": "pf1-core",
+    "text": "+1 dodge AC against ranged attacks (+1 every 6 levels) for Con modifier rounds.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": "1 + floor(level / 6)",
+        "bonusType": "dodge",
+        "when": "vs-ranged-during-rolling-dodge"
+      },
+      {
+        "type": "rule",
+        "id": "stance",
+        "rounds": "max(1, conMod)",
+        "action": "move"
+      }
+    ]
+  },
+  {
+    "id": "roused-anger",
+    "name": {
+      "en": "Roused Anger",
+      "it": "Ira ridestata"
+    },
+    "source": "pf1-core",
+    "text": "Can rage while fatigued; exhausted afterwards.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "rage-while-fatigued",
+        "afterwards": "exhausted"
+      }
+    ]
+  },
+  {
+    "id": "scent",
+    "name": {
+      "en": "Scent",
+      "it": "Fiuto"
+    },
+    "source": "pf1-core",
+    "text": "Scent while raging.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "special-ability",
+        "ability": "scent",
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "strength-surge",
+    "name": {
+      "en": "Strength Surge",
+      "it": "Impeto di forza"
+    },
+    "source": "pf1-core",
+    "text": "Once per rage, add barbarian level to one Str check, combat maneuver check or CMD.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "add-level-to-roll",
+        "rolls": [
+          "str-check",
+          "combat-maneuver",
+          "cmd"
+        ],
+        "perRage": 1
+      }
+    ]
+  },
+  {
+    "id": "superstition",
+    "name": {
+      "en": "Superstition",
+      "it": "Superstizione"
+    },
+    "source": "pf1-core",
+    "text": "+2 morale on saves against spells and supernatural abilities (+1 every 4 levels); cannot accept spells while raging.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": "2 + floor(level / 4)",
+        "bonusType": "morale",
+        "when": "vs-spells-and-supernatural-while-raging"
+      },
+      {
+        "type": "rule",
+        "id": "cannot-accept-spells",
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "surprise-accuracy",
+    "name": {
+      "en": "Surprise Accuracy",
+      "it": "Precisione a sorpresa"
+    },
+    "source": "pf1-core",
+    "text": "Once per rage, +1 morale on one attack roll (+1 every 4 levels).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": "1 + floor(level / 4)",
+        "bonusType": "morale",
+        "when": "one-attack-per-rage"
+      }
+    ]
+  },
+  {
+    "id": "swift-foot",
+    "name": {
+      "en": "Swift Foot",
+      "it": "Piede rapido"
+    },
+    "source": "pf1-core",
+    "text": "+1 hex of speed while raging; can be taken up to three times.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "speed",
+        "value": 1,
+        "bonusType": "enhancement",
+        "when": "raging"
+      },
+      {
+        "type": "rule",
+        "id": "repeatable",
+        "max": 3
+      }
+    ]
+  },
+  {
+    "id": "terrifying-howl",
+    "name": {
+      "en": "Terrifying Howl",
+      "it": "Ululato terrificante"
+    },
+    "source": "pf1-core",
+    "text": "Shaken foes within 6 hexes must save (Will DC 10 + half level + Str modifier) or be panicked for 1d4+1 rounds.",
+    "minLevel": 8,
+    "prerequisites": {
+      "ragePowers": [
+        "intimidating-glare"
+      ]
+    }
+  },
+  {
+    "id": "unexpected-strike",
+    "name": {
+      "en": "Unexpected Strike",
+      "it": "Colpo inaspettato"
+    },
+    "source": "pf1-core",
+    "text": "Once per rage, an attack of opportunity against a foe that moves into a threatened hex.",
+    "minLevel": 8
+  }
+]

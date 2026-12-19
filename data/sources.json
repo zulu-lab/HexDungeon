@@ -1,0 +1,196 @@
+{
+  "sources": [
+    {
+      "id": "ogl-1.0a",
+      "title": "Open Game License v 1.0a",
+      "section15": "Open Game License v 1.0a Copyright 2000, Wizards of the Coast, Inc."
+    },
+    {
+      "id": "srd",
+      "title": "System Reference Document",
+      "section15": "System Reference Document. Copyright 2000, Wizards of the Coast, Inc.; Authors Jonathan Tweet, Monte Cook, Skip Williams, based on material by E. Gary Gygax and Dave Arneson."
+    },
+    {
+      "id": "pf1-prd",
+      "title": "Pathfinder Roleplaying Game Reference Document",
+      "section15": "Pathfinder Roleplaying Game Reference Document. © 2011, Paizo Publishing, LLC; Author: Paizo Publishing, LLC.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-18"
+    },
+    {
+      "id": "pf1-core",
+      "title": "Pathfinder Roleplaying Game Core Rulebook",
+      "section15": "Pathfinder Roleplaying Game Core Rulebook. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn, based on material by Jonathan Tweet, Monte Cook, and Skip Williams.",
+      "readFrom": [
+        "d20pfsrd.com",
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-17"
+    },
+    {
+      "id": "pf1-bestiary",
+      "title": "Pathfinder Roleplaying Game Bestiary",
+      "section15": "Pathfinder Roleplaying Game Bestiary. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn, based on material by Jonathan Tweet, Monte Cook, and Skip Williams.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-17"
+    },
+    {
+      "id": "tome-of-horrors",
+      "title": "Tome of Horrors creatures reprinted in the Bestiary",
+      "section15": null,
+      "section15ByMonster": {
+        "basidirond": "Basidirond from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Gary Gygax.",
+        "cave-fisher": "Cave Fisher from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Lawrence Schick.",
+        "dark-creeper": "Dark Creeper from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Rik Shepard.",
+        "dark-stalker": "Dark Stalker from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Simon Muth.",
+        "iron-cobra": "Iron Cobra from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Philip Masters.",
+        "mite": "Mite from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Ian Livingstone and Mark Barnes.",
+        "vegepygmy": "Vegepygmy from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Gary Gygax.",
+        "yellow-musk-creeper": "Yellow Musk Creeper from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Albie Fiore.",
+        "yeti": "Yeti from the Tome of Horrors, © 2002, Necromancer Games, Inc.; Author Scott Greene, based on original material by Gary Gygax."
+      },
+      "note": "Each line goes in Section 15 while the monster is in monsters.json; text from the Section 15 of the PRD",
+      "readDate": "2026-12-18"
+    },
+    {
+      "id": "nethrune",
+      "title": "Nethrune house rules",
+      "section15": null,
+      "note": "They become Open Game Content when derived from OGL rules"
+    },
+    {
+      "id": "pf1-arg",
+      "title": "Pathfinder Roleplaying Game Advanced Race Guide",
+      "section15": "Pathfinder Roleplaying Game Advanced Race Guide. © 2012, Paizo Publishing, LLC; Authors: Dennis Baker, Jesse Benner, Benjamin Bruck, Jason Bulmahn, Adam Daigle, Jim Groves, Tim Hitchcock, Hal MacLean, Jason Nelson, Stephen Radney-MacFarland, Owen K.C. Stephens, Todd Stewart, and Russ Taylor.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-19"
+    },
+    {
+      "id": "pf1-apg",
+      "title": "Pathfinder Roleplaying Game Advanced Player's Guide",
+      "section15": "Pathfinder Roleplaying Game Advanced Player's Guide. © 2010, Paizo Publishing, LLC; Author: Jason Bulmahn.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-19"
+    },
+    {
+      "id": "pf1-um",
+      "title": "Pathfinder Roleplaying Game Ultimate Magic",
+      "section15": "Pathfinder Roleplaying Game Ultimate Magic. © 2011, Paizo Publishing, LLC; Authors: Jason Bulmahn, Tim Hitchcock, Colin McComb, Rob McCreary, Jason Nelson, Stephen Radney-MacFarland, Sean K Reynolds, Owen K.C. Stephens, and Russ Taylor.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-19"
+    },
+    {
+      "id": "pf1-uc",
+      "title": "Pathfinder Roleplaying Game Ultimate Combat",
+      "section15": "Pathfinder Roleplaying Game Ultimate Combat. © 2011, Paizo Publishing, LLC; Authors: Dennis Baker, Jesse Benner, Benjamin Bruck, Jason Bulmahn, Brian J. Cortijo, Jim Groves, Tim Hitchcock, Richard A. Hunt, Colin McComb, Jason Nelson, Tom Phillips, Patrick Renie, Sean K Reynolds, and Russ Taylor.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-19"
+    }
+  ],
+  "excluded": [
+    "Feats and options from other Paizo books (for example Following Step, Extra Ki, subdomains, elemental schools): added in later blocks",
+    "Third-party content on d20pfsrd",
+    "Paizo Product Identity: Golarion deities, places, organizations and characters",
+    "Content from other Paizo books shown on the core class pages (alternate capstones, arcane discoveries, advanced weapon training, extra mercies): added in later blocks"
+  ],
+  "blocks": [
+    {
+      "n": 1,
+      "content": "Character creation rules, 26 skills, 7 core races, 11 core classes (levels 1-20), starting kits",
+      "status": "done"
+    },
+    {
+      "n": 2,
+      "content": "Core class options: domains, arcane schools, bloodlines, rage powers, rogue talents, animal companions and familiars",
+      "status": "done"
+    },
+    {
+      "n": 3,
+      "content": "Core Rulebook feats",
+      "status": "done"
+    },
+    {
+      "n": 4,
+      "content": "Full Core Rulebook equipment",
+      "status": "to-do"
+    },
+    {
+      "n": 5,
+      "content": "Advanced Player's Guide: alchemist, cavalier, inquisitor, oracle, summoner, witch; archetypes, feats, traits",
+      "status": "to-do"
+    },
+    {
+      "n": 6,
+      "content": "Advanced Race Guide: more races, alternate racial traits, favored class options",
+      "status": "to-do"
+    },
+    {
+      "n": 7,
+      "content": "Ultimate Magic and Ultimate Combat: magus, gunslinger, ninja, samurai; archetypes and feats",
+      "status": "to-do"
+    },
+    {
+      "n": 8,
+      "content": "Advanced Class Guide: 10 hybrid classes",
+      "status": "to-do"
+    },
+    {
+      "n": 9,
+      "content": "Occult Adventures: 6 occult classes",
+      "status": "to-do"
+    },
+    {
+      "n": 10,
+      "content": "Pathfinder Unchained, Ultimate Intrigue, Ultimate Wilderness and other books: revised classes, vigilante, shifter",
+      "status": "to-do"
+    },
+    {
+      "n": 11,
+      "content": "Paizo prestige classes, without Golarion names",
+      "status": "to-do"
+    },
+    {
+      "n": "I-A",
+      "content": "Index of every Core Rulebook spell: school and level per class",
+      "status": "done"
+    },
+    {
+      "n": "I-B",
+      "content": "Stats and effects of the MVP spells, verified page by page (66, summons included)",
+      "status": "done"
+    },
+    {
+      "n": "C",
+      "content": "Core Rulebook conditions with effects",
+      "status": "done"
+    },
+    {
+      "n": "M-A",
+      "content": "Bestiary 1 monster index up to CR 5",
+      "status": "done"
+    },
+    {
+      "n": "M-B",
+      "content": "Full monster records up to CR 5, verified page by page (190 done); young dragons; summons (done)",
+      "status": "in-progress"
+    },
+    {
+      "n": "I-C",
+      "content": "Stats and effects of the other Core Rulebook spells; Italian names",
+      "status": "to-do"
+    }
+  ],
+  "section15Order": "The licence screen prints section15 of each source in this order, then the section15ByMonster lines of the monsters in the game"
+}

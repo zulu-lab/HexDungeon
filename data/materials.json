@@ -1,0 +1,274 @@
+{
+  "note": "Crafting materials found in the dungeon. saleValueCp is what a material sells for; it counts twice that value toward the creation cost of an item made with its feat (crafting.json houseRules).",
+  "sizes": {
+    "small": 10000,
+    "medium": 30000,
+    "large": 50000
+  },
+  "materials": [
+    {
+      "id": "potion-material-small",
+      "name": {
+        "en": "Potion Material (Small)",
+        "it": "Materiale per Pozioni Piccolo"
+      },
+      "source": "nethrune",
+      "feat": "brew-potion",
+      "size": "small",
+      "saleValueCp": 10000
+    },
+    {
+      "id": "potion-material-medium",
+      "name": {
+        "en": "Potion Material (Medium)",
+        "it": "Materiale per Pozioni Medio"
+      },
+      "source": "nethrune",
+      "feat": "brew-potion",
+      "size": "medium",
+      "saleValueCp": 30000
+    },
+    {
+      "id": "potion-material-large",
+      "name": {
+        "en": "Potion Material (Large)",
+        "it": "Materiale per Pozioni Grande"
+      },
+      "source": "nethrune",
+      "feat": "brew-potion",
+      "size": "large",
+      "saleValueCp": 50000
+    },
+    {
+      "id": "scroll-material-small",
+      "name": {
+        "en": "Scroll Material (Small)",
+        "it": "Materiale per Pergamene Piccolo"
+      },
+      "source": "nethrune",
+      "feat": "scribe-scroll",
+      "size": "small",
+      "saleValueCp": 10000
+    },
+    {
+      "id": "scroll-material-medium",
+      "name": {
+        "en": "Scroll Material (Medium)",
+        "it": "Materiale per Pergamene Medio"
+      },
+      "source": "nethrune",
+      "feat": "scribe-scroll",
+      "size": "medium",
+      "saleValueCp": 30000
+    },
+    {
+      "id": "scroll-material-large",
+      "name": {
+        "en": "Scroll Material (Large)",
+        "it": "Materiale per Pergamene Grande"
+      },
+      "source": "nethrune",
+      "feat": "scribe-scroll",
+      "size": "large",
+      "saleValueCp": 50000
+    },
+    {
+      "id": "wand-material-small",
+      "name": {
+        "en": "Wand Material (Small)",
+        "it": "Materiale per Bacchette Piccolo"
+      },
+      "source": "nethrune",
+      "feat": "craft-wand",
+      "size": "small",
+      "saleValueCp": 10000
+    },
+    {
+      "id": "wand-material-medium",
+      "name": {
+        "en": "Wand Material (Medium)",
+        "it": "Materiale per Bacchette Medio"
+      },
+      "source": "nethrune",
+      "feat": "craft-wand",
+      "size": "medium",
+      "saleValueCp": 30000
+    },
+    {
+      "id": "wand-material-large",
+      "name": {
+        "en": "Wand Material (Large)",
+        "it": "Materiale per Bacchette Grande"
+      },
+      "source": "nethrune",
+      "feat": "craft-wand",
+      "size": "large",
+      "saleValueCp": 50000
+    },
+    {
+      "id": "staff-material-small",
+      "name": {
+        "en": "Staff Material (Small)",
+        "it": "Materiale per Bastoni Piccolo"
+      },
+      "source": "nethrune",
+      "feat": "craft-staff",
+      "size": "small",
+      "saleValueCp": 10000
+    },
+    {
+      "id": "staff-material-medium",
+      "name": {
+        "en": "Staff Material (Medium)",
+        "it": "Materiale per Bastoni Medio"
+      },
+      "source": "nethrune",
+      "feat": "craft-staff",
+      "size": "medium",
+      "saleValueCp": 30000
+    },
+    {
+      "id": "staff-material-large",
+      "name": {
+        "en": "Staff Material (Large)",
+        "it": "Materiale per Bastoni Grande"
+      },
+      "source": "nethrune",
+      "feat": "craft-staff",
+      "size": "large",
+      "saleValueCp": 50000
+    },
+    {
+      "id": "rod-material-small",
+      "name": {
+        "en": "Rod Material (Small)",
+        "it": "Materiale per Verghe Piccolo"
+      },
+      "source": "nethrune",
+      "feat": "craft-rod",
+      "size": "small",
+      "saleValueCp": 10000
+    },
+    {
+      "id": "rod-material-medium",
+      "name": {
+        "en": "Rod Material (Medium)",
+        "it": "Materiale per Verghe Medio"
+      },
+      "source": "nethrune",
+      "feat": "craft-rod",
+      "size": "medium",
+      "saleValueCp": 30000
+    },
+    {
+      "id": "rod-material-large",
+      "name": {
+        "en": "Rod Material (Large)",
+        "it": "Materiale per Verghe Grande"
+      },
+      "source": "nethrune",
+      "feat": "craft-rod",
+      "size": "large",
+      "saleValueCp": 50000
+    },
+    {
+      "id": "ring-material-small",
+      "name": {
+        "en": "Ring Material (Small)",
+        "it": "Materiale per Anelli Piccolo"
+      },
+      "source": "nethrune",
+      "feat": "forge-ring",
+      "size": "small",
+      "saleValueCp": 10000
+    },
+    {
+      "id": "ring-material-medium",
+      "name": {
+        "en": "Ring Material (Medium)",
+        "it": "Materiale per Anelli Medio"
+      },
+      "source": "nethrune",
+      "feat": "forge-ring",
+      "size": "medium",
+      "saleValueCp": 30000
+    },
+    {
+      "id": "ring-material-large",
+      "name": {
+        "en": "Ring Material (Large)",
+        "it": "Materiale per Anelli Grande"
+      },
+      "source": "nethrune",
+      "feat": "forge-ring",
+      "size": "large",
+      "saleValueCp": 50000
+    },
+    {
+      "id": "wondrous-item-material-small",
+      "name": {
+        "en": "Wondrous Item Material (Small)",
+        "it": "Materiale per Oggetti Meravigliosi Piccolo"
+      },
+      "source": "nethrune",
+      "feat": "craft-wondrous-item",
+      "size": "small",
+      "saleValueCp": 10000
+    },
+    {
+      "id": "wondrous-item-material-medium",
+      "name": {
+        "en": "Wondrous Item Material (Medium)",
+        "it": "Materiale per Oggetti Meravigliosi Medio"
+      },
+      "source": "nethrune",
+      "feat": "craft-wondrous-item",
+      "size": "medium",
+      "saleValueCp": 30000
+    },
+    {
+      "id": "wondrous-item-material-large",
+      "name": {
+        "en": "Wondrous Item Material (Large)",
+        "it": "Materiale per Oggetti Meravigliosi Grande"
+      },
+      "source": "nethrune",
+      "feat": "craft-wondrous-item",
+      "size": "large",
+      "saleValueCp": 50000
+    },
+    {
+      "id": "arms-and-armor-material-small",
+      "name": {
+        "en": "Arms and Armor Material (Small)",
+        "it": "Materiale per Armi e Armature Piccolo"
+      },
+      "source": "nethrune",
+      "feat": "craft-magic-arms-and-armor",
+      "size": "small",
+      "saleValueCp": 10000
+    },
+    {
+      "id": "arms-and-armor-material-medium",
+      "name": {
+        "en": "Arms and Armor Material (Medium)",
+        "it": "Materiale per Armi e Armature Medio"
+      },
+      "source": "nethrune",
+      "feat": "craft-magic-arms-and-armor",
+      "size": "medium",
+      "saleValueCp": 30000
+    },
+    {
+      "id": "arms-and-armor-material-large",
+      "name": {
+        "en": "Arms and Armor Material (Large)",
+        "it": "Materiale per Armi e Armature Grande"
+      },
+      "source": "nethrune",
+      "feat": "craft-magic-arms-and-armor",
+      "size": "large",
+      "saleValueCp": 50000
+    }
+  ]
+}

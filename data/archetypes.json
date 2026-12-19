@@ -1,0 +1,1828 @@
+{
+  "note": "Class archetypes (Advanced Player's Guide). replaces: a class feature removed (levels null: all of it; \"spells\": the class's spellcasting); modifies: a feature that keeps its id but works differently; features: added. Two archetypes of a class can be taken together when they replace different features.",
+  "archetypes": [
+    {
+      "id": "invulnerable-rager",
+      "class": "barbarian",
+      "name": {
+        "en": "Invulnerable Rager",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "uncanny-dodge",
+          "levels": null
+        },
+        {
+          "feature": "improved-uncanny-dodge",
+          "levels": null
+        },
+        {
+          "feature": "damage-reduction",
+          "levels": null
+        },
+        {
+          "feature": "trap-sense",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "invulnerability",
+          "name": {
+            "en": "Invulnerability",
+            "it": null
+          },
+          "levels": [
+            2
+          ],
+          "text": "DR/- equal to half barbarian level, doubled against nonlethal damage.",
+          "values": {
+            "dr": "floor(level / 2)"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "damage-reduction",
+              "value": "floor(level / 2)",
+              "bypass": "-",
+              "nonlethalMultiplier": 2
+            }
+          ]
+        },
+        {
+          "id": "extreme-endurance",
+          "name": {
+            "en": "Extreme Endurance",
+            "it": null
+          },
+          "levels": [
+            3,
+            6,
+            9,
+            12,
+            15,
+            18
+          ],
+          "text": "Inured to hot or cold climate (her choice) as endure elements; fire or cold resistance 1 for every three levels beyond 3rd.",
+          "values": {
+            "resistance": "floor((level - 3) / 3)"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "endure-elements",
+              "climate": "hot-or-cold"
+            },
+            {
+              "type": "rule",
+              "id": "energy-resistance",
+              "choose": [
+                "fire",
+                "cold"
+              ],
+              "value": "floor((level - 3) / 3)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "savage-barbarian",
+      "class": "barbarian",
+      "name": {
+        "en": "Savage Barbarian",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "trap-sense",
+          "levels": null
+        },
+        {
+          "feature": "damage-reduction",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "naked-courage",
+          "name": {
+            "en": "Naked Courage",
+            "it": null
+          },
+          "levels": [
+            3,
+            9,
+            15
+          ],
+          "text": "With no armor (shields allowed): +1 dodge to AC and +1 morale on saves against fear, +1 every six levels after 3rd.",
+          "values": {
+            "bonus": "1 + floor((level - 3) / 6)"
+          },
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "ac",
+              "value": "1 + floor((level - 3) / 6)",
+              "bonusType": "dodge",
+              "when": "no-armor"
+            },
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": "1 + floor((level - 3) / 6)",
+              "bonusType": "morale",
+              "when": "no-armor-vs-fear"
+            }
+          ]
+        },
+        {
+          "id": "natural-toughness",
+          "name": {
+            "en": "Natural Toughness",
+            "it": null
+          },
+          "levels": [
+            7,
+            10,
+            13,
+            16,
+            19
+          ],
+          "text": "With no armor (shields allowed): +1 natural armor, +1 every three levels after 7th.",
+          "values": {
+            "bonus": "1 + floor((level - 7) / 3)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arcane-duelist",
+      "class": "bard",
+      "name": {
+        "en": "Arcane Duelist",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "bardic-knowledge",
+          "levels": null
+        },
+        {
+          "feature": "countersong",
+          "levels": null
+        },
+        {
+          "feature": "suggestion",
+          "levels": null
+        },
+        {
+          "feature": "mass-suggestion",
+          "levels": null
+        },
+        {
+          "feature": "versatile-performance",
+          "levels": null
+        },
+        {
+          "feature": "well-versed",
+          "levels": null
+        },
+        {
+          "feature": "lore-master",
+          "levels": null
+        },
+        {
+          "feature": "jack-of-all-trades",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "arcane-strike",
+          "name": {
+            "en": "Arcane Strike",
+            "it": null
+          },
+          "levels": [
+            1
+          ],
+          "text": "Arcane Strike as a bonus feat.",
+          "values": {
+            "feat": "arcane-strike"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "bonus-feat",
+              "feat": "arcane-strike"
+            }
+          ]
+        },
+        {
+          "id": "rallying-cry",
+          "name": {
+            "en": "Rallying Cry",
+            "it": null
+          },
+          "levels": [
+            1
+          ],
+          "text": "Bardic performance: allies within 6 hexes (himself included) can use his Intimidate check instead of their save against fear and despair, retrying each round.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "performance",
+              "performance": "rallying-cry",
+              "rangeHexes": 6,
+              "effect": "allies use your Intimidate result instead of saves vs fear and despair, retrying each round"
+            }
+          ]
+        },
+        {
+          "id": "bladethirst",
+          "name": {
+            "en": "Bladethirst",
+            "it": null
+          },
+          "levels": [
+            6,
+            9,
+            12,
+            15,
+            18
+          ],
+          "text": "Bardic performance: one weapon (or 50 pieces of ammunition) within 6 hexes gains +1 enhancement, +1 every three levels after 6th (+5 at 18th), or properties such as defending, keen or speed.",
+          "values": {
+            "enhancement": "1 + floor((level - 6) / 3)"
+          }
+        },
+        {
+          "id": "mass-bladethirst",
+          "name": {
+            "en": "Mass Bladethirst",
+            "it": null
+          },
+          "levels": [
+            18
+          ],
+          "text": "Bladethirst on any number of allies within 6 hexes: +4 for two, +3 for three, +2 for four, +1 for five or more; same power on every weapon."
+        },
+        {
+          "id": "duelist-bonus-feats",
+          "name": {
+            "en": "Bonus Feats",
+            "it": null
+          },
+          "levels": [
+            2,
+            6,
+            10,
+            14,
+            18
+          ],
+          "text": "Combat Casting at 2nd, Disruptive at 6th, Spellbreaker at 10th, Penetrating Strike at 14th, Greater Penetrating Strike at 18th.",
+          "values": {
+            "feats": {
+              "2": "combat-casting",
+              "6": "disruptive",
+              "10": "spellbreaker",
+              "14": "penetrating-strike",
+              "18": "greater-penetrating-strike"
+            }
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "bonus-feat-by-level",
+              "byLevel": "values.feats",
+              "ignorePrerequisites": true
+            },
+            {
+              "type": "rule",
+              "id": "bonus-feat",
+              "feat": "combat-casting"
+            }
+          ]
+        },
+        {
+          "id": "arcane-bond",
+          "name": {
+            "en": "Arcane Bond",
+            "it": null
+          },
+          "levels": [
+            5
+          ],
+          "text": "A bonded weapon as the wizard's arcane bond: once a day it casts one more bard spell he knows; the hand holding it can make somatic components."
+        },
+        {
+          "id": "arcane-armor",
+          "name": {
+            "en": "Arcane Armor",
+            "it": null
+          },
+          "levels": [
+            10,
+            16
+          ],
+          "text": "Medium armor proficiency and no arcane spell failure for bard spells in it; heavy armor too at 16th."
+        }
+      ],
+      "proficiencies": {
+        "armor": {
+          "10": [
+            "medium"
+          ],
+          "16": [
+            "heavy"
+          ]
+        }
+      }
+    },
+    {
+      "id": "archivist",
+      "class": "bard",
+      "name": {
+        "en": "Archivist",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "inspire-courage",
+          "levels": null
+        },
+        {
+          "feature": "suggestion",
+          "levels": null
+        },
+        {
+          "feature": "mass-suggestion",
+          "levels": null
+        },
+        {
+          "feature": "versatile-performance",
+          "levels": null
+        },
+        {
+          "feature": "well-versed",
+          "levels": null
+        },
+        {
+          "feature": "lore-master",
+          "levels": null
+        },
+        {
+          "feature": "jack-of-all-trades",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "naturalist",
+          "name": {
+            "en": "Naturalist",
+            "it": null
+          },
+          "levels": [
+            1,
+            5,
+            11,
+            17
+          ],
+          "text": "Bardic performance, after identifying a creature with Knowledge: he and allies within 6 hexes get +1 insight to AC, attacks and saves against that kind of monster's abilities (+1 at 5th and every six levels after).",
+          "values": {
+            "bonus": "1 + floor((level + 1) / 6)"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "performance",
+              "performance": "naturalist",
+              "rangeHexes": 6,
+              "bonus": "1 + floor((level + 1) / 6)",
+              "bonusType": "insight",
+              "stats": [
+                "ac",
+                "attack",
+                "saves"
+              ],
+              "when": "vs-identified-creature-kind"
+            }
+          ]
+        },
+        {
+          "id": "lamentable-belaborment",
+          "name": {
+            "en": "Lamentable Belaborment",
+            "it": null
+          },
+          "levels": [
+            6
+          ],
+          "text": "Bardic performance, standard action, on a fascinated creature: dazed or confused while the performance lasts (Will negates, DC 10 + half bard level + Cha modifier); damage ends it.",
+          "values": {
+            "dc": "10 + floor(level / 2) + chaMod",
+            "conditions": [
+              "dazed",
+              "confused"
+            ]
+          }
+        },
+        {
+          "id": "pedantic-lecture",
+          "name": {
+            "en": "Pedantic Lecture",
+            "it": null
+          },
+          "levels": [
+            18
+          ],
+          "text": "Lamentable belaborment on every fascinated creature; it can put them to sleep instead.",
+          "values": {
+            "conditions": [
+              "asleep"
+            ]
+          }
+        },
+        {
+          "id": "archivist-lore-master",
+          "name": {
+            "en": "Lore Master",
+            "it": null
+          },
+          "levels": [
+            2,
+            8,
+            14,
+            20
+          ],
+          "text": "Takes 20 on a Knowledge check once a day, +1 use every six levels after 2nd.",
+          "values": {
+            "uses": "1 + floor((level - 2) / 6)"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "take-20-knowledge",
+              "uses": "1 + floor((level - 2) / 6)"
+            }
+          ]
+        },
+        {
+          "id": "magic-lore",
+          "name": {
+            "en": "Magic Lore",
+            "it": null
+          },
+          "levels": [
+            2
+          ],
+          "text": "+half bard level on Spellcraft to identify magic items or read scrolls (can take 10); disarms magic traps as with trapfinding; +4 on saves against magic traps, language-dependent effects and magic writings, symbols and glyphs.",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "spellcraft",
+              "value": "floor(level / 2)",
+              "bonusType": "untyped",
+              "when": "identify-items-or-read-scrolls"
+            },
+            {
+              "type": "rule",
+              "id": "disarm-magic-traps"
+            },
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": 4,
+              "bonusType": "untyped",
+              "when": "vs-magic-traps-language-dependent-or-magic-writing"
+            }
+          ]
+        },
+        {
+          "id": "archivist-jack-of-all-trades",
+          "name": {
+            "en": "Jack of All Trades",
+            "it": null
+          },
+          "levels": [
+            5,
+            11,
+            17
+          ],
+          "text": "Uses any skill untrained; all skills are class skills at 11th; takes 10 on any skill at 17th."
+        },
+        {
+          "id": "probable-path",
+          "name": {
+            "en": "Probable Path",
+            "it": null
+          },
+          "levels": [
+            10,
+            13,
+            16,
+            19
+          ],
+          "text": "Takes 10 on any d20 roll once a day, +1 use every three levels after 10th.",
+          "values": {
+            "uses": "1 + floor((level - 10) / 3)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cave-druid",
+      "class": "druid",
+      "name": {
+        "en": "Cave Druid",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "nature-sense",
+          "levels": null
+        },
+        {
+          "feature": "woodland-stride",
+          "levels": null
+        },
+        {
+          "feature": "trackless-step",
+          "levels": null
+        },
+        {
+          "feature": "resist-natures-lure",
+          "levels": null
+        }
+      ],
+      "modifies": [
+        {
+          "feature": "wild-empathy",
+          "text": "Can influence oozes instead of magical beasts, at -4."
+        },
+        {
+          "feature": "nature-bond",
+          "text": "Domains: Darkness is added, Air and Weather are not available."
+        },
+        {
+          "feature": "wild-shape",
+          "text": "Gained at 6th, as a druid 2 levels lower; no plant forms; Small or Medium ooze at 10th (beast shape III), Tiny or Large ooze at 12th (beast shape IV, no natural armor); in ooze form immune to poison, sneak attacks and critical hits.",
+          "values": {
+            "effectiveLevel": "level - 2",
+            "levels": [
+              6,
+              8,
+              10,
+              12,
+              14,
+              16,
+              18,
+              20
+            ]
+          }
+        }
+      ],
+      "features": [
+        {
+          "id": "cavesense",
+          "name": {
+            "en": "Cavesense",
+            "it": null
+          },
+          "levels": [
+            1
+          ],
+          "text": "+2 on Knowledge (dungeoneering) and Survival checks.",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "knowledge-dungeoneering",
+              "value": 2,
+              "bonusType": "untyped"
+            },
+            {
+              "type": "modifier",
+              "stat": "survival",
+              "value": 2,
+              "bonusType": "untyped"
+            }
+          ]
+        },
+        {
+          "id": "tunnelrunner",
+          "name": {
+            "en": "Tunnelrunner",
+            "it": null
+          },
+          "levels": [
+            2
+          ],
+          "text": "Moves through rubble and narrow passages (squeezing) at normal speed and without penalty.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "squeeze-and-rubble-at-full-speed"
+            }
+          ]
+        },
+        {
+          "id": "lightfoot",
+          "name": {
+            "en": "Lightfoot",
+            "it": null
+          },
+          "levels": [
+            3
+          ],
+          "text": "Cannot be detected by tremorsense.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "undetectable-by",
+              "sense": "tremorsense"
+            }
+          ]
+        },
+        {
+          "id": "resist-subterranean-corruption",
+          "name": {
+            "en": "Resist Subterranean Corruption",
+            "it": null
+          },
+          "levels": [
+            4
+          ],
+          "text": "+2 on saves against the extraordinary, supernatural and spell-like abilities of oozes and aberrations.",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": 2,
+              "bonusType": "untyped",
+              "when": "vs-ooze-or-aberration-abilities"
+            }
+          ]
+        }
+      ],
+      "classSkills": {
+        "add": [
+          "knowledge-dungeoneering"
+        ],
+        "remove": [
+          "knowledge-geography"
+        ]
+      },
+      "domains": {
+        "add": [
+          "darkness"
+        ],
+        "remove": [
+          "air",
+          "weather"
+        ]
+      }
+    },
+    {
+      "id": "two-handed-fighter",
+      "class": "fighter",
+      "name": {
+        "en": "Two-Handed Fighter",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "bravery",
+          "levels": null
+        },
+        {
+          "feature": "armor-training",
+          "levels": null
+        },
+        {
+          "feature": "armor-mastery",
+          "levels": null
+        }
+      ],
+      "modifies": [
+        {
+          "feature": "weapon-training",
+          "text": "Its bonuses apply only with two-handed melee weapons."
+        }
+      ],
+      "features": [
+        {
+          "id": "shattering-strike",
+          "name": {
+            "en": "Shattering Strike",
+            "it": null
+          },
+          "levels": [
+            2,
+            6,
+            10,
+            14,
+            18
+          ],
+          "text": "+1 on CMB and CMD for sunder and +1 damage against objects, +1 every four levels after 2nd.",
+          "values": {
+            "bonus": "1 + floor((level - 2) / 4)"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "maneuver-bonus",
+              "maneuver": "sunder",
+              "cmb": "1 + floor((level - 2) / 4)",
+              "cmd": "1 + floor((level - 2) / 4)"
+            },
+            {
+              "type": "rule",
+              "id": "object-damage-bonus",
+              "value": "1 + floor((level - 2) / 4)"
+            }
+          ]
+        },
+        {
+          "id": "overhand-chop",
+          "name": {
+            "en": "Overhand Chop",
+            "it": null
+          },
+          "levels": [
+            3
+          ],
+          "text": "A single attack (attack action or charge) with a two-handed weapon adds twice his Strength bonus to damage.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "strength-damage-multiplier",
+              "value": 2,
+              "when": "single-attack-two-handed"
+            }
+          ]
+        },
+        {
+          "id": "backswing",
+          "name": {
+            "en": "Backswing",
+            "it": null
+          },
+          "levels": [
+            7
+          ],
+          "text": "In a full attack with a two-handed weapon, every attack after the first adds twice his Strength bonus to damage."
+        },
+        {
+          "id": "piledriver",
+          "name": {
+            "en": "Piledriver",
+            "it": null
+          },
+          "levels": [
+            11
+          ],
+          "text": "Standard action: one two-handed attack; on a hit, a free bull rush or trip that does not provoke."
+        },
+        {
+          "id": "greater-power-attack",
+          "name": {
+            "en": "Greater Power Attack",
+            "it": null
+          },
+          "levels": [
+            15
+          ],
+          "text": "Power Attack with a two-handed weapon adds +100% damage instead of +50%."
+        },
+        {
+          "id": "devastating-blow",
+          "name": {
+            "en": "Devastating Blow",
+            "it": null
+          },
+          "levels": [
+            19
+          ],
+          "text": "Standard action: one two-handed attack at -5; a hit is a critical threat (critical-only weapon powers do not trigger)."
+        }
+      ]
+    },
+    {
+      "id": "archer",
+      "class": "fighter",
+      "name": {
+        "en": "Archer",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "bravery",
+          "levels": null
+        },
+        {
+          "feature": "armor-training",
+          "levels": null
+        },
+        {
+          "feature": "weapon-training",
+          "levels": null
+        },
+        {
+          "feature": "armor-mastery",
+          "levels": null
+        }
+      ],
+      "modifies": [
+        {
+          "feature": "weapon-mastery",
+          "text": "Must be a type of bow."
+        }
+      ],
+      "features": [
+        {
+          "id": "hawkeye",
+          "name": {
+            "en": "Hawkeye",
+            "it": null
+          },
+          "levels": [
+            2,
+            6,
+            10,
+            14,
+            18
+          ],
+          "text": "+1 on Perception and +1 hex of bow range increment, +1 and +1 hex every four levels after 2nd.",
+          "values": {
+            "bonus": "1 + floor((level - 2) / 4)"
+          },
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "perception",
+              "value": "1 + floor((level - 2) / 4)",
+              "bonusType": "untyped"
+            },
+            {
+              "type": "rule",
+              "id": "bow-range-increment-bonus",
+              "hexes": "1 + floor((level - 2) / 4)"
+            }
+          ]
+        },
+        {
+          "id": "trick-shot",
+          "name": {
+            "en": "Trick Shot",
+            "it": null
+          },
+          "levels": [
+            3,
+            7,
+            11,
+            15
+          ],
+          "text": "With a bow, a disarm, feint or sunder against a target within 6 hexes at -4 CMB; one more trick every four levels; bull rush, grapple or trip from 11th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "ranged-maneuver",
+              "maneuvers": [
+                "disarm",
+                "feint",
+                "sunder"
+              ],
+              "rangeHexes": 6,
+              "cmbPenalty": -4
+            }
+          ]
+        },
+        {
+          "id": "expert-archer",
+          "name": {
+            "en": "Expert Archer",
+            "it": null
+          },
+          "levels": [
+            5,
+            9,
+            13,
+            17
+          ],
+          "text": "+1 on attack and damage with bows, +1 every four levels after 5th.",
+          "values": {
+            "bonus": "1 + floor((level - 5) / 4)"
+          }
+        },
+        {
+          "id": "safe-shot",
+          "name": {
+            "en": "Safe Shot",
+            "it": null
+          },
+          "levels": [
+            9
+          ],
+          "text": "Bow attacks do not provoke attacks of opportunity."
+        },
+        {
+          "id": "evasive-archer",
+          "name": {
+            "en": "Evasive Archer",
+            "it": null
+          },
+          "levels": [
+            13,
+            17
+          ],
+          "text": "+2 dodge to AC against ranged attacks, +4 at 17th."
+        },
+        {
+          "id": "volley",
+          "name": {
+            "en": "Volley",
+            "it": null
+          },
+          "levels": [
+            17
+          ],
+          "text": "Full-round action: one bow attack at full base attack against every creature in a 3-hex-radius burst."
+        },
+        {
+          "id": "ranged-defense",
+          "name": {
+            "en": "Ranged Defense",
+            "it": null
+          },
+          "levels": [
+            19
+          ],
+          "text": "DR 5/- against ranged attacks; immediate action: catch an arrow and shoot it back, as Snatch Arrows."
+        }
+      ]
+    },
+    {
+      "id": "monk-of-the-healing-hand",
+      "class": "monk",
+      "name": {
+        "en": "Monk of the Healing Hand",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "wholeness-of-body",
+          "levels": null
+        },
+        {
+          "feature": "diamond-body",
+          "levels": null
+        },
+        {
+          "feature": "quivering-palm",
+          "levels": null
+        },
+        {
+          "feature": "perfect-self",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "ancient-healing-hand",
+          "name": {
+            "en": "Ancient Healing Hand",
+            "it": null
+          },
+          "levels": [
+            7
+          ],
+          "text": "Full-round action, 2 ki: touch another creature to heal hit points equal to monk level (not himself).",
+          "values": {
+            "heal": "level"
+          }
+        },
+        {
+          "id": "ki-sacrifice",
+          "name": {
+            "en": "Ki Sacrifice",
+            "it": null
+          },
+          "levels": [
+            11,
+            15
+          ],
+          "text": "A 1-hour ritual using his whole ki pool (at least 6): raise dead at monk level, no material component; resurrection at 15th (at least 8 ki); no ki for 24 hours.",
+          "values": {
+            "spells": [
+              "raise-dead",
+              "resurrection"
+            ]
+          }
+        },
+        {
+          "id": "true-sacrifice",
+          "name": {
+            "en": "True Sacrifice",
+            "it": null
+          },
+          "levels": [
+            20
+          ],
+          "text": "All his ki: every dead ally within 10 hexes returns as true resurrection, and he is destroyed forever.",
+          "values": {
+            "spells": [
+              "true-resurrection"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "monk-of-the-sacred-mountain",
+      "class": "monk",
+      "name": {
+        "en": "Monk of the Sacred Mountain",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "evasion",
+          "levels": null
+        },
+        {
+          "feature": "slow-fall",
+          "levels": null
+        },
+        {
+          "feature": "high-jump",
+          "levels": null
+        },
+        {
+          "feature": "improved-evasion",
+          "levels": null
+        },
+        {
+          "feature": "tongue-of-the-sun-and-moon",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "iron-monk",
+          "name": {
+            "en": "Iron Monk",
+            "it": null
+          },
+          "levels": [
+            2
+          ],
+          "text": "Toughness as a bonus feat and +1 natural armor.",
+          "values": {
+            "feat": "toughness"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "bonus-feat",
+              "feat": "toughness"
+            },
+            {
+              "type": "modifier",
+              "stat": "ac",
+              "value": 1,
+              "bonusType": "natural-armor"
+            }
+          ]
+        },
+        {
+          "id": "bastion-stance",
+          "name": {
+            "en": "Bastion Stance",
+            "it": null
+          },
+          "levels": [
+            4,
+            16
+          ],
+          "text": "If he starts and ends his turn in the same hex he cannot be knocked prone or moved until his next turn; immune to all forced movement at 16th.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "immovable-if-stationary"
+            }
+          ]
+        },
+        {
+          "id": "iron-limb-defense",
+          "name": {
+            "en": "Iron Limb Defense",
+            "it": null
+          },
+          "levels": [
+            5
+          ],
+          "text": "If he starts and ends his turn in the same hex: +2 shield bonus to AC and CMD until his next turn, +4 for 1 ki (swift action)."
+        },
+        {
+          "id": "adamantine-monk",
+          "name": {
+            "en": "Adamantine Monk",
+            "it": null
+          },
+          "levels": [
+            9,
+            12,
+            15,
+            18
+          ],
+          "text": "DR 1/-, +1 every three levels after 9th; 1 ki (swift) doubles it until his next turn.",
+          "values": {
+            "dr": "1 + floor((level - 9) / 3)"
+          }
+        },
+        {
+          "id": "vow-of-silence",
+          "name": {
+            "en": "Vow of Silence",
+            "it": null
+          },
+          "levels": [
+            17
+          ],
+          "text": "+2 insight to AC and CMD and +4 on Perception, Sense Motive and Stealth; speaking loses it for 24 hours."
+        }
+      ]
+    },
+    {
+      "id": "hospitaler",
+      "class": "paladin",
+      "name": {
+        "en": "Hospitaler",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "smite-evil",
+          "levels": [
+            4,
+            10,
+            16
+          ]
+        },
+        {
+          "feature": "channel-positive-energy",
+          "levels": null
+        },
+        {
+          "feature": "aura-of-justice",
+          "levels": null
+        }
+      ],
+      "modifies": [
+        {
+          "feature": "smite-evil",
+          "text": "Extra uses only at 7th, 13th and 19th.",
+          "values": {
+            "usesByLevel": {
+              "1": "1/day",
+              "7": "2/day",
+              "13": "3/day",
+              "19": "4/day"
+            }
+          }
+        }
+      ],
+      "features": [
+        {
+          "id": "hospitaler-channel-positive-energy",
+          "name": {
+            "en": "Channel Positive Energy",
+            "it": null
+          },
+          "levels": [
+            4
+          ],
+          "text": "Channels positive energy as a cleric of paladin level - 3, 3 + Cha modifier times a day, without spending lay on hands.",
+          "values": {
+            "clericLevel": "level - 3",
+            "uses": "3 + chaMod"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "channel-energy",
+              "energy": "positive",
+              "clericLevel": "level - 3",
+              "uses": "3 + chaMod"
+            }
+          ]
+        },
+        {
+          "id": "aura-of-healing",
+          "name": {
+            "en": "Aura of Healing",
+            "it": null
+          },
+          "levels": [
+            11
+          ],
+          "text": "One channel use: a 6-hex aura for paladin level rounds; allies in it stabilize automatically and are immune to bleed; an ally that spends a full round in it heals its Hit Dice in hit points and can save again against one curse, disease or poison (once a day)."
+        }
+      ]
+    },
+    {
+      "id": "undead-scourge",
+      "class": "paladin",
+      "name": {
+        "en": "Undead Scourge",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "aura-of-resolve",
+          "levels": null
+        },
+        {
+          "feature": "aura-of-justice",
+          "levels": null
+        }
+      ],
+      "modifies": [
+        {
+          "feature": "smite-evil",
+          "text": "The extra damage on the first hit applies to evil undead on every smite attack, not to evil dragons and outsiders."
+        }
+      ],
+      "features": [
+        {
+          "id": "aura-of-life",
+          "name": {
+            "en": "Aura of Life",
+            "it": null
+          },
+          "levels": [
+            8
+          ],
+          "text": "Undead within 2 hexes take -4 on Will saves against positive energy and do not heal from channeled negative energy."
+        },
+        {
+          "id": "undead-annihilation",
+          "name": {
+            "en": "Undead Annihilation",
+            "it": null
+          },
+          "levels": [
+            11
+          ],
+          "text": "One use of smite evil, standard action: a melee attack against an undead; on a hit it is destroyed unless it makes a Will save (DC 10 + half level + Cha modifier); undead with twice his Hit Dice are immune.",
+          "values": {
+            "dc": "10 + floor(level / 2) + chaMod"
+          }
+        }
+      ]
+    },
+    {
+      "id": "skirmisher",
+      "class": "ranger",
+      "name": {
+        "en": "Skirmisher",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "spells",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "hunters-tricks",
+          "name": {
+            "en": "Hunter's Tricks",
+            "it": null
+          },
+          "levels": [
+            5,
+            7,
+            9,
+            11,
+            13,
+            15,
+            17,
+            19
+          ],
+          "text": "No spells: one hunter's trick at 5th and one more every two levels; half ranger level + Wis modifier uses a day, shared; no trick twice.",
+          "values": {
+            "uses": "floor(level / 2) + wisMod",
+            "tricks": [
+              {
+                "id": "aiding-attack",
+                "name": {
+                  "en": "Aiding Attack",
+                  "it": null
+                },
+                "action": "free",
+                "text": "After a hit, the next ally's attack on that foe gets +2."
+              },
+              {
+                "id": "bolster-companion",
+                "name": {
+                  "en": "Bolster Companion",
+                  "it": null
+                },
+                "action": "immediate",
+                "text": "His attacked animal companion gets +4 AC and CMD against the attack and takes half damage."
+              },
+              {
+                "id": "catfall",
+                "name": {
+                  "en": "Catfall",
+                  "it": null
+                },
+                "action": "immediate",
+                "text": "Ignores the first 4 hexes of a fall."
+              },
+              {
+                "id": "chameleon-step",
+                "name": {
+                  "en": "Chameleon Step",
+                  "it": null
+                },
+                "action": "move",
+                "text": "Moves up to twice his speed with no Stealth penalty for moving."
+              },
+              {
+                "id": "cunning-pantomime",
+                "name": {
+                  "en": "Cunning Pantomime",
+                  "it": null
+                },
+                "action": "standard",
+                "text": "Talks with one creature as tongues for 10 minutes (-4 on Bluff and Diplomacy with it)."
+              },
+              {
+                "id": "defensive-bow-stance",
+                "name": {
+                  "en": "Defensive Bow Stance",
+                  "it": null
+                },
+                "action": "swift",
+                "text": "His ranged attacks do not provoke until his next turn."
+              },
+              {
+                "id": "deft-stand",
+                "name": {
+                  "en": "Deft Stand",
+                  "it": null
+                },
+                "action": "move",
+                "text": "Stands up without provoking."
+              },
+              {
+                "id": "distracting-attack",
+                "name": {
+                  "en": "Distracting Attack",
+                  "it": null
+                },
+                "action": "free",
+                "text": "On a hit, the foe takes -2 on attacks for 1 round."
+              },
+              {
+                "id": "hateful-attack",
+                "name": {
+                  "en": "Hateful Attack",
+                  "it": null
+                },
+                "action": "free",
+                "text": "Against a favored enemy, doubles the weapon's threat range."
+              },
+              {
+                "id": "heel",
+                "name": {
+                  "en": "Heel",
+                  "it": null
+                },
+                "action": "immediate",
+                "text": "His moving companion does not provoke from its first hex and ends next to him."
+              },
+              {
+                "id": "hobbling-attack",
+                "name": {
+                  "en": "Hobbling Attack",
+                  "it": null
+                },
+                "action": "free",
+                "text": "On a hit, the foe's land speed is halved for 1d4 rounds."
+              },
+              {
+                "id": "quick-climb",
+                "name": {
+                  "en": "Quick Climb",
+                  "it": null
+                },
+                "action": "move",
+                "text": "Climbs at full speed with no penalty."
+              },
+              {
+                "id": "quick-healing",
+                "name": {
+                  "en": "Quick Healing",
+                  "it": null
+                },
+                "action": "swift",
+                "text": "Heal check on a dying adjacent ally, or (move action) feeds a potion to an unconscious one."
+              },
+              {
+                "id": "quick-swim",
+                "name": {
+                  "en": "Quick Swim",
+                  "it": null
+                },
+                "action": "move",
+                "text": "Swims at full speed with no penalty."
+              },
+              {
+                "id": "rangers-counsel",
+                "name": {
+                  "en": "Ranger's Counsel",
+                  "it": null
+                },
+                "action": "swift",
+                "text": "Allies within 6 hexes get +2 on one skill he has ranks in for 1 round."
+              },
+              {
+                "id": "rattling-strike",
+                "name": {
+                  "en": "Rattling Strike",
+                  "it": null
+                },
+                "action": "free",
+                "text": "On a melee hit, the foe is shaken for 1d4 rounds."
+              },
+              {
+                "id": "second-chance-strike",
+                "name": {
+                  "en": "Second Chance Strike",
+                  "it": null
+                },
+                "action": "immediate",
+                "text": "Rerolls a missed melee attack at -5."
+              },
+              {
+                "id": "sic-em",
+                "name": {
+                  "en": "Sic 'Em",
+                  "it": null
+                },
+                "action": "swift",
+                "text": "His companion makes one melee attack against an adjacent creature."
+              },
+              {
+                "id": "skill-sage",
+                "name": {
+                  "en": "Skill Sage",
+                  "it": null
+                },
+                "action": "free",
+                "text": "Rolls a skill he has ranks in twice and takes the better."
+              },
+              {
+                "id": "stags-leap",
+                "name": {
+                  "en": "Stag's Leap",
+                  "it": null
+                },
+                "action": "free",
+                "text": "A running jump without the run-up."
+              },
+              {
+                "id": "surprise-shift",
+                "name": {
+                  "en": "Surprise Shift",
+                  "it": null
+                },
+                "action": "swift",
+                "text": "Moves 1 hex without provoking (not a 5-foot step)."
+              },
+              {
+                "id": "tangling-attack",
+                "name": {
+                  "en": "Tangling Attack",
+                  "it": null
+                },
+                "action": "free",
+                "text": "On a hit, the foe is entangled for 1 round."
+              },
+              {
+                "id": "trick-shot",
+                "name": {
+                  "en": "Trick Shot",
+                  "it": null
+                },
+                "action": "standard",
+                "text": "A ranged attack that ignores concealment (not total) and soft or partial cover."
+              },
+              {
+                "id": "uncanny-senses",
+                "name": {
+                  "en": "Uncanny Senses",
+                  "it": null
+                },
+                "action": "immediate",
+                "text": "+10 insight on Perception for 1 round."
+              },
+              {
+                "id": "upending-strike",
+                "name": {
+                  "en": "Upending Strike",
+                  "it": null
+                },
+                "action": "free",
+                "text": "On a melee hit, a free trip attempt."
+              },
+              {
+                "id": "vengeance-strike",
+                "name": {
+                  "en": "Vengeance Strike",
+                  "it": null
+                },
+                "action": "immediate",
+                "text": "When an adjacent foe hits an ally, one melee attack against it at full base attack."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "guide",
+      "class": "ranger",
+      "name": {
+        "en": "Guide",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "favored-enemy",
+          "levels": null
+        },
+        {
+          "feature": "hunters-bond",
+          "levels": null
+        },
+        {
+          "feature": "evasion",
+          "levels": null
+        },
+        {
+          "feature": "quarry",
+          "levels": null
+        },
+        {
+          "feature": "improved-quarry",
+          "levels": null
+        },
+        {
+          "feature": "improved-evasion",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "rangers-focus",
+          "name": {
+            "en": "Ranger's Focus",
+            "it": null
+          },
+          "levels": [
+            1,
+            4,
+            5,
+            7,
+            10,
+            13,
+            15,
+            16,
+            19,
+            20
+          ],
+          "text": "Swift action: +2 on attack and damage against one visible foe until it drops or surrenders (+2 at 5th, 10th, 15th and 20th); once a day, +1 use at 4th and every three levels.",
+          "values": {
+            "bonus": "2 + 2 * floor(level / 5)",
+            "uses": "1 + floor((level - 1) / 3)"
+          },
+          "effects": [
+            {
+              "type": "rule",
+              "id": "focus-target",
+              "action": "swift",
+              "attackBonus": "2 + 2 * floor(level / 5)",
+              "damageBonus": "2 + 2 * floor(level / 5)",
+              "uses": "1 + floor((level - 1) / 3)"
+            }
+          ]
+        },
+        {
+          "id": "terrain-bond",
+          "name": {
+            "en": "Terrain Bond",
+            "it": null
+          },
+          "levels": [
+            4
+          ],
+          "text": "In his favored terrain, allies who see and hear him get +2 on initiative, Perception, Stealth and Survival; his group leaves no trail.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "share-favored-terrain-bonus",
+              "value": 2,
+              "stats": [
+                "initiative",
+                "perception",
+                "stealth",
+                "survival"
+              ]
+            },
+            {
+              "type": "rule",
+              "id": "group-leaves-no-trail"
+            }
+          ]
+        },
+        {
+          "id": "rangers-luck",
+          "name": {
+            "en": "Ranger's Luck",
+            "it": null
+          },
+          "levels": [
+            9,
+            14,
+            19
+          ],
+          "text": "Once a day, reroll one of his attacks or force a foe who hit him to reroll; +1 use at 14th and 19th.",
+          "values": {
+            "uses": "1 + floor((level - 9) / 5)"
+          }
+        },
+        {
+          "id": "inspired-moment",
+          "name": {
+            "en": "Inspired Moment",
+            "it": null
+          },
+          "levels": [
+            11,
+            19
+          ],
+          "text": "Once a day (twice at 19th), free action until the end of his next turn: +2 hexes of speed, an extra move or swift action, +4 on AC, attacks, skill and ability checks, automatic critical confirmation.",
+          "values": {
+            "uses": "1 + floor(level / 19)"
+          }
+        },
+        {
+          "id": "improved-rangers-luck",
+          "name": {
+            "en": "Improved Ranger's Luck",
+            "it": null
+          },
+          "levels": [
+            16
+          ],
+          "text": "+4 on his ranger's luck rerolls, -4 on the foe's."
+        }
+      ]
+    },
+    {
+      "id": "scout",
+      "class": "rogue",
+      "name": {
+        "en": "Scout",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "uncanny-dodge",
+          "levels": null
+        },
+        {
+          "feature": "improved-uncanny-dodge",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "scouts-charge",
+          "name": {
+            "en": "Scout's Charge",
+            "it": null
+          },
+          "levels": [
+            4
+          ],
+          "text": "When she charges, the target counts as flat-footed for her sneak attack (not against uncanny dodge).",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "charge-target-flat-footed-for-sneak-attack"
+            }
+          ]
+        },
+        {
+          "id": "skirmisher",
+          "name": {
+            "en": "Skirmisher",
+            "it": null
+          },
+          "levels": [
+            8
+          ],
+          "text": "If she moves more than 2 hexes in a round, her first attack counts as against a flat-footed foe for sneak attack (not against uncanny dodge)."
+        }
+      ]
+    },
+    {
+      "id": "trapsmith",
+      "class": "rogue",
+      "name": {
+        "en": "Trapsmith",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "replaces": [
+        {
+          "feature": "uncanny-dodge",
+          "levels": null
+        },
+        {
+          "feature": "improved-uncanny-dodge",
+          "levels": null
+        }
+      ],
+      "modifies": [],
+      "features": [
+        {
+          "id": "careful-disarm",
+          "name": {
+            "en": "Careful Disarm",
+            "it": null
+          },
+          "levels": [
+            4
+          ],
+          "text": "A failed Disable Device on a trap sets it off only if she fails by 10 or more; then she adds twice her trap sense bonus to avoid it.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "trap-sets-off-only-if-fail-by",
+              "value": 10
+            },
+            {
+              "type": "rule",
+              "id": "trap-sense-doubled",
+              "when": "trap-set-off-by-disarm"
+            }
+          ]
+        },
+        {
+          "id": "trap-master",
+          "name": {
+            "en": "Trap Master",
+            "it": null
+          },
+          "levels": [
+            8
+          ],
+          "text": "A disarmed trap can be bypassed without beating the DC by 10; a magic trap can be made to let allies pass and stop foes."
+        }
+      ]
+    }
+  ]
+}

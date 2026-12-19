@@ -1,0 +1,2960 @@
+[
+  {
+    "id": "acrobatics",
+    "name": {
+      "en": "Acrobatics",
+      "it": "Acrobazia"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "balance",
+        "name": "Balance on narrow or uneven surfaces",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 0,
+            "task": "wider than 3 ft (no check unless modifiers raise the DC to 10 or more)"
+          },
+          {
+            "dc": 5,
+            "task": "1 to 3 ft wide"
+          },
+          {
+            "dc": 10,
+            "task": "7 to 11 in wide"
+          },
+          {
+            "dc": 15,
+            "task": "2 to 6 in wide"
+          },
+          {
+            "dc": 20,
+            "task": "less than 2 in wide"
+          }
+        ],
+        "modifiers": [
+          {
+            "value": 2,
+            "when": "slightly obstructed (gravel, sand)"
+          },
+          {
+            "value": 5,
+            "when": "severely obstructed (cavern, rubble)"
+          },
+          {
+            "value": 2,
+            "when": "slightly slippery (wet)"
+          },
+          {
+            "value": 5,
+            "when": "severely slippery (icy)"
+          },
+          {
+            "value": 2,
+            "when": "slightly sloped (under 45 degrees)"
+          },
+          {
+            "value": 5,
+            "when": "severely sloped (over 45 degrees)"
+          },
+          {
+            "value": 2,
+            "when": "slightly unsteady (boat in rough water)"
+          },
+          {
+            "value": 5,
+            "when": "moderately unsteady (boat in a storm)"
+          },
+          {
+            "value": 10,
+            "when": "severely unsteady (earthquake)"
+          },
+          {
+            "value": 5,
+            "when": "full speed on a narrow or uneven surface (not for jumps)"
+          }
+        ],
+        "success": "Move at half speed across it; one check per round.",
+        "failure": "You fall or cannot move that round.",
+        "notes": "While balancing you are flat-footed (lose your Dexterity bonus to AC); taking damage forces another check at the same DC or you fall or are knocked prone."
+      },
+      {
+        "id": "tumble-past",
+        "name": "Move through threatened hexes",
+        "action": "none",
+        "dc": "targetCmd",
+        "modifiers": [
+          {
+            "value": 10,
+            "when": "moving at full speed instead of half"
+          },
+          {
+            "value": 2,
+            "when": "each further foe avoided this round"
+          },
+          {
+            "value": 5,
+            "when": "prone: a full-round action to move 1 hex"
+          }
+        ],
+        "success": "Your movement out of threatened hexes provokes no attacks of opportunity from that foe.",
+        "failure": "You provoke attacks of opportunity as normal.",
+        "notes": "Not usable while a medium or heavy load or armor slows you, unless an ability lets you move at full speed."
+      },
+      {
+        "id": "tumble-through",
+        "name": "Move through an enemy's hex",
+        "action": "none",
+        "dc": "5 + targetCmd",
+        "modifiers": [
+          {
+            "value": 10,
+            "when": "moving at full speed instead of half"
+          },
+          {
+            "value": 2,
+            "when": "each further foe avoided this round"
+          }
+        ],
+        "success": "You move through the foe's hex as if it were difficult terrain.",
+        "failure": "You lose the move and provoke an attack of opportunity."
+      },
+      {
+        "id": "long-jump",
+        "name": "Long jump",
+        "action": "none",
+        "dc": "5 * hexes",
+        "modifiers": [
+          {
+            "value": "dc",
+            "when": "no running start of 2 hexes: the DC doubles"
+          },
+          {
+            "value": "4 * floor(max(0, speedHexes - 6) / 2) - 4 * floor(max(0, 6 - speedHexes) / 2)",
+            "when": "base land speed above or below 6 hexes: +4 per 2 hexes above, -4 per 2 hexes below",
+            "appliesTo": "check"
+          },
+          {
+            "value": 2,
+            "when": "slightly obstructed (gravel, sand)"
+          },
+          {
+            "value": 5,
+            "when": "severely obstructed (cavern, rubble)"
+          },
+          {
+            "value": 2,
+            "when": "slightly slippery (wet)"
+          },
+          {
+            "value": 5,
+            "when": "severely slippery (icy)"
+          },
+          {
+            "value": 2,
+            "when": "slightly sloped (under 45 degrees)"
+          },
+          {
+            "value": 5,
+            "when": "severely sloped (over 45 degrees)"
+          },
+          {
+            "value": 2,
+            "when": "slightly unsteady (boat in rough water)"
+          },
+          {
+            "value": 5,
+            "when": "moderately unsteady (boat in a storm)"
+          }
+        ],
+        "success": "You clear the distance (a running jump covers the check result in feet, a standing one half).",
+        "failure": "Failing by 4 or less: a DC 20 Reflex save grabs the far edge.",
+        "failBy5": "You fall short and fall."
+      },
+      {
+        "id": "high-jump",
+        "name": "High jump",
+        "action": "none",
+        "dc": "20 * heightHexes",
+        "modifiers": [
+          {
+            "value": "dc",
+            "when": "no running start of 2 hexes: the DC doubles"
+          },
+          {
+            "value": "4 * floor(max(0, speedHexes - 6) / 2) - 4 * floor(max(0, 6 - speedHexes) / 2)",
+            "when": "base land speed above or below 6 hexes",
+            "appliesTo": "check"
+          },
+          {
+            "value": 2,
+            "when": "slightly obstructed (gravel, sand)"
+          },
+          {
+            "value": 5,
+            "when": "severely obstructed (cavern, rubble)"
+          },
+          {
+            "value": 2,
+            "when": "slightly slippery (wet)"
+          },
+          {
+            "value": 5,
+            "when": "severely slippery (icy)"
+          },
+          {
+            "value": 2,
+            "when": "slightly sloped (under 45 degrees)"
+          },
+          {
+            "value": 5,
+            "when": "severely sloped (over 45 degrees)"
+          },
+          {
+            "value": 2,
+            "when": "slightly unsteady (boat in rough water)"
+          },
+          {
+            "value": 5,
+            "when": "moderately unsteady (boat in a storm)"
+          }
+        ],
+        "success": "You reach the height (4 DC per foot, 20 per hex).",
+        "failure": "You do not reach it.",
+        "failBy5": "You land prone."
+      },
+      {
+        "id": "soft-fall",
+        "name": "Fall deliberately",
+        "action": "none",
+        "dc": 15,
+        "success": "Ignore the first 2 hexes (10 ft) of the fall; you still land prone if you take damage."
+      }
+    ],
+    "special": [
+      "With 3 or more ranks, fighting defensively gives +3 dodge to AC instead of +2, and total defense +6 instead of +4.",
+      "The Acrobatic feat gives a bonus on Acrobatics checks."
+    ]
+  },
+  {
+    "id": "appraise",
+    "name": {
+      "en": "Appraise",
+      "it": "Valutare"
+    },
+    "ability": "int",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "appraise-item",
+        "name": "Appraise an item",
+        "action": "standard",
+        "dc": 20,
+        "modifiers": [
+          {
+            "value": 5,
+            "when": "rare or exotic item (or more)"
+          }
+        ],
+        "success": "You know its value; beating the DC by 5 or more also tells you whether it is magic (not its powers).",
+        "failure": "Failing by less than 5: the price within 20% of the real value.",
+        "failBy5": "The price is wildly wrong.",
+        "retry": "No: further attempts on the same item give the same result."
+      },
+      {
+        "id": "most-valuable-item",
+        "name": "Find the most valuable item in a hoard",
+        "action": "full-round",
+        "dc": 20,
+        "modifiers": [
+          {
+            "value": 10,
+            "when": "a particularly large hoard (up to DC 30)"
+          }
+        ],
+        "success": "You spot the most valuable item.",
+        "retry": "No: same result."
+      }
+    ],
+    "special": [
+      "A spellcaster with a raven familiar gets +3 on Appraise."
+    ]
+  },
+  {
+    "id": "bluff",
+    "name": {
+      "en": "Bluff",
+      "it": "Raggirare"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "lie",
+        "name": "Tell a lie",
+        "action": "1-round",
+        "dc": null,
+        "opposedBy": "sense-motive",
+        "modifiers": [
+          {
+            "value": 5,
+            "when": "the target wants to believe you",
+            "appliesTo": "check"
+          },
+          {
+            "value": 0,
+            "when": "believable lie",
+            "appliesTo": "check"
+          },
+          {
+            "value": -5,
+            "when": "unlikely lie",
+            "appliesTo": "check"
+          },
+          {
+            "value": -10,
+            "when": "far-fetched lie",
+            "appliesTo": "check"
+          },
+          {
+            "value": -20,
+            "when": "impossible lie (some lies cannot be sold)",
+            "appliesTo": "check"
+          },
+          {
+            "value": 5,
+            "when": "the target is drunk or impaired",
+            "appliesTo": "check"
+          },
+          {
+            "value": 10,
+            "when": "convincing proof (up to)",
+            "appliesTo": "check"
+          }
+        ],
+        "success": "The target believes you (and acts on it if it would anyway).",
+        "failure": "The target does not believe you.",
+        "retry": "At -10 after a failed lie, and the target may refuse to listen.",
+        "notes": "Elaborate lies take longer than 1 round."
+      },
+      {
+        "id": "feint",
+        "name": "Feint in combat",
+        "action": "standard",
+        "dc": "max(10 + targetBab + targetWisMod, 10 + targetSenseMotive)",
+        "success": "The target loses its Dexterity bonus to AC against your next melee attack (before the end of your next turn).",
+        "notes": "Use 10 + Sense Motive bonus only if the target is trained in Sense Motive and it is higher.",
+        "retry": "Yes."
+      },
+      {
+        "id": "secret-message",
+        "name": "Pass a secret message",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 15,
+            "task": "simple message"
+          },
+          {
+            "dc": 20,
+            "task": "complex message"
+          }
+        ],
+        "success": "The target understands, if it speaks your language; others need a Sense Motive check opposed by your Bluff to read it.",
+        "failBy5": "The target gets the wrong message.",
+        "retry": "Yes.",
+        "notes": "Relaying it takes twice as long as saying it plainly."
+      }
+    ],
+    "special": [
+      "A spellcaster with a viper familiar gets +3 on Bluff.",
+      "The Deceitful feat gives a bonus."
+    ]
+  },
+  {
+    "id": "climb",
+    "name": {
+      "en": "Climb",
+      "it": "Scalare"
+    },
+    "ability": "str",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "climb",
+        "name": "Climb a slope, wall or ceiling",
+        "action": "part-of-move",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 0,
+            "task": "slope too steep to walk up; knotted rope with a wall to brace against"
+          },
+          {
+            "dc": 5,
+            "task": "rope with a wall to brace against; knotted rope"
+          },
+          {
+            "dc": 10,
+            "task": "ledged surface, very rough wall, ship's rigging"
+          },
+          {
+            "dc": 15,
+            "task": "adequate handholds and footholds; very rough rock; tree; unknotted rope; pulling yourself up while dangling by your hands"
+          },
+          {
+            "dc": 20,
+            "task": "uneven surface with narrow handholds (a typical dungeon wall)"
+          },
+          {
+            "dc": 25,
+            "task": "rough surface (natural rock, brick wall)"
+          },
+          {
+            "dc": 30,
+            "task": "overhang or ceiling with handholds"
+          },
+          {
+            "dc": null,
+            "task": "perfectly smooth vertical or inverted surface: impossible"
+          }
+        ],
+        "modifiers": [
+          {
+            "value": -10,
+            "when": "chimney or two opposite walls to brace against"
+          },
+          {
+            "value": -5,
+            "when": "corner with two perpendicular walls"
+          },
+          {
+            "value": 5,
+            "when": "slippery surface"
+          },
+          {
+            "value": -5,
+            "when": "accelerated climbing (half speed instead of a quarter)",
+            "appliesTo": "check"
+          }
+        ],
+        "success": "Move a quarter of your speed (half if accelerated); one check per move action.",
+        "failure": "Failing by 4 or less: no progress.",
+        "failBy5": "You fall from the height you reached.",
+        "notes": "Both hands free (one to cling while acting with the other). While climbing you lose your Dexterity bonus to AC and cannot use a shield; damage forces a check against the surface DC or you fall. Pitons make a DC 15 surface (1 minute per piton, one per hex of height)."
+      },
+      {
+        "id": "catch-yourself",
+        "name": "Catch yourself while falling",
+        "action": "none",
+        "dc": "surfaceDc + 20",
+        "modifiers": [
+          {
+            "value": -10,
+            "when": "a slope instead of a wall (surface DC + 10)"
+          }
+        ]
+      },
+      {
+        "id": "catch-falling-creature",
+        "name": "Catch a falling creature",
+        "action": "none",
+        "dc": "surfaceDc + 10",
+        "success": "After a melee touch attack hits it, you hold it if its weight with gear is within your heavy load.",
+        "failure": "Failing by 4 or less: it keeps falling, you keep your grip.",
+        "failBy5": "You fall too."
+      }
+    ],
+    "special": [
+      "Hauling or lowering with a rope lifts double your maximum load.",
+      "A creature with a climb speed gets +8, must still check on surfaces above DC 0, can always take 10, keeps its Dexterity bonus to AC, and can climb accelerated at double climb speed with one check at -5 (but not run).",
+      "The Athletic feat gives a bonus."
+    ]
+  },
+  {
+    "id": "craft",
+    "name": {
+      "en": "Craft",
+      "it": "Artigianato"
+    },
+    "ability": "int",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "specialties": "any",
+    "uses": [
+      {
+        "id": "craft-item",
+        "name": "Make an item",
+        "action": "1-week",
+        "dc": null,
+        "rules": "crafting.json mundane",
+        "retry": "Yes; failing by 5 or more ruins half the raw materials."
+      },
+      {
+        "id": "repair-item",
+        "name": "Repair an item",
+        "action": "1-week",
+        "dc": null,
+        "rules": "crafting.json mundane",
+        "success": "Same DC as making it; costs one fifth of the item's price."
+      }
+    ],
+    "special": [
+      "You can add +10 to the DC before each check to progress faster.",
+      "A gnome gets +2 on one Craft or Profession of its choice."
+    ]
+  },
+  {
+    "id": "diplomacy",
+    "name": {
+      "en": "Diplomacy",
+      "it": "Diplomazia"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "influence-attitude",
+        "name": "Change a creature's attitude",
+        "action": "1-minute",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": "25 + targetChaMod",
+            "task": "hostile"
+          },
+          {
+            "dc": "20 + targetChaMod",
+            "task": "unfriendly"
+          },
+          {
+            "dc": "15 + targetChaMod",
+            "task": "indifferent"
+          },
+          {
+            "dc": "10 + targetChaMod",
+            "task": "friendly"
+          },
+          {
+            "dc": "targetChaMod",
+            "task": "helpful"
+          }
+        ],
+        "success": "Attitude improves one step, plus one per 5 points over the DC (at most two steps); lasts 1d4 hours.",
+        "failure": "Failing by 4 or less: no change.",
+        "failBy5": "Attitude worsens one step.",
+        "retry": "Once per 24 hours on the same creature.",
+        "notes": "Not in combat, nor on creatures about to harm you or your allies, nor on creatures that do not understand you or have Intelligence 3 or less."
+      },
+      {
+        "id": "request",
+        "name": "Make a request",
+        "action": "1-round",
+        "dc": "attitudeDc",
+        "modifiers": [
+          {
+            "value": -5,
+            "when": "simple advice or directions"
+          },
+          {
+            "value": 0,
+            "when": "detailed advice"
+          },
+          {
+            "value": 0,
+            "when": "simple aid"
+          },
+          {
+            "value": 5,
+            "when": "reveal an unimportant secret"
+          },
+          {
+            "value": 5,
+            "when": "lengthy or complicated aid"
+          },
+          {
+            "value": 10,
+            "when": "dangerous aid"
+          },
+          {
+            "value": 10,
+            "when": "reveal an important secret (or more)"
+          },
+          {
+            "value": 15,
+            "when": "aid that could bring punishment (or more)"
+          },
+          {
+            "value": 5,
+            "when": "each additional request"
+          }
+        ],
+        "success": "The creature does it (a helpful creature usually agrees without a check unless it is against its nature or puts it in serious peril).",
+        "retry": "No: a refused request stays refused; other requests can be made.",
+        "notes": "Only on creatures at least indifferent; attitudeDc is the DC of its current attitude."
+      },
+      {
+        "id": "gather-information",
+        "name": "Gather information",
+        "action": "varies",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "common facts or rumors"
+          },
+          {
+            "dc": 20,
+            "task": "obscure or secret knowledge (or more)"
+          }
+        ],
+        "time": {
+          "unit": "hours",
+          "value": "1d4"
+        },
+        "retry": "Yes."
+      }
+    ],
+    "special": [
+      "The Persuasive feat gives a bonus."
+    ]
+  },
+  {
+    "id": "disable-device",
+    "name": {
+      "en": "Disable Device",
+      "it": "Disattivare Congegni"
+    },
+    "ability": "dex",
+    "trainedOnly": true,
+    "armorCheckPenalty": true,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "disable-device",
+        "name": "Disable or sabotage a device or trap",
+        "action": "full-round",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "simple device, 1 round (jam a lock)"
+          },
+          {
+            "dc": 15,
+            "task": "tricky device, 1d4 rounds (sabotage a wagon wheel)"
+          },
+          {
+            "dc": 20,
+            "task": "difficult device, 2d4 rounds (disarm or reset a trap)"
+          },
+          {
+            "dc": 25,
+            "task": "extreme device, 2d4 rounds (disarm a complex trap)"
+          }
+        ],
+        "modifiers": [
+          {
+            "value": 5,
+            "when": "leave no trace of tampering"
+          }
+        ],
+        "success": "The device is disabled; beating a trap's DC by 10 or more lets you bypass it (and your allies with you) without disarming it.",
+        "failure": "Failing by 4 or less: nothing happens; you can try again.",
+        "failBy5": "A trap goes off; a sabotaged device seems disabled but works.",
+        "notes": "Rolled secretly. Time by the table."
+      },
+      {
+        "id": "magic-trap",
+        "name": "Disable a magic trap",
+        "action": "full-round",
+        "dc": "25 + spellLevel",
+        "requires": "trapfinding",
+        "notes": "Only characters with trapfinding can disarm magic traps."
+      },
+      {
+        "id": "open-lock",
+        "name": "Open a lock",
+        "action": "full-round",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 20,
+            "task": "simple lock"
+          },
+          {
+            "dc": 25,
+            "task": "average lock"
+          },
+          {
+            "dc": 30,
+            "task": "good lock"
+          },
+          {
+            "dc": 40,
+            "task": "superior lock"
+          }
+        ],
+        "modifiers": [
+          {
+            "value": 10,
+            "when": "without thieves' tools"
+          }
+        ],
+        "retry": "Yes."
+      }
+    ],
+    "special": [
+      "The Deft Hands feat gives a bonus."
+    ]
+  },
+  {
+    "id": "disguise",
+    "name": {
+      "en": "Disguise",
+      "it": "Camuffare"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "disguise",
+        "name": "Put on a disguise",
+        "action": "varies",
+        "dc": null,
+        "opposedBy": "perception-of-observers",
+        "time": {
+          "unit": "minutes",
+          "value": "1d3 * 10"
+        },
+        "modifiers": [
+          {
+            "value": 5,
+            "when": "minor details only",
+            "appliesTo": "check"
+          },
+          {
+            "value": -2,
+            "when": "different gender",
+            "appliesTo": "check"
+          },
+          {
+            "value": -2,
+            "when": "different race",
+            "appliesTo": "check"
+          },
+          {
+            "value": -2,
+            "when": "each step of different age category",
+            "appliesTo": "check"
+          },
+          {
+            "value": -10,
+            "when": "different size category",
+            "appliesTo": "check"
+          },
+          {
+            "value": 4,
+            "when": "observer recognizes the person impersonated on sight",
+            "appliesTo": "observer"
+          },
+          {
+            "value": 6,
+            "when": "observer is a friend or associate of that person",
+            "appliesTo": "observer"
+          },
+          {
+            "value": 8,
+            "when": "observer is a close friend",
+            "appliesTo": "observer"
+          },
+          {
+            "value": 10,
+            "when": "observer is intimate",
+            "appliesTo": "observer"
+          }
+        ],
+        "success": "The result sets how good the disguise is: observers who notice you check on meeting you and again every hour; suspicious observers take 10.",
+        "retry": "Yes, but those who noticed are more suspicious.",
+        "notes": "You can look one size larger or smaller, but your real size and reach do not change."
+      }
+    ],
+    "special": [
+      "Magic that changes your form (alter self, disguise self, polymorph) gives +10.",
+      "The Deceitful feat gives a bonus."
+    ]
+  },
+  {
+    "id": "escape-artist",
+    "name": {
+      "en": "Escape Artist",
+      "it": "Artista della Fuga"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "escape",
+        "name": "Escape bonds or a tight space",
+        "action": "1-minute",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": "binderCmb + 20",
+            "task": "ropes or bindings, 1 minute"
+          },
+          {
+            "dc": 20,
+            "task": "net, animate rope, entangle (full-round action)"
+          },
+          {
+            "dc": 23,
+            "task": "snare spell, 1 minute"
+          },
+          {
+            "dc": 30,
+            "task": "manacles, 1 minute"
+          },
+          {
+            "dc": 30,
+            "task": "tight space, at least 1 minute"
+          },
+          {
+            "dc": 35,
+            "task": "masterwork manacles, 1 minute"
+          }
+        ],
+        "retry": "Yes, unless someone actively opposes you; you can take 20.",
+        "notes": "A space your head does not fit through cannot be passed."
+      },
+      {
+        "id": "escape-grapple",
+        "name": "Escape a grapple or pin",
+        "action": "standard",
+        "dc": "targetCmd",
+        "success": "You break free (in place of the combat maneuver check)."
+      }
+    ],
+    "special": [
+      "The Stealthy feat gives a bonus."
+    ]
+  },
+  {
+    "id": "fly",
+    "name": {
+      "en": "Fly",
+      "it": "Volare"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "maneuver",
+        "name": "Fly maneuver",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "move less than half speed and stay airborne"
+          },
+          {
+            "dc": 15,
+            "task": "hover"
+          },
+          {
+            "dc": 15,
+            "task": "turn more than one hex side (60 degrees) in a hex"
+          },
+          {
+            "dc": 20,
+            "task": "turn around (180 degrees) within 2 hexes"
+          },
+          {
+            "dc": 20,
+            "task": "climb steeper than 45 degrees"
+          }
+        ],
+        "modifiers": [
+          {
+            "value": -8,
+            "when": "clumsy maneuverability",
+            "appliesTo": "check"
+          },
+          {
+            "value": -4,
+            "when": "poor maneuverability",
+            "appliesTo": "check"
+          },
+          {
+            "value": 4,
+            "when": "good maneuverability",
+            "appliesTo": "check"
+          },
+          {
+            "value": 8,
+            "when": "perfect maneuverability",
+            "appliesTo": "check"
+          },
+          {
+            "fromSizeTable": "fly",
+            "when": "size (rules.sizes fly)",
+            "appliesTo": "check"
+          }
+        ],
+        "success": "You perform it.",
+        "failBy5": "A winged flier falls and takes falling damage.",
+        "notes": "No check to fly at more than half speed, turn one hex side per hex moved, rise at half speed or dive at normal speed (hex adaptation of the 45-degree rule)."
+      },
+      {
+        "id": "hit-while-flying",
+        "name": "Keep altitude when hit",
+        "action": "none",
+        "dc": 10,
+        "failure": "A winged flier loses 2 hexes of altitude (no action, no attack of opportunity)."
+      },
+      {
+        "id": "collision",
+        "name": "Recover from a collision",
+        "action": "none",
+        "dc": 25,
+        "failure": "A winged flier hitting an object its size or larger falls and takes falling damage."
+      },
+      {
+        "id": "avoid-falling-damage",
+        "name": "Avoid falling damage",
+        "action": "none",
+        "dc": 10,
+        "success": "No falling damage (not after a failed Fly check or a collision)."
+      },
+      {
+        "id": "wind",
+        "name": "Fly in strong winds",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 20,
+            "task": "checked by the wind: needed to move at all"
+          },
+          {
+            "dc": 25,
+            "task": "blown away: or pushed back 2d6 x 2 hexes and 2d6 nonlethal damage, every round"
+          }
+        ],
+        "modifiers": [
+          {
+            "value": -2,
+            "when": "strong wind (Tiny checked)",
+            "appliesTo": "check"
+          },
+          {
+            "value": -4,
+            "when": "severe wind (Small checked, Tiny blown away)",
+            "appliesTo": "check"
+          },
+          {
+            "value": -8,
+            "when": "windstorm (Medium checked, Small blown away)",
+            "appliesTo": "check"
+          },
+          {
+            "value": -12,
+            "when": "hurricane (Large checked, Medium blown away)",
+            "appliesTo": "check"
+          },
+          {
+            "value": -16,
+            "when": "tornado (Huge checked, Large blown away)",
+            "appliesTo": "check"
+          }
+        ]
+      }
+    ],
+    "special": [
+      "A spellcaster with a bat familiar gets +3.",
+      "Ranks only with a natural or reliable daily way to fly.",
+      "The Acrobatic feat gives a bonus."
+    ]
+  },
+  {
+    "id": "handle-animal",
+    "name": {
+      "en": "Handle Animal",
+      "it": "Addestrare Animali"
+    },
+    "ability": "cha",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "handle",
+        "name": "Handle an animal",
+        "action": "move",
+        "dc": 10,
+        "modifiers": [
+          {
+            "value": 2,
+            "when": "the animal is wounded or hurt"
+          }
+        ],
+        "untrained": true,
+        "untrainedWhy": "a Charisma check, for domestic animals and your own companion",
+        "success": "The animal performs a trick it knows on its next action.",
+        "retry": "Yes."
+      },
+      {
+        "id": "push",
+        "name": "Push an animal",
+        "action": "full-round",
+        "dc": 25,
+        "modifiers": [
+          {
+            "value": 2,
+            "when": "the animal is wounded or hurt"
+          }
+        ],
+        "untrained": true,
+        "untrainedWhy": "a Charisma check, for domestic animals and your own companion",
+        "success": "The animal performs a trick it does not know, or a forced march.",
+        "retry": "Yes."
+      },
+      {
+        "id": "teach-trick",
+        "name": "Teach a trick",
+        "action": "1-week",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 20,
+            "task": "attack (attacking any creature counts as two tricks)"
+          },
+          {
+            "dc": 15,
+            "task": "come"
+          },
+          {
+            "dc": 20,
+            "task": "defend"
+          },
+          {
+            "dc": 15,
+            "task": "down"
+          },
+          {
+            "dc": 15,
+            "task": "fetch"
+          },
+          {
+            "dc": 20,
+            "task": "guard"
+          },
+          {
+            "dc": 15,
+            "task": "heel"
+          },
+          {
+            "dc": 15,
+            "task": "perform"
+          },
+          {
+            "dc": 15,
+            "task": "seek"
+          },
+          {
+            "dc": 15,
+            "task": "stay"
+          },
+          {
+            "dc": 20,
+            "task": "track (needs scent)"
+          },
+          {
+            "dc": 15,
+            "task": "work"
+          }
+        ],
+        "notes": "Intelligence 1: up to 3 tricks; 2: up to 6. Half the time (3 hours a day) before the check; a failed check ends the attempt.",
+        "retry": "Yes."
+      },
+      {
+        "id": "train-purpose",
+        "name": "Train for a general purpose",
+        "action": "1-week",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 20,
+            "task": "combat training: attack, come, defend, down, guard, heel; 6 weeks"
+          },
+          {
+            "dc": 20,
+            "task": "fighting: attack, down, stay; 3 weeks"
+          },
+          {
+            "dc": 20,
+            "task": "guarding: attack, defend, down, guard; 4 weeks"
+          },
+          {
+            "dc": 15,
+            "task": "heavy labor: come, work; 2 weeks"
+          },
+          {
+            "dc": 20,
+            "task": "hunting: attack, down, fetch, heel, seek, track; 6 weeks"
+          },
+          {
+            "dc": 15,
+            "task": "performance: come, fetch, heel, perform, stay; 5 weeks"
+          },
+          {
+            "dc": 15,
+            "task": "riding: come, heel, stay; 3 weeks"
+          }
+        ],
+        "notes": "One purpose per animal; more than 3 tricks needs Intelligence 2.",
+        "retry": "Yes."
+      },
+      {
+        "id": "rear",
+        "name": "Rear a wild animal",
+        "action": "1-week",
+        "dc": "15 + targetHitDice",
+        "retry": "No.",
+        "notes": "Up to 3 of the same kind at once, from infancy."
+      }
+    ],
+    "special": [
+      "Creatures with Intelligence 1 or 2 that are not animals: DC +5.",
+      "Druids and rangers get +4 on checks with their animal companion, and handle it as a free action (push as a move action); its bonus tricks need no training."
+    ]
+  },
+  {
+    "id": "heal",
+    "name": {
+      "en": "Heal",
+      "it": "Guarire"
+    },
+    "ability": "wis",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "first-aid",
+        "name": "First aid",
+        "action": "standard",
+        "dc": 15,
+        "success": "A dying creature becomes stable; bleeding stops.",
+        "retry": "Yes, while the creature lives."
+      },
+      {
+        "id": "treat-caltrops",
+        "name": "Treat caltrop or spike wounds",
+        "action": "standard",
+        "dc": 15,
+        "success": "Removes the speed penalty of caltrops (10 minutes and the spell's DC for spike growth or spike stones)."
+      },
+      {
+        "id": "treat-deadly-wounds",
+        "name": "Treat deadly wounds",
+        "action": "1-hour",
+        "dc": 20,
+        "success": "Restores 1 hit point per level, plus Wisdom bonus if the check beats the DC by 5 or more.",
+        "notes": "Within 24 hours of the injury, once per day; uses 2 uses of a healer's kit (-2 per missing use)."
+      },
+      {
+        "id": "treat-poison",
+        "name": "Treat poison",
+        "action": "standard",
+        "dc": "saveDc",
+        "success": "Each time the patient saves against the poison, +4 competence on that save."
+      },
+      {
+        "id": "treat-disease",
+        "name": "Treat disease",
+        "action": "10-minutes",
+        "dc": "saveDc",
+        "success": "+4 competence on the patient's saves against the disease."
+      },
+      {
+        "id": "long-term-care",
+        "name": "Long-term care",
+        "action": "8-hours",
+        "dc": 15,
+        "success": "Up to 6 patients recover hit points and ability damage at double rate (2 per level and 2 points per 8 hours of rest, 4 per day of full rest).",
+        "notes": "Not on yourself; needs supplies of a settled place."
+      }
+    ],
+    "special": [
+      "A healer's kit gives +2 circumstance.",
+      "The Self-Sufficient feat gives a bonus.",
+      "Generally no retry without proof that the first check failed."
+    ]
+  },
+  {
+    "id": "intimidate",
+    "name": {
+      "en": "Intimidate",
+      "it": "Intimidire"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "influence",
+        "name": "Force a creature to act friendly",
+        "action": "1-minute",
+        "dc": "10 + targetHitDice + targetWisMod",
+        "success": "For 1d6 x 10 minutes it gives information, does things that do not endanger it or offers limited help; afterwards it is unfriendly and may report you.",
+        "failBy5": "It tries to deceive or hinder you.",
+        "retry": "+5 DC for each further attempt on the same creature (resets after 1 hour)."
+      },
+      {
+        "id": "demoralize",
+        "name": "Demoralize a foe",
+        "action": "standard",
+        "dc": "10 + targetHitDice + targetWisMod",
+        "success": "Shaken for 1 round, +1 round per 5 points over the DC; repeating it only extends the duration.",
+        "retry": "+5 DC for each further attempt on the same creature (resets after 1 hour).",
+        "notes": "The foe must be within 6 hexes and see and hear you clearly.",
+        "rangeHexes": 6
+      }
+    ],
+    "special": [
+      "+4 if you are larger than the target, -4 if smaller.",
+      "The Persuasive feat gives a bonus."
+    ]
+  },
+  {
+    "id": "knowledge-arcana",
+    "name": {
+      "en": "Knowledge (arcana)",
+      "it": "Conoscenze (arcane)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "ancient mysteries",
+      "magic traditions",
+      "arcane symbols",
+      "constructs",
+      "dragons",
+      "magical beasts"
+    ],
+    "monsterTypes": [
+      "construct",
+      "dragon",
+      "magical-beast"
+    ],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": "15 + spellLevel",
+            "task": "identify auras while using detect magic"
+          },
+          {
+            "dc": "20 + spellLevel",
+            "task": "identify a spell effect in place"
+          },
+          {
+            "dc": "20 + spellLevel",
+            "task": "identify materials made by magic"
+          },
+          {
+            "dc": "25 + spellLevel",
+            "task": "identify a spell that just targeted you"
+          },
+          {
+            "dc": 20,
+            "task": "identify the spells that use a material component"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      },
+      {
+        "id": "identify-monster",
+        "name": "Identify a monster",
+        "action": "none",
+        "dc": "10 + cr",
+        "modifiers": [
+          {
+            "value": -5,
+            "when": "common monster"
+          },
+          {
+            "value": 5,
+            "when": "rare monster (or more)"
+          }
+        ],
+        "success": "One useful fact (abilities, weaknesses), plus one per 5 points over the DC.",
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-dungeoneering",
+    "name": {
+      "en": "Knowledge (dungeoneering)",
+      "it": "Conoscenze (dungeon)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "aberrations",
+      "caverns",
+      "oozes",
+      "spelunking"
+    ],
+    "monsterTypes": [
+      "aberration",
+      "ooze"
+    ],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": "15 + cr",
+            "task": "identify an underground hazard (its CR)"
+          },
+          {
+            "dc": 10,
+            "task": "identify a mineral, stone or metal"
+          },
+          {
+            "dc": 15,
+            "task": "determine a slope"
+          },
+          {
+            "dc": 20,
+            "task": "determine depth underground"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      },
+      {
+        "id": "identify-monster",
+        "name": "Identify a monster",
+        "action": "none",
+        "dc": "10 + cr",
+        "modifiers": [
+          {
+            "value": -5,
+            "when": "common monster"
+          },
+          {
+            "value": 5,
+            "when": "rare monster (or more)"
+          }
+        ],
+        "success": "One useful fact (abilities, weaknesses), plus one per 5 points over the DC.",
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-engineering",
+    "name": {
+      "en": "Knowledge (engineering)",
+      "it": "Conoscenze (ingegneria)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "buildings",
+      "aqueducts",
+      "bridges",
+      "fortifications"
+    ],
+    "monsterTypes": [],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": 10,
+            "task": "identify dangerous construction"
+          },
+          {
+            "dc": 15,
+            "task": "determine a structure's style or age"
+          },
+          {
+            "dc": 20,
+            "task": "determine a structure's weakness"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-geography",
+    "name": {
+      "en": "Knowledge (geography)",
+      "it": "Conoscenze (geografia)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "lands",
+      "terrain",
+      "climate",
+      "people"
+    ],
+    "monsterTypes": [],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": 10,
+            "task": "identify a creature's ethnicity or accent"
+          },
+          {
+            "dc": 15,
+            "task": "recognize regional terrain"
+          },
+          {
+            "dc": 20,
+            "task": "know the nearest community or noteworthy site"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-history",
+    "name": {
+      "en": "Knowledge (history)",
+      "it": "Conoscenze (storia)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "wars",
+      "colonies",
+      "migrations",
+      "founding of cities"
+    ],
+    "monsterTypes": [],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": 10,
+            "task": "know a recent or significant event"
+          },
+          {
+            "dc": 15,
+            "task": "know the approximate date of an event"
+          },
+          {
+            "dc": 20,
+            "task": "know an obscure or ancient event"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-local",
+    "name": {
+      "en": "Knowledge (local)",
+      "it": "Conoscenze (locali)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "legends",
+      "personalities",
+      "inhabitants",
+      "laws",
+      "customs",
+      "traditions",
+      "humanoids"
+    ],
+    "monsterTypes": [
+      "humanoid"
+    ],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": 10,
+            "task": "know local laws, rulers and popular places"
+          },
+          {
+            "dc": 15,
+            "task": "know a common rumor or tradition"
+          },
+          {
+            "dc": 20,
+            "task": "know hidden organizations, rulers and places"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      },
+      {
+        "id": "identify-monster",
+        "name": "Identify a monster",
+        "action": "none",
+        "dc": "10 + cr",
+        "modifiers": [
+          {
+            "value": -5,
+            "when": "common monster"
+          },
+          {
+            "value": 5,
+            "when": "rare monster (or more)"
+          }
+        ],
+        "success": "One useful fact (abilities, weaknesses), plus one per 5 points over the DC.",
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-nature",
+    "name": {
+      "en": "Knowledge (nature)",
+      "it": "Conoscenze (natura)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "animals",
+      "fey",
+      "monstrous humanoids",
+      "plants",
+      "seasons and cycles",
+      "weather",
+      "vermin"
+    ],
+    "monsterTypes": [
+      "animal",
+      "fey",
+      "monstrous-humanoid",
+      "plant",
+      "vermin"
+    ],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": "15 + cr",
+            "task": "identify a natural hazard (its CR)"
+          },
+          {
+            "dc": 10,
+            "task": "identify a common plant or animal"
+          },
+          {
+            "dc": 15,
+            "task": "identify unnatural weather"
+          },
+          {
+            "dc": 20,
+            "task": "determine the artificial nature of a feature"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      },
+      {
+        "id": "identify-monster",
+        "name": "Identify a monster",
+        "action": "none",
+        "dc": "10 + cr",
+        "modifiers": [
+          {
+            "value": -5,
+            "when": "common monster"
+          },
+          {
+            "value": 5,
+            "when": "rare monster (or more)"
+          }
+        ],
+        "success": "One useful fact (abilities, weaknesses), plus one per 5 points over the DC.",
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-nobility",
+    "name": {
+      "en": "Knowledge (nobility)",
+      "it": "Conoscenze (nobiltà)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "lineages",
+      "heraldry",
+      "personalities",
+      "royalty"
+    ],
+    "monsterTypes": [],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": 10,
+            "task": "know current rulers and their symbols"
+          },
+          {
+            "dc": 15,
+            "task": "know proper etiquette"
+          },
+          {
+            "dc": 20,
+            "task": "know a line of succession"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-planes",
+    "name": {
+      "en": "Knowledge (planes)",
+      "it": "Conoscenze (piani)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "the Inner Planes",
+      "the Outer Planes",
+      "the Astral Plane",
+      "the Ethereal Plane",
+      "outsiders",
+      "planar magic"
+    ],
+    "monsterTypes": [
+      "outsider"
+    ],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": 10,
+            "task": "know the names of the planes"
+          },
+          {
+            "dc": 15,
+            "task": "recognize the current plane"
+          },
+          {
+            "dc": 20,
+            "task": "identify a creature's planar origin"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      },
+      {
+        "id": "identify-monster",
+        "name": "Identify a monster",
+        "action": "none",
+        "dc": "10 + cr",
+        "modifiers": [
+          {
+            "value": -5,
+            "when": "common monster"
+          },
+          {
+            "value": 5,
+            "when": "rare monster (or more)"
+          }
+        ],
+        "success": "One useful fact (abilities, weaknesses), plus one per 5 points over the DC.",
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No."
+      }
+    ]
+  },
+  {
+    "id": "knowledge-religion",
+    "name": {
+      "en": "Knowledge (religion)",
+      "it": "Conoscenze (religioni)"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "group": "knowledge",
+    "covers": [
+      "gods and goddesses",
+      "mythic history",
+      "ecclesiastic tradition",
+      "holy symbols",
+      "undead"
+    ],
+    "monsterTypes": [
+      "undead"
+    ],
+    "uses": [
+      {
+        "id": "answer-question",
+        "name": "Answer a question",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "really easy question"
+          },
+          {
+            "dc": 15,
+            "task": "basic question"
+          },
+          {
+            "dc": 20,
+            "task": "really tough question (to 30)"
+          },
+          {
+            "dc": 10,
+            "task": "recognize a common deity's symbol or clergy"
+          },
+          {
+            "dc": 15,
+            "task": "know common mythology and tenets"
+          },
+          {
+            "dc": 20,
+            "task": "recognize an obscure deity's symbol or clergy"
+          }
+        ],
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No.",
+        "notes": "An extensive library removes the DC 10 limit for untrained checks, but a check then takes 1d4 hours."
+      },
+      {
+        "id": "identify-monster",
+        "name": "Identify a monster",
+        "action": "none",
+        "dc": "10 + cr",
+        "modifiers": [
+          {
+            "value": -5,
+            "when": "common monster"
+          },
+          {
+            "value": 5,
+            "when": "rare monster (or more)"
+          }
+        ],
+        "success": "One useful fact (abilities, weaknesses), plus one per 5 points over the DC.",
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "retry": "No."
+      }
+    ]
+  },
+  {
+    "id": "linguistics",
+    "name": {
+      "en": "Linguistics",
+      "it": "Linguistica"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "decipher",
+        "name": "Decipher writing",
+        "action": "1-minute",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 20,
+            "task": "simple message"
+          },
+          {
+            "dc": 25,
+            "task": "standard text"
+          },
+          {
+            "dc": 30,
+            "task": "intricate, exotic or very old writing"
+          }
+        ],
+        "success": "You understand the gist of about a page.",
+        "failure": "A DC 5 Wisdom check (secret) or you draw a false conclusion.",
+        "retry": "Yes.",
+        "untrained": true,
+        "untrainedWhy": "only archaic or strange forms of your racial bonus languages"
+      },
+      {
+        "id": "forge",
+        "name": "Create a forgery",
+        "action": "1-minute",
+        "dc": null,
+        "opposedBy": "linguistics",
+        "modifiers": [
+          {
+            "value": -2,
+            "when": "document type unknown to the examiner",
+            "appliesTo": "observer"
+          },
+          {
+            "value": 2,
+            "when": "document type well known",
+            "appliesTo": "observer"
+          },
+          {
+            "value": -2,
+            "when": "handwriting unknown",
+            "appliesTo": "observer"
+          },
+          {
+            "value": 2,
+            "when": "handwriting intimately known",
+            "appliesTo": "observer"
+          },
+          {
+            "value": -2,
+            "when": "examiner only glances at it",
+            "appliesTo": "observer"
+          },
+          {
+            "value": 2,
+            "when": "document contradicts orders or knowledge",
+            "appliesTo": "observer"
+          },
+          {
+            "value": 8,
+            "when": "non-personal document, having seen a similar one",
+            "appliesTo": "check"
+          },
+          {
+            "value": 4,
+            "when": "signature, having an autograph to copy",
+            "appliesTo": "check"
+          }
+        ],
+        "time": {
+          "unit": "minutes",
+          "value": "1d4"
+        },
+        "notes": "Rolled secretly when someone examines it; a longer document in a person's hand needs a large sample.",
+        "retry": "Yes."
+      },
+      {
+        "id": "detect-forgery",
+        "name": "Detect a forgery",
+        "action": "1-round",
+        "dc": null,
+        "opposedBy": "linguistics",
+        "untrained": true,
+        "untrainedWhy": "anyone can try",
+        "retry": "Yes."
+      }
+    ],
+    "special": [
+      "Each rank lets you speak and read one new language."
+    ]
+  },
+  {
+    "id": "perception",
+    "name": {
+      "en": "Perception",
+      "it": "Percezione"
+    },
+    "ability": "wis",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "notice",
+        "name": "Notice something",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": -10,
+            "task": "sounds of battle"
+          },
+          {
+            "dc": -10,
+            "task": "stench of rotting garbage"
+          },
+          {
+            "dc": 0,
+            "task": "smell of smoke"
+          },
+          {
+            "dc": 0,
+            "task": "details of a conversation"
+          },
+          {
+            "dc": 0,
+            "task": "a visible creature"
+          },
+          {
+            "dc": 5,
+            "task": "spoiled food"
+          },
+          {
+            "dc": 10,
+            "task": "a creature walking"
+          },
+          {
+            "dc": 15,
+            "task": "details of a whispered conversation"
+          },
+          {
+            "dc": 15,
+            "task": "an average concealed door"
+          },
+          {
+            "dc": 20,
+            "task": "a key turning in a lock"
+          },
+          {
+            "dc": 20,
+            "task": "an average secret door"
+          },
+          {
+            "dc": 25,
+            "task": "a bow being drawn"
+          },
+          {
+            "dc": 25,
+            "task": "a burrowing creature underneath you"
+          },
+          {
+            "dc": "15 + casterLevel",
+            "task": "a potion by taste"
+          },
+          {
+            "dc": "trapDc",
+            "task": "a hidden trap (its Perception DC)"
+          }
+        ],
+        "modifiers": [
+          {
+            "value": "floor(hexes / 2)",
+            "when": "distance: +1 per 2 hexes"
+          },
+          {
+            "value": 5,
+            "when": "through a closed door"
+          },
+          {
+            "value": 10,
+            "when": "through a wall, per foot of thickness"
+          },
+          {
+            "value": -2,
+            "when": "favorable conditions"
+          },
+          {
+            "value": 2,
+            "when": "unfavorable conditions"
+          },
+          {
+            "value": 5,
+            "when": "terrible conditions"
+          },
+          {
+            "value": 5,
+            "when": "you are distracted"
+          },
+          {
+            "value": 10,
+            "when": "you are asleep"
+          },
+          {
+            "value": 20,
+            "when": "the target is invisible"
+          }
+        ],
+        "retry": "Yes, while the stimulus is there."
+      },
+      {
+        "id": "search",
+        "name": "Search actively",
+        "action": "move",
+        "dc": "varies",
+        "notes": "As notice, on purpose."
+      },
+      {
+        "id": "spot-hidden-creature",
+        "name": "Spot a creature using Stealth",
+        "action": "none",
+        "dc": null,
+        "opposedBy": "stealth"
+      },
+      {
+        "id": "notice-pickpocket",
+        "name": "Notice a pickpocket",
+        "action": "none",
+        "dc": null,
+        "opposedBy": "sleight-of-hand"
+      }
+    ],
+    "special": [
+      "Scent gives +8 to detect a scent; tremorsense +8 against creatures touching the ground and automatic success within range.",
+      "A spellcaster with a hawk or owl familiar gets +3.",
+      "The Alertness feat gives a bonus."
+    ]
+  },
+  {
+    "id": "perform",
+    "name": {
+      "en": "Perform",
+      "it": "Intrattenere"
+    },
+    "ability": "cha",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "specialties": [
+      "act",
+      "comedy",
+      "dance",
+      "keyboard",
+      "oratory",
+      "percussion",
+      "string",
+      "wind",
+      "sing"
+    ],
+    "uses": [
+      {
+        "id": "earn",
+        "name": "Perform for money",
+        "action": "1-day",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "routine: 1d10 cp a day"
+          },
+          {
+            "dc": 15,
+            "task": "enjoyable: 1d10 sp a day in a prosperous city"
+          },
+          {
+            "dc": 20,
+            "task": "great: 3d10 sp a day; regional reputation"
+          },
+          {
+            "dc": 25,
+            "task": "memorable: 1d6 gp a day; national reputation"
+          },
+          {
+            "dc": 30,
+            "task": "extraordinary: 3d6 gp a day; distant or extraplanar patrons"
+          }
+        ],
+        "retry": "Yes, but each earlier failure adds +2 to the DC."
+      }
+    ],
+    "special": [
+      "A masterwork instrument gives +2 circumstance.",
+      "Bardic performance needs ranks in the right categories."
+    ]
+  },
+  {
+    "id": "profession",
+    "name": {
+      "en": "Profession",
+      "it": "Professione"
+    },
+    "ability": "wis",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "specialties": "any",
+    "uses": [
+      {
+        "id": "earn",
+        "name": "Practice a trade",
+        "action": "1-week",
+        "dc": null,
+        "incomeCp": "checkResult * 50",
+        "success": "Earn half the check result in gold pieces (50 cp per point) for the week.",
+        "retry": "No: the week's wage stands; the next check sets the next week.",
+        "untrained": true,
+        "untrainedWhy": "untrained laborers earn 1 sp a day"
+      },
+      {
+        "id": "answer",
+        "name": "Answer a question about the trade",
+        "action": "none",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "basic question"
+          },
+          {
+            "dc": 15,
+            "task": "complex question (or more)"
+          }
+        ]
+      }
+    ],
+    "special": [
+      "A gnome gets +2 on one Craft or Profession of its choice."
+    ]
+  },
+  {
+    "id": "ride",
+    "name": {
+      "en": "Ride",
+      "it": "Cavalcare"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "guide-with-knees",
+        "name": "Guide with knees",
+        "action": "none",
+        "dc": 5,
+        "failure": "Only one hand free that round (checked at the start of your turn)."
+      },
+      {
+        "id": "stay-in-saddle",
+        "name": "Stay in the saddle",
+        "action": "none",
+        "dc": 5,
+        "failure": "You fall when the mount rears or bolts or you take damage."
+      },
+      {
+        "id": "fight-with-mount",
+        "name": "Fight with a combat-trained mount",
+        "action": "free",
+        "dc": 10
+      },
+      {
+        "id": "cover",
+        "name": "Use the mount as cover",
+        "action": "immediate",
+        "dc": 15,
+        "failure": "No cover; you cannot attack or cast while covering; recovering is a move action."
+      },
+      {
+        "id": "soft-fall",
+        "name": "Soft fall",
+        "action": "none",
+        "dc": 15,
+        "failure": "1d6 damage and prone."
+      },
+      {
+        "id": "leap",
+        "name": "Leap",
+        "action": "none",
+        "dc": 15,
+        "failure": "You fall off (at least 1d6 damage).",
+        "notes": "Jump distance uses the lower of your Ride and the mount's jump modifier."
+      },
+      {
+        "id": "spur",
+        "name": "Spur the mount",
+        "action": "move",
+        "dc": 15,
+        "success": "+2 hexes of speed for 1 round; 1d3 damage to the mount, fatigued after rounds equal to its Constitution."
+      },
+      {
+        "id": "control-in-battle",
+        "name": "Control a mount in battle",
+        "action": "move",
+        "dc": 20,
+        "failure": "You do nothing else that round (combat-trained horses need no check)."
+      },
+      {
+        "id": "fast-mount",
+        "name": "Fast mount or dismount",
+        "action": "free",
+        "dc": 20,
+        "failure": "It takes a move action (mounts up to one size larger than you)."
+      }
+    ],
+    "special": [
+      "-5 on an ill-suited mount or riding bareback.",
+      "A military saddle gives +2 to stay in the saddle.",
+      "The Animal Affinity feat gives a bonus."
+    ]
+  },
+  {
+    "id": "sense-motive",
+    "name": {
+      "en": "Sense Motive",
+      "it": "Intuizione"
+    },
+    "ability": "wis",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "detect-lie",
+        "name": "See through a lie",
+        "action": "none",
+        "dc": null,
+        "opposedBy": "bluff",
+        "retry": "No, but every Bluff against you gets a check."
+      },
+      {
+        "id": "hunch",
+        "name": "Get a hunch",
+        "action": "1-minute",
+        "dc": 20,
+        "success": "You sense something is wrong (an impostor) or that someone is trustworthy.",
+        "retry": "No."
+      },
+      {
+        "id": "sense-enchantment",
+        "name": "Sense an enchantment",
+        "action": "1-minute",
+        "dc": 25,
+        "modifiers": [
+          {
+            "value": -10,
+            "when": "the creature is dominated (DC 15)"
+          }
+        ],
+        "retry": "No."
+      },
+      {
+        "id": "discern-secret-message",
+        "name": "Read a secret message",
+        "action": "none",
+        "dc": null,
+        "opposedBy": "bluff",
+        "modifiers": [
+          {
+            "value": -2,
+            "when": "each missing piece of information",
+            "appliesTo": "check"
+          }
+        ],
+        "success": "Beating it by 4 or less: something hidden is said; by 5 or more: you understand it.",
+        "failure": "Failing by 4 or less: you notice nothing.",
+        "failBy5": "You infer something false."
+      }
+    ],
+    "special": [
+      "Rangers get their favored enemy bonus.",
+      "The Alertness feat gives a bonus."
+    ]
+  },
+  {
+    "id": "sleight-of-hand",
+    "name": {
+      "en": "Sleight of Hand",
+      "it": "Rapidità di Mano"
+    },
+    "ability": "dex",
+    "trainedOnly": true,
+    "armorCheckPenalty": true,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "palm",
+        "name": "Palm a small object or do a trick",
+        "action": "standard",
+        "dc": 10,
+        "untrained": true,
+        "untrainedMaxDc": 10,
+        "notes": "Under close observation, opposed by the observer's Perception (it notices, the action still works). As a move action at -20."
+      },
+      {
+        "id": "hide-object",
+        "name": "Hide an object on your body",
+        "action": "standard",
+        "dc": null,
+        "opposedBy": "perception",
+        "untrained": true,
+        "untrainedWhy": "no limit for hiding an object",
+        "modifiers": [
+          {
+            "value": 2,
+            "when": "the object is a dagger",
+            "appliesTo": "check"
+          },
+          {
+            "value": 4,
+            "when": "an extraordinarily small object (coin, ring)",
+            "appliesTo": "check"
+          },
+          {
+            "value": 2,
+            "when": "heavy or baggy clothing",
+            "appliesTo": "check"
+          },
+          {
+            "value": 4,
+            "when": "the observer frisks you",
+            "appliesTo": "observer"
+          }
+        ]
+      },
+      {
+        "id": "pickpocket",
+        "name": "Take an object from a creature",
+        "action": "standard",
+        "dc": 20,
+        "opposedBy": "perception",
+        "success": "You get the item; the target notices if its Perception beats your result.",
+        "notes": "Not in combat against an aware creature.",
+        "retry": "+10 DC against the same target or an observer who noticed you."
+      }
+    ],
+    "special": [
+      "Drawing a hidden weapon is a standard action that provokes no attack of opportunity.",
+      "The Deft Hands feat gives a bonus."
+    ]
+  },
+  {
+    "id": "spellcraft",
+    "name": {
+      "en": "Spellcraft",
+      "it": "Sapienza Magica"
+    },
+    "ability": "int",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "identify-spell",
+        "name": "Identify a spell being cast",
+        "action": "none",
+        "dc": "15 + spellLevel",
+        "retry": "No.",
+        "notes": "You must see the casting; Perception's distance and condition modifiers apply."
+      },
+      {
+        "id": "learn-spell",
+        "name": "Learn a spell from a spellbook or scroll",
+        "action": "1-hour",
+        "dc": "15 + spellLevel",
+        "time": {
+          "unit": "hours",
+          "value": "spellLevel"
+        },
+        "retry": "After 1 week.",
+        "notes": "Half an hour for a 0-level spell."
+      },
+      {
+        "id": "prepare-borrowed",
+        "name": "Prepare a spell from a borrowed spellbook",
+        "action": "none",
+        "dc": "15 + spellLevel",
+        "retry": "The next day."
+      },
+      {
+        "id": "identify-item",
+        "name": "Identify a magic item (with detect magic)",
+        "action": "varies",
+        "dc": "15 + casterLevel",
+        "time": {
+          "unit": "rounds",
+          "value": 3
+        },
+        "retry": "Once a day per item."
+      },
+      {
+        "id": "decipher-scroll",
+        "name": "Decipher a scroll",
+        "action": "none",
+        "dc": "20 + spellLevel"
+      },
+      {
+        "id": "craft-magic-item",
+        "name": "Craft a magic item",
+        "action": "none",
+        "dc": null,
+        "rules": "crafting.json magic"
+      }
+    ],
+    "special": [
+      "A specialist wizard gets +2 with spells of its school and -5 with its opposition schools.",
+      "Elves get +2 to identify magic items.",
+      "The Magical Aptitude feat gives a bonus."
+    ]
+  },
+  {
+    "id": "stealth",
+    "name": {
+      "en": "Stealth",
+      "it": "Furtività"
+    },
+    "ability": "dex",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "hide",
+        "name": "Hide and move silently",
+        "action": "none",
+        "dc": null,
+        "opposedBy": "perception",
+        "modifiers": [
+          {
+            "fromSizeTable": "stealth",
+            "when": "size (rules.sizes stealth)",
+            "appliesTo": "check"
+          },
+          {
+            "value": -5,
+            "when": "moving more than half speed",
+            "appliesTo": "check"
+          }
+        ],
+        "success": "Those who fail are unaware of you and treat you as having total concealment.",
+        "notes": "Needs cover or concealment and no observer by any sense; impossible while running or charging; ends after any attack roll except sniping. Breaking from observation: start hidden, leave cover, succeed, end in cover or concealment."
+      },
+      {
+        "id": "snipe",
+        "name": "Snipe",
+        "action": "move",
+        "dc": null,
+        "opposedBy": "perception",
+        "modifiers": [
+          {
+            "value": -20,
+            "when": "after the ranged attack",
+            "appliesTo": "check"
+          }
+        ],
+        "notes": "Hidden at least 2 hexes from the target, one ranged attack, then Stealth again."
+      },
+      {
+        "id": "diversion",
+        "name": "Hide while observed",
+        "action": "none",
+        "dc": null,
+        "opposedBy": "perception",
+        "modifiers": [
+          {
+            "value": -10,
+            "when": "moving to an unseen spot during the distraction",
+            "appliesTo": "check"
+          }
+        ],
+        "notes": "A successful Bluff gives the momentary distraction."
+      }
+    ],
+    "special": [
+      "Invisibility gives +40 when still, +20 when moving.",
+      "The Stealthy feat gives a bonus."
+    ]
+  },
+  {
+    "id": "survival",
+    "name": {
+      "en": "Survival",
+      "it": "Sopravvivenza"
+    },
+    "ability": "wis",
+    "trainedOnly": false,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "forage",
+        "name": "Get along in the wild",
+        "action": "1-day",
+        "dc": 10,
+        "success": "Move at half overland speed while hunting and foraging; feed and water one more person per 2 points over 10.",
+        "retry": "Once per 24 hours."
+      },
+      {
+        "id": "weather-protection",
+        "name": "Protect against severe weather",
+        "action": "1-day",
+        "dc": 15,
+        "success": "+2 on Fortitude against severe weather moving at half speed (+4 if still), and the same for one more character per point over 15."
+      },
+      {
+        "id": "avoid-getting-lost",
+        "name": "Avoid getting lost or natural hazards",
+        "action": "none",
+        "dc": 15,
+        "retry": "No for the same situation."
+      },
+      {
+        "id": "predict-weather",
+        "name": "Predict the weather",
+        "action": "none",
+        "dc": 15,
+        "success": "24 hours ahead, one more day per 5 points over 15."
+      },
+      {
+        "id": "track",
+        "name": "Find and follow tracks",
+        "action": "full-round",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 5,
+            "task": "very soft ground (fresh snow, thick dust, wet mud)"
+          },
+          {
+            "dc": 10,
+            "task": "soft ground"
+          },
+          {
+            "dc": 15,
+            "task": "firm ground (lawns, fields, woods, thick rugs)"
+          },
+          {
+            "dc": 20,
+            "task": "hard ground (bare rock, indoor floors)"
+          }
+        ],
+        "modifiers": [
+          {
+            "value": -1,
+            "when": "every 3 creatures in the group"
+          },
+          {
+            "bySize": {
+              "fine": 8,
+              "diminutive": 4,
+              "tiny": 2,
+              "small": 1,
+              "medium": 0,
+              "large": -1,
+              "huge": -2,
+              "gargantuan": -4,
+              "colossal": -8
+            },
+            "when": "size of the largest creature of the group"
+          },
+          {
+            "value": 1,
+            "when": "every 24 hours since the trail was made"
+          },
+          {
+            "value": 1,
+            "when": "every hour of rain since"
+          },
+          {
+            "value": 10,
+            "when": "fresh snow since"
+          },
+          {
+            "value": 6,
+            "when": "overcast or moonless night"
+          },
+          {
+            "value": 3,
+            "when": "moonlight"
+          },
+          {
+            "value": 3,
+            "when": "fog or precipitation"
+          },
+          {
+            "value": 5,
+            "when": "the quarry hides its trail (moving at half speed)"
+          },
+          {
+            "value": -5,
+            "when": "you move at normal speed instead of half",
+            "appliesTo": "check"
+          },
+          {
+            "value": -20,
+            "when": "you move at up to double speed",
+            "appliesTo": "check"
+          }
+        ],
+        "untrainedMaxDc": 10,
+        "notes": "One check per mile or when the trail becomes hard to follow; untrained you can find tracks but follow only DC 10 or lower. Perception finds a print with the same DCs but cannot follow.",
+        "retry": "After 1 hour outdoors or 10 minutes indoors."
+      }
+    ],
+    "special": [
+      "Trained characters always know where north is.",
+      "Rangers add their favored enemy bonus to track it.",
+      "The Self-Sufficient feat gives a bonus."
+    ]
+  },
+  {
+    "id": "swim",
+    "name": {
+      "en": "Swim",
+      "it": "Nuotare"
+    },
+    "ability": "str",
+    "trainedOnly": false,
+    "armorCheckPenalty": true,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "swim",
+        "name": "Swim",
+        "action": "move",
+        "dc": null,
+        "dcTable": [
+          {
+            "dc": 10,
+            "task": "calm water"
+          },
+          {
+            "dc": 15,
+            "task": "rough water"
+          },
+          {
+            "dc": 20,
+            "task": "stormy water (no taking 10)"
+          }
+        ],
+        "success": "Swim a quarter of your speed as a move action, or half as a full-round action.",
+        "failure": "Failing by 4 or less: no progress.",
+        "failBy5": "You go underwater.",
+        "notes": "One check per round in water."
+      },
+      {
+        "id": "hold-breath",
+        "name": "Hold your breath",
+        "action": "none",
+        "dc": "10 + roundsBeyond",
+        "notes": "2 x Constitution rounds with only move or free actions (a standard or full-round action takes 1 round off); then a Constitution check each round, DC 10 +1 per round, or you start to drown.",
+        "checkType": "con"
+      },
+      {
+        "id": "endurance",
+        "name": "Swim for an hour",
+        "action": "1-hour",
+        "dc": 20,
+        "failure": "1d6 nonlethal damage."
+      }
+    ],
+    "special": [
+      "A creature with a swim speed needs no check to move, gets +8 on Swim, can always take 10 and can run in a straight line.",
+      "The Athletic feat gives a bonus."
+    ]
+  },
+  {
+    "id": "use-magic-device",
+    "name": {
+      "en": "Use Magic Device",
+      "it": "Utilizzare Congegni Magici"
+    },
+    "ability": "cha",
+    "trainedOnly": true,
+    "armorCheckPenalty": false,
+    "source": "pf1-core",
+    "uses": [
+      {
+        "id": "activate-blindly",
+        "name": "Activate blindly",
+        "action": "none",
+        "dc": 25,
+        "modifiers": [
+          {
+            "value": 2,
+            "when": "you activated it before",
+            "appliesTo": "check"
+          }
+        ],
+        "failure": "Failing by 9 or less: no activation.",
+        "failBy10": "Mishap: the wrong target, or 2d6 damage to you."
+      },
+      {
+        "id": "decipher-written-spell",
+        "name": "Decipher a written spell",
+        "action": "1-minute",
+        "dc": "25 + spellLevel"
+      },
+      {
+        "id": "use-scroll",
+        "name": "Use a scroll",
+        "action": "none",
+        "dc": "20 + casterLevel",
+        "notes": "Also needs the ability score of 10 + spell level, or emulating it."
+      },
+      {
+        "id": "use-wand",
+        "name": "Use a wand, staff or spell trigger item",
+        "action": "none",
+        "dc": 20,
+        "failure": "No charge is spent."
+      },
+      {
+        "id": "emulate-class-feature",
+        "name": "Emulate a class feature",
+        "action": "none",
+        "dc": 20,
+        "success": "Effective class level = check result - 20."
+      },
+      {
+        "id": "emulate-ability-score",
+        "name": "Emulate an ability score",
+        "action": "none",
+        "dc": "varies",
+        "success": "Effective score = check result - 15."
+      },
+      {
+        "id": "emulate-race",
+        "name": "Emulate a race",
+        "action": "none",
+        "dc": 25
+      },
+      {
+        "id": "emulate-alignment",
+        "name": "Emulate an alignment",
+        "action": "none",
+        "dc": 30
+      }
+    ],
+    "special": [
+      "A natural 1 when activating an item and failing: no new try with that item for 24 hours.",
+      "Emulation lasting longer is checked once per hour.",
+      "No taking 10 and no aid another.",
+      "The Magical Aptitude feat gives a bonus."
+    ],
+    "noTakeTen": true,
+    "noAidAnother": true
+  }
+]

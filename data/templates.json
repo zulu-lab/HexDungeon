@@ -1,0 +1,729 @@
+{
+  "note": "Templates applied on top of a monster record. Simple templates (celestial, fiendish) add to the base creature: crIncrease, spellResistance and effect values are formulas where hitDice and the ability modifiers are the base creature's and cr is the CR after the template; a sense keeps the larger range when the base creature already has it. Acquired templates (skeleton, zombie) rebuild it: the CR comes from crByHitDice, saves and bab are formulas of the new hitDice, abilityScores.add is added and abilityScores.set replaces (null: no score).",
+  "templates": [
+    {
+      "id": "celestial",
+      "name": {
+        "en": "Celestial Creature",
+        "it": "Creatura celestiale"
+      },
+      "source": "pf1-bestiary",
+      "simple": true,
+      "usableWithSummons": true,
+      "crIncrease": "min(1, floor(hitDice / 5))",
+      "senses": {
+        "darkvision": 12
+      },
+      "spellResistance": "floor(cr) + 5",
+      "byHitDice": [
+        {
+          "minHitDice": 1,
+          "maxHitDice": 4,
+          "resistances": {
+            "acid": 5,
+            "cold": 5,
+            "electricity": 5
+          },
+          "damageReduction": null
+        },
+        {
+          "minHitDice": 5,
+          "maxHitDice": 10,
+          "resistances": {
+            "acid": 10,
+            "cold": 10,
+            "electricity": 10
+          },
+          "damageReduction": "5/evil"
+        },
+        {
+          "minHitDice": 11,
+          "maxHitDice": null,
+          "resistances": {
+            "acid": 15,
+            "cold": 15,
+            "electricity": 15
+          },
+          "damageReduction": "10/evil"
+        }
+      ],
+      "specialAttacks": [
+        {
+          "id": "smite-evil",
+          "uses": "1/day",
+          "action": "swift",
+          "target": "evil",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "attack",
+              "value": "max(0, chaMod)",
+              "bonusType": "untyped",
+              "when": "vs-smite-target"
+            },
+            {
+              "type": "modifier",
+              "stat": "weapon-damage",
+              "value": "hitDice",
+              "bonusType": "untyped",
+              "when": "vs-smite-target"
+            },
+            {
+              "type": "rule",
+              "id": "smite-lasts",
+              "text": "Only against a evil target; lasts until the target is dead or the creature rests"
+            }
+          ]
+        }
+      ],
+      "text": "From the higher planes: darkvision, resistance to acid, cold and electricity, SR and smite evil once per day."
+    },
+    {
+      "id": "fiendish",
+      "name": {
+        "en": "Fiendish Creature",
+        "it": "Creatura immonda"
+      },
+      "source": "pf1-bestiary",
+      "simple": true,
+      "usableWithSummons": true,
+      "crIncrease": "min(1, floor(hitDice / 5))",
+      "senses": {
+        "darkvision": 12
+      },
+      "spellResistance": "floor(cr) + 5",
+      "byHitDice": [
+        {
+          "minHitDice": 1,
+          "maxHitDice": 4,
+          "resistances": {
+            "cold": 5,
+            "fire": 5
+          },
+          "damageReduction": null
+        },
+        {
+          "minHitDice": 5,
+          "maxHitDice": 10,
+          "resistances": {
+            "cold": 10,
+            "fire": 10
+          },
+          "damageReduction": "5/good"
+        },
+        {
+          "minHitDice": 11,
+          "maxHitDice": null,
+          "resistances": {
+            "cold": 15,
+            "fire": 15
+          },
+          "damageReduction": "10/good"
+        }
+      ],
+      "specialAttacks": [
+        {
+          "id": "smite-good",
+          "uses": "1/day",
+          "action": "swift",
+          "target": "good",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "attack",
+              "value": "max(0, chaMod)",
+              "bonusType": "untyped",
+              "when": "vs-smite-target"
+            },
+            {
+              "type": "modifier",
+              "stat": "weapon-damage",
+              "value": "hitDice",
+              "bonusType": "untyped",
+              "when": "vs-smite-target"
+            },
+            {
+              "type": "rule",
+              "id": "smite-lasts",
+              "text": "Only against a good target; lasts until the target is dead or the creature rests"
+            }
+          ]
+        }
+      ],
+      "text": "From the lower planes: darkvision, resistance to cold and fire, SR and smite good once per day."
+    },
+    {
+      "id": "advanced",
+      "name": {
+        "en": "Advanced Creature",
+        "it": null
+      },
+      "source": "pf1-bestiary",
+      "simple": true,
+      "usableWithSummons": false,
+      "crIncrease": 1,
+      "senses": {},
+      "spellResistance": 0,
+      "byHitDice": [
+        {
+          "minHitDice": 1,
+          "maxHitDice": null,
+          "resistances": {},
+          "damageReduction": null
+        }
+      ],
+      "specialAttacks": [],
+      "naturalArmor": 2,
+      "abilityScores": {
+        "add": {
+          "str": 4,
+          "dex": 4,
+          "con": 4,
+          "int": 4,
+          "wis": 4,
+          "cha": 4
+        }
+      },
+      "rules": [
+        "Int scores of 2 or less do not change."
+      ],
+      "quickRules": "+2 on all rolls (damage included) and special ability DCs; +4 to AC and CMD; +2 hp per Hit Die.",
+      "text": "A tougher specimen: +2 natural armor and +4 to every ability score (not Int 2 or less)."
+    },
+    {
+      "id": "skeleton",
+      "name": {
+        "en": "Skeleton",
+        "it": null
+      },
+      "source": "pf1-bestiary",
+      "simple": false,
+      "usableWithSummons": false,
+      "alignment": "ne",
+      "type": "undead",
+      "subtypes": {
+        "drop": [
+          "alignment",
+          "kind"
+        ],
+        "addAugmented": false
+      },
+      "hitDice": {
+        "classHitDice": "dropped",
+        "minimum": 1,
+        "die": 8,
+        "bonusHitPointsFrom": "cha"
+      },
+      "saves": {
+        "fortitude": "floor(hitDice / 3)",
+        "reflex": "floor(hitDice / 3)",
+        "will": "floor(hitDice / 2) + 2"
+      },
+      "senses": {
+        "darkvision": 12
+      },
+      "bab": "floor(hitDice * 3 / 4)",
+      "loses": [
+        "defensive-abilities",
+        "special-attacks",
+        "skill-ranks",
+        "feats",
+        "special-qualities"
+      ],
+      "keepsSpecialQualities": "extraordinary qualities that improve melee or ranged attacks",
+      "keepsAttacks": "natural weapons, manufactured weapons and weapon proficiencies (not attacks that need flesh)",
+      "appliesTo": {
+        "corporeal": true,
+        "needs": "skeletal-system",
+        "notTypes": [
+          "undead"
+        ]
+      },
+      "maxHitDice": 20,
+      "crByHitDice": [
+        {
+          "minHitDice": 0.5,
+          "maxHitDice": 0.5,
+          "cr": "1/6",
+          "xp": 65
+        },
+        {
+          "minHitDice": 1,
+          "maxHitDice": 1,
+          "cr": "1/3",
+          "xp": 135
+        },
+        {
+          "minHitDice": 2,
+          "maxHitDice": 3,
+          "cr": "1",
+          "xp": 400
+        },
+        {
+          "minHitDice": 4,
+          "maxHitDice": 5,
+          "cr": "2",
+          "xp": 600
+        },
+        {
+          "minHitDice": 6,
+          "maxHitDice": 7,
+          "cr": "3",
+          "xp": 800
+        },
+        {
+          "minHitDice": 8,
+          "maxHitDice": 9,
+          "cr": "4",
+          "xp": 1200
+        },
+        {
+          "minHitDice": 10,
+          "maxHitDice": 11,
+          "cr": "5",
+          "xp": 1600
+        },
+        {
+          "minHitDice": 12,
+          "maxHitDice": 14,
+          "cr": "6",
+          "xp": 2400
+        },
+        {
+          "minHitDice": 15,
+          "maxHitDice": 17,
+          "cr": "7",
+          "xp": 3200
+        },
+        {
+          "minHitDice": 18,
+          "maxHitDice": 20,
+          "cr": "8",
+          "xp": 4800
+        }
+      ],
+      "naturalArmorBySize": {
+        "fine": 0,
+        "diminutive": 0,
+        "tiny": 0,
+        "small": 1,
+        "medium": 2,
+        "large": 2,
+        "huge": 3,
+        "gargantuan": 6,
+        "colossal": 10
+      },
+      "bonusHitDiceBySize": null,
+      "damageReduction": "5/bludgeoning",
+      "immunities": [
+        "cold",
+        "undead-traits"
+      ],
+      "speed": {
+        "wingedFlight": "lost",
+        "magicalFlight": "kept"
+      },
+      "attacks": [
+        {
+          "name": "claw",
+          "type": "melee",
+          "perHand": 1,
+          "damageBySize": {
+            "fine": null,
+            "diminutive": 1,
+            "tiny": "1d2",
+            "small": "1d3",
+            "medium": "1d4",
+            "large": "1d6",
+            "huge": "1d8",
+            "gargantuan": "2d6",
+            "colossal": "2d8"
+          },
+          "sizeShift": 0,
+          "damageTypes": [
+            "bludgeoning",
+            "slashing"
+          ],
+          "fullAttackBonus": true,
+          "note": "replaces claws on the hands only if better"
+        }
+      ],
+      "abilityScores": {
+        "add": {
+          "dex": 2
+        },
+        "set": {
+          "con": null,
+          "int": null,
+          "wis": 10,
+          "cha": 10
+        }
+      },
+      "bonusFeats": [
+        "improved-initiative"
+      ],
+      "permanentConditions": [],
+      "text": "Animated bones: DR 5/bludgeoning, immune to cold, a claw for each hand, Dex +2, Improved Initiative.",
+      "variants": [
+        {
+          "id": "bloody",
+          "name": {
+            "en": "Bloody Skeleton",
+            "it": null
+          },
+          "crIncrease": 1,
+          "text": "Comes back an hour after it is destroyed, heals itself.",
+          "changes": {
+            "fastHealing": "max(1, floor(hitDice / 2))",
+            "channelResistance": 4,
+            "abilityScores": {
+              "set": {
+                "cha": 14
+              }
+            }
+          },
+          "abilities": [
+            {
+              "id": "deathless",
+              "name": {
+                "en": "Deathless",
+                "it": null
+              },
+              "text": "Destroyed at 0 hit points, it returns at 1 hit point an hour later, unless destroyed by positive energy, at 0 hit points in a bless or hallow area, or its remains are sprinkled with holy water."
+            }
+          ]
+        },
+        {
+          "id": "burning",
+          "name": {
+            "en": "Burning Skeleton",
+            "it": null
+          },
+          "crIncrease": 1,
+          "text": "Wreathed in fire: burns those next to it and explodes when destroyed.",
+          "changes": {
+            "immunities": {
+              "add": [
+                "fire"
+              ],
+              "remove": [
+                "cold"
+              ]
+            },
+            "vulnerabilities": [
+              "cold"
+            ],
+            "extraDamage": {
+              "dice": "1d6",
+              "damageType": "fire",
+              "attacks": "melee"
+            },
+            "abilityScores": {
+              "set": {
+                "cha": 12
+              }
+            }
+          },
+          "abilities": [
+            {
+              "id": "fiery-aura",
+              "name": {
+                "en": "Fiery Aura",
+                "it": null
+              },
+              "text": "Creatures adjacent to it take 1d6 fire at the start of their turn; hitting it with an unarmed strike or natural attack deals 1d6 fire to the attacker.",
+              "values": {
+                "dice": "1d6",
+                "damageType": "fire"
+              }
+            },
+            {
+              "id": "fiery-death",
+              "name": {
+                "en": "Fiery Death",
+                "it": null
+              },
+              "text": "When destroyed it explodes: adjacent creatures take 1d6 fire per 2 Hit Dice (min 1d6), Reflex half.",
+              "values": {
+                "dice": "1d6",
+                "diceCount": "max(1, floor(hitDice / 2))",
+                "damageType": "fire",
+                "dc": "10 + floor(hitDice / 2) + chaMod"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zombie",
+      "name": {
+        "en": "Zombie",
+        "it": null
+      },
+      "source": "pf1-bestiary",
+      "simple": false,
+      "usableWithSummons": false,
+      "alignment": "ne",
+      "type": "undead",
+      "subtypes": {
+        "drop": [
+          "alignment",
+          "kind"
+        ],
+        "addAugmented": false
+      },
+      "hitDice": {
+        "classHitDice": "dropped",
+        "minimum": 1,
+        "die": 8,
+        "bonusHitPointsFrom": "cha"
+      },
+      "saves": {
+        "fortitude": "floor(hitDice / 3)",
+        "reflex": "floor(hitDice / 3)",
+        "will": "floor(hitDice / 2) + 2"
+      },
+      "senses": {
+        "darkvision": 12
+      },
+      "bab": "floor(hitDice * 3 / 4)",
+      "loses": [
+        "defensive-abilities",
+        "special-attacks",
+        "skill-ranks",
+        "feats",
+        "special-qualities"
+      ],
+      "keepsSpecialQualities": "extraordinary qualities that improve melee or ranged attacks",
+      "keepsAttacks": "natural weapons, manufactured weapons and weapon proficiencies (not attacks that need flesh)",
+      "appliesTo": {
+        "corporeal": true,
+        "needs": "physical-anatomy",
+        "notTypes": [
+          "undead"
+        ]
+      },
+      "maxHitDice": null,
+      "crByHitDice": [
+        {
+          "minHitDice": 0.5,
+          "maxHitDice": 0.5,
+          "cr": "1/8",
+          "xp": 50
+        },
+        {
+          "minHitDice": 1,
+          "maxHitDice": 1,
+          "cr": "1/4",
+          "xp": 100
+        },
+        {
+          "minHitDice": 2,
+          "maxHitDice": 2,
+          "cr": "1/2",
+          "xp": 200
+        },
+        {
+          "minHitDice": 3,
+          "maxHitDice": 4,
+          "cr": "1",
+          "xp": 400
+        },
+        {
+          "minHitDice": 5,
+          "maxHitDice": 6,
+          "cr": "2",
+          "xp": 600
+        },
+        {
+          "minHitDice": 7,
+          "maxHitDice": 8,
+          "cr": "3",
+          "xp": 800
+        },
+        {
+          "minHitDice": 9,
+          "maxHitDice": 10,
+          "cr": "4",
+          "xp": 1200
+        },
+        {
+          "minHitDice": 11,
+          "maxHitDice": 12,
+          "cr": "5",
+          "xp": 1600
+        },
+        {
+          "minHitDice": 13,
+          "maxHitDice": 16,
+          "cr": "6",
+          "xp": 2400
+        },
+        {
+          "minHitDice": 17,
+          "maxHitDice": 20,
+          "cr": "7",
+          "xp": 3200
+        },
+        {
+          "minHitDice": 21,
+          "maxHitDice": 24,
+          "cr": "8",
+          "xp": 4800
+        },
+        {
+          "minHitDice": 25,
+          "maxHitDice": 28,
+          "cr": "9",
+          "xp": 6400
+        }
+      ],
+      "naturalArmorBySize": {
+        "fine": 0,
+        "diminutive": 0,
+        "tiny": 0,
+        "small": 1,
+        "medium": 2,
+        "large": 3,
+        "huge": 4,
+        "gargantuan": 7,
+        "colossal": 11
+      },
+      "bonusHitDiceBySize": {
+        "fine": 0,
+        "diminutive": 0,
+        "tiny": 0,
+        "small": 1,
+        "medium": 1,
+        "large": 2,
+        "huge": 4,
+        "gargantuan": 6,
+        "colossal": 10
+      },
+      "damageReduction": "5/slashing",
+      "immunities": [
+        "undead-traits"
+      ],
+      "speed": {
+        "wingedFlight": "clumsy",
+        "magicalFlight": "kept"
+      },
+      "attacks": [
+        {
+          "name": "slam",
+          "type": "melee",
+          "count": 1,
+          "damageBySize": {
+            "fine": null,
+            "diminutive": 1,
+            "tiny": "1d2",
+            "small": "1d3",
+            "medium": "1d4",
+            "large": "1d6",
+            "huge": "1d8",
+            "gargantuan": "2d6",
+            "colossal": "2d8"
+          },
+          "sizeShift": 1,
+          "damageTypes": [
+            "bludgeoning"
+          ],
+          "note": "damage of one size larger"
+        }
+      ],
+      "abilityScores": {
+        "add": {
+          "str": 2,
+          "dex": -2
+        },
+        "set": {
+          "con": null,
+          "int": null,
+          "wis": 10,
+          "cha": 10
+        }
+      },
+      "bonusFeats": [
+        "toughness"
+      ],
+      "permanentConditions": [
+        "staggered"
+      ],
+      "text": "A walking corpse: DR 5/slashing, a slam, Str +2, Dex -2, Toughness, staggered (one action a round).",
+      "variants": [
+        {
+          "id": "fast",
+          "name": {
+            "en": "Fast Zombie",
+            "it": null
+          },
+          "crIncrease": 0,
+          "text": "Quick instead of slow: faster, extra slam, no damage reduction.",
+          "changes": {
+            "speedHexes": 2,
+            "damageReduction": null,
+            "abilityScores": {
+              "add": {
+                "str": 2,
+                "dex": 2
+              }
+            },
+            "permanentConditions": []
+          },
+          "abilities": [
+            {
+              "id": "quick-strikes",
+              "name": {
+                "en": "Quick Strikes",
+                "it": null
+              },
+              "text": "In a full attack it makes one more slam at its highest base attack bonus."
+            }
+          ]
+        },
+        {
+          "id": "plague",
+          "name": {
+            "en": "Plague Zombie",
+            "it": null
+          },
+          "crIncrease": 0,
+          "text": "Spreads zombie rot with its slam and when it dies.",
+          "changes": {
+            "damageReduction": null
+          },
+          "abilities": [
+            {
+              "id": "zombie-rot",
+              "name": {
+                "en": "Disease: Zombie Rot",
+                "it": null
+              },
+              "text": "Slam (and other natural attacks): Fortitude save or zombie rot; onset 1d4 days, once a day 1d2 Con damage that cannot be healed while infected; cured by 2 saves in a row; a creature that dies infected rises as a plague zombie 2d6 hours later.",
+              "values": {
+                "dc": "10 + floor(hitDice / 2) + chaMod",
+                "onset": "1d4 days",
+                "frequency": "1/day",
+                "abilityDamage": {
+                  "stat": "con",
+                  "value": "1d2",
+                  "drain": false
+                },
+                "consecutiveSaves": 2
+              }
+            },
+            {
+              "id": "death-burst",
+              "name": {
+                "en": "Death Burst",
+                "it": null
+              },
+              "text": "When it dies, adjacent creatures are exposed to zombie rot as if hit by its slam."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

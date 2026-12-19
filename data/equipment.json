@@ -1,0 +1,1028 @@
+[
+  {
+    "id": "dagger",
+    "name": {
+      "en": "Dagger",
+      "it": "Pugnale"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "simple",
+    "handling": "light",
+    "costCp": 200,
+    "damage": "1d4",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 1,
+    "damageType": [
+      "piercing",
+      "slashing"
+    ],
+    "groups": [
+      "light-blades",
+      "thrown"
+    ],
+    "rangeIncrement": 2
+  },
+  {
+    "id": "club",
+    "name": {
+      "en": "Club",
+      "it": "Randello"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "simple",
+    "handling": "one-handed",
+    "costCp": 0,
+    "damage": "1d6",
+    "critical": {
+      "from": 20,
+      "x": 2
+    },
+    "weightLb": 3,
+    "damageType": [
+      "bludgeoning"
+    ],
+    "groups": [
+      "hammers",
+      "thrown"
+    ],
+    "rangeIncrement": 2
+  },
+  {
+    "id": "heavy-mace",
+    "name": {
+      "en": "Heavy mace",
+      "it": "Mazza pesante"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "simple",
+    "handling": "one-handed",
+    "costCp": 1200,
+    "damage": "1d8",
+    "critical": {
+      "from": 20,
+      "x": 2
+    },
+    "weightLb": 8,
+    "damageType": [
+      "bludgeoning"
+    ],
+    "groups": [
+      "hammers"
+    ]
+  },
+  {
+    "id": "quarterstaff",
+    "name": {
+      "en": "Quarterstaff",
+      "it": "Bastone ferrato"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "simple",
+    "handling": "two-handed",
+    "costCp": 0,
+    "damage": "1d6/1d6",
+    "critical": {
+      "from": 20,
+      "x": 2
+    },
+    "weightLb": 4,
+    "damageType": [
+      "bludgeoning"
+    ],
+    "groups": [
+      "double",
+      "monk"
+    ],
+    "special": [
+      "double",
+      "monk"
+    ]
+  },
+  {
+    "id": "javelin",
+    "name": {
+      "en": "Javelin",
+      "it": "Giavellotto"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "simple",
+    "handling": "ranged",
+    "costCp": 100,
+    "damage": "1d6",
+    "critical": {
+      "from": 20,
+      "x": 2
+    },
+    "weightLb": 2,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "spears",
+      "thrown"
+    ],
+    "rangeIncrement": 6
+  },
+  {
+    "id": "light-crossbow",
+    "name": {
+      "en": "Light crossbow",
+      "it": "Balestra leggera"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "simple",
+    "handling": "ranged",
+    "costCp": 3500,
+    "damage": "1d8",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 4,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "crossbows"
+    ],
+    "rangeIncrement": 16
+  },
+  {
+    "id": "sling",
+    "name": {
+      "en": "Sling",
+      "it": "Fionda"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "simple",
+    "handling": "ranged",
+    "costCp": 0,
+    "damage": "1d4",
+    "critical": {
+      "from": 20,
+      "x": 2
+    },
+    "weightLb": 0,
+    "damageType": [
+      "bludgeoning"
+    ],
+    "groups": [
+      "thrown"
+    ],
+    "rangeIncrement": 10
+  },
+  {
+    "id": "short-sword",
+    "name": {
+      "en": "Short sword",
+      "it": "Spada corta"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "light",
+    "costCp": 1000,
+    "damage": "1d6",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 2,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "light-blades"
+    ]
+  },
+  {
+    "id": "scimitar",
+    "name": {
+      "en": "Scimitar",
+      "it": "Scimitarra"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "one-handed",
+    "costCp": 1500,
+    "damage": "1d6",
+    "critical": {
+      "from": 18,
+      "x": 2
+    },
+    "weightLb": 4,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ]
+  },
+  {
+    "id": "longsword",
+    "name": {
+      "en": "Longsword",
+      "it": "Spada lunga"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "one-handed",
+    "costCp": 1500,
+    "damage": "1d8",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 4,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ]
+  },
+  {
+    "id": "rapier",
+    "name": {
+      "en": "Rapier",
+      "it": "Stocco"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "one-handed",
+    "costCp": 2000,
+    "damage": "1d6",
+    "critical": {
+      "from": 18,
+      "x": 2
+    },
+    "weightLb": 2,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "light-blades"
+    ],
+    "special": [
+      "finesse"
+    ]
+  },
+  {
+    "id": "greataxe",
+    "name": {
+      "en": "Greataxe",
+      "it": "Ascia bipenne"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "two-handed",
+    "costCp": 2000,
+    "damage": "1d12",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 12,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "axes"
+    ]
+  },
+  {
+    "id": "shortbow",
+    "name": {
+      "en": "Shortbow",
+      "it": "Arco corto"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "ranged",
+    "costCp": 3000,
+    "damage": "1d6",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 2,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "bows"
+    ],
+    "rangeIncrement": 12
+  },
+  {
+    "id": "longbow",
+    "name": {
+      "en": "Longbow",
+      "it": "Arco lungo"
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "ranged",
+    "costCp": 7500,
+    "damage": "1d8",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 3,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "bows"
+    ],
+    "rangeIncrement": 20
+  },
+  {
+    "id": "crossbow-bolts",
+    "name": {
+      "en": "Crossbow bolts (10)",
+      "it": "Dardi da balestra (10)"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 100,
+    "weightLb": 1,
+    "quantityPerPurchase": 10
+  },
+  {
+    "id": "arrows",
+    "name": {
+      "en": "Arrows (20)",
+      "it": "Frecce (20)"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 100,
+    "weightLb": 3,
+    "quantityPerPurchase": 20
+  },
+  {
+    "id": "sling-bullets",
+    "name": {
+      "en": "Sling bullets (10)",
+      "it": "Proiettili da fionda (10)"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 10,
+    "weightLb": 5,
+    "quantityPerPurchase": 10
+  },
+  {
+    "id": "leather-armor",
+    "name": {
+      "en": "Leather armor",
+      "it": "Armatura di cuoio"
+    },
+    "category": "armor",
+    "source": "pf1-core",
+    "type": "light",
+    "costCp": 1000,
+    "acBonus": 2,
+    "maxDex": 6,
+    "armorCheckPenalty": 0,
+    "arcaneSpellFailure": 10,
+    "weightLb": 15
+  },
+  {
+    "id": "studded-leather",
+    "name": {
+      "en": "Studded leather",
+      "it": "Armatura di cuoio borchiato"
+    },
+    "category": "armor",
+    "source": "pf1-core",
+    "type": "light",
+    "costCp": 2500,
+    "acBonus": 3,
+    "maxDex": 5,
+    "armorCheckPenalty": -1,
+    "arcaneSpellFailure": 15,
+    "weightLb": 20
+  },
+  {
+    "id": "hide-armor",
+    "name": {
+      "en": "Hide armor",
+      "it": "Armatura di pelle"
+    },
+    "category": "armor",
+    "source": "pf1-core",
+    "type": "medium",
+    "costCp": 1500,
+    "acBonus": 4,
+    "maxDex": 4,
+    "armorCheckPenalty": -3,
+    "arcaneSpellFailure": 20,
+    "weightLb": 25
+  },
+  {
+    "id": "scale-mail",
+    "name": {
+      "en": "Scale mail",
+      "it": "Corazza a scaglie"
+    },
+    "category": "armor",
+    "source": "pf1-core",
+    "type": "medium",
+    "costCp": 5000,
+    "acBonus": 5,
+    "maxDex": 3,
+    "armorCheckPenalty": -4,
+    "arcaneSpellFailure": 25,
+    "weightLb": 30
+  },
+  {
+    "id": "light-wooden-shield",
+    "name": {
+      "en": "Light wooden shield",
+      "it": "Scudo leggero di legno"
+    },
+    "category": "shield",
+    "source": "pf1-core",
+    "type": "shield",
+    "costCp": 300,
+    "acBonus": 1,
+    "maxDex": null,
+    "armorCheckPenalty": -1,
+    "arcaneSpellFailure": 5,
+    "weightLb": 5
+  },
+  {
+    "id": "heavy-wooden-shield",
+    "name": {
+      "en": "Heavy wooden shield",
+      "it": "Scudo pesante di legno"
+    },
+    "category": "shield",
+    "source": "pf1-core",
+    "type": "shield",
+    "costCp": 700,
+    "acBonus": 2,
+    "maxDex": null,
+    "armorCheckPenalty": -2,
+    "arcaneSpellFailure": 15,
+    "weightLb": 10
+  },
+  {
+    "id": "heavy-steel-shield",
+    "name": {
+      "en": "Heavy steel shield",
+      "it": "Scudo pesante di metallo"
+    },
+    "category": "shield",
+    "source": "pf1-core",
+    "type": "shield",
+    "costCp": 2000,
+    "acBonus": 2,
+    "maxDex": null,
+    "armorCheckPenalty": -2,
+    "arcaneSpellFailure": 15,
+    "weightLb": 15
+  },
+  {
+    "id": "backpack",
+    "name": {
+      "en": "Backpack",
+      "it": "Zaino"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 200,
+    "weightLb": 2
+  },
+  {
+    "id": "bedroll",
+    "name": {
+      "en": "Bedroll",
+      "it": "Giaciglio"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 10,
+    "weightLb": 5
+  },
+  {
+    "id": "flint-and-steel",
+    "name": {
+      "en": "Flint and steel",
+      "it": "Acciarino"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 100,
+    "weightLb": 0
+  },
+  {
+    "id": "torch",
+    "name": {
+      "en": "Torch",
+      "it": "Torcia"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 1,
+    "weightLb": 1,
+    "text": "Burns for 1 hour: normal light in 4 hexes, dim light 4 hexes beyond."
+  },
+  {
+    "id": "trail-rations",
+    "name": {
+      "en": "Trail rations (1 day)",
+      "it": "Razioni da viaggio (1 giorno)"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 50,
+    "weightLb": 1
+  },
+  {
+    "id": "waterskin",
+    "name": {
+      "en": "Waterskin",
+      "it": "Otre"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 100,
+    "weightLb": 4
+  },
+  {
+    "id": "belt-pouch",
+    "name": {
+      "en": "Belt pouch",
+      "it": "Borsa da cintura"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 100,
+    "weightLb": 0.5
+  },
+  {
+    "id": "spell-component-pouch",
+    "name": {
+      "en": "Spell component pouch",
+      "it": "Borsa per componenti"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 500,
+    "weightLb": 2,
+    "text": "Holds the material components without a listed cost."
+  },
+  {
+    "id": "wooden-holy-symbol",
+    "name": {
+      "en": "Wooden holy symbol",
+      "it": "Simbolo sacro di legno"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 100,
+    "weightLb": 0,
+    "text": "Divine focus of the ideal served."
+  },
+  {
+    "id": "thieves-tools",
+    "name": {
+      "en": "Thieves' tools",
+      "it": "Attrezzi da scasso"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 3000,
+    "weightLb": 1,
+    "text": "Needed for Disable Device without the -2 penalty for improvised tools."
+  },
+  {
+    "id": "musical-instrument",
+    "name": {
+      "en": "Musical instrument (common)",
+      "it": "Strumento musicale comune"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 500,
+    "weightLb": 3
+  },
+  {
+    "id": "spellbook",
+    "name": {
+      "en": "Spellbook",
+      "it": "Libro degli incantesimi"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 1500,
+    "weightLb": 3,
+    "text": "Holds the wizard's spells; every wizard starts with one for free."
+  },
+  {
+    "id": "potion-of-cure-light-wounds",
+    "name": {
+      "en": "Potion of cure light wounds",
+      "it": "Pozione di cura ferite leggere"
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 5000,
+    "weightLb": 0,
+    "text": "Drinking it heals 1d8+1 hit points.",
+    "effects": [
+      {
+        "type": "heal",
+        "dice": "1d8+1"
+      }
+    ]
+  },
+  {
+    "id": "battleaxe",
+    "name": {
+      "en": "Battleaxe",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "one-handed",
+    "costCp": 1000,
+    "damage": "1d8",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 6,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "axes"
+    ]
+  },
+  {
+    "id": "bastard-sword",
+    "name": {
+      "en": "Bastard sword",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "exotic",
+    "handling": "one-handed",
+    "costCp": 3500,
+    "damage": "1d10",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 6,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ],
+    "martialTwoHanded": true
+  },
+  {
+    "id": "composite-longbow",
+    "name": {
+      "en": "Composite longbow",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "ranged",
+    "costCp": 10000,
+    "damage": "1d8",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 3,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "bows"
+    ],
+    "rangeIncrement": 22,
+    "strengthRating": 0,
+    "strengthRatingCostCp": 10000
+  },
+  {
+    "id": "composite-shortbow",
+    "name": {
+      "en": "Composite shortbow",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "ranged",
+    "costCp": 7500,
+    "damage": "1d6",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 2,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "bows"
+    ],
+    "rangeIncrement": 14,
+    "strengthRating": 0,
+    "strengthRatingCostCp": 7500
+  },
+  {
+    "id": "elven-curve-blade",
+    "name": {
+      "en": "Elven curve blade",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "exotic",
+    "handling": "two-handed",
+    "costCp": 8000,
+    "damage": "1d10",
+    "critical": {
+      "from": 18,
+      "x": 2
+    },
+    "weightLb": 7,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ]
+  },
+  {
+    "id": "falchion",
+    "name": {
+      "en": "Falchion",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "two-handed",
+    "costCp": 7500,
+    "damage": "2d4",
+    "critical": {
+      "from": 18,
+      "x": 2
+    },
+    "weightLb": 8,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ]
+  },
+  {
+    "id": "greatsword",
+    "name": {
+      "en": "Greatsword",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "two-handed",
+    "costCp": 5000,
+    "damage": "2d6",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 8,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ]
+  },
+  {
+    "id": "heavy-pick",
+    "name": {
+      "en": "Heavy pick",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "one-handed",
+    "costCp": 800,
+    "damage": "1d6",
+    "critical": {
+      "from": 20,
+      "x": 4
+    },
+    "weightLb": 6,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "axes"
+    ]
+  },
+  {
+    "id": "kukri",
+    "name": {
+      "en": "Kukri",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "light",
+    "costCp": 800,
+    "damage": "1d4",
+    "critical": {
+      "from": 18,
+      "x": 2
+    },
+    "weightLb": 2,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "light-blades"
+    ]
+  },
+  {
+    "id": "punching-dagger",
+    "name": {
+      "en": "Punching dagger",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "simple",
+    "handling": "light",
+    "costCp": 200,
+    "damage": "1d4",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 1,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "close"
+    ]
+  },
+  {
+    "id": "two-bladed-sword",
+    "name": {
+      "en": "Two-bladed sword",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "exotic",
+    "handling": "two-handed",
+    "costCp": 10000,
+    "damage": "1d8/1d8",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 10,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades",
+      "double"
+    ],
+    "special": [
+      "double"
+    ]
+  },
+  {
+    "id": "warhammer",
+    "name": {
+      "en": "Warhammer",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "one-handed",
+    "costCp": 1200,
+    "damage": "1d8",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 5,
+    "damageType": [
+      "bludgeoning"
+    ],
+    "groups": [
+      "hammers"
+    ]
+  },
+  {
+    "id": "acid",
+    "name": {
+      "en": "Acid (flask)",
+      "it": null
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 1000,
+    "weightLb": 1,
+    "text": "Thrown splash weapon: 1d6 acid on a direct hit, 1 acid to creatures within 1 hex.",
+    "splashWeapon": {
+      "attack": "ranged-touch",
+      "rangeIncrement": 2,
+      "splashRadius": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "dice": "1d6",
+        "damageType": "acid",
+        "appliesTo": "direct-hit"
+      },
+      {
+        "type": "damage",
+        "bonus": 1,
+        "damageType": "acid",
+        "appliesTo": "splash"
+      }
+    ]
+  },
+  {
+    "id": "alchemists-fire",
+    "name": {
+      "en": "Alchemist's fire (flask)",
+      "it": null
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 2000,
+    "weightLb": 1,
+    "text": "Thrown splash weapon: 1d6 fire on a direct hit, 1 fire within 1 hex; the target burns for 1d6 more the next round unless it spends a full-round action and makes a DC 15 Reflex save (+2 rolling on the ground).",
+    "splashWeapon": {
+      "attack": "ranged-touch",
+      "rangeIncrement": 2,
+      "splashRadius": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "dice": "1d6",
+        "damageType": "fire",
+        "appliesTo": "direct-hit"
+      },
+      {
+        "type": "damage",
+        "bonus": 1,
+        "damageType": "fire",
+        "appliesTo": "splash"
+      },
+      {
+        "type": "rule",
+        "id": "burning",
+        "dice": "1d6",
+        "rounds": 1,
+        "dc": 15
+      }
+    ]
+  }
+]

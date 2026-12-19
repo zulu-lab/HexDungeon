@@ -1,0 +1,660 @@
+{
+  "version": 1,
+  "sources": [
+    "pf1-core"
+  ],
+  "units": {
+    "distance": "hexes (1 = 5 ft = 1.5 m)",
+    "weight": "pounds",
+    "cost": "copper pieces (100 cp = 1 gp)"
+  },
+  "abilityScores": {
+    "list": [
+      {
+        "id": "str",
+        "name": {
+          "en": "Strength",
+          "it": "Forza"
+        }
+      },
+      {
+        "id": "dex",
+        "name": {
+          "en": "Dexterity",
+          "it": "Destrezza"
+        }
+      },
+      {
+        "id": "con",
+        "name": {
+          "en": "Constitution",
+          "it": "Costituzione"
+        }
+      },
+      {
+        "id": "int",
+        "name": {
+          "en": "Intelligence",
+          "it": "Intelligenza"
+        }
+      },
+      {
+        "id": "wis",
+        "name": {
+          "en": "Wisdom",
+          "it": "Saggezza"
+        }
+      },
+      {
+        "id": "cha",
+        "name": {
+          "en": "Charisma",
+          "it": "Carisma"
+        }
+      }
+    ],
+    "generation": {
+      "method": "point-buy",
+      "points": 20,
+      "minScore": 7,
+      "maxScore": 18,
+      "note": "Limits before racial modifiers",
+      "costs": {
+        "7": -4,
+        "8": -2,
+        "9": -1,
+        "10": 0,
+        "11": 1,
+        "12": 2,
+        "13": 3,
+        "14": 5,
+        "15": 7,
+        "16": 10,
+        "17": 13,
+        "18": 17
+      }
+    },
+    "modifier": "floor((score - 10) / 2)",
+    "increases": {
+      "levels": [
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "value": 1
+    }
+  },
+  "hitPoints": {
+    "firstLevel": "hitDie",
+    "laterLevels": "hitDie / 2 + 1",
+    "addConMod": true,
+    "minPerLevel": 1
+  },
+  "favoredClass": {
+    "count": 1,
+    "bonusPerLevel": [
+      {
+        "id": "hp",
+        "value": 1
+      },
+      {
+        "id": "skill-rank",
+        "value": 1
+      }
+    ],
+    "note": "At each level in the favored class, choose +1 hp or +1 skill rank"
+  },
+  "feats": {
+    "levels": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19
+    ]
+  },
+  "skills": {
+    "ranksPerLevel": "max(1, classRanks + intMod)",
+    "maxRanks": "hitDice",
+    "classSkillBonus": 3,
+    "untrainedCheck": "1d20 + ability modifier + racial modifier (only skills that can be used untrained)",
+    "takeTen": "Use 10 instead of the d20 when not in danger or distracted; never on aid another.",
+    "takeTwenty": {
+      "timeMultiplier": 20,
+      "text": "Use 20 with plenty of time and no penalty for failing; takes 20 times as long (2 minutes for a 1-round check)."
+    },
+    "aidAnother": {
+      "dc": 10,
+      "bonus": 2,
+      "text": "A check result of 10 or more gives +2 to the helped character; no taking 10."
+    },
+    "armorCheckPenalty": "Applies to the skills marked armorCheckPenalty."
+  },
+  "progressions": {
+    "bab": {
+      "full": "level",
+      "medium": "floor(level * 3 / 4)",
+      "poor": "floor(level / 2)"
+    },
+    "saves": {
+      "good": "2 + floor(level / 2)",
+      "poor": "floor(level / 3)"
+    },
+    "iterativeAttacks": {
+      "fromBab": 6,
+      "everyBab": 5,
+      "penalty": -5,
+      "maxAttacks": 4
+    }
+  },
+  "alignments": [
+    {
+      "id": "lg",
+      "name": {
+        "en": "Lawful Good",
+        "it": "Legale Buono"
+      }
+    },
+    {
+      "id": "ng",
+      "name": {
+        "en": "Neutral Good",
+        "it": "Neutrale Buono"
+      }
+    },
+    {
+      "id": "cg",
+      "name": {
+        "en": "Chaotic Good",
+        "it": "Caotico Buono"
+      }
+    },
+    {
+      "id": "ln",
+      "name": {
+        "en": "Lawful Neutral",
+        "it": "Legale Neutrale"
+      }
+    },
+    {
+      "id": "n",
+      "name": {
+        "en": "Neutral",
+        "it": "Neutrale"
+      }
+    },
+    {
+      "id": "cn",
+      "name": {
+        "en": "Chaotic Neutral",
+        "it": "Caotico Neutrale"
+      }
+    },
+    {
+      "id": "le",
+      "name": {
+        "en": "Lawful Evil",
+        "it": "Legale Malvagio"
+      }
+    },
+    {
+      "id": "ne",
+      "name": {
+        "en": "Neutral Evil",
+        "it": "Neutrale Malvagio"
+      }
+    },
+    {
+      "id": "ce",
+      "name": {
+        "en": "Chaotic Evil",
+        "it": "Caotico Malvagio"
+      }
+    }
+  ],
+  "sizes": {
+    "fine": {
+      "ac": 8,
+      "attack": 8,
+      "cmbCmd": -8,
+      "fly": 8,
+      "stealth": 16,
+      "gearWeightMultiplier": 0.1,
+      "space": 0.1,
+      "reach": {
+        "tall": 0,
+        "long": 0
+      }
+    },
+    "diminutive": {
+      "ac": 4,
+      "attack": 4,
+      "cmbCmd": -4,
+      "fly": 6,
+      "stealth": 12,
+      "gearWeightMultiplier": 0.1,
+      "space": 0.2,
+      "reach": {
+        "tall": 0,
+        "long": 0
+      }
+    },
+    "tiny": {
+      "ac": 2,
+      "attack": 2,
+      "cmbCmd": -2,
+      "fly": 4,
+      "stealth": 8,
+      "gearWeightMultiplier": 0.1,
+      "space": 0.5,
+      "reach": {
+        "tall": 0,
+        "long": 0
+      }
+    },
+    "small": {
+      "ac": 1,
+      "attack": 1,
+      "cmbCmd": -1,
+      "fly": 2,
+      "stealth": 4,
+      "gearWeightMultiplier": 0.5,
+      "space": 1,
+      "reach": {
+        "tall": 1,
+        "long": 1
+      }
+    },
+    "medium": {
+      "ac": 0,
+      "attack": 0,
+      "cmbCmd": 0,
+      "fly": 0,
+      "stealth": 0,
+      "gearWeightMultiplier": 1,
+      "space": 1,
+      "reach": {
+        "tall": 1,
+        "long": 1
+      }
+    },
+    "large": {
+      "ac": -1,
+      "attack": -1,
+      "cmbCmd": 1,
+      "fly": -2,
+      "stealth": -4,
+      "gearWeightMultiplier": 2,
+      "space": 2,
+      "reach": {
+        "tall": 2,
+        "long": 1
+      }
+    },
+    "huge": {
+      "ac": -2,
+      "attack": -2,
+      "cmbCmd": 2,
+      "fly": -4,
+      "stealth": -8,
+      "gearWeightMultiplier": 5,
+      "space": 3,
+      "reach": {
+        "tall": 3,
+        "long": 2
+      }
+    },
+    "gargantuan": {
+      "ac": -4,
+      "attack": -4,
+      "cmbCmd": 4,
+      "fly": -6,
+      "stealth": -12,
+      "gearWeightMultiplier": 8,
+      "space": 4,
+      "reach": {
+        "tall": 4,
+        "long": 3
+      }
+    },
+    "colossal": {
+      "ac": -8,
+      "attack": -8,
+      "cmbCmd": 8,
+      "fly": -8,
+      "stealth": -16,
+      "gearWeightMultiplier": 12,
+      "space": 6,
+      "reach": {
+        "tall": 6,
+        "long": 4
+      }
+    }
+  },
+  "smallWeaponDamage": {
+    "1d2": 1,
+    "1d3": "1d2",
+    "1d4": "1d3",
+    "1d6": "1d4",
+    "1d8": "1d6",
+    "1d10": "1d8",
+    "1d12": "1d10",
+    "2d4": "1d6",
+    "2d6": "1d10",
+    "2d8": "2d6",
+    "2d10": "2d8"
+  },
+  "speedInMediumOrHeavyArmor": {
+    "6": 4,
+    "4": 3
+  },
+  "experience": {
+    "track": "medium",
+    "tracks": {
+      "slow": [
+        0,
+        3000,
+        7500,
+        14000,
+        23000,
+        35000,
+        53000,
+        77000,
+        115000,
+        160000,
+        235000,
+        330000,
+        475000,
+        665000,
+        955000,
+        1350000,
+        1900000,
+        2700000,
+        3850000,
+        5350000
+      ],
+      "medium": [
+        0,
+        2000,
+        5000,
+        9000,
+        15000,
+        23000,
+        35000,
+        51000,
+        75000,
+        105000,
+        155000,
+        220000,
+        315000,
+        445000,
+        635000,
+        890000,
+        1300000,
+        1800000,
+        2550000,
+        3600000
+      ],
+      "fast": [
+        0,
+        1300,
+        3300,
+        6000,
+        10000,
+        15000,
+        23000,
+        34000,
+        50000,
+        71000,
+        105000,
+        145000,
+        210000,
+        295000,
+        425000,
+        600000,
+        850000,
+        1200000,
+        1700000,
+        2400000
+      ]
+    },
+    "note": "XP needed to reach each level, 1st to 20th"
+  },
+  "languages": [
+    {
+      "id": "common",
+      "name": {
+        "en": "Common",
+        "it": "Comune"
+      }
+    },
+    {
+      "id": "abyssal",
+      "name": {
+        "en": "Abyssal",
+        "it": "Abissale"
+      }
+    },
+    {
+      "id": "aklo",
+      "name": {
+        "en": "Aklo",
+        "it": "Aklo"
+      }
+    },
+    {
+      "id": "aquan",
+      "name": {
+        "en": "Aquan",
+        "it": "Aquan"
+      }
+    },
+    {
+      "id": "auran",
+      "name": {
+        "en": "Auran",
+        "it": "Auran"
+      }
+    },
+    {
+      "id": "celestial",
+      "name": {
+        "en": "Celestial",
+        "it": "Celestiale"
+      }
+    },
+    {
+      "id": "draconic",
+      "name": {
+        "en": "Draconic",
+        "it": "Draconico"
+      }
+    },
+    {
+      "id": "druidic",
+      "name": {
+        "en": "Druidic",
+        "it": "Druidico"
+      },
+      "secret": true
+    },
+    {
+      "id": "dwarven",
+      "name": {
+        "en": "Dwarven",
+        "it": "Nanico"
+      }
+    },
+    {
+      "id": "elven",
+      "name": {
+        "en": "Elven",
+        "it": "Elfico"
+      }
+    },
+    {
+      "id": "giant",
+      "name": {
+        "en": "Giant",
+        "it": "Gigante"
+      }
+    },
+    {
+      "id": "gnoll",
+      "name": {
+        "en": "Gnoll",
+        "it": "Gnoll"
+      }
+    },
+    {
+      "id": "gnome",
+      "name": {
+        "en": "Gnome",
+        "it": "Gnomesco"
+      }
+    },
+    {
+      "id": "goblin",
+      "name": {
+        "en": "Goblin",
+        "it": "Goblin"
+      }
+    },
+    {
+      "id": "halfling",
+      "name": {
+        "en": "Halfling",
+        "it": "Halfling"
+      }
+    },
+    {
+      "id": "ignan",
+      "name": {
+        "en": "Ignan",
+        "it": "Ignan"
+      }
+    },
+    {
+      "id": "infernal",
+      "name": {
+        "en": "Infernal",
+        "it": "Infernale"
+      }
+    },
+    {
+      "id": "orc",
+      "name": {
+        "en": "Orc",
+        "it": "Orchesco"
+      }
+    },
+    {
+      "id": "sylvan",
+      "name": {
+        "en": "Sylvan",
+        "it": "Silvano"
+      }
+    },
+    {
+      "id": "terran",
+      "name": {
+        "en": "Terran",
+        "it": "Terran"
+      }
+    },
+    {
+      "id": "undercommon",
+      "name": {
+        "en": "Undercommon",
+        "it": "Sottocomune"
+      }
+    },
+    {
+      "id": "catfolk",
+      "name": {
+        "en": "Catfolk",
+        "it": null
+      }
+    },
+    {
+      "id": "tengu",
+      "name": {
+        "en": "Tengu",
+        "it": null
+      }
+    }
+  ],
+  "startingEquipment": "fixed kit per class; leftover gold stays with the hero",
+  "polymorph": {
+    "source": "pf1-core",
+    "oneAtATime": true,
+    "newPolymorph": "replaces the current one if you allow it; wild shape counts as a polymorph",
+    "sizeSpellsIgnored": true,
+    "disguiseBonus": 10,
+    "appearance": "a generic member of the form's kind: no specific individual, template or advanced creature",
+    "gains": {
+      "abilityScoresAndNaturalArmor": "the spell's bonuses for the form's size",
+      "speedsSensesResistances": "only the ones the spell lists and the form has; the lower of the two values",
+      "baseSpeed": "the form's land speed",
+      "breathesWhileSwimmingOrBurrowing": true,
+      "abilityDc": "the polymorph spell's DC",
+      "naturalAttacks": "the form's natural attacks with proficiency: its damage dice; attack bab + strMod (dexMod with Weapon Finesse), damage strMod"
+    },
+    "losses": [
+      "extraordinary and supernatural abilities that depend on your original form",
+      "natural attacks and movement types of your original form",
+      "class features that depend on your form (those that only add abilities still work)"
+    ],
+    "size": "the new size's modifiers to AC, attack, CMB, CMD and Stealth; ability scores change only by the spell's size bonuses",
+    "equipmentMelding": {
+      "forms": [
+        "animal",
+        "dragon",
+        "elemental",
+        "magical-beast",
+        "plant",
+        "vermin"
+      ],
+      "constantItemsWork": true,
+      "armorAndShieldBonusesStop": true,
+      "activatedItemsUnusable": true,
+      "spellcasting": "no material components without Eschew Materials or Natural Spell; verbal and somatic components only if the form can speak and move that way",
+      "otherForms": "equipment resizes to fit"
+    },
+    "hitPoints": "unchanged"
+  },
+  "specialAbilities": {
+    "blindsense": {
+      "kind": "sense",
+      "text": "Notices and pinpoints creatures within range with line of effect without Perception checks; ones it cannot see still have total concealment against it."
+    },
+    "blindsight": {
+      "kind": "sense",
+      "text": "Fights as well as a sighted creature within range: invisibility, darkness and most concealment do not matter; needs line of effect."
+    },
+    "scent": {
+      "kind": "sense",
+      "text": "Detects opponents within 6 hexes (12 upwind, 3 downwind) without pinpointing them; a move action shows the direction; pinpoints a source within 1 hex.",
+      "rangeHexes": {
+        "normal": 6,
+        "upwind": 12,
+        "downwind": 3
+      }
+    },
+    "tremorsense": {
+      "kind": "sense",
+      "text": "Automatically pinpoints anything within range in contact with the ground (in water, if aquatic)."
+    },
+    "fast-healing": {
+      "kind": "healing",
+      "text": "Regains the given hit points every round, even below 0 until dead; not damage from starvation, thirst or suffocation, nor lost body parts."
+    }
+  }
+}

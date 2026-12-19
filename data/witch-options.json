@@ -1,0 +1,1008 @@
+{
+  "note": "Witch hexes and patrons (Advanced Player's Guide). Major hexes from 10th level, grand hexes from 18th. A patron's spells are keyed by the witch level that adds them. Left out: the coven hex.",
+  "hexes": [
+    {
+      "id": "blight",
+      "name": {
+        "en": "Blight",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "After 1 round of contact: plants within 2 hexes per witch level wither over a week, or an animal or plant creature is cursed (Will negates) to take 1 Con damage a day; one blight at a time.",
+      "values": {
+        "radius": "2 * level"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "blight",
+          "radiusHexes": "2 * level",
+          "conDamagePerDay": 1,
+          "save": "will-negates",
+          "dc": "10 + floor(level / 2) + intMod",
+          "oneAtATime": true
+        }
+      ]
+    },
+    {
+      "id": "cackle",
+      "name": {
+        "en": "Cackle",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Move action: her agony, charm, evil eye, fortune and misfortune on creatures within 6 hexes last 1 round longer.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "extend-hexes",
+          "hexes": [
+            "agony",
+            "charm",
+            "evil-eye",
+            "fortune",
+            "misfortune"
+          ],
+          "rounds": 1,
+          "rangeHexes": 6,
+          "action": "move"
+        }
+      ]
+    },
+    {
+      "id": "cauldron",
+      "name": {
+        "en": "Cauldron",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Brew Potion as a bonus feat and +4 insight on Craft (alchemy) checks.",
+      "values": {
+        "feat": "brew-potion"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "bonus-feat",
+          "feat": "brew-potion"
+        },
+        {
+          "type": "modifier",
+          "stat": "craft",
+          "value": 4,
+          "bonusType": "insight",
+          "when": "alchemy"
+        }
+      ]
+    },
+    {
+      "id": "charm",
+      "name": {
+        "en": "Charm",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "An animal or humanoid within 6 hexes improves its attitude by one step (two at 8th) for Int modifier rounds; Will negates; not again on it for a day.",
+      "values": {
+        "duration": "intMod"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "improve-attitude",
+          "steps": "1 + min(1, floor(level / 8))",
+          "rounds": "intMod",
+          "rangeHexes": 6,
+          "save": "will-negates",
+          "dc": "10 + floor(level / 2) + intMod",
+          "targets": [
+            "animal",
+            "humanoid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disguise",
+      "name": {
+        "en": "Disguise",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Disguise self for witch level hours a day, in 1-hour blocks.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "spell-like-abilities",
+          "spells": [
+            "disguise-self"
+          ],
+          "hoursPerDay": "level"
+        }
+      ]
+    },
+    {
+      "id": "evil-eye",
+      "name": {
+        "en": "Evil Eye",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "A foe within 6 hexes takes -2 (-4 at 8th) to one of AC, ability checks, attacks, saves or skill checks for 3 + Int modifier rounds; a Will save cuts it to 1 round; mind-affecting.",
+      "values": {
+        "duration": "3 + intMod",
+        "penalty": "-2 - 2 * min(1, floor(level / 8))"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "evil-eye",
+          "penalty": "2 + 2 * min(1, floor(level / 8))",
+          "options": [
+            "ac",
+            "ability-checks",
+            "attack",
+            "saves",
+            "skill-checks"
+          ],
+          "rounds": "3 + intMod",
+          "roundsOnSave": 1,
+          "rangeHexes": 6,
+          "mindAffecting": true,
+          "dc": "10 + floor(level / 2) + intMod"
+        }
+      ]
+    },
+    {
+      "id": "flight",
+      "name": {
+        "en": "Flight",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Feather fall at will and +4 on Swim; levitate 1/day at 3rd; fly for witch level minutes a day at 5th (herself only).",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "spell-like-abilities",
+          "spells": [
+            "feather-fall"
+          ],
+          "personal": true,
+          "uses": "at-will"
+        },
+        {
+          "type": "modifier",
+          "stat": "swim",
+          "value": 4,
+          "bonusType": "untyped"
+        },
+        {
+          "type": "rule",
+          "id": "spell-like-by-level",
+          "byLevel": {
+            "3": {
+              "spell": "levitate",
+              "uses": "1/day"
+            },
+            "5": {
+              "spell": "fly",
+              "minutesPerDay": "level"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fortune",
+      "name": {
+        "en": "Fortune",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "A creature within 6 hexes can roll twice and take the better once per round, for 1 round (+1 at 8th and 16th); not again for a day.",
+      "values": {
+        "duration": "1 + floor(level / 8)"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "roll-twice-take-better",
+          "rounds": "1 + floor(level / 8)",
+          "rangeHexes": 6,
+          "oncePerRound": true,
+          "immuneAfter": {
+            "unit": "days",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "healing",
+      "name": {
+        "en": "Healing",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Touch: cure light wounds (cure moderate wounds at 5th) at her caster level; not again on the same creature for a day.",
+      "values": {
+        "spells": [
+          "cure-light-wounds",
+          "cure-moderate-wounds"
+        ]
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "touch-spell",
+          "spells": [
+            "cure-light-wounds"
+          ],
+          "byLevel": {
+            "5": "cure-moderate-wounds"
+          },
+          "casterLevel": "level",
+          "immuneAfter": {
+            "unit": "days",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "misfortune",
+      "name": {
+        "en": "Misfortune",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "A creature within 6 hexes rolls twice and takes the worse on attacks, checks and saves for 1 round (+1 at 8th and 16th); Will negates; not again for a day.",
+      "values": {
+        "duration": "1 + floor(level / 8)"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "roll-twice-take-worse",
+          "rounds": "1 + floor(level / 8)",
+          "rangeHexes": 6,
+          "save": "will-negates",
+          "dc": "10 + floor(level / 2) + intMod",
+          "immuneAfter": {
+            "unit": "days",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "slumber",
+      "name": {
+        "en": "Slumber",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "A creature within 6 hexes falls asleep for witch level rounds, whatever its Hit Dice; Will negates; damage or a standard action wakes it; not again for a day.",
+      "values": {
+        "duration": "level",
+        "conditions": [
+          "asleep"
+        ]
+      },
+      "effects": [
+        {
+          "type": "condition",
+          "id": "asleep",
+          "duration": {
+            "unit": "rounds",
+            "value": "level"
+          },
+          "rangeHexes": 6,
+          "save": "will-negates",
+          "dc": "10 + floor(level / 2) + intMod",
+          "ignoresHitDice": true,
+          "immuneAfter": {
+            "unit": "days",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "tongues",
+      "name": {
+        "en": "Tongues",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Comprehend languages for witch level minutes a day; tongues from 5th.",
+      "values": {
+        "spells": [
+          "comprehend-languages",
+          "tongues"
+        ]
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "spell-like-abilities",
+          "spells": [
+            "comprehend-languages"
+          ],
+          "minutesPerDay": "level",
+          "byLevel": {
+            "5": "tongues"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ward",
+      "name": {
+        "en": "Ward",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Another creature gains +2 deflection to AC and +2 resistance on saves (+1 each at 8th and 16th) until it is hit or fails a save; one ward at a time.",
+      "values": {
+        "bonus": "2 + floor(level / 8)"
+      },
+      "effects": [
+        {
+          "type": "modifier",
+          "stat": "ac",
+          "value": "2 + floor(level / 8)",
+          "bonusType": "deflection",
+          "when": "warded"
+        },
+        {
+          "type": "modifier",
+          "stat": "saves",
+          "value": "2 + floor(level / 8)",
+          "bonusType": "resistance",
+          "when": "warded"
+        },
+        {
+          "type": "rule",
+          "id": "ward-ends",
+          "on": [
+            "hit",
+            "failed-save"
+          ],
+          "oneAtATime": true
+        }
+      ]
+    }
+  ],
+  "majorHexes": [
+    {
+      "id": "agony",
+      "name": {
+        "en": "Agony",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "A creature within 12 hexes is nauseated for witch level rounds; Fortitude negates, and a new save each round ends it; not again for a day.",
+      "values": {
+        "conditions": [
+          "nauseated"
+        ]
+      }
+    },
+    {
+      "id": "hags-eye",
+      "name": {
+        "en": "Hag's Eye",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "An invisible sensor as arcane eye, witch level minutes a day.",
+      "values": {
+        "spells": [
+          "arcane-eye"
+        ]
+      }
+    },
+    {
+      "id": "major-healing",
+      "name": {
+        "en": "Major Healing",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Touch: cure serious wounds (cure critical wounds at 15th) at her caster level; not again on the same creature for a day.",
+      "values": {
+        "spells": [
+          "cure-serious-wounds",
+          "cure-critical-wounds"
+        ]
+      }
+    },
+    {
+      "id": "nightmares",
+      "name": {
+        "en": "Nightmares",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "A creature within 12 hexes suffers nightmare whenever it rests; Will negates, then a save each night.",
+      "values": {
+        "spells": [
+          "nightmare"
+        ]
+      }
+    },
+    {
+      "id": "retribution",
+      "name": {
+        "en": "Retribution",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "A creature within 12 hexes takes half the melee damage it deals, ignoring resistances and DR, for Int modifier rounds; Will negates.",
+      "values": {
+        "duration": "intMod"
+      }
+    },
+    {
+      "id": "vision",
+      "name": {
+        "en": "Vision",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "After 1 minute of touch, a creature (not herself) glimpses its future within a year; unwilling creatures get a Will save."
+    },
+    {
+      "id": "waxen-image",
+      "name": {
+        "en": "Waxen Image",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Full-round action: a wax copy of a creature within 6 hexes (Will negates) lets her control it for Int modifier standard actions (move, hit itself, fall prone, drop items) or sicken and stagger it; a new save each use.",
+      "values": {
+        "uses": "intMod"
+      }
+    },
+    {
+      "id": "weather-control",
+      "name": {
+        "en": "Weather Control",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Control weather once a day, after an hour of chanting.",
+      "values": {
+        "spells": [
+          "control-weather"
+        ]
+      }
+    }
+  ],
+  "grandHexes": [
+    {
+      "id": "death-curse",
+      "name": {
+        "en": "Death Curse",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "A creature within 6 hexes (Will negates) is fatigued, then exhausted, then dies on the third round unless it makes a Fortitude save (exhausted and 4d6 + witch level damage); not again for a day.",
+      "values": {
+        "conditions": [
+          "fatigued",
+          "exhausted"
+        ]
+      }
+    },
+    {
+      "id": "eternal-slumber",
+      "name": {
+        "en": "Eternal Slumber",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Touch: sleeps forever (Will negates) until wish or her death; can be put in food or drink; not again for a day.",
+      "values": {
+        "conditions": [
+          "asleep"
+        ]
+      }
+    },
+    {
+      "id": "forced-reincarnation",
+      "name": {
+        "en": "Forced Reincarnation",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "A creature within 6 hexes dies and is reincarnated (Will negates); not again for a day.",
+      "values": {
+        "spells": [
+          "reincarnate"
+        ]
+      }
+    },
+    {
+      "id": "life-giver",
+      "name": {
+        "en": "Life Giver",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Once a day, full-round action: touch a dead creature to bring it back as resurrection, with no material component.",
+      "values": {
+        "spells": [
+          "resurrection"
+        ]
+      }
+    },
+    {
+      "id": "natural-disaster",
+      "name": {
+        "en": "Natural Disaster",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "text": "Once a day: storm of vengeance with an earthquake from the second round, while she concentrates.",
+      "values": {
+        "spells": [
+          "storm-of-vengeance",
+          "earthquake"
+        ]
+      }
+    }
+  ],
+  "patrons": [
+    {
+      "id": "agility",
+      "name": {
+        "en": "Agility",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "jump"
+        },
+        "4": {
+          "id": "cats-grace"
+        },
+        "6": {
+          "id": "haste"
+        },
+        "8": {
+          "id": "freedom-of-movement"
+        },
+        "10": {
+          "id": "polymorph"
+        },
+        "12": {
+          "id": "cats-grace-mass"
+        },
+        "14": {
+          "id": "ethereal-jaunt"
+        },
+        "16": {
+          "id": "animal-shapes"
+        },
+        "18": {
+          "id": "shapechange"
+        }
+      }
+    },
+    {
+      "id": "animals",
+      "name": {
+        "en": "Animals",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "charm-animal"
+        },
+        "4": {
+          "id": "speak-with-animals"
+        },
+        "6": {
+          "id": "dominate-animal"
+        },
+        "8": {
+          "id": "summon-natures-ally-iv"
+        },
+        "10": {
+          "id": "animal-growth"
+        },
+        "12": {
+          "id": "antilife-shell"
+        },
+        "14": {
+          "id": "beast-shape-iv"
+        },
+        "16": {
+          "id": "animal-shapes"
+        },
+        "18": {
+          "id": "summon-natures-ally-ix"
+        }
+      }
+    },
+    {
+      "id": "deception",
+      "name": {
+        "en": "Deception",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "ventriloquism"
+        },
+        "4": {
+          "id": "invisibility"
+        },
+        "6": {
+          "id": "blink"
+        },
+        "8": {
+          "id": "confusion"
+        },
+        "10": {
+          "id": "passwall"
+        },
+        "12": {
+          "id": "programmed-image"
+        },
+        "14": {
+          "id": "invisibility-mass"
+        },
+        "16": {
+          "id": "scintillating-pattern"
+        },
+        "18": {
+          "id": "time-stop"
+        }
+      }
+    },
+    {
+      "id": "elements",
+      "name": {
+        "en": "Elements",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "shocking-grasp"
+        },
+        "4": {
+          "id": "flaming-sphere"
+        },
+        "6": {
+          "id": "fireball"
+        },
+        "8": {
+          "id": "wall-of-ice"
+        },
+        "10": {
+          "id": "flame-strike"
+        },
+        "12": {
+          "id": "freezing-sphere"
+        },
+        "14": {
+          "id": "vortex"
+        },
+        "16": {
+          "id": "fire-storm"
+        },
+        "18": {
+          "id": "meteor-swarm"
+        }
+      }
+    },
+    {
+      "id": "endurance",
+      "name": {
+        "en": "Endurance",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "endure-elements"
+        },
+        "4": {
+          "id": "bears-endurance"
+        },
+        "6": {
+          "id": "protection-from-energy"
+        },
+        "8": {
+          "id": "spell-immunity"
+        },
+        "10": {
+          "id": "spell-resistance"
+        },
+        "12": {
+          "id": "bears-endurance-mass"
+        },
+        "14": {
+          "id": "restoration-greater"
+        },
+        "16": {
+          "id": "iron-body"
+        },
+        "18": {
+          "id": "miracle"
+        }
+      }
+    },
+    {
+      "id": "plague",
+      "name": {
+        "en": "Plague",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "detect-undead"
+        },
+        "4": {
+          "id": "command-undead"
+        },
+        "6": {
+          "id": "contagion"
+        },
+        "8": {
+          "id": "animate-dead"
+        },
+        "10": {
+          "id": "giant-vermin"
+        },
+        "12": {
+          "id": "create-undead"
+        },
+        "14": {
+          "id": "control-undead"
+        },
+        "16": {
+          "id": "create-greater-undead"
+        },
+        "18": {
+          "id": "energy-drain"
+        }
+      }
+    },
+    {
+      "id": "shadow",
+      "name": {
+        "en": "Shadow",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "silent-image"
+        },
+        "4": {
+          "id": "darkness"
+        },
+        "6": {
+          "id": "deeper-darkness"
+        },
+        "8": {
+          "id": "shadow-conjuration"
+        },
+        "10": {
+          "id": "shadow-evocation"
+        },
+        "12": {
+          "id": "shadow-walk"
+        },
+        "14": {
+          "id": "shadow-conjuration-greater"
+        },
+        "16": {
+          "id": "shadow-evocation-greater"
+        },
+        "18": {
+          "id": "shades"
+        }
+      }
+    },
+    {
+      "id": "strength",
+      "name": {
+        "en": "Strength",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "divine-favor"
+        },
+        "4": {
+          "id": "bulls-strength"
+        },
+        "6": {
+          "id": "magic-weapon-greater"
+        },
+        "8": {
+          "id": "divine-power"
+        },
+        "10": {
+          "id": "righteous-might"
+        },
+        "12": {
+          "id": "bulls-strength-mass"
+        },
+        "14": {
+          "id": "giant-form-i"
+        },
+        "16": {
+          "id": "giant-form-ii"
+        },
+        "18": {
+          "id": "shapechange"
+        }
+      }
+    },
+    {
+      "id": "transformation",
+      "name": {
+        "en": "Transformation",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "jump"
+        },
+        "4": {
+          "id": "bears-endurance"
+        },
+        "6": {
+          "id": "beast-shape-i"
+        },
+        "8": {
+          "id": "beast-shape-ii"
+        },
+        "10": {
+          "id": "beast-shape-iii"
+        },
+        "12": {
+          "id": "form-of-the-dragon-i"
+        },
+        "14": {
+          "id": "form-of-the-dragon-ii"
+        },
+        "16": {
+          "id": "form-of-the-dragon-iii"
+        },
+        "18": {
+          "id": "shapechange"
+        }
+      }
+    },
+    {
+      "id": "trickery",
+      "name": {
+        "en": "Trickery",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "animate-rope"
+        },
+        "4": {
+          "id": "mirror-image"
+        },
+        "6": {
+          "id": "major-image"
+        },
+        "8": {
+          "id": "hallucinatory-terrain"
+        },
+        "10": {
+          "id": "mirage-arcana"
+        },
+        "12": {
+          "id": "mislead"
+        },
+        "14": {
+          "id": "reverse-gravity"
+        },
+        "16": {
+          "id": "screen"
+        },
+        "18": {
+          "id": "time-stop"
+        }
+      }
+    },
+    {
+      "id": "water",
+      "name": {
+        "en": "Water",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "bless-water",
+          "alternative": "curse-water"
+        },
+        "4": {
+          "id": "slipstream"
+        },
+        "6": {
+          "id": "water-breathing"
+        },
+        "8": {
+          "id": "control-water"
+        },
+        "10": {
+          "id": "geyser"
+        },
+        "12": {
+          "id": "elemental-body-iii",
+          "limit": "water only"
+        },
+        "14": {
+          "id": "elemental-body-iv",
+          "limit": "water only"
+        },
+        "16": {
+          "id": "seamantle"
+        },
+        "18": {
+          "id": "tsunami"
+        }
+      }
+    },
+    {
+      "id": "wisdom",
+      "name": {
+        "en": "Wisdom",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "spells": {
+        "2": {
+          "id": "shield-of-faith"
+        },
+        "4": {
+          "id": "owls-wisdom"
+        },
+        "6": {
+          "id": "magic-vestment"
+        },
+        "8": {
+          "id": "globe-of-invulnerability-lesser"
+        },
+        "10": {
+          "id": "dream"
+        },
+        "12": {
+          "id": "globe-of-invulnerability"
+        },
+        "14": {
+          "id": "spell-turning"
+        },
+        "16": {
+          "id": "protection-from-spells"
+        },
+        "18": {
+          "id": "mages-disjunction"
+        }
+      }
+    }
+  ],
+  "witchListNotInIndex": []
+}

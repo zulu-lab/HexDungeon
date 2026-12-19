@@ -1,6 +1,6 @@
 # Piano – Nethrune: Into the Deep
 
-Sintesi del documento «Piano per un'app RPG con AI Game Master» (13 dicembre 2026, aggiornato al 17 dicembre 2026).
+Sintesi del documento «Piano per un'app RPG con AI Game Master» (13 dicembre 2026, aggiornato al 18 dicembre 2026).
 Dettagli tecnici in [motore-e-dati.md](motore-e-dati.md), prompt in [narratore.md](narratore.md), fasi in [roadmap.md](roadmap.md).
 
 ## In sintesi
@@ -67,6 +67,31 @@ Nessuno unisce mappa a esagoni in pixel art, regole PF1 e abbonamento senza cont
 | Altre classi e livelli più alti | v2 | |
 | Nuovi dungeon con sottotitolo | v2 | |
 
+## Quest e progressione
+
+Decisioni del 18 dicembre 2026; dettagli in [motore-e-dati.md](motore-e-dati.md#quest-e-progressione).
+
+- **Un gruppo di piani per livello**, della stessa difficoltà. Con i PE del livello successivo la quest principale
+  porta al boss; battuto il boss si scende al gruppo dopo. Piani per gruppo variabili.
+- **Difficoltà dal livello medio del gruppo** (livello − 1, perché il gruppo ha meno di quattro membri): da facile
+  (APL − 1) a epico (APL + 3). Il budget di uno scontro sono i PE del GS scelto, come nel PF1.
+- **Quest:** una principale per gruppo di piani (un boss o un luogo) e al massimo una secondaria, che si può
+  rifiutare e non scade. Il motore sceglie schema, bersaglio, condizione e ricompensa; l'AI racconta e fissa pochi
+  fatti nuovi nel canone.
+- **Ricompense:** oggetti, monete e materiali, mai PE.
+- **Crafting:** regole del manuale (`crafting.json`) più due della casa: i materiali del dungeon (`materials.json`,
+  uno per talento di creazione, da 100, 300 o 500 mo) si vendono al loro valore e valgono il doppio per un oggetto
+  magico del loro tipo, gli oggetti comuni si pagano solo in monete; il lavoro avanza a periodi di 36 ore reali (un
+  timer dell'app), ciascuno pari a un tiro pieno per gli oggetti comuni o a un giorno da 8 ore per quelli magici.
+- **Morte:** l'eroe riparte da zero; senza compagno l'eroe prosegue da solo e ne crea uno nuovo nella lobby.
+- **Lobby:** ci si torna quando si vuole, tranne durante uno scontro; il dungeon lasciato sparisce e alla discesa
+  dopo se ne genera uno nuovo dal gruppo del livello dell'eroe.
+  Offre nuovo compagno, riposo e mercanti di pozioni, oggetti magici e pergamene, adatti al livello del personaggio.
+- **Fine della partita:** battendo il boss.
+- **Scontri coerenti:** il GS segue il livello medio del gruppo (regola del Core Rulebook); un piano ha alcune zone
+  con un tema di creature e un covo, la difficoltà tende a salire avvicinandosi al covo, un mostro difficile può
+  capitare per caso, lo scontro epico solo al covo dopo una serie di vittorie nella zona.
+
 ## Costi stimati
 
 | Voce | Costo | Note |
@@ -118,5 +143,6 @@ Nessuno unisce mappa a esagoni in pixel art, regole PF1 e abbonamento senza cont
 - [x] Scrivere il prompt del narratore
 - [ ] Registrare un dominio (playnethrune.com, nethrune.gg o nethrune.game)
 - [ ] Depositare il marchio «Nethrune» all'EUIPO, classi 9 e 41
-- [ ] Testare il prompt per una settimana con i casi di `narratore/casi-di-prova.json`
-- [ ] Preparare lo schema JSON e inserire i primi 10 mostri e 10 incantesimi
+- [ ] Testare il prompt per una settimana con i casi di `narrator/test-cases.json`
+- [x] Preparare lo schema JSON e inserire i primi 10 mostri e 10 incantesimi (superato: 200 mostri, 66 incantesimi
+  completi e 11 classi, con `validate.py` che controlla tutto)
