@@ -5381,7 +5381,17 @@
             "type": "fortitude",
             "dc": 13
           },
-          "effect": "sickened for 10 rounds"
+          "effect": "sickened for 10 rounds",
+          "effects": [
+            {
+              "type": "condition",
+              "id": "sickened",
+              "duration": {
+                "unit": "rounds",
+                "value": 10
+              }
+            }
+          ]
         }
       ],
       "equipment": [
@@ -7032,7 +7042,17 @@
             "type": "fortitude",
             "dc": 15
           },
-          "effect": "sickened for 1d6+4 minutes"
+          "effect": "sickened for 1d6+4 minutes",
+          "effects": [
+            {
+              "type": "condition",
+              "id": "sickened",
+              "duration": {
+                "unit": "minutes",
+                "value": "1d6+4"
+              }
+            }
+          ]
         }
       ]
     },
@@ -7779,7 +7799,27 @@
             "type": "will",
             "dc": 13
           },
-          "effect": "-2 on attacks, AC and saves for 24 hours or until it hits the archon"
+          "effect": "-2 on attacks, AC and saves for 24 hours or until it hits the archon",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "attack",
+              "value": -2,
+              "bonusType": "morale"
+            },
+            {
+              "type": "modifier",
+              "stat": "ac",
+              "value": -2,
+              "bonusType": "morale"
+            },
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": -2,
+              "bonusType": "morale"
+            }
+          ]
         }
       ],
       "spellLikeAbilities": [
@@ -15752,7 +15792,27 @@
             "type": "will",
             "dc": 16
           },
-          "effect": "-2 on attacks, AC and saves for 24 hours or until it hits the archon"
+          "effect": "-2 on attacks, AC and saves for 24 hours or until it hits the archon",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "attack",
+              "value": -2,
+              "bonusType": "morale"
+            },
+            {
+              "type": "modifier",
+              "stat": "ac",
+              "value": -2,
+              "bonusType": "morale"
+            },
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": -2,
+              "bonusType": "morale"
+            }
+          ]
         },
         {
           "id": "magic-circle-against-evil",
@@ -16911,7 +16971,14 @@
             "type": "fortitude",
             "dc": 14
           },
-          "effect": "1d6 Str damage; immune to that hag for 24 hours afterwards"
+          "effect": "1d6 Str damage; immune to that hag for 24 hours afterwards",
+          "effects": [
+            {
+              "type": "ability-damage",
+              "stat": "str",
+              "value": "1d6"
+            }
+          ]
         }
       ],
       "specialAttacks": [
@@ -18889,7 +18956,21 @@
             "type": "will",
             "dc": 16
           },
-          "effect": "paralyzed by fear for 1d4 rounds; immune to that mummy's despair for 24 hours afterwards"
+          "effect": "paralyzed by fear for 1d4 rounds; immune to that mummy's despair for 24 hours afterwards",
+          "effects": [
+            {
+              "type": "condition",
+              "id": "paralyzed",
+              "duration": {
+                "unit": "rounds",
+                "value": "1d4"
+              }
+            }
+          ],
+          "descriptors": [
+            "fear",
+            "mind-affecting"
+          ]
         }
       ],
       "diseases": [

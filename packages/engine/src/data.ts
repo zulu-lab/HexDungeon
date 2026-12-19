@@ -203,6 +203,16 @@ export interface Monster {
   /** A true dragon's age category ("wyrmling", "very-young"…). */
   ageCategory?: string;
   breathWeapon?: BreathWeapon;
+  /** Poisons of its attacks (special "poison"): a save each round while it lasts, cured after `cure` saves in a row. */
+  poisons?: { save: { type: 'fortitude' | 'reflex' | 'will'; dc: number }; effect: string; effects?: Effect[]; frequency?: { per: string; for?: { unit: string; value: string | number } }; cure?: number | null }[];
+  /** Paralysis of its attacks (special "paralysis"): a save or paralyzed; races in `immune` are not affected. */
+  paralysis?: { save: { type: 'fortitude' | 'reflex' | 'will'; dc: number }; duration: { unit: string; value: string | number }; immune?: string[] };
+  /** Auras: a hero who starts its turn within the radius saves once against the effects. */
+  auras?: { id: string; radius: number; save?: { type: 'fortitude' | 'reflex' | 'will'; dc: number }; effect: string; effects?: Effect[]; descriptors?: string[] }[];
+  /** "vulnerability-to-fire" (half again as much damage), "light-sensitivity"... */
+  weaknesses?: string[];
+  /** Conditions it always has (a zombie is staggered). */
+  permanentConditions?: string[];
   /** First and last dungeon floor where the monster appears (no longer used: encounters follow the party's level). */
   floors?: [number, number];
 }

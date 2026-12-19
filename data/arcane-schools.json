@@ -24,7 +24,31 @@
           "it": "Barriera protettiva"
         },
         "level": 1,
-        "text": "A 2-hex field grants allies +1 deflection AC (+1 every 5 levels) for Int modifier rounds, 3 + Int modifier times per day."
+        "text": "A 2-hex field grants allies +1 deflection AC (+1 every 5 levels) for Int modifier rounds, 3 + Int modifier times per day.",
+        "ability": "su",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 2
+        },
+        "targets": {
+          "type": "creatures",
+          "who": "allies"
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": "max(1, intMod)"
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "ac",
+            "value": "1 + floor(level / 5)",
+            "bonusType": "deflection"
+          }
+        ]
       },
       {
         "id": "energy-absorption",
@@ -62,7 +86,32 @@
           "it": "Dardo acido"
         },
         "level": 1,
-        "text": "Ranged touch within 6 hexes: 1d6 acid + 1 per two levels, ignores spell resistance, 3 + Int modifier times per day."
+        "text": "Ranged touch within 6 hexes: 1d6 acid + 1 per two levels, ignores spell resistance, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 6
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies"
+        },
+        "duration": {
+          "unit": "instantaneous"
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "damage",
+            "dice": "1d6",
+            "bonus": "floor(level / 2)",
+            "damageType": "acid",
+            "attack": "ranged-touch"
+          }
+        ]
       },
       {
         "id": "dimensional-steps",
@@ -91,7 +140,17 @@
           "it": "Preavvertito"
         },
         "level": 1,
-        "text": "Always act in the surprise round; + half wizard level on initiative."
+        "text": "Always act in the surprise round; + half wizard level on initiative.",
+        "ability": "su",
+        "activation": "passive",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "initiative",
+            "value": "max(1, floor(level / 2))",
+            "bonusType": "untyped"
+          }
+        ]
       },
       {
         "id": "diviners-fortune",
@@ -100,7 +159,36 @@
           "it": "Fortuna del divinatore"
         },
         "level": 1,
-        "text": "A touch grants an insight bonus on attacks, checks and saves equal to half wizard level for 1 round, 3 + Int modifier times per day."
+        "text": "A touch grants an insight bonus on attacks, checks and saves equal to half wizard level for 1 round, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "touch"
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": 1
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "attack",
+            "value": "max(1, floor(level / 2))",
+            "bonusType": "insight"
+          },
+          {
+            "type": "modifier",
+            "stat": "saves",
+            "value": "max(1, floor(level / 2))",
+            "bonusType": "insight"
+          }
+        ]
       },
       {
         "id": "scrying-adept",
@@ -129,7 +217,29 @@
           "it": "Sorriso incantatore"
         },
         "level": 1,
-        "text": "+2 on Bluff, Diplomacy and Intimidate (+1 every 5 levels)."
+        "text": "+2 on Bluff, Diplomacy and Intimidate (+1 every 5 levels).",
+        "ability": "su",
+        "activation": "passive",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "bluff",
+            "value": "2 + floor(level / 5)",
+            "bonusType": "enhancement"
+          },
+          {
+            "type": "modifier",
+            "stat": "diplomacy",
+            "value": "2 + floor(level / 5)",
+            "bonusType": "enhancement"
+          },
+          {
+            "type": "modifier",
+            "stat": "intimidate",
+            "value": "2 + floor(level / 5)",
+            "bonusType": "enhancement"
+          }
+        ]
       },
       {
         "id": "dazing-touch",
@@ -138,7 +248,31 @@
           "it": "Tocco frastornante"
         },
         "level": 1,
-        "text": "A melee touch dazes a creature with fewer HD than your level for 1 round, 3 + Int modifier times per day."
+        "text": "A melee touch dazes a creature with fewer HD than your level for 1 round, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "touch"
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies",
+          "filter": "hd-below-level"
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": 1
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "condition",
+            "id": "dazed",
+            "attack": "melee-touch"
+          }
+        ]
       },
       {
         "id": "aura-of-despair",
@@ -167,7 +301,16 @@
           "it": "Incantesimi intensi"
         },
         "level": 1,
-        "text": "Damaging evocation spells deal + half wizard level damage."
+        "text": "Damaging evocation spells deal + half wizard level damage.",
+        "ability": "su",
+        "activation": "passive",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "intense-spells",
+            "value": "max(1, floor(level / 2))"
+          }
+        ]
       },
       {
         "id": "force-missile",
@@ -176,7 +319,32 @@
           "it": "Dardo di forza"
         },
         "level": 1,
-        "text": "A missile that always hits for 1d4 + intense spells bonus, 3 + Int modifier times per day."
+        "text": "A missile that always hits for 1d4 + intense spells bonus, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 6
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies"
+        },
+        "duration": {
+          "unit": "instantaneous"
+        },
+        "savingThrow": null,
+        "school": "evocation",
+        "effects": [
+          {
+            "type": "damage",
+            "dice": "1d4",
+            "damageType": "force",
+            "alwaysHits": true
+          }
+        ]
       },
       {
         "id": "elemental-wall",
@@ -214,7 +382,31 @@
           "it": "Raggio accecante"
         },
         "level": 1,
-        "text": "Ranged touch blinds for 1 round (dazzled if more HD), 3 + Int modifier times per day."
+        "text": "Ranged touch blinds for 1 round (dazzled if more HD), 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 6
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies"
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": 1
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "condition",
+            "id": "blinded",
+            "attack": "ranged-touch"
+          }
+        ]
       },
       {
         "id": "invisibility-field",
@@ -252,7 +444,31 @@
           "it": "Tocco del sepolcro"
         },
         "level": 1,
-        "text": "A touch makes a living creature shaken for half wizard level rounds, 3 + Int modifier times per day."
+        "text": "A touch makes a living creature shaken for half wizard level rounds, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "touch"
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies",
+          "filter": "living"
+        },
+        "duration": {
+          "unit": "rounds",
+          "value": "max(1, floor(level / 2))"
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "condition",
+            "id": "shaken",
+            "attack": "melee-touch"
+          }
+        ]
       },
       {
         "id": "life-sight",
@@ -290,7 +506,32 @@
           "it": "Pugno telecinetico"
         },
         "level": 1,
-        "text": "Ranged touch within 6 hexes: 1d4 bludgeoning + 1 per two levels, 3 + Int modifier times per day."
+        "text": "Ranged touch within 6 hexes: 1d4 bludgeoning + 1 per two levels, 3 + Int modifier times per day.",
+        "ability": "sp",
+        "activation": "standard",
+        "uses": "3 + intMod",
+        "range": {
+          "type": "fixed",
+          "hexes": 6
+        },
+        "targets": {
+          "type": "creature",
+          "count": 1,
+          "who": "enemies"
+        },
+        "duration": {
+          "unit": "instantaneous"
+        },
+        "savingThrow": null,
+        "effects": [
+          {
+            "type": "damage",
+            "dice": "1d4",
+            "bonus": "floor(level / 2)",
+            "damageType": "bludgeoning",
+            "attack": "ranged-touch"
+          }
+        ]
       },
       {
         "id": "change-shape",

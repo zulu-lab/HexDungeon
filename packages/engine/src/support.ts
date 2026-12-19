@@ -45,7 +45,7 @@ export function featSupport(f: Feat): FeatSupport {
 /** Class features the engine plays (character.ts, combat.ts, run.ts, spellcasting.ts, lobby.ts). */
 const FEATURES = new Set([
   'bonus-feat', 'armor-training', 'sneak-attack', 'trapfinding', 'evasion', 'trap-sense', 'uncanny-dodge',
-  'channel-energy', 'domains', 'orisons', 'spontaneous-casting', 'arcane-school', 'cantrips', 'scribe-scroll',
+  'channel-energy', 'domains', 'orisons', 'spontaneous-casting', 'arcane-school', 'cantrips', 'scribe-scroll', 'bravery',
 ]);
 export const featureWorks = (id: string): boolean => FEATURES.has(id);
 

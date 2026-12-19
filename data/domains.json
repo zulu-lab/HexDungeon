@@ -15,7 +15,32 @@
             "it": "Arco elettrico"
           },
           "level": 1,
-          "text": "Ranged touch within 6 hexes: 1d6 electricity + 1 per two cleric levels. 3 + Wis modifier times per day."
+          "text": "Ranged touch within 6 hexes: 1d6 electricity + 1 per two cleric levels. 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "fixed",
+            "hexes": 6
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1,
+            "who": "enemies"
+          },
+          "duration": {
+            "unit": "instantaneous"
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "damageType": "electricity",
+              "attack": "ranged-touch"
+            }
+          ]
         },
         {
           "id": "electricity-resistance",
@@ -142,7 +167,32 @@
             "it": "Tocco dell'artefice"
           },
           "level": 1,
-          "text": "Mending at will; a melee touch deals 1d6 + 1 per two levels to objects and constructs, ignoring hardness and DR up to cleric level. 3 + Wis modifier times per day."
+          "text": "Mending at will; a melee touch deals 1d6 + 1 per two levels to objects and constructs, ignoring hardness and DR up to cleric level. 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "touch"
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1,
+            "who": "enemies"
+          },
+          "duration": {
+            "unit": "instantaneous"
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "damageType": "untyped",
+              "attack": "melee-touch",
+              "onlyVs": "construct"
+            }
+          ]
         },
         {
           "id": "dancing-weapons",
@@ -259,7 +309,31 @@
             "it": "Tocco frastornante"
           },
           "level": 1,
-          "text": "A melee touch dazes a living creature with no more HD than your level for 1 round. 3 + Wis modifier times per day."
+          "text": "A melee touch dazes a living creature with no more HD than your level for 1 round. 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "touch"
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1,
+            "who": "enemies",
+            "filter": "living-hd-up-to-level"
+          },
+          "duration": {
+            "unit": "rounds",
+            "value": 1
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "condition",
+              "id": "dazed",
+              "attack": "melee-touch"
+            }
+          ]
         },
         {
           "id": "charming-smile",
@@ -490,7 +564,29 @@
             "it": "Punizione distruttiva"
           },
           "level": 1,
-          "text": "One melee attack gains a morale bonus on damage equal to half cleric level (min 1). 3 + Wis modifier times per day."
+          "text": "One melee attack gains a morale bonus on damage equal to half cleric level (min 1). 3 + Wis modifier times per day.",
+          "ability": "su",
+          "activation": "free",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "personal"
+          },
+          "targets": {
+            "type": "self"
+          },
+          "duration": {
+            "unit": "rounds",
+            "value": 1
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "weapon-damage",
+              "value": "max(1, floor(level / 2))",
+              "bonusType": "morale"
+            }
+          ]
         },
         {
           "id": "destructive-aura",
@@ -547,7 +643,32 @@
             "it": "Dardo acido"
           },
           "level": 1,
-          "text": "Ranged touch within 6 hexes: 1d6 acid + 1 per two cleric levels. 3 + Wis modifier times per day."
+          "text": "Ranged touch within 6 hexes: 1d6 acid + 1 per two cleric levels. 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "fixed",
+            "hexes": 6
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1,
+            "who": "enemies"
+          },
+          "duration": {
+            "unit": "instantaneous"
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "damageType": "acid",
+              "attack": "ranged-touch"
+            }
+          ]
         },
         {
           "id": "acid-resistance",
@@ -611,7 +732,30 @@
             "it": "Tocco del male"
           },
           "level": 1,
-          "text": "A melee touch sickens the target for half cleric level rounds (min 1). 3 + Wis modifier times per day."
+          "text": "A melee touch sickens the target for half cleric level rounds (min 1). 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "touch"
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1,
+            "who": "enemies"
+          },
+          "duration": {
+            "unit": "rounds",
+            "value": "max(1, floor(level / 2))"
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "condition",
+              "id": "sickened",
+              "attack": "melee-touch"
+            }
+          ]
         },
         {
           "id": "scythe-of-evil",
@@ -671,7 +815,32 @@
             "it": "Dardo di fuoco"
           },
           "level": 1,
-          "text": "Ranged touch within 6 hexes: 1d6 fire + 1 per two cleric levels. 3 + Wis modifier times per day."
+          "text": "Ranged touch within 6 hexes: 1d6 fire + 1 per two cleric levels. 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "fixed",
+            "hexes": 6
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1,
+            "who": "enemies"
+          },
+          "duration": {
+            "unit": "instantaneous"
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "damageType": "fire",
+              "attack": "ranged-touch"
+            }
+          ]
         },
         {
           "id": "fire-resistance",
@@ -792,7 +961,36 @@
             "it": "Tocco del bene"
           },
           "level": 1,
-          "text": "For 1 round the target gains a sacred bonus on attacks, checks and saves equal to half cleric level (min 1). 3 + Wis modifier times per day."
+          "text": "For 1 round the target gains a sacred bonus on attacks, checks and saves equal to half cleric level (min 1). 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "touch"
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1
+          },
+          "duration": {
+            "unit": "rounds",
+            "value": 1
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "attack",
+              "value": "max(1, floor(level / 2))",
+              "bonusType": "sacred"
+            },
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": "max(1, floor(level / 2))",
+              "bonusType": "sacred"
+            }
+          ]
         },
         {
           "id": "holy-lance",
@@ -852,7 +1050,29 @@
             "it": "Rimprovero alla morte"
           },
           "level": 1,
-          "text": "Touch a creature below 0 hp to heal 1d4 + 1 per two cleric levels. 3 + Wis modifier times per day."
+          "text": "Touch a creature below 0 hp to heal 1d4 + 1 per two cleric levels. 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "touch"
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1,
+            "filter": "below-0-hp"
+          },
+          "duration": {
+            "unit": "instantaneous"
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "heal",
+              "dice": "1d4",
+              "bonus": "floor(level / 2)"
+            }
+          ]
         },
         {
           "id": "healers-blessing",
@@ -861,7 +1081,15 @@
             "it": "Benedizione del guaritore"
           },
           "level": 6,
-          "text": "Cure spells heal as if empowered (+50%)."
+          "text": "Cure spells heal as if empowered (+50%).",
+          "ability": "su",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "empowered-cure"
+            }
+          ]
         }
       ],
       "spells": {
@@ -1266,7 +1494,37 @@
             "it": "Parola ispiratrice"
           },
           "level": 1,
-          "text": "The target gains +2 morale on attacks, checks and saves for half cleric level rounds (min 1). 3 + Wis modifier times per day."
+          "text": "The target gains +2 morale on attacks, checks and saves for half cleric level rounds (min 1). 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "fixed",
+            "hexes": 6
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1
+          },
+          "duration": {
+            "unit": "rounds",
+            "value": "max(1, floor(level / 2))"
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "attack",
+              "value": 2,
+              "bonusType": "morale"
+            },
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": 2,
+              "bonusType": "morale"
+            }
+          ]
         },
         {
           "id": "leadership",
@@ -1381,7 +1639,17 @@
             "it": "Tocco resistente"
           },
           "level": 1,
-          "text": "Resistance bonus on saves +1 (+1 every 5 levels); a touch transfers it to an ally for 1 minute. 3 + Wis modifier times per day."
+          "text": "Resistance bonus on saves +1 (+1 every 5 levels); a touch transfers it to an ally for 1 minute. 3 + Wis modifier times per day.",
+          "ability": "su",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": "1 + floor(level / 5)",
+              "bonusType": "resistance"
+            }
+          ]
         },
         {
           "id": "aura-of-protection",
@@ -1438,7 +1706,31 @@
             "it": "Riposo gentile"
           },
           "level": 1,
-          "text": "A touch staggers a living creature for 1 round (undead: for Wis modifier rounds). 3 + Wis modifier times per day."
+          "text": "A touch staggers a living creature for 1 round (undead: for Wis modifier rounds). 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "touch"
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1,
+            "who": "enemies",
+            "filter": "living"
+          },
+          "duration": {
+            "unit": "rounds",
+            "value": 1
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "condition",
+              "id": "staggered",
+              "attack": "melee-touch"
+            }
+          ]
         },
         {
           "id": "ward-against-death",
@@ -1553,7 +1845,30 @@
             "it": "Impeto di forza"
           },
           "level": 1,
-          "text": "For 1 round the target adds half cleric level (min 1) on melee attacks, combat maneuvers, Str checks and Str-based skills. 3 + Wis modifier times per day."
+          "text": "For 1 round the target adds half cleric level (min 1) on melee attacks, combat maneuvers, Str checks and Str-based skills. 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "touch"
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1
+          },
+          "duration": {
+            "unit": "rounds",
+            "value": 1
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "melee-attack",
+              "value": "max(1, floor(level / 2))",
+              "bonusType": "enhancement"
+            }
+          ]
         },
         {
           "id": "might-of-the-gods",
@@ -1610,7 +1925,16 @@
             "it": "Benedizione del sole"
           },
           "level": 1,
-          "text": "Positive energy channeled against undead adds cleric level to damage and ignores channel resistance."
+          "text": "Positive energy channeled against undead adds cleric level to damage and ignores channel resistance.",
+          "ability": "su",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "channel-undead-bonus",
+              "value": "level"
+            }
+          ]
         },
         {
           "id": "nimbus-of-light",
@@ -1667,7 +1991,17 @@
             "it": "Piedi agili"
           },
           "level": 1,
-          "text": "Base speed +2 hexes; ignore difficult terrain for 1 round. 3 + Wis modifier times per day."
+          "text": "Base speed +2 hexes; ignore difficult terrain for 1 round. 3 + Wis modifier times per day.",
+          "ability": "ex",
+          "activation": "passive",
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "speed",
+              "value": 2,
+              "bonusType": "enhancement"
+            }
+          ]
         },
         {
           "id": "dimensional-hop",
@@ -1786,7 +2120,30 @@
             "it": "Ira di battaglia"
           },
           "level": 1,
-          "text": "A touch gives a bonus on melee damage equal to half cleric level (min 1) for 1 round. 3 + Wis modifier times per day."
+          "text": "A touch gives a bonus on melee damage equal to half cleric level (min 1) for 1 round. 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "touch"
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1
+          },
+          "duration": {
+            "unit": "rounds",
+            "value": 1
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "modifier",
+              "stat": "weapon-damage",
+              "value": "max(1, floor(level / 2))",
+              "bonusType": "morale"
+            }
+          ]
         },
         {
           "id": "weapon-master",
@@ -1843,7 +2200,32 @@
             "it": "Ghiacciolo"
           },
           "level": 1,
-          "text": "Ranged touch within 6 hexes: 1d6 cold + 1 per two cleric levels. 3 + Wis modifier times per day."
+          "text": "Ranged touch within 6 hexes: 1d6 cold + 1 per two cleric levels. 3 + Wis modifier times per day.",
+          "ability": "sp",
+          "activation": "standard",
+          "uses": "3 + wisMod",
+          "range": {
+            "type": "fixed",
+            "hexes": 6
+          },
+          "targets": {
+            "type": "creature",
+            "count": 1,
+            "who": "enemies"
+          },
+          "duration": {
+            "unit": "instantaneous"
+          },
+          "savingThrow": null,
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "damageType": "cold",
+              "attack": "ranged-touch"
+            }
+          ]
         },
         {
           "id": "cold-resistance",

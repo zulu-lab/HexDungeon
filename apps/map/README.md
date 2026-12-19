@@ -39,7 +39,8 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
   nel dungeon) e gli usi di incanalare energia del chierico. Nella lobby chi ha Scrivere pergamene o Mescere pozioni
   sceglie l'oggetto e preme «Make» (uno al giorno, il tiro nel messaggio). Nella schermata di scontro il gruppo
   «Feats and powers» raccoglie le opzioni dei talenti (Attacco poderoso…, gratuite, fino al turno dopo) e incanalare
-  energia; Incalzare e Tiro rapido stanno fra gli attacchi.
+  energia e i poteri di dominio e di scuola con gli usi rimasti (tornano col riposo); Incalzare e Tiro rapido stanno
+  fra gli attacchi.
 - **Incantesimi ed effetti:** fra uno scontro e l'altro l'eroe (e il compagno lanciatore) può lanciare incantesimi
   che curano o durano, scelti da un elenco del motore (pulsante «Cast»). CA, attacco, danni e tiri salvezza dei
   pannelli contano gli effetti attivi, mostrati con il tempo che resta; durano oltre lo scontro e finiscono col

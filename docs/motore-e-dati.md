@@ -153,6 +153,23 @@ seme dà gli stessi tiri nel browser e sul server.
   valori della classe, occultamento se accecati, −2 per ogni incremento di gittata.
 - **Condizioni:** si leggono le primitive di `data/conditions.json` (modificatori per tipo di bonus, niente azioni,
   indifeso…); quelle applicate fino in fondo sono in `COMBAT_CONDITIONS`.
+  Una condizione di N round dura N turni di chi la porta: a inizio turno si fa il tiro salvezza ripetuto, si tolgono
+  quelle finite e poi si scala di un round; chi la mette su un altro gli dà un round in più, perché il round in corso
+  non conti.
+- **Poteri di dominio e di scuola** (`powers.ts`): scritti nei dati come incantesimi più `ability` (`sp`, `su`,
+  `ex`), `activation` (`standard`, `free`, `passive`) e `uses` (formula). `powerSupport` dice se il motore li gioca e
+  come; quelli attivi sono un'azione `power` con gli usi rimasti (`combatPowersOf`, `powersUsed` sull'eroe, azzerato
+  da `restSpells`), lanciati come incantesimi di livello `floor(level / 2)`; i soprannaturali senza prova di
+  concentrazione. I passivi (`passivePowerEffects`) entrano nella scheda. Regole con codice: `empowered-cure`,
+  `evocation-damage-bonus`, `channel-undead-bonus`. Filtri dei bersagli: `below-0-hp`, `hd-up-to-level`,
+  `hd-below-level`.
+- **Capacità dei mostri:** soffio (`breathWeapon`, cono sui 2 nemici più vicini, linea su tutti quelli davanti entro
+  la lunghezza, ricarica), veleni e paralisi sul colpo (`afflictions` del combattente, tiro salvezza a ogni turno e
+  cura dopo N successi di fila), `abilityDamage` dei colpi (la Costituzione toglie anche punti ferita), aure con
+  `effects` (un tiro per mostro e scontro), guarigione rapida, rigenerazione, ferocia, `vulnerability-to-…`,
+  `permanentConditions`, resistenza a incanalare. I tiri salvezza leggono i modificatori razziali `vs-…` con i
+  descrittori dell'effetto (`poison`, `fear`, `enchantment`…); in attacco e in CA contano odio e addestramento
+  difensivo contro i sottotipi del mostro. Elenco di ciò che manca in `docs/regole-inattive.md`.
 - **Incantesimi:** si leggono le primitive della scheda (`damage`, `heal`, `condition`, `modifier`, `temp-hp`…);
   `spellSupport` dice se è lanciabile e quali parti non sono ancora applicate (la schermata le mostra). Tiro salvezza
   CD 10 + livello + modificatore, resistenza agli incantesimi, aree con il numero fisso di bersagli dell'MVP, cure che

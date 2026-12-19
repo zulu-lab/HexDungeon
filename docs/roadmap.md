@@ -83,8 +83,10 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       opposte (due slot) e grimori trovati negli scrigni da ricopiare; privilegi di guerriero e ladro nel dungeon
 - [x] In grigio nella scheda e al passaggio di livello ciò che non ha effetto nel dungeon (talenti, privilegi,
       abilità, incantesimi, poteri di dominio e di scuola)
-- [ ] Le orazioni Guidance, Stabilize, Light e Detect Magic, i poteri dei domini e delle scuole, le manovre e il
-      combattimento con due armi sono ancora in grigio
+- [x] Poteri di dominio e di scuola come tasti di scontro con usi al giorno, o passivi nella scheda (`powers.ts`):
+      17 su 34 di dominio e 11 su 17 di scuola fino al 4° livello; registro di ciò che resta in `docs/regole-inattive.md`
+- [ ] Le orazioni Guidance, Stabilize, Light e Detect Magic, i poteri che restano, i talenti del ladro, il legame
+      arcano, le manovre e il combattimento con due armi sono ancora in grigio (`docs/regole-inattive.md`)
 - [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
       con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone,
       tesoro tarato sulla ricchezza per livello, materiali (`materials.json`). Serve `data/quest-schemas.json` dall'agent dei dati
@@ -114,7 +116,12 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [x] Effetti degli incantesimi nelle statistiche (CA, attacco, tiri salvezza, con le regole di cumulo e l'armatura
       indossata) e oltre lo scontro: durano sulla mappa, scendono a ogni mossa, finiscono col riposo; incantesimi
       fra gli scontri (`effects.test.ts`)
-- [ ] Capacità magiche, veleni, malattie e danni alle caratteristiche dei mostri sull'eroe
+- [x] Capacità dei mostri sull'eroe: soffio con ricarica, veleno e paralisi con tiri ripetuti, danni alle
+      caratteristiche, aure, guarigione rapida, rigenerazione, ferocia, vulnerabilità, condizioni permanenti;
+      tiri salvezza situazionali e tratti razziali in scontro (`abilities.test.ts`)
+- [x] Durata delle condizioni: N round valgono N turni di chi le porta (prima quelle di 1 round non avevano effetto)
+- [ ] Capacità magiche, malattie, manovre (afferrare, stritolare, sbilanciare, balzo, artigliare) e il resto delle
+      capacità dei mostri: elenco e ordine proposto in `docs/regole-inattive.md`
 - [ ] Bilanciamento: con l'autopilota nessuna classe arriva in fondo su 200 semi, anche con il compagno. Da decidere:
       riposi o cure tra gli scontri, numero di scontri per piano, traccia di esperienza, budget con il compagno
 

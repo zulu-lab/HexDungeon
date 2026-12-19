@@ -26,7 +26,8 @@ npm run sheet        # compila il motore e apre http://localhost:8765/apps/sheet
   incanalare energia) nel riquadro dei domini; il mago specialista sceglie due scuole opposte nel riquadro della scuola.
 - **In grigio:** talenti, privilegi di classe, abilità, incantesimi e poteri di dominio o di scuola che non hanno
   ancora effetto nel dungeon. Gli elenchi dei talenti mettono prima quelli che funzionano; accanto al talento scelto
-  un'etichetta dice se gioca nella schermata di scontro o se crea oggetti nella lobby.
+  un'etichetta dice se gioca nella schermata di scontro o se crea oggetti nella lobby. Accanto a ogni potere di dominio
+  o di scuola si legge se è un'azione di scontro (e quante volte al giorno) o sempre attivo.
 - **Salvataggi vecchi:** la versione 1 (`nethrune-sheet-v1`) si converte da sola; un talento salvato senza la sua
   scelta (Arma focalizzata senza l'arma) lascia la casella libera. Un chierico neutrale salvato prima della scelta
   dell'energia la riceve positiva, un mago specialista le due scuole opposte con meno incantesimi nel suo libro

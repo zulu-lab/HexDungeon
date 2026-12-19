@@ -14,3 +14,4 @@ export * from './effects.ts';
 export * from './items.ts';
 export * from './lobby.ts';
 export * from './support.ts';
+export * from './powers.ts';

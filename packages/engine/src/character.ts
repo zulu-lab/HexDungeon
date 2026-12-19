@@ -8,6 +8,7 @@ import {
   type AbilityId, type CharacterClass, type Effect, type Feat, type Item, type Kit, type Race,
 } from './data.ts';
 import { evaluateFormula } from './formula.ts';
+import { passivePowerEffects } from './powers.ts';
 
 export type AbilityScores = Record<AbilityId, number>;
 
@@ -305,6 +306,10 @@ export function deriveCharacter(b: CharacterBuild): CharacterSheet {
       && (opts.choice === undefined || choice === opts.choice) && (opts.type === undefined || e.bonusType === opts.type))
     .reduce((sum, { effect }) => sum + value(effect, opts.ranks ?? 0), 0);
   const featRule = (id: string) => featEffects.filter(({ effect: e }) => e.type === 'rule' && e.id === id);
+  // passive domain and school powers (Forewarned, Resistant Touch, Agile Feet...): modifiers that always count
+  const powerEffects = passivePowerEffects(b, level);
+  const powerMod = (stat: string) => powerEffects.filter(({ effect: e }) => e.type === 'modifier' && e.stat === stat && !e.when)
+    .reduce((sum, { effect }) => sum + evaluateFormula(effect.value as string | number, vars).value, 0);
   const features = [...new Set(cls.table.slice(0, level).flatMap((row) => row.special))];
 
   // racial modifiers that always apply (no "when")
@@ -333,7 +338,8 @@ export function deriveCharacter(b: CharacterBuild): CharacterSheet {
     speed = rules.speedInMediumOrHeavyArmor[String(r.speed)] ?? speed;
   }
   if (!armor || armor.type === 'light') speed += featMod('speed', { when: 'light-or-no-armor' });
-  const saveBonus = always('saves');
+  speed += powerMod('speed');
+  const saveBonus = always('saves') + powerMod('saves');
 
   const perLevel = Math.max(1, evaluateFormula(rules.skills.ranksPerLevel, { classRanks: cls.skillRanks, intMod: m.int }).value);
   const skilled = hasRule(r, 'extra-skill-rank-per-level') ? 1 : 0;
@@ -345,7 +351,7 @@ export function deriveCharacter(b: CharacterBuild): CharacterSheet {
     const ranks = b.ranks[s.id] ?? 0;
     const classSkill = classSkills.has(s.id);
     const focus = featMod('chosen-skill', { choice: s.id, ranks }) + featMod(s.id, { ranks });
-    const other = (classSkill && ranks > 0 ? rules.skills.classSkillBonus : 0) + (s.armorCheckPenalty ? acp : 0) + always(s.id) + focus;
+    const other = (classSkill && ranks > 0 ? rules.skills.classSkillBonus : 0) + (s.armorCheckPenalty ? acp : 0) + always(s.id) + focus + powerMod(s.id);
     skillLines[s.id] = { total: s.trainedOnly && ranks === 0 ? null : ranks + m[s.ability] + other, ranks, classSkill, ability: s.ability, other };
   }
 
@@ -378,15 +384,15 @@ export function deriveCharacter(b: CharacterBuild): CharacterSheet {
     ac: 10 + gear + dexAc + size.ac + dodge,
     touchAc: 10 + dexAc + size.ac + dodge,
     flatFootedAc: 10 + gear + size.ac + Math.min(0, m.dex),
-    initiative: m.dex + featMod('initiative'),
+    initiative: m.dex + featMod('initiative') + powerMod('initiative'),
     speed,
     bab: row.bab,
     cmb: bab + m.str + size.cmbCmd,
     cmd: 10 + bab + m.str + m.dex + size.cmbCmd + dodge,
     saves: {
-      fortitude: row.fortitude + m.con + saveBonus + featMod('fortitude'),
-      reflex: row.reflex + m.dex + saveBonus + featMod('reflex'),
-      will: row.will + m.wis + saveBonus + featMod('will'),
+      fortitude: row.fortitude + m.con + saveBonus + featMod('fortitude') + powerMod('fortitude'),
+      reflex: row.reflex + m.dex + saveBonus + featMod('reflex') + powerMod('reflex'),
+      will: row.will + m.wis + saveBonus + featMod('will') + powerMod('will'),
     },
     armorCheckPenalty: acp,
     kit: k, armor, shield,

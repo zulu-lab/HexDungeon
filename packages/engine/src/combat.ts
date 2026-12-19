@@ -19,6 +19,7 @@ import { acShift, lastingEffects, stackModifiers, type ActiveEffect } from './ef
 import { gearBuff, heroSheet, heroStats, TOUCH_EXCLUDED, wornAc, type Companion, type Hero, type HeroStats } from './hero.ts';
 import { canCast, spellLevelFor, spellsLeft, spendSpell } from './spellcasting.ts';
 import { itemInfo, isItem, type ItemInfo } from './items.ts';
+import { passivePowerEffects, powerAsSpell, powersOf, powerSupport, powerUses, type HeldPower } from './powers.ts';
 import type { LogEntry } from './log.ts';
 
 // ---------------------------------------------------------------- state
@@ -60,6 +61,23 @@ export interface Fighter {
   out: null | 'dead' | 'fled';
   /** Uncanny dodge (rogue 4th): never flat-footed. */
   uncanny?: boolean;
+  /** Monsters: rounds before the breath weapon is back (0 or less: ready). */
+  recharge?: number;
+  /** Poisons at work: a save at the start of each turn while they last. */
+  afflictions?: Affliction[];
+  /** Auras already faced in this fight ("foe-2:stench"): one save per monster and aura. */
+  auras?: string[];
+}
+
+/** A poison at work: a save each turn, the effects again on a failure, cured after `cure` saves in a row. */
+export interface Affliction {
+  name: string;
+  save: { type: SaveType; dc: number };
+  effects: Effect[];
+  /** Turns left. */
+  left: number;
+  cure: number;
+  streak: number;
 }
 
 /** What the hero still has this turn. */
@@ -132,6 +150,8 @@ export type HeroAction =
   | { type: 'potion'; item?: string }
   /** item: a scroll read instead of a prepared spell (scroll:magic-missile) */
   | { type: 'cast'; spell: string; target?: string; item?: string }
+  /** A domain or school power (key: "domain:fire/fire-bolt"), cast as a spell is; free ones last until the next turn. */
+  | { type: 'power'; key: string; target?: string }
   | { type: 'end-turn' };
 
 export interface ActionOption {
@@ -192,6 +212,27 @@ export function channelOf(h: Hero): { energy: 'positive' | 'negative'; dice: str
   return { energy, dice, uses: Math.max(0, uses), left: Math.max(0, uses - (h.channelUsed ?? 0)), dc };
 }
 
+/** The rules of a hero's passive powers (Intense Spells, Healer's Blessing, Sun's Blessing). */
+const powerRules = (h: Hero, id: string): Effect[] => passivePowerEffects(h.build, h.level)
+  .filter((x) => x.effect.type === 'rule' && x.effect.id === id).map((x) => x.effect);
+const powerRuleValue = (h: Hero, id: string): number => powerRules(h, id)
+  .reduce((n, e) => n + evaluateFormula((e.value ?? 0) as string | number, featVars(h)).value, 0);
+
+/** The domain and school powers a hero can use in a fight, with their uses per day and the ones left (null: no limit). */
+export function combatPowersOf(h: Hero): { held: HeldPower; uses: number | null; left: number | null }[] {
+  const vars = featVars(h);
+  return powersOf(h.build, h.level).filter((x) => powerSupport(x.power).how === 'combat').map((held) => {
+    const uses = powerUses(held.power, vars);
+    return { held, uses, left: uses === null ? null : Math.max(0, uses - (h.powersUsed?.[held.key] ?? 0)) };
+  });
+}
+
+/** A monster's channel resistance (defenses "channel-resistance:2"): a bonus on saves against channeled energy. */
+function channelResistance(f: Fighter): number {
+  const d = (mon(f)?.defenses ?? []).find((x) => x.startsWith('channel-resistance:'));
+  return d ? Number(d.split(':')[1]) || 0 : 0;
+}
+
 /** Attacks of opportunity a fighter can make in a round: 1, plus Dex modifier with Combat Reflexes. */
 function aooPerRound(f: Fighter, party: Party): number {
   const h = f.side === 'hero' ? party[f.id] : undefined;
@@ -235,6 +276,30 @@ function conditionRules(f: Fighter): Set<string> {
 const canAct = (f: Fighter) => alive(f) && ![...conditionRules(f)].some((r) => NO_ACTIONS.has(r));
 /** Denied its Dex bonus: flat-footed before it acts (not with uncanny dodge), or a condition that takes it away. */
 const losesDex = (f: Fighter) => (!f.acted && !f.uncanny) || [...conditionRules(f)].some((r) => r === 'loses-dex-to-ac' || r === 'helpless');
+
+/**
+ * A hero's racial modifier to a stat against one kind of foe ("vs-orc-or-goblinoid-subtype": hatred,
+ * "vs-giant-subtype": defensive training), read from the foe's subtypes.
+ */
+function raceVs(f: Fighter, party: Party, stat: string, foe: Fighter): number {
+  const m = mon(foe);
+  if (f.side !== 'hero' || !m) return 0;
+  const subtypes = (m as { subtypes?: string[] }).subtypes ?? [];
+  let n = 0;
+  for (const t of heroSheet(party[f.id]!).race.traits ?? []) {
+    for (const e of (t.effects ?? []) as Effect[]) {
+      const w = /^vs-(.+)-subtype$/.exec(String(e.when ?? ''));
+      if (e.type === 'modifier' && e.stat === stat && w && w[1]!.split('-or-').some((x) => subtypes.includes(x))) n += Number(e.value) || 0;
+    }
+  }
+  return n;
+}
+
+/** A hero's racial immunities (elves: sleep). */
+function heroImmunities(f: Fighter, party?: Party): string[] {
+  if (f.side !== 'hero' || !party?.[f.id]) return [];
+  return (heroSheet(party[f.id]!).race.traits ?? []).flatMap((t) => ((t.effects ?? []) as Effect[]).filter((e) => e.type === 'immunity').map((e) => String(e.stat)));
+}
 
 function immunities(f: Fighter): Set<string> {
   const m = mon(f);
@@ -291,11 +356,31 @@ function armorClass(f: Fighter, party: Party, kind: 'melee' | 'ranged', touch: b
   return ac + acShift(effectsOn(f), worn, [kind === 'melee' ? 'vs-melee' : 'vs-ranged'], exclude);
 }
 
-function saveBonus(f: Fighter, party: Party, type: SaveType): number {
+/**
+ * A save bonus. `tags` name the kind of effect ("poison", "fear"): racial bonuses written for it ("vs-fear",
+ * "vs-poison-spells-and-spell-like-abilities") and a fighter's bravery (Will against fear) count then.
+ */
+function saveBonus(f: Fighter, party: Party, type: SaveType, tags: string[] = []): number {
   const sheet = f.side === 'hero' ? heroSheet(party[f.id]!) : null;
   const base = sheet ? sheet.saves[type] : mon(f)!.saves![type];
-  const shift = type === 'reflex' ? abilityShift(f, 'dex', sheet) : 0;
-  return base + shift + modifier(f, 'saves');
+  const shift = abilityShift(f, type === 'reflex' ? 'dex' : type === 'fortitude' ? 'con' : 'wis', sheet);
+  return base + shift + modifier(f, 'saves') + (sheet && tags.length ? situationalSave(sheet, type, tags) : 0);
+}
+
+function situationalSave(sheet: CharacterSheet, type: SaveType, tags: string[]): number {
+  let n = 0;
+  for (const t of sheet.race.traits ?? []) {
+    for (const e of (t.effects ?? []) as Effect[]) {
+      if (e.type !== 'modifier' || (e.stat !== 'saves' && e.stat !== type) || typeof e.when !== 'string' || !e.when.startsWith('vs-')) continue;
+      const words = e.when.slice(3).split('-');
+      if (tags.some((x) => words.includes(x))) n += Number(e.value) || 0;
+    }
+  }
+  if (type === 'will' && tags.includes('fear') && sheet.features.includes('bravery')) {
+    const values = (sheet.cls.features.find((x) => x.id === 'bravery')?.values ?? {}) as Record<string, number>;
+    n += Number(Object.entries(values).filter(([l]) => Number(l) <= sheet.level).pop()?.[1] ?? 0);
+  }
+  return n;
 }
 
 function speedOf(f: Fighter, party: Party): number {
@@ -399,6 +484,8 @@ function hurt(c: Combat, target: Fighter, amount: number, type: string, opts: { 
     return 0;
   }
   let dealt = amount;
+  // vulnerability: half again as much damage of that type (an ice mephit to fire)
+  if ((mon(target)?.weaknesses ?? []).includes(`vulnerability-to-${type}`)) dealt = Math.floor(dealt * 1.5);
   const resist = mon(target)?.resistances?.[type] ?? 0;
   if (resist) dealt = Math.max(0, dealt - resist);
   if (opts.weapon) {
@@ -416,8 +503,172 @@ function hurt(c: Combat, target: Fighter, amount: number, type: string, opts: { 
     // a stable hero hit again starts dying again
     if (dealt > 0 && has(target, 'stable')) target.conditions = target.conditions.filter((x) => x.id !== 'stable');
     syncHealth(target);
-  } else if (target.hp <= 0 && inFight(target)) target.out = 'dead';
+  } else if (target.hp <= 0 && inFight(target)) {
+    // ferocity: it fights on, staggered, until its hit points fall below minus its Constitution score
+    const con = Number(mon(target)?.abilityScores?.con ?? 0);
+    if ((mon(target)?.defenses ?? []).includes('ferocity') && target.hp > -con) {
+      if (!has(target, 'staggered')) { target.conditions.push({ id: 'staggered', rounds: null }); log(c, `${target.name} fights on in its ferocity`); }
+    } else target.out = 'dead';
+  }
   return dealt;
+}
+
+/** Rounds of a duration ("1d4+1 rounds", "1d6+4 minutes"), dice rolled; null for one without an end in a fight. */
+function rollRounds(d: { unit: string; value?: string | number } | undefined, rng: () => number): number | null {
+  if (!d) return null;
+  const v = d.value === undefined ? 1 : evaluateFormula(d.value, {}, rng).value;
+  return d.unit === 'rounds' ? v : d.unit === 'minutes' ? v * 10 : d.unit === 'hours' || d.unit === 'days' ? null : v;
+}
+
+/** Ability damage until the end of the fight: Str and Dex count through their modifiers, Con takes hit points away. */
+function abilityDamage(c: Combat, party: Party, target: Fighter, stat: string, v: number, source: string) {
+  const sheet = target.side === 'hero' ? heroSheet(party[target.id]!) : null;
+  const before = abilityShift(target, stat as AbilityId, sheet);
+  target.buffs.push({ source, rounds: null, effects: [{ type: 'modifier', stat, value: -v, bonusType: 'penalty' }] });
+  log(c, `${target.name} takes ${v} ${stat.toUpperCase()} damage`);
+  if (stat === 'con') {
+    const lost = (before - abilityShift(target, 'con', sheet)) * (sheet ? sheet.level : hitDice(mon(target)!));
+    if (lost > 0) {
+      target.maxHp = Math.max(1, target.maxHp - lost);
+      target.hp -= lost;
+      log(c, `${target.name} loses ${lost} hit points with its Constitution`);
+      if (target.side === 'hero') syncHealth(target); else if (target.hp <= 0) target.out = 'dead';
+    }
+  }
+}
+
+/** Effects a monster's poison, aura or breath puts on a fighter (the failed save is already rolled). */
+function applyHarm(c: Combat, party: Party, target: Fighter, effects: Effect[], source: string, rng: () => number) {
+  for (const e of effects) {
+    if (!alive(target) || e.secondary) continue;
+    if (e.type === 'condition') {
+      const id = String(e.id);
+      const imm = new Set([...immunities(target), ...heroImmunities(target, party)]);
+      if (CONDITION_IMMUNITY[id] && imm.has(CONDITION_IMMUNITY[id]!)) { log(c, `${target.name} is immune to being ${id}`); continue; }
+      const rounds = rollRounds(e.duration as { unit: string; value?: string | number } | undefined, rng);
+      target.conditions = target.conditions.filter((x) => x.id !== id);
+      target.conditions.push({ id, rounds });
+      log(c, `${target.name} is ${id}${rounds ? ` for ${rounds} rounds` : ''}`);
+    } else if (e.type === 'ability-damage') {
+      abilityDamage(c, party, target, String(e.stat), evaluateFormula(e.value as string | number, {}, rng).value, source);
+    } else if (e.type === 'modifier') {
+      target.buffs = target.buffs.filter((b) => b.source !== source);
+      target.buffs.push({ source, rounds: null, effects: [e] });
+      log(c, `${target.name}: ${String(e.stat)} ${signed(Number(e.value))}`);
+    }
+  }
+}
+
+/** A save against a monster's effect, told in the log. */
+function saveAgainst(c: Combat, party: Party, f: Fighter, save: { type: SaveType; dc: number }, what: string, rng: () => number, tags: string[] = []): boolean {
+  const r = d20(rng);
+  const bonus = saveBonus(f, party, save.type, tags);
+  const ok = r.total + bonus >= save.dc;
+  log(c, `${f.name}: ${save.type} save against ${what} ${r.total}${signed(bonus)} = ${r.total + bonus} vs DC ${save.dc}${ok ? ', success' : ', failure'}`, [r]);
+  return ok;
+}
+
+/** What a monster's hit carries besides damage: ability damage, poison, paralysis (special "poison", "paralysis"). */
+function onMonsterHit(c: Combat, party: Party, att: Fighter, target: Fighter, a: AttackSpec, rng: () => number) {
+  const m = mon(att)!;
+  for (const x of a.abilityDamage ?? []) {
+    if (!alive(target)) return;
+    abilityDamage(c, party, target, x.stat, evaluateFormula(x.value, {}, rng).value, `${att.id}:${a.name}`);
+  }
+  const special = (a.special ?? '').toLowerCase();
+  const imm = immunities(target);
+  const poison = m.poisons?.[0];
+  if (special.includes('poison') && poison && alive(target)) {
+    if (imm.has('poison')) log(c, `${target.name} is immune to poison`);
+    else {
+      const per = poison.frequency?.per === 'round' ? rollRounds(poison.frequency.for, rng) ?? 1 : 1;
+      const save = { type: poison.save.type, dc: poison.save.dc };
+      const ok = saveAgainst(c, party, target, save, `${m.name.en}'s poison`, rng, ['poison']);
+      if (!ok) applyHarm(c, party, target, poison.effects ?? [], `poison:${m.id}`, rng);
+      const cure = poison.cure ?? 1;
+      if (per > 1 && !(ok && cure <= 1)) {
+        target.afflictions = (target.afflictions ?? []).filter((x) => x.name !== m.name.en);
+        target.afflictions.push({ name: m.name.en, save, effects: poison.effects ?? [], left: per - 1, cure, streak: ok ? 1 : 0 });
+      }
+    }
+  }
+  const para = m.paralysis;
+  if (special.includes('paralysis') && para && alive(target)) {
+    const race = target.side === 'hero' ? party[target.id]!.build.race : '';
+    if (imm.has('paralysis') || (para.immune ?? []).some((x) => x.replace(/ves$/, 'f').replace(/s$/, '') === race)) log(c, `${target.name} is immune to the paralysis`);
+    else if (!saveAgainst(c, party, target, para.save, 'paralysis', rng, ['paralysis'])) {
+      applyHarm(c, party, target, [{ type: 'condition', id: 'paralyzed', duration: para.duration }], `paralysis:${m.id}`, rng);
+    }
+  }
+}
+
+/** The start of a fighter's turn: poisons at work, the auras of the foes around it. */
+function afflictionsAndAuras(c: Combat, f: Fighter, party: Party, rng: () => number) {
+  for (const x of [...(f.afflictions ?? [])]) {
+    if (!alive(f)) return;
+    const ok = saveAgainst(c, party, f, x.save, `${x.name}'s poison`, rng, ['poison']);
+    x.streak = ok ? x.streak + 1 : 0;
+    if (!ok) applyHarm(c, party, f, x.effects, `poison:${x.name}`, rng);
+    x.left--;
+    if (x.streak >= x.cure || x.left <= 0) { f.afflictions = f.afflictions!.filter((y) => y !== x); log(c, `The poison in ${f.name} runs its course`); }
+  }
+  if (f.side !== 'hero') return;
+  for (const foe of foesOf(c, f)) {
+    for (const a of mon(foe)?.auras ?? []) {
+      const key = `${foe.id}:${a.id}`;
+      if (!a.effects?.length || !alive(f) || dist(foe, f) > a.radius || (f.auras ?? []).includes(key)) continue;
+      f.auras = [...(f.auras ?? []), key];
+      const tags = a.descriptors ?? [];
+      if (tags.includes('mind-affecting') && immunities(f).has('mind-affecting')) continue;
+      if (a.save && saveAgainst(c, party, f, a.save, `${foe.name}'s ${a.id.replace(/-/g, ' ')}`, rng, tags)) continue;
+      applyHarm(c, party, f, a.effects, `aura:${key}`, rng);
+    }
+  }
+}
+
+/** A monster's own turn start: its breath weapon recharges, fast healing and regeneration close its wounds. */
+function monsterTurnStart(c: Combat, f: Fighter) {
+  if (f.recharge !== undefined) f.recharge--;
+  const heal = (mon(f)?.defenses ?? []).map((d) => /^(fast-healing|regeneration):(\d+)$/.exec(d)).find(Boolean);
+  if (heal && f.hp < f.maxHp && f.hp > 0) {
+    const n = Math.min(Number(heal[2]), f.maxHp - f.hp);
+    f.hp += n;
+    log(c, `${f.name} heals ${n} (${heal[1]!.replace('-', ' ')})`);
+  }
+  // ferocity: below 0 hit points it bleeds 1 each turn it fights on
+  if (f.hp <= 0 && inFight(f)) {
+    f.hp -= 1;
+    const con = Number(mon(f)?.abilityScores?.con ?? 0);
+    if (f.hp <= -con) { f.out = 'dead'; log(c, `${f.name} finally falls`); }
+  }
+}
+
+/**
+ * A breath weapon, when it is ready and a foe is in reach: a cone reaches the two foes nearest in front of it (the
+ * MVP's area rule), a line everyone in front of it up to its length. One damage roll, a save for each target.
+ */
+function breathe(c: Combat, party: Party, f: Fighter, target: Fighter, rng: () => number): boolean {
+  const m = mon(f)!;
+  const bw = m.breathWeapon;
+  if (!bw || (f.recharge ?? 0) > 0) return false;
+  const form = bw.forms.find((x) => x.damage !== null) ?? bw.forms[0]!;
+  const dir = towards(f, target);
+  let hit = foesOf(c, f).filter((x) => (x.pos - f.pos) * dir >= 0 && dist(f, x) <= form.length).sort((a, b) => dist(f, a) - dist(f, b));
+  if (form.shape === 'cone') hit = hit.slice(0, 2);
+  if (!hit.length) return false;
+  const r = form.damage ? rollExpr(form.damage, rng) : { total: 0, rolls: [] };
+  log(c, `${f.name} breathes ${form.damageType ?? ''} in a ${form.shape}${form.damage ? ` (${r.total})` : ''}`, r.rolls);
+  for (const t of hit) {
+    if (!alive(t)) continue;
+    const ok = saveAgainst(c, party, t, form.save, 'the breath', rng);
+    if (form.damage && !(ok && form.save.onSave === 'negates')) {
+      const dealt = hurt(c, t, ok ? Math.floor(r.total / 2) : r.total, form.damageType ?? 'untyped');
+      log(c, `${t.name} takes ${dealt}${ok ? ' (half)' : ''}`);
+    }
+    if (!ok && form.onFail?.length) applyHarm(c, party, t, form.onFail, `breath:${f.id}`, rng);
+  }
+  f.recharge = rollRounds(bw.recharge, rng) ?? 99;
+  return true;
 }
 
 // ---------------------------------------------------------------- attacks
@@ -441,11 +692,15 @@ interface AttackSpec {
   confirm?: number;
   /** The situation of the target's armor class ("provoked-by-moving" for an attack of opportunity on a moving foe). */
   situation?: string;
+  /** Monsters: what a hit carries (data "special": poison, paralysis) and the ability damage of a touch (shadow). */
+  special?: string;
+  abilityDamage?: { stat: AbilityId; value: string | number }[];
 }
 
 function attack(c: Combat, party: Party, att: Fighter, target: Fighter, a: AttackSpec, rng: () => number): boolean {
-  const ac = armorClass(target, party, a.kind, a.touch, a.situation);
-  let bonus = a.bonus + modifier(att, 'attack') + modifier(att, a.kind === 'melee' ? 'melee-attack' : 'ranged-attack');
+  // racial: defensive training (a dodge bonus, lost with the Dex bonus) and hatred
+  const ac = armorClass(target, party, a.kind, a.touch, a.situation) + (losesDex(target) ? 0 : raceVs(target, party, 'ac', att));
+  let bonus = a.bonus + modifier(att, 'attack') + modifier(att, a.kind === 'melee' ? 'melee-attack' : 'ranged-attack') + raceVs(att, party, 'attack', target);
   const next = att.buffs.find((b) => b.effects.some((e) => e.stat === 'next-attack'));
   if (next) {
     bonus += Number(next.effects.find((e) => e.stat === 'next-attack')!.value);
@@ -474,6 +729,7 @@ function attack(c: Combat, party: Party, att: Fighter, target: Fighter, a: Attac
   }
   if (a.damage === null) {
     log(c, `${att.name}: ${a.name} hits ${target.name} (${vs})`, rolls);
+    if (mon(att) && alive(target) && (a.special || a.abilityDamage)) onMonsterHit(c, party, att, target, a, rng);
     return true;
   }
   let dmg = 0;
@@ -499,6 +755,7 @@ function attack(c: Combat, party: Party, att: Fighter, target: Fighter, a: Attac
     const more = hurt(c, target, e.total, x.damageType);
     log(c, `plus ${more} ${x.damageType}`, e.rolls);
   }
+  if (mon(att) && alive(target) && (a.special || a.abilityDamage)) onMonsterHit(c, party, att, target, a, rng);
   return true;
 }
 
@@ -543,6 +800,8 @@ function monsterAttackSpec(m: Monster, f: Fighter, a: MonsterAttack): AttackSpec
     weapon: !a.type.endsWith('touch'),
     damageBonus: modifier(f, 'weapon-damage'),
     ...(a.extraDamage ? { extra: a.extraDamage } : {}),
+    ...(a.special ? { special: a.special } : {}),
+    ...(a.abilityDamage ? { abilityDamage: a.abilityDamage } : {}),
   };
 }
 
@@ -629,7 +888,8 @@ export function startCombat(seed: number, hero: Hero, groups: FoeGroup[], compan
       n++;
       c.fighters.push({
         id: `foe-${n}`, side: 'foe', monster: m.id, name: g.count > 1 ? `${m.name.en} ${i}` : m.name.en, pos: start.value,
-        hp: m.hp!.average, maxHp: m.hp!.average, tempHp: 0, initiative: 0, acted: false, aooUsed: false, conditions: [], buffs: [], out: null,
+        hp: m.hp!.average, maxHp: m.hp!.average, tempHp: 0, initiative: 0, acted: false, aooUsed: false, buffs: [], out: null,
+        conditions: (m.permanentConditions ?? []).map((id) => ({ id, rounds: null })),
       });
     }
   }
@@ -666,19 +926,24 @@ function beginTurn(c: Combat, f: Fighter, party: Party, rng: () => number) {
   f.buffs = f.buffs.filter((b) => b.source !== 'total-defense' && b.source !== 'charge' && !b.source.startsWith('feat:'));
   for (const b of f.buffs) if (b.rounds !== null) b.rounds--;
   f.buffs = f.buffs.filter((b) => b.rounds === null || b.rounds > 0);
+  // poisons and auras first: what they put on the fighter now counts from this turn
+  if (f.side === 'foe') monsterTurnStart(c, f);
+  afflictionsAndAuras(c, f, party, rng);
+  // a condition of N rounds weighs on N turns of its bearer: one put on it by a foe ("dazed for 1 round") still
+  // counts in the turn that comes next, and ends at the start of the one after
   for (const x of f.conditions) {
-    if (x.save) {
+    if (x.save && x.rounds !== 0) {
       const r = d20(rng);
       const bonus = saveBonus(f, party, x.save.type);
       const ok = r.total + bonus >= x.save.dc;
       log(c, `${f.name} tries to shake off ${x.id}: ${x.save.type} ${r.total}${signed(bonus)} = ${r.total + bonus} vs DC ${x.save.dc}${ok ? ', free' : ''}`, [r]);
       if (ok) x.rounds = 0;
     }
-    if (x.rounds !== null && x.rounds > 0) x.rounds--;
   }
   const ended = f.conditions.filter((x) => x.rounds === 0);
   f.conditions = f.conditions.filter((x) => x.rounds !== 0);
   for (const x of ended) log(c, `${f.name} is no longer ${x.id}`);
+  for (const x of f.conditions) if (x.rounds !== null) x.rounds--;
 }
 
 /**
@@ -824,6 +1089,7 @@ function monsterTurn(c: Combat, f: Fighter, party: Party, rng: () => number) {
     if (alive(f) && foesOf(c, f).every((x) => dist(f, x) >= cfg().escapeDistance)) { f.out = 'fled'; log(c, `${f.name} escapes`); }
     return;
   }
+  if (breathe(c, party, f, target, rng)) return;
   const melee = meleeAttacks(m);
   const ranged = rangedAttacks(m);
   const reach = reachOf(f);
@@ -950,7 +1216,8 @@ function spellRange(s: Spell, level: number): number {
   return r.hexes === undefined ? 1 : evaluateFormula(r.hexes, { level }).value;
 }
 
-function passesFilter(filter: string | undefined, f: Fighter): boolean {
+function passesFilter(filter: string | undefined, f: Fighter, level = 0): boolean {
+  if (filter === 'below-0-hp') return f.hp < 0;
   const m = mon(f);
   if (!filter || !m) return true;
   const living = m.type !== 'undead' && m.type !== 'construct';
@@ -961,6 +1228,9 @@ function passesFilter(filter: string | undefined, f: Fighter): boolean {
   if (upTo && hd > Number(upTo[1])) return false;
   const below = /below-(\d+)-hd/.exec(filter);
   if (below && hd >= Number(below[1])) return false;
+  // powers: no more Hit Dice than the user's level (dazing touch), or fewer
+  if (filter.endsWith('hd-up-to-level') && hd > level) return false;
+  if (filter.endsWith('hd-below-level') && hd >= level) return false;
   if (filter.startsWith('living') && !living) return false;
   return true;
 }
@@ -999,13 +1269,13 @@ const itemCast = (i: ItemInfo) => ({ casterLevel: i.casterLevel!, dc: 10 + i.spe
 function spellTargets(c: Combat, h: Fighter, s: Spell, level: number): Fighter[] {
   const range = spellRange(s, level);
   const negative = (s.effects ?? []).some((e) => e.type === 'damage' && e.damageType === 'negative-energy');
-  return foesOf(c, h).filter((f) => dist(h, f) <= Math.max(range, 1) && passesFilter(s.targets?.filter, f)
+  return foesOf(c, h).filter((f) => dist(h, f) <= Math.max(range, 1) && passesFilter(s.targets?.filter, f, level)
     && !(negative && mon(f)?.type === 'undead'));
 }
 
-function durationRounds(d: Spell['duration'] | undefined, level: number): number | null {
+function durationRounds(d: Spell['duration'] | undefined, level: number, vars: Record<string, number> = {}): number | null {
   if (!d) return null;
-  const value = d.value === undefined ? 1 : evaluateFormula(d.value, { level }).value;
+  const value = d.value === undefined ? 1 : evaluateFormula(d.value, { ...vars, level }).value;
   switch (d.unit) {
     case 'rounds': return value;
     case 'minutes': return value * 10;
@@ -1019,7 +1289,8 @@ function durationRounds(d: Spell['duration'] | undefined, level: number): number
 function allyTargets(c: Combat, h: Fighter, s: Spell, level: number): Fighter[] {
   if (s.range?.type === 'personal') return [h];
   const range = Math.max(spellRange(s, level), 1);
-  return c.fighters.filter((f) => f.side === h.side && inFight(f) && dist(h, f) <= range);
+  const filter = s.targets?.filter;
+  return c.fighters.filter((f) => f.side === h.side && inFight(f) && dist(h, f) <= range && (filter !== 'below-0-hp' || f.hp < 0));
 }
 
 /**
@@ -1027,7 +1298,7 @@ function allyTargets(c: Combat, h: Fighter, s: Spell, level: number): Fighter[] 
  * is drunk (the drinker is the target, and drinking provokes instead of casting defensively).
  */
 function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLevel: number, targetId: string | undefined, rng: () => number,
-  item?: { casterLevel: number; dc: number; potion?: boolean; name: string }) {
+  item?: { casterLevel: number; dc: number; potion?: boolean; name: string }, power?: { supernatural: boolean }) {
   const hero = party[casterId]!;
   const h = fighter(c, casterId);
   const sheet = heroSheet(hero);
@@ -1037,9 +1308,10 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
   // Spell Focus: +1 to the DC of the spells of the chosen school
   const dc = item ? item.dc : 10 + spellLevel + castMod + featBonus(hero, 'chosen-school-dc', null, s.school);
   const vars = { level: casterLevel, bab: sheet.bab[0]!, wisMod: sheet.modifiers.wis, intMod: sheet.modifiers.int, chaMod: sheet.modifiers.cha };
-  log(c, item?.potion ? `${h.name} drinks a ${item.name.toLowerCase()}` : item ? `${h.name} reads a ${item.name.toLowerCase()}` : `${h.name} casts ${s.name.en}`);
-  // casting next to a foe: cast defensively (concentration DC 15 + 2 x spell level) instead of provoking
-  if (!item?.potion && foesOf(c, h).some((f) => threatens(f, h))) {
+  log(c, item?.potion ? `${h.name} drinks a ${item.name.toLowerCase()}` : item ? `${h.name} reads a ${item.name.toLowerCase()}` : `${h.name} ${power ? 'uses' : 'casts'} ${s.name.en}`);
+  // casting next to a foe: cast defensively (concentration DC 15 + 2 x spell level) instead of provoking; a
+  // supernatural power never provokes
+  if (!item?.potion && !power?.supernatural && foesOf(c, h).some((f) => threatens(f, h))) {
     const r = d20(rng);
     const bonus = casterLevel + castMod;
     const need = 15 + 2 * spellLevel;
@@ -1047,7 +1319,7 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
     log(c, `Casting defensively: concentration ${r.total}${signed(bonus)} = ${r.total + bonus} vs DC ${need}${ok ? '' : ': the spell is lost'}`, [r]);
     if (!ok) return;
   }
-  const time = durationRounds(s.duration, casterLevel);
+  const time = durationRounds(s.duration, casterLevel, vars);
 
   const ally = targetId ? fighter(c, targetId) : h;
   if (beneficial(s) && ally.side === h.side) {
@@ -1059,8 +1331,9 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
       for (const e of s.effects ?? []) {
         if (e.type === 'heal') {
           const r = rollExpr(`${String(e.dice)}${e.bonus === undefined ? '' : `+${evaluateFormula(e.bonus as string, vars).value}`}`, rng);
-          const healed = heal(t, r.total);
-          log(c, `${t.name} heals ${healed}`, r.rolls);
+          const empowered = !item && s.id.startsWith('cure-') && powerRules(hero, 'empowered-cure').length > 0;
+          const healed = heal(t, empowered ? Math.floor(r.total * 1.5) : r.total);
+          log(c, `${t.name} heals ${healed}${empowered ? ' (empowered)' : ''}`, r.rolls);
         } else if (e.type === 'temp-hp') {
           const base = e.dice ? rollExpr(String(e.dice), rng) : { total: evaluateFormula(e.value as string, vars).value, rolls: [] };
           const bonus = e.bonus === undefined ? 0 : evaluateFormula(e.bonus as string, vars).value;
@@ -1070,7 +1343,9 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
       }
       if (buff.length) {
         t.buffs = t.buffs.filter((b) => b.source !== s.id);
-        t.buffs.push({ source: s.id, effects: buff, rounds: s.effects?.some((e) => e.stat === 'next-attack') ? 2 : time });
+        // on another fighter a spell of N rounds lasts through N of its turns: its next turn start must not end it
+        const rounds = s.effects?.some((e) => e.stat === 'next-attack') ? 2 : time === null || t === h ? time : time + 1;
+        t.buffs.push({ source: s.id, effects: buff, rounds });
         log(c, `${s.name.en} on ${t.name}: ${buff.map((e) => `${String(e.stat)} ${signed(Number(e.value))}`).join(', ')}${time ? ` for ${time} rounds` : ''}`);
       }
     }
@@ -1117,6 +1392,7 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
       log(c, `${target.name}: ${save.type} save ${r.total}${signed(bonus)} = ${r.total + bonus} vs DC ${dc}${saved ? ', success' : ', failure'}`, [r]);
     };
     let hitOnce = false;
+    let intense = !item && s.school === 'evocation' ? powerRuleValue(hero, 'intense-spells') : 0;
     for (const e of s.effects ?? []) {
       if (!alive(target)) break;
       if (e.type === 'heal') {
@@ -1143,7 +1419,8 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
           const n = e.diceCount === undefined ? 1 : Math.max(1, evaluateFormula(e.diceCount as string, vars).value);
           const sides = /^\d*d(\d+)(.*)$/.exec(String(e.dice));
           const expr = sides ? `${n}d${sides[1]}${sides[2]}` : String(e.dice);
-          const bonus = e.bonus === undefined ? 0 : evaluateFormula(e.bonus as string, vars).value;
+          const bonus = (e.bonus === undefined ? 0 : evaluateFormula(e.bonus as string, vars).value) + intense;
+          intense = 0;
           const r = rollExpr(expr, rng);
           let amount = r.total + bonus;
           rollSave();
@@ -1165,7 +1442,7 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
         if (e.onlyOnFailedSave && saved) continue;
         if (e.onlyOnSuccessfulSave && !saved) continue;
         if (!e.onlyOnFailedSave && !e.onlyOnSuccessfulSave && saved && save) continue;
-        const rounds = durationRounds((e.duration as Spell['duration']) ?? s.duration, casterLevel);
+        const rounds = durationRounds((e.duration as Spell['duration']) ?? s.duration, casterLevel, vars);
         const again = (s.effects ?? []).some((x) => x.type === 'rule' && x.id === 'new-save-each-round') || e.newSaveEachRound;
         target.conditions = target.conditions.filter((x) => x.id !== id);
         target.conditions.push({ id, rounds, ...(again && save ? { save: { type: save.type, dc } } : {}) });
@@ -1182,7 +1459,7 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
         let value = r.value;
         if (saved && save?.outcome === 'half') value = Math.trunc(value / 2);
         if (saved && save?.outcome === 'negates') continue;
-        target.buffs.push({ source: s.id, rounds: time, effects: [{ ...e, value }] });
+        target.buffs.push({ source: s.id, rounds: time === null ? null : time + 1, effects: [{ ...e, value }] });
         log(c, `${target.name}: ${String(e.stat)} ${signed(value)}${time ? ` for ${time} rounds` : ''}`, r.rolls);
       } else if (e.type === 'ability-damage') {
         if (e.saveNegates) {
@@ -1258,6 +1535,28 @@ export function memberActions(fight: Fight, id: string): ActionOption[] {
         if (foes.some((x) => !living(x))) out.push({ action: { type: 'channel', aim: 'harm' }, label: `Channel positive energy: harm the undead (${tag}, Will DC ${ch.dc} for half)`, cost: 'standard' });
       } else if (foes.some(living)) {
         out.push({ action: { type: 'channel', aim: 'harm' }, label: `Channel negative energy: harm the living foes (${tag}, Will DC ${ch.dc} for half)`, cost: 'standard' });
+      }
+    }
+    // domain and school powers: cast as spells are, with uses per day
+    for (const p of combatPowersOf(hero)) {
+      if (p.left === 0) continue;
+      const pw = p.held.power;
+      const s = powerAsSpell(p.held);
+      const tag = p.left === null ? 'at will' : `${p.left} left`;
+      const note = pw.ability === 'sp' && threatened ? { note: 'cast defensively' } : {};
+      const act = (target?: string): HeroAction => ({ type: 'power', key: p.held.key, ...(target ? { target } : {}) });
+      if (pw.activation === 'free') {
+        if (!h.buffs.some((b) => b.source === s.id)) out.push({ action: act(), label: `${pw.name.en} until your next turn (${tag})`, cost: 'free' });
+      } else if (beneficial(s)) {
+        if (s.targets?.who === 'allies') out.push({ action: act(), label: `${pw.name.en} on the party (${tag})`, cost: 'standard', ...note });
+        else {
+          for (const a of allyTargets(c, h, s, hero.level)) {
+            if (healing(s) && a.hp >= a.maxHp) continue;
+            out.push({ action: act(a === h ? undefined : a.id), label: `${pw.name.en} on ${a === h ? 'yourself' : a.name} (${tag})`, cost: 'standard', ...note });
+          }
+        }
+      } else {
+        for (const f of spellTargets(c, h, s, hero.level)) out.push({ action: act(f.id), label: `${pw.name.en} at ${f.name} (${tag})`, cost: 'standard', ...note });
       }
     }
     const provokes = threatened ? { note: 'provokes attacks of opportunity' } : {};
@@ -1378,13 +1677,15 @@ function channel(c: Combat, party: Party, id: string, aim: 'heal' | 'harm', rng:
     }
     return;
   }
-  log(c, `${h.name} channels ${ch.energy} energy`, r.rolls);
+  // Sun's Blessing: more damage to undead, and their channel resistance does not count
+  const sun = ch.energy === 'positive' ? powerRuleValue(hero, 'channel-undead-bonus') : 0;
+  log(c, `${h.name} channels ${ch.energy} energy${sun ? ` (+${sun} against undead)` : ''}`, r.rolls);
   const hit = foesOf(c, h).filter((x) => (mon(x)?.type === 'undead') === (ch.energy === 'positive'));
   for (const t of hit) {
     const sv = d20(rng);
-    const bonus = saveBonus(t, party, 'will');
+    const bonus = saveBonus(t, party, 'will') + (sun ? 0 : channelResistance(t));
     const ok = sv.total + bonus >= ch.dc;
-    const dealt = hurt(c, t, ok ? Math.floor(r.total / 2) : r.total, ch.energy);
+    const dealt = hurt(c, t, (ok ? Math.floor(r.total / 2) : r.total) + (ok ? Math.floor(sun / 2) : sun), ch.energy);
     log(c, `${t.name}: Will ${sv.total}${signed(bonus)} = ${sv.total + bonus} vs DC ${ch.dc}${ok ? ', half' : ''}: ${dealt} damage`, [sv]);
   }
 }
@@ -1532,6 +1833,14 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
       party[id] = hero;
       castSpell(c, party, id, s, scroll ? scroll.spellLevel! : level, action.target, rng, scroll ? { ...itemCast(scroll), name: scroll.name } : undefined);
       if (s.castingTime === 'full-round') { t.standard = false; t.move = false; } else useStandard();
+      break;
+    }
+    case 'power': {
+      const p = combatPowersOf(hero).find((x) => x.held.key === action.key)!;
+      hero = { ...hero, powersUsed: { ...(hero.powersUsed ?? {}), [p.held.key]: (hero.powersUsed?.[p.held.key] ?? 0) + 1 } };
+      party[id] = hero;
+      castSpell(c, party, id, powerAsSpell(p.held), Math.floor(hero.level / 2), action.target, rng, undefined, { supernatural: p.held.power.ability !== 'sp' });
+      if (p.held.power.activation !== 'free') useStandard();
       break;
     }
     case 'end-turn':
@@ -1696,6 +2005,10 @@ export function companionAction(fight: Fight, id = 'companion'): HeroAction {
   const ranged = options.filter((o) => o.action.type === 'attack' && (o.action as { mode: string }).mode !== 'melee')
     .sort((a, b) => Number((b.action as { mode: string }).mode === 'ranged') - Number((a.action as { mode: string }).mode === 'ranged'));
   const pickOn = (list: ActionOption[]) => (list.find(onFocus) ?? list[0])?.action;
+  // domain and school powers: the harmful ones like a cantrip that runs out, the healing ones for the fallen
+  const powerOf = (o: ActionOption) => o.action.type === 'power' ? combatPowersOf(companion).find((p) => p.held.key === (o.action as { key: string }).key) : undefined;
+  const powerShots = options.filter((o) => powerOf(o) && targetOf(o) && fighter(c, targetOf(o)!).side !== me.side);
+  const powerShot = powerShots.find(onFocus) ?? powerShots[0];
 
   if (tactic === 'healer') {
     // the fallen first: a hero below 0 hit points has the lowest share
@@ -1704,6 +2017,8 @@ export function companionAction(fight: Fight, id = 'companion'): HeroAction {
     const channelHeal = pick((o) => o.action.type === 'channel' && o.action.aim === 'heal');
     if (channelHeal && hurt.length >= 2) return channelHeal;
     for (const a of hurt) {
+      const rebuke = a.hp < 0 && options.find((o) => (powerOf(o)?.held.power.effects ?? []).some((e) => e.type === 'heal') && (targetOf(o) ?? id) === a.id);
+      if (rebuke) return rebuke.action;
       const heal = options.filter((o) => isCast(o) && healing(spellOf(o)) && (targetOf(o) ?? id) === a.id).sort((x, y) => levelOf(y) - levelOf(x))[0];
       if (heal) return heal.action;
     }
@@ -1726,10 +2041,10 @@ export function companionAction(fight: Fight, id = 'companion'): HeroAction {
       const back = pick((o) => o.action.type === 'step' && !(o.label.includes('forward')));
       if (back) return back;
     }
-    return slotSpell?.action ?? pickOn(ranged) ?? cantrip?.action ?? pickOn(melee) ?? pick((o) => o.action.type === 'advance') ?? { type: 'end-turn' };
+    return slotSpell?.action ?? powerShot?.action ?? pickOn(ranged) ?? cantrip?.action ?? pickOn(melee) ?? pick((o) => o.action.type === 'advance') ?? { type: 'end-turn' };
   }
   return slotSpell?.action ?? pickOn(melee) ?? pick((o) => o.action.type === 'charge') ?? pick((o) => o.action.type === 'advance')
-    ?? pickOn(ranged) ?? cantrip?.action ?? { type: 'end-turn' };
+    ?? powerShot?.action ?? pickOn(ranged) ?? cantrip?.action ?? { type: 'end-turn' };
 }
 
 /** The companion's turn: actions from companionAction until its turn is spent. */
@@ -1768,7 +2083,11 @@ export function autoHeroAction(fight: Fight): HeroAction {
     .sort((a, b) => levelOf(b) - levelOf(a));
   const melee = pick((o) => o.action.type === 'attack' && (o.action as { mode: string }).mode === 'melee');
   // spells with a slot first; cantrips when there is nobody to hit in melee, or for a wizard
-  if (harmful[0] && (levelOf(harmful[0]) > 0 || !melee || fight.hero.classId === 'wizard')) return harmful[0].action;
+  if (harmful[0] && levelOf(harmful[0]) > 0) return harmful[0].action;
+  // then a power of the domain or school (fire bolt, force missile), and cantrips when nobody is in reach or for a wizard
+  const power = options.find((o) => o.action.type === 'power' && targetOf(o) && fighter(fight.combat, targetOf(o)!).side !== 'hero');
+  if (power && (!melee || fight.hero.classId === 'wizard')) return power.action;
+  if (harmful[0] && (!melee || fight.hero.classId === 'wizard')) return harmful[0].action;
   return melee
     ?? pick((o) => o.action.type === 'charge')
     ?? pick((o) => o.action.type === 'advance')

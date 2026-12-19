@@ -206,7 +206,7 @@ export function prepareSpells<H extends Hero>(h: H, plan: SpellPlan): H {
  * keeps its preparation (new slots filled) and may choose again.
  */
 export function restSpells<H extends Hero>(h: H): H {
-  const rested = { ...h, spellsUsed: {}, channelUsed: 0, craftedToday: false };
+  const rested = { ...h, spellsUsed: {}, channelUsed: 0, powersUsed: {}, craftedToday: false };
   if (casterMode(h) !== 'prepared') return rested;
   return { ...rested, prepared: defaultPlan(rested, planOf(h)), prepareOpen: true };
 }

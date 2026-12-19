@@ -39,6 +39,8 @@ export interface Hero {
   copyFailed?: Record<string, number>;
   /** Clerics: channel energy used since the last rest. */
   channelUsed?: number;
+  /** Domain and school powers used since the last rest, by key ("domain:fire/fire-bolt": 2). */
+  powersUsed?: Record<string, number>;
   /** An item made in the lobby since the last rest (one a day: crafting.json itemsPerDay). */
   craftedToday?: boolean;
   /** Spells that still last (mage armor for hours, bless for minutes): they go into the next fight and run down on the map. */

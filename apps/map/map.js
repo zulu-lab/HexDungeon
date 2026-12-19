@@ -522,7 +522,7 @@ function renderLobby(s) {
   const k = memberOf(s, who);
   const cost = restCost(s);
   const party = [s.hero, s.companion].filter(Boolean);
-  const tired = party.some((h) => h.hp < h.maxHp || Object.values(h.spellsUsed).some((n) => n > 0) || h.craftedToday || (h.channelUsed ?? 0) > 0);
+  const tired = party.some((h) => h.hp < h.maxHp || Object.values(h.spellsUsed).some((n) => n > 0) || h.craftedToday || (h.channelUsed ?? 0) > 0 || Object.values(h.powersUsed ?? {}).some((n) => n > 0));
   const empty = { potion: 'Nothing for your level yet.', scroll: 'Nobody in the party can read scrolls.', 'magic-item': 'Nothing for your level yet: come back at level 2.' };
   const shop = (m) => {
     const wares = lobbyStock(s, m.id);
@@ -610,7 +610,7 @@ const COST = { standard: 'standard', move: 'move', 'full-round': 'full round', '
 const GROUPS = [
   ['Attack', (a) => a.type === 'attack' || a.type === 'charge'],
   ['Spells', (a) => a.type === 'cast'],
-  ['Feats and powers', (a) => a.type === 'option' || a.type === 'channel'],
+  ['Feats and powers', (a) => a.type === 'option' || a.type === 'channel' || a.type === 'power'],
   ['Move', (a) => ['advance', 'retreat', 'step', 'withdraw'].includes(a.type)],
   ['Other', () => true],
 ];

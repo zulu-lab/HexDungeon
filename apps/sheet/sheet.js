@@ -4,10 +4,11 @@
 import {
   allowedAlignments, buildProblems, dungeonRules, featOptions, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
   migrateBuild, normalizeBuild, pendingChoices, playProblems, pregeneratedBuild, cantripOptions, spellSupport, knownCount, maxSpellLevel, spellbookCapacity, races, rules, skills, spells, tactics, unmetPrerequisites,
-  featSupport, featureWorks, skillWorks, choosesEnergy, hasOpposition,
+  featSupport, featureWorks, skillWorks, choosesEnergy, hasOpposition, powerSupport,
 } from '../../dist/web/engine/index.js';
 import { sprite } from '../shared/sprites.js';
 import { DEV } from '../shared/dev.js';
+
 {
   const FILES = ['domains', 'arcane-schools'];
   const BASE = location.pathname.includes('/apps/sheet/') ? '../../data/' : '../data/';
@@ -39,6 +40,12 @@ import { DEV } from '../shared/dev.js';
   const mod = (s) => Math.floor((s - 10) / 2);
   const nm = (x) => esc(x?.name?.en ?? x?.id ?? '');
   const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
+  /** A domain or school power: what it does in the dungeon (a fight action, always on) or in grey if nothing yet. */
+  const powerLine = (p) => {
+    const how = powerSupport(p).how;
+    const tag = how === 'combat' ? `fight action${p.uses !== undefined ? `, ${esc(p.uses)} a day` : ''}` : how === 'passive' ? 'always on' : '';
+    return `<li${how ? '' : ' class="noeffect"'}><b>${nm(p)}</b>${p.level ? ` <span class="tag">level ${esc(p.level)}</span>` : ''}${tag ? ` <span class="tag">${tag}</span>` : ''}${how ? '' : ' <span class="muted">(no effect in the dungeon yet)</span>'}<br><span class="muted">${esc(p.text ?? '')}</span></li>`;
+  };
   let D = {}, S = {};
 
   const formula = (text, vars) => evaluateFormula(text, vars).value;
@@ -313,7 +320,7 @@ import { DEV } from '../shared/dev.js';
       S.domains = [S.domains[0] || doms[0].id, S.domains[1] || doms[1].id];
       $('options').innerHTML = [0, 1].map((i) => `<label>Domain ${i + 1} <select data-dom="${i}">${doms.map((d) => `<option value="${esc(d.id)}"${S.domains[i] === d.id ? ' selected' : ''}${S.domains[1 - i] === d.id ? ' disabled' : ''}>${esc(d.name.en)}</option>`).join('')}</select></label>`).join('') +
         energyPart() +
-        S.domains.map((id) => { const d = doms.find((x) => x.id === id); return `<h3 style="margin-top:12px">${nm(d)}</h3><ul class="plain">${d.powers.map((p) => `<li class="noeffect"><b>${nm(p)}</b>${p.level ? ` <span class="tag">level ${esc(p.level)}</span>` : ''}<br><span class="muted">${esc(p.text ?? '')}</span></li>`).join('')}</ul><p class="muted">Domain spells: ${Object.entries(d.spells).map(([l, x]) => `${esc(l)}. ${esc(D.spellsById[x.id]?.name.en ?? x.id)}${x.limit ? ` (${esc(x.limit)})` : ''}`).join(' · ')}</p>`; }).join('');
+        S.domains.map((id) => { const d = doms.find((x) => x.id === id); return `<h3 style="margin-top:12px">${nm(d)}</h3><ul class="plain">${d.powers.map(powerLine).join('')}</ul><p class="muted">Domain spells: ${Object.entries(d.spells).map(([l, x]) => `${esc(l)}. ${esc(D.spellsById[x.id]?.name.en ?? x.id)}${x.limit ? ` (${esc(x.limit)})` : ''}`).join(' · ')}</p>`; }).join('');
     } else if (S.classId === 'wizard') {
       box.hidden = false; $('optionsTitle').textContent = 'Arcane school';
       const sch = D['arcane-schools'];
@@ -324,7 +331,7 @@ import { DEV } from '../shared/dev.js';
       const oppSel = (i) => `<label>Opposition school ${i + 1} <select data-opp="${i}"><option value="">Choose…</option>${sch.filter((x) => x.specialist && x.id !== s.id).map((x) => `<option value="${esc(x.id)}"${opp[i] === x.id ? ' selected' : ''}${opp[1 - i] === x.id ? ' disabled' : ''}>${esc(x.name.en)}</option>`).join('')}</select></label>`;
       $('options').innerHTML = `<label>School <select data-school="1">${sch.map((x) => `<option value="${esc(x.id)}"${x.id === s.id ? ' selected' : ''}>${esc(x.name.en)}</option>`).join('')}</select></label>
         ${hasOpposition(S) ? `<div class="row">${oppSel(0)}${oppSel(1)}</div><p class="muted">A specialist gets one more spell slot per level for its school (the school slot), and gives up two opposition schools: their spells take two slots to prepare, and their cantrips are not in the spellbook.</p>` : ''}
-        <ul class="plain" style="margin-top:8px">${(s.powers || []).map((p) => `<li class="noeffect"><b>${nm(p)}</b>${p.level ? ` <span class="tag">level ${esc(p.level)}</span>` : ''}<br><span class="muted">${esc(p.text ?? '')}</span></li>`).join('')}</ul>`;
+        <ul class="plain" style="margin-top:8px">${(s.powers || []).map(powerLine).join('')}</ul>`;
     } else box.hidden = true;
   }
 
