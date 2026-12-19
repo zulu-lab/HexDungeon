@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createCompanion, createHero, createRng, heroSheet, narratorFacts, pregeneratedBuild, resolveEvent, skillBonus, startRun, type CellEvent, type Outcome,
+  beginFight, castableSpells, chooseLevelUp, gainXp, levelUpChoices, createCompanion, createHero, createRng, heroSheet, narratorFacts, pregeneratedBuild, resolveEvent, skillBonus, startRun, type CellEvent, type Outcome,
 } from '../src/index.ts';
 
 const hero = (cls: string, name = 'Test') => createHero(pregeneratedBuild(cls, name));
@@ -89,4 +89,24 @@ test("mishaps: the hero's own skill avoids them, and the companion cannot do it 
   // the torn pouch: a quick hand halves the loss
   const pouch = many({ type: 'mishap', mishap: 'torn-pouch' }, { ...hero('rogue'), coinsCp: 100000 });
   assert.ok(pouch.some((o) => o.result === 'suffered' && o.log.some((l) => l.text.includes('(half)'))));
+});
+
+test('cantrips in a fight: only the ones chosen, at will', () => {
+  const w = hero('wizard');
+  const f = beginFight(3, w, [{ creature: 'goblin', count: 1 }]);
+  const cantrips = castableSpells(f).filter((x) => x.level === 0).map((x) => x.spell.id).sort();
+  assert.deepEqual(cantrips, ['acid-splash', 'daze', 'ray-of-frost']);
+  const none = beginFight(3, { ...w, build: { ...w.build, cantrips: [] } }, [{ creature: 'goblin', count: 1 }]);
+  assert.equal(castableSpells(none).filter((x) => x.level === 0).length, 0);
+});
+
+test('a new level opens one more cantrip, and the ones chosen stay', () => {
+  let s = startRun(4, hero('wizard'));
+  s = { ...s, hero: gainXp(s.hero, 2000).hero };
+  assert.equal(levelUpChoices(s.hero).cantrips, 1); // 3 at level 1, 4 at level 2
+  assert.throws(() => chooseLevelUp(s, { cantrips: ['daze'] }), /already chosen/);
+  assert.throws(() => chooseLevelUp(s, { cantrips: ['flare', 'light'] }), /5 chosen, 4/);
+  const next = chooseLevelUp(s, { cantrips: ['flare'] });
+  assert.deepEqual(next.hero.build.cantrips, ['acid-splash', 'ray-of-frost', 'daze', 'flare']);
+  assert.equal(levelUpChoices(next.hero).cantrips, 0);
 });

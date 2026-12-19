@@ -71,7 +71,7 @@ export interface CharacterClass {
   proficiencies: { weapons: string[]; armor: string[]; shields: string[] };
   features: ClassFeature[];
   /** Casters only; casterLevel is a formula on level. */
-  spells?: { type: string; ability: AbilityId; mode: string; minLevel: number; perDay: number[][]; casterLevel: string; known?: { table: number[][] } };
+  spells?: { type: string; ability: AbilityId; mode: string; minLevel: number; perDay: number[][]; casterLevel: string; known?: { minLevel?: number; table: number[][] } };
   table: ClassTableRow[];
   source: string;
 }

@@ -906,7 +906,8 @@ export function castableSpells(fight: Fight, id = 'hero'): { spell: Spell; level
   const prepared = allSpells
     .filter((s) => s.detail === 'full' && s.levels[hero.classId] !== undefined)
     .map((s) => ({ spell: s, level: s.levels[hero.classId]!, support: spellSupport(s) }))
-    .filter((x) => x.support.castable && spellsLeft(hero, x.level) > 0)
+    // cantrips: only the ones chosen in the build, each at will
+    .filter((x) => x.support.castable && (x.level === 0 ? (hero.build.cantrips ?? []).includes(x.spell.id) : spellsLeft(hero, x.level) > 0))
     .sort((a, b) => a.level - b.level || a.spell.name.en.localeCompare(b.spell.name.en));
   return [...prepared, ...scrollsOf(hero)];
 }

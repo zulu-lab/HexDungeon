@@ -194,6 +194,8 @@ export interface LevelChoices {
   feats?: Record<string, string>;
   increases?: Record<string, AbilityId>;
   ranks?: Record<string, number>;
+  /** Cantrips added to the ones already chosen. */
+  cantrips?: string[];
 }
 
 /**
@@ -204,11 +206,13 @@ export function applyLevelChoices<H extends Hero>(h: H, choices: LevelChoices): 
   // a choice made is final: open slots and levels can be filled, filled ones are never changed
   for (const id of Object.keys(choices.feats ?? {})) if (h.build.feats[id]) throw new Error(`The feat of slot ${id} is already chosen`);
   for (const l of Object.keys(choices.increases ?? {})) if (h.build.increases[l]) throw new Error(`The ability increase of level ${l} is already chosen`);
+  for (const id of choices.cantrips ?? []) if ((h.build.cantrips ?? []).includes(id)) throw new Error(`The cantrip ${id} is already chosen`);
   const build: CharacterBuild = {
     ...h.build,
     feats: { ...h.build.feats, ...(choices.feats ?? {}) },
     increases: { ...h.build.increases, ...(choices.increases ?? {}) },
     ranks: { ...h.build.ranks },
+    cantrips: [...(h.build.cantrips ?? []), ...(choices.cantrips ?? [])],
   };
   for (const [id, n] of Object.entries(choices.ranks ?? {})) build.ranks[id] = (build.ranks[id] ?? 0) + n;
   // only choices for slots and levels the hero has reached

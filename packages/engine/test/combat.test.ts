@@ -127,7 +127,7 @@ test('level-up screen: the new feat slot opens and the choice follows the rules'
   assert.throws(() => chooseLevelUp(s, { feats: { 'class-2': 'toughness' } }), /not a combat feat|taken twice/);
   assert.throws(() => chooseLevelUp(s, { feats: { 'general-3': 'power-attack' } }), /No feat slot/);
   const next = chooseLevelUp(s, { feats: { 'class-2': 'power-attack' }, ranks: { climb: 1, intimidate: 1, perception: 1 } });
-  assert.deepEqual(levelUpChoices(next.hero), { feats: [], increases: [], ranks: 0 });
+  assert.deepEqual(levelUpChoices(next.hero), { feats: [], increases: [], ranks: 0, cantrips: 0 });
   // a choice made is final: the slot cannot take another feat, and no rank beyond the level's budget
   assert.throws(() => chooseLevelUp(next, { feats: { 'class-2': 'weapon-focus:longsword' } }), /already chosen/);
   assert.throws(() => chooseLevelUp(next, { ranks: { swim: 1 } }), /rank/i);

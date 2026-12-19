@@ -116,7 +116,7 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
     <h1>Nethrune: Into the Deep</h1>
     <p>Move to a neighbouring hex: every new room holds something, and every roll is shown. Find the stairs to go deeper, or go back to the lobby to rest and shop.</p>
   </div>
-  <div class="row"><a class="btn" id="sheetLink" href="../sheet/">Character sheet</a><button id="practiceOpen" type="button" class="dev-only">Practice fight</button><button id="runLink" type="button" hidden>Back to the run</button><button id="newRun" type="button">New run</button></div>
+  <div class="row"><a class="btn" id="sheetLink" href="../sheet/">Character sheet</a><button id="practiceOpen" type="button" class="dev-only">Practice fight</button><button id="runLink" type="button" hidden>Back to the run</button><button id="quickRun" type="button" class="dev-only">Quick run</button><button id="newRun" type="button">New adventure</button></div>
 </header>
 <main>
   <section class="box" id="fightBox" aria-labelledby="fightTitle" hidden>
@@ -156,9 +156,20 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 </main>
 <footer>Game rules are Open Game Content under the OGL 1.0a. Progress is saved in this browser at every move.</footer>
 
+<dialog id="welcome">
+  <h2>Nethrune: Into the Deep</h2>
+  <p>A dungeon of hexes that goes ever deeper. The game engine decides the rules and rolls every die in plain sight; your companion is an AI that fights at your side.</p>
+  <ol class="muted">
+    <li>New adventure</li>
+    <li>Build your hero and your companion on the character sheet</li>
+    <li>Descend into the dungeon</li>
+  </ol>
+  <div class="row"><a class="btn go" id="welcomeGo" href="../sheet/?new=1">New adventure</a><button type="button" id="welcomeQuick" class="dev-only">Quick run</button></div>
+</dialog>
+
 <dialog id="setup">
   <form method="dialog" id="setupForm">
-    <h2>New run</h2>
+    <h2>Quick run <span class="muted">(developer mode)</span></h2>
     <label>Hero
       <select name="source" id="source">
         <option value="sheet">From the character sheet</option>

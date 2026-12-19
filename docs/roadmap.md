@@ -70,6 +70,11 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       per le trappole (PE se disattivata), scrigni chiusi, Acrobazia/Scalare/Nuotare/Rapidità di Mano negli
       imprevisti, Diplomazia/Intimidire con gli stranieri, Guarire; il compagno tira quando è il migliore. Restano da
       collegare Conoscenze (riconoscere i mostri) e Furtività (evitare o sorprendere)
+- [x] Trucchetti come numero preciso di incantesimi a volontà, scelti nella build e al passaggio di livello
+      (`cantripCount`, `cantripOptions`); ordine fisso della nuova avventura: avvio → scheda di eroe e compagno → discesa
+- [ ] Incantesimi preparati: oggi chierico e mago lanciano qualunque incantesimo della lista finché hanno slot, come
+      un lanciatore spontaneo; gli slot extra di dominio e di scuola compaiono sulla scheda ma il motore non li dà.
+      Le orazioni Guidance, Stabilize, Light e Detect Magic hanno la scheda ma non hanno ancora effetto nel dungeon
 - [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
       con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone,
       tesoro tarato sulla ricchezza per livello, materiali (`materials.json`). Serve `data/quest-schemas.json` dall'agent dei dati

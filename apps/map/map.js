@@ -6,7 +6,7 @@ import {
   revealedCells, rules, skills, spellSlots, spellsLeft, startPractice, startRun, usePotion,
   castSpellBetweenFights, describeRounds, fighterStats, spell, spellsBetweenFights,
   buyItem, enterLobby, itemInfo, isItem, leaveLobby, lobbyStock, newDungeonDepth, recruitCompanion, restCost, restInLobby, sellableItems,
-  sellItem, wornMagicItems, MVP_CLASSES, checkName,
+  sellItem, wornMagicItems, MVP_CLASSES, checkName, cantripOptions, spellSupport,
 } from '../../dist/web/engine/index.js';
 import { monsterSprite, sprite } from '../shared/sprites.js';
 import { DEV, dropDevOptions } from '../shared/dev.js';
@@ -291,16 +291,18 @@ function castBox(s, who) {
 function spellNote(hero) {
   const slots = Object.entries(spellSlots(hero)).filter(([l]) => l !== '0');
   if (!slots.length) return '';
-  return `<p class="muted">Spells left today: ${slots.map(([l]) => `level ${l}: ${spellsLeft(hero, Number(l))}`).join(', ')}. Cantrips at will; the stairs down give a rest.</p>`;
+  const cantrips = (hero.build.cantrips ?? []).map((id) => spell(id).name.en);
+  return `<p class="muted">Spells left today: ${slots.map(([l]) => `level ${l}: ${spellsLeft(hero, Number(l))}`).join(', ')}; the stairs down give a rest. ${cantrips.length ? `At will: ${esc(cantrips.join(', '))}.` : ''}</p>`;
 }
 
-const hasChoices = (hero) => { const p = levelUpChoices(hero); return p.feats.length > 0 || p.increases.length > 0 || p.ranks > 0; };
+const hasChoices = (hero) => { const p = levelUpChoices(hero); return p.feats.length > 0 || p.increases.length > 0 || p.ranks > 0 || p.cantrips > 0; };
 
 /** New feats, ability increases and skill ranks: chosen on the level-up screen, between fights. */
 function pendingNote(hero, who) {
   const p = levelUpChoices(hero);
   const parts = [p.feats.length && `${p.feats.length} feat${p.feats.length > 1 ? 's' : ''}`,
-    p.increases.length && `+1 ability at level ${p.increases.join(', ')}`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''}`].filter(Boolean);
+    p.increases.length && `+1 ability at level ${p.increases.join(', ')}`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''}`,
+    p.cantrips && `${p.cantrips} cantrip${p.cantrips > 1 ? 's' : ''}`].filter(Boolean);
   if (!parts.length) return '';
   const can = save.state.status === 'exploring' || save.state.status === 'lobby';
   return `<p class="muted">Choices still open${who === 'companion' ? ` for ${esc(hero.name)}` : ''}: ${esc(parts.join(', '))}.</p>
@@ -504,10 +506,17 @@ function openLevelUp(who = 'hero') {
       return `<label class="rank"><span>${esc(sk.name.en)}${line.classSkill ? ' ★' : ''} <span class="muted">${line.ranks} → </span></span>
         <input type="number" min="0" max="${Math.max(0, room)}" value="0" data-rank="${sk.id}" ${room > 0 ? '' : 'disabled'} aria-label="New ranks in ${esc(sk.name.en)}"></label>`;
     }).join('')}</div><p class="muted">★ class skill (+3 once it has a rank)</p></fieldset>` : '';
-  $('levelUpBody').innerHTML = `<p class="muted">${esc(hero.name)}, level ${hero.level} ${esc(hero.classId)}${who === 'companion' ? ' (your companion)' : ''}. What you leave for later stays open.</p>
-    ${feats.join('')}${increases.join('')}${ranks}`;
+  const have = hero.build.cantrips ?? [];
+  const cantrips = p.cantrips ? `<fieldset><legend>Cantrips: choose ${p.cantrips} more, each cast at will</legend>
+    ${cantripOptions(hero.classId).filter((id) => !have.includes(id)).map((id) => `<label class="check"><input type="checkbox" data-cantrip="${esc(id)}"> ${esc(spell(id).name.en)}${spellSupport(spell(id)).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</label>`).join('')}
+    ${have.length ? `<p class="muted">Already chosen: ${esc(have.map((id) => spell(id).name.en).join(', '))}</p>` : ''}</fieldset>` : '';
+  $('levelUpBody').innerHTML = `<p class="muted">${esc(hero.name)}, level ${hero.level} ${esc(hero.classId)}${who === 'companion' ? ' (your companion)' : ''}. What you leave for later stays open; what you choose is final.</p>
+    ${feats.join('')}${increases.join('')}${cantrips}${ranks}`;
   $('levelUpError').textContent = '';
   $('levelUpBody').oninput = () => {
+    const boxes = [...$('levelUpBody').querySelectorAll('[data-cantrip]')];
+    const picked = boxes.filter((b) => b.checked).length;
+    for (const b of boxes) b.disabled = !b.checked && picked >= p.cantrips;
     const used = [...$('levelUpBody').querySelectorAll('[data-rank]')].reduce((n, i) => n + (Number(i.value) || 0), 0);
     if ($('ranksLeft')) $('ranksLeft').textContent = String(p.ranks - used);
   };
@@ -518,7 +527,8 @@ $('levelUpForm').addEventListener('submit', (e) => {
   if (e.submitter?.value !== 'apply') { setTimeout(nextLevelUp); return; }
   e.preventDefault();
   const body = $('levelUpBody');
-  const choices = { feats: {}, increases: {}, ranks: {} };
+  const choices = { feats: {}, increases: {}, ranks: {}, cantrips: [] };
+  for (const el of body.querySelectorAll('[data-cantrip]')) if (el.checked) choices.cantrips.push(el.dataset.cantrip);
   for (const el of body.querySelectorAll('[data-slot]')) if (el.value) choices.feats[el.dataset.slot] = el.value;
   for (const el of body.querySelectorAll('[data-increase]')) if (el.value) choices.increases[el.dataset.increase] = el.value;
   for (const el of body.querySelectorAll('[data-rank]')) if (Number(el.value) > 0) choices.ranks[el.dataset.rank] = Number(el.value);
@@ -700,15 +710,52 @@ $('setupForm').addEventListener('submit', (e) => {
   save = { state: startRun(seed, createHero(build), chosenCompanion().companion ?? null), test: f.test.checked };
   apply(save.state);
 });
-$('newRun').addEventListener('click', newRun);
+$('quickRun').addEventListener('click', newRun);
+/**
+ * A new adventure goes through the character sheet: the hero, then the companion, then the descent (the sheet hands
+ * the party over in ADVENTURE_STORE). An adventure in progress ends only once the player confirms it there.
+ */
+const NEW_ADVENTURE_URL = `${SHEET_URL}?new=1`;
+$('newRun').addEventListener('click', async () => {
+  const live = runSave ?? (save && !save.practice ? save : null);
+  if (live && live.state.status !== 'dead' && live.state.status !== 'won'
+    && !(await ask('Start a new adventure? You build the party on the character sheet; the adventure in progress ends when the new one goes down.', 'Build a new party', 'Keep playing'))) return;
+  location.href = NEW_ADVENTURE_URL;
+});
+$('welcomeGo').href = NEW_ADVENTURE_URL;
+$('welcomeQuick').addEventListener('click', () => { $('welcome').close(); newRun(); });
 $('companionSheetLink').href = `${SHEET_URL}?for=companion`;
 
+/** The party the character sheet sent down: it starts a new run, and the hand-over is forgotten. */
+const ADVENTURE_STORE = 'nethrune-new-adventure';
+function startAdventure() {
+  const a = load(ADVENTURE_STORE);
+  if (!a) return false;
+  try { localStorage.removeItem(ADVENTURE_STORE); localStorage.removeItem(PRACTICE_STORE); } catch { /* private mode */ }
+  try {
+    const hero = normalizeBuild(a.hero);
+    const companion = a.companion ? normalizeBuild(a.companion) : null;
+    const problems = [...playProblems(hero), ...(companion ? playProblems(companion) : [])];
+    if (problems.length) throw new Error(problems.join('; '));
+    const seed = Math.floor(Math.random() * 1e9) >>> 0;
+    save = { state: startRun(seed, createHero(hero), companion && createCompanion(companion, a.tactic, a.personality)), test: false };
+    runSave = null;
+    persist();
+    return true;
+  } catch (err) {
+    toast(`The party could not go down: ${err.message}`);
+    return false;
+  }
+}
+
 // an open practice fight comes back first, with the run kept behind it
+if (startAdventure()) { render(); } else {
 runSave = validRun(load(STORE));
 save = validRun(load(PRACTICE_STORE)) ?? runSave;
 if (save) {
   if (!save.practice) runSave = null;
   render();
 } else {
-  newRun();
+  $('welcome').showModal();
+}
 }

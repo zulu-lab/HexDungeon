@@ -157,7 +157,14 @@ seme dà gli stessi tiri nel browser e sul server.
   `spellSupport` dice se è lanciabile e quali parti non sono ancora applicate (la schermata le mostra). Tiro salvezza
   CD 10 + livello + modificatore, resistenza agli incantesimi, aree con il numero fisso di bersagli dell'MVP, cure che
   feriscono i non morti. Minacciato, l'eroe lancia sulla difensiva (CD 15 + 2 × livello). Incantesimi al giorno dalla
-  tabella della classe con i bonus della caratteristica; i trucchetti sono a volontà.
+  tabella della classe con i bonus della caratteristica (dal 1° livello in su).
+- **Trucchetti e orazioni:** non sono incantesimi al giorno ma un **numero preciso** di incantesimi di livello 0, ognuno
+  lanciabile a volontà (`cantripCount`): per chi prepara (chierico, druido, mago) è la colonna 0 della tabella degli
+  incantesimi al giorno, cioè quanti ne prepara (3 al 1° livello, 4 dal 2°); per chi lancia spontaneamente (stregone,
+  bardo) è la colonna 0 degli incantesimi conosciuti (`known.minLevel` vale 0: la tabella dei conosciuti parte dal
+  livello 0, quella al giorno dal 1°). Si scelgono nella build (`cantrips`), fra le schede complete della classe
+  (`cantripOptions`), sulla scheda o al passaggio di livello; scelti, restano. In scontro e fuori si lanciano solo quelli.
+  Regola della casa: il mago e il chierico del manuale potrebbero cambiarli ogni giorno; qui la scelta è fissa.
 - **Mostri:** seguono il loro profilo tattico (vedi «Profili tattici»): l'arciere tiene la distanza e si ritira, il
   codardo fugge ferito, il branco punta il più debole, il predatore carica. `caster` per ora gioca come `aggressive`.
   Il bersaglio dipende dal profilo, tra chi il mostro può raggiungere in questo turno: il predatore punta chi ha
@@ -250,10 +257,19 @@ ciò che si costruisce lì vale per la partita successiva.
 
 ### Scheda del compagno
 
-La scheda temporanea costruisce l'eroe o il compagno (pulsanti «Your hero» e «Your companion», due salvataggi:
-`nethrune-sheet-v2` e `nethrune-sheet-companion`; `?for=companion` apre il compagno), con le stesse regole e i modelli
-pronti delle quattro classi (`pregeneratedBuild`) da cui partire e cambiare. La mappa propone il compagno della scheda
-nella finestra della nuova partita e nella lobby, dove arriva al livello dell'eroe e fa poi le sue scelte di livello.
+La scheda temporanea costruisce l'eroe o il compagno (pulsanti «1 · Your hero» e «2 · Your companion», due
+salvataggi: `nethrune-sheet-v2` e `nethrune-sheet-companion`; `?for=companion` apre il compagno), con le stesse regole
+e i modelli pronti delle quattro classi (`pregeneratedBuild`) da cui partire e cambiare. Il compagno della scheda si
+può assumere anche nella lobby, dove arriva al livello dell'eroe e fa poi le sue scelte di livello.
+
+### Ordine di una nuova avventura
+
+**Nuova avventura → scheda dell'eroe e del compagno → discesa nel dungeon.** La mappa senza partita mostra la
+schermata d'avvio con «New adventure»; lo stesso pulsante, a partita in corso, chiede conferma. Porta alla scheda
+(`?new=1`), che parte dall'eroe (passo 1), passa al compagno (passo 2: profilo in combattimento, carattere, o nessun
+compagno) e scende: la scheda lascia il gruppo in `nethrune-new-adventure`, la mappa avvia la partita con un seme nuovo e
+cancella il passaggio. Una partita in corso finisce solo spuntando «End the adventure in progress» al passo 2. La
+finestra con eroi pronti, codici, seme e modalità test resta in modalità sviluppo («Quick run»).
 
 ## Quest e progressione
 

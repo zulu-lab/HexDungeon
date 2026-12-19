@@ -80,6 +80,11 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 .who{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:16px}
 .who p{flex:1 1 100%;margin:0}
 .seg{display:flex}.seg button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.cantrips{border:2px solid var(--line);margin:0 0 10px;padding:8px 10px;display:grid;gap:4px}.cantrips legend{font-size:14px;color:var(--dim);padding:0 4px}
+.cantrips label{display:flex;gap:8px;align-items:center;color:var(--ink)}.cantrips input{min-height:0;width:20px;height:20px;padding:0}
+#partyBox{display:grid;gap:10px;margin-bottom:12px}
+label.tick{display:flex;gap:8px;align-items:center;color:var(--ink)}label.tick input{min-height:0;width:20px;height:20px;padding:0}
+.steps{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;padding:0;list-style:none;font-size:14px;color:var(--dim)}.steps .on{color:var(--gold)}
 [hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -97,10 +102,11 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 <div id="loading">Loading game data…</div>
 <main id="app" hidden>
   <section class="view" id="v-sheet">
+    <ol class="steps" id="steps" aria-label="New adventure"><li>New adventure</li><li data-step="hero">1 · Build your hero</li><li data-step="companion">2 · Build your companion</li><li>3 · Descend into the dungeon</li></ol>
     <div class="box who">
       <div class="seg" role="group" aria-label="Whose sheet">
-        <button type="button" data-who="hero" aria-pressed="true">Your hero</button>
-        <button type="button" data-who="companion" aria-pressed="false">Your companion</button>
+        <button type="button" data-who="hero" aria-pressed="true">1 · Your hero</button>
+        <button type="button" data-who="companion" aria-pressed="false">2 · Your companion</button>
       </div>
       <label>Start from a template <select id="template"></select></label>
       <button type="button" id="loadTemplate">Use template</button>
@@ -122,9 +128,18 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
       </div>
     </div>
     <div class="box play">
-      <h2>Into the dungeon</h2>
+      <h2 id="playTitle">Into the dungeon</h2>
       <div id="problems"></div>
       <p id="playInfo"></p>
+      <div id="partyBox" hidden>
+        <p id="partyLine"></p>
+        <label class="tick"><input type="checkbox" id="takeCompanion" checked> Take this companion into the dungeon</label>
+        <div class="fields" id="companionMore">
+          <label>In a fight <select id="cTactic"></select></label>
+          <label>Personality <select id="cPersonality"></select></label>
+        </div>
+        <label class="tick" id="endRunWrap" hidden><input type="checkbox" id="endRun"> End the adventure in progress and start this one</label>
+      </div>
       <div class="row">
         <button type="button" class="go" id="play">Enter the dungeon</button>
         <button type="button" id="copyCode" class="dev-only">Copy hero code</button>

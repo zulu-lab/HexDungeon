@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MVP_CLASSES, abilityModifier, buildProblems, characterClass, deriveCharacter, featSlots, hitPoints, isValidPointBuy, pendingChoices,
-  decodeBuild, encodeBuild, normalizeBuild, playProblems, pointBuyCost, pregeneratedBuild, race,
+  decodeBuild, encodeBuild, normalizeBuild, playProblems, pointBuyCost, pregeneratedBuild, race, cantripCount, classes,
 } from '../src/index.ts';
 
 test('the MVP classes exist in the data, with the 1-20 table', () => {
@@ -37,8 +37,29 @@ test('pregenerated heroes are valid builds for every MVP class', () => {
   for (const id of MVP_CLASSES) {
     const b = pregen(id);
     assert.deepEqual(playProblems(b), [], id);
-    assert.deepEqual(pendingChoices(b), { feats: [], increases: [], ranks: 0 }, id);
+    assert.deepEqual(pendingChoices(b), { feats: [], increases: [], ranks: 0, cantrips: 0 }, id);
   }
+});
+
+test('cantrips: a fixed number from the level-0 column, chosen once, then at will', () => {
+  const byId = (id: string) => classes.find((c) => c.id === id)!;
+  // prepared casters: the level-0 count of the spells per day is the number prepared (3 at level 1, 4 at level 2)
+  assert.equal(cantripCount(byId('wizard'), 1), 3);
+  assert.equal(cantripCount(byId('wizard'), 2), 4);
+  assert.equal(cantripCount(byId('cleric'), 1), 3);
+  // spontaneous casters: the level-0 count of the spells known (the sorcerer knows 4 at level 1)
+  assert.equal(cantripCount(byId('sorcerer'), 1), 4);
+  assert.equal(cantripCount(byId('bard'), 1), 4);
+  assert.equal(cantripCount(byId('fighter'), 1), 0);
+  assert.equal(deriveCharacter(pregen('wizard')).cantripSlots, 3);
+  // too many, twice, or not a cantrip of the class: rule errors
+  const w = pregen('wizard');
+  assert.match(buildProblems({ ...w, cantrips: ['acid-splash', 'daze', 'flare', 'light'] }).join(), /4 chosen, 3 at this level/);
+  assert.match(buildProblems({ ...w, cantrips: ['daze', 'daze'] }).join(), /twice/);
+  assert.match(buildProblems({ ...w, cantrips: ['guidance'] }).join(), /not a cantrip of the wizard/);
+  // none chosen yet: an open choice, not an error
+  assert.equal(pendingChoices({ ...w, cantrips: [] }).cantrips, 3);
+  assert.deepEqual(normalizeBuild({ ...w, cantrips: undefined }).cantrips, []);
 });
 
 test('the sheet of the pregenerated fighter, worked out by hand', () => {

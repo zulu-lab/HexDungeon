@@ -2,8 +2,8 @@
 // The same build plays on the map prototype (apps/map). The player builds a level-1 hero of an MVP class; developer
 // mode (?dev=1, apps/shared/dev.js) brings back every class and level, the monster list and the hero codes.
 import {
-  allowedAlignments, buildProblems, featOptions, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
-  normalizeBuild, pendingChoices, playProblems, pregeneratedBuild, races, rules, skills, spells, tactics, unmetPrerequisites,
+  allowedAlignments, buildProblems, dungeonRules, featOptions, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
+  normalizeBuild, pendingChoices, playProblems, pregeneratedBuild, cantripOptions, spellSupport, races, rules, skills, spells, tactics, unmetPrerequisites,
 } from '../../dist/web/engine/index.js';
 import { sprite } from '../shared/sprites.js';
 import { DEV } from '../shared/dev.js';
@@ -17,6 +17,8 @@ import { DEV } from '../shared/dev.js';
   const STORES = { hero: 'nethrune-sheet-v2', companion: 'nethrune-sheet-companion' };
   const WHO_STORE = 'nethrune-sheet-who';
   const RUN_STORE = 'nethrune-map-run'; // the map's run: its party is fixed once it starts
+  const ADVENTURE_STORE = 'nethrune-new-adventure'; // the party the map starts its next run with, then forgets
+  const TACTIC_TEXT = { defender: 'Defender: strikes whoever threatens the hero', healer: 'Healer: heals the wounded, stays behind the hero', archer: 'Archer: keeps out of melee and shoots' };
   const TEMPLATES = { hero: ['fighter', 'rogue', 'cleric', 'wizard'], companion: ['cleric', 'fighter', 'rogue', 'wizard'] };
   let WHO = 'hero';
   const OLD_STORE = 'nethrune-sheet-v1';
@@ -43,7 +45,7 @@ import { DEV } from '../shared/dev.js';
   // ---------------------------------------------------------------- state
   const fresh = () => ({ name: '', race: 'human', classId: 'fighter', level: 1, alignment: 'n', raceChoice: 'str',
     scores: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 8 }, increases: {}, favored: 'hp', feats: {}, ranks: {},
-    domains: [], school: null, weapon: null });
+    domains: [], school: null, weapon: null, cantrips: [] });
   /** Version 1 kept feats as a list in slot order and used shorter keys: move them to the engine's build. */
   function fromV1(o) {
     const b = { ...fresh(), name: o.name ?? '', race: o.race, classId: o.cls, level: o.level, alignment: o.align, raceChoice: o.raceChoice,
@@ -81,7 +83,7 @@ import { DEV } from '../shared/dev.js';
   /** The player's start: a level-1 build of an MVP class (developer mode keeps any class and level). */
   function playerBuild() {
     if (!D.racesById[S.race] || !D.classesById[S.classId]) S = blank();
-    if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null };
+    if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null, cantrips: [] };
     if (!DEV) S.level = 1;
     // feats that need a choice and were saved without one leave their slot open
     for (const [k, v] of Object.entries(S.feats)) if (v === 'weapon-focus' || v === 'skill-focus') delete S.feats[k];
@@ -91,9 +93,8 @@ import { DEV } from '../shared/dev.js';
     options($('template'), TEMPLATES[WHO].map((c) => ({ v: c, t: `Ready-made ${D.classesById[c].name.en.toLowerCase()}` })), $('template').value || TEMPLATES[WHO][0]);
     const run = runParty();
     const member = run && (WHO === 'companion' ? run.companion : run.hero);
-    const lock = member ? `Your run in the dungeon goes on with ${member.name} (level ${member.level}): a party is fixed once the run starts, and only level-up choices are added. What you build here is for your next run.` : '';
-    $('whoNote').textContent = [WHO === 'companion' ? 'The companion follows you into the dungeon and fights on its own: choose it here, then pick it in the New run dialog or hire it in the lobby.' : '', lock].filter(Boolean).join(' ');
-    $('play').textContent = WHO === 'companion' ? 'To the dungeon with this companion' : 'Enter the dungeon';
+    const lock = member ? `Your adventure in progress goes on with ${member.name} (level ${member.level}): a party is fixed once it starts, and only level-up choices are added. What you build here is for a new adventure.` : '';
+    $('whoNote').textContent = [WHO === 'companion' ? 'The companion follows you into the dungeon and fights on its own. You can also hire it later in the lobby.' : 'Build the hero first, then the companion: then the party goes down together.', lock].filter(Boolean).join(' ');
   }
 
   // ---------------------------------------------------------------- derived character (engine)
@@ -221,16 +222,74 @@ import { DEV } from '../shared/dev.js';
       <p class="muted">Proficiencies: weapons ${esc(wordList(prof.weapons) || 'none')}; armor ${esc(wordList(prof.armor) || 'none')}; shields ${esc(wordList(prof.shields) || 'none')}. Options marked ✗ miss a prerequisite.</p>`;
   }
 
-  /** Rule errors, open choices and the way into the dungeon. */
+  /** The other member's saved build (the hero while the companion is edited, and the other way round). */
+  function savedBuild(who) {
+    try { const raw = JSON.parse(localStorage.getItem(STORES[who]) || 'null'); return raw ? normalizeBuild({ ...fresh(), ...raw }) : null; } catch { return null; }
+  }
+  const describe = (b) => `${b.name || 'Hero'}, ${D.racesById[b.race].name.en.toLowerCase()} ${D.classesById[b.classId].name.en.toLowerCase()} ${b.level}`;
+
+  /**
+   * Rule errors, open choices and the way into the dungeon. A new adventure goes in this order: the hero (step 1), the
+   * companion (step 2), then the descent, which hands the party to the map (it starts the run and forgets the hand-over).
+   */
   function renderPlay() {
     const errors = buildProblems(S);
     const blockers = playProblems(S).filter((x) => !errors.includes(x));
     const p = pendingChoices(S);
-    const open = [p.feats.length && `${p.feats.length} feat slot${p.feats.length > 1 ? 's' : ''} empty`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''} unspent`].filter(Boolean);
+    const open = [p.feats.length && `${p.feats.length} feat slot${p.feats.length > 1 ? 's' : ''} empty`, p.ranks && `${p.ranks} skill rank${p.ranks > 1 ? 's' : ''} unspent`,
+      p.cantrips && `${p.cantrips} cantrip${p.cantrips > 1 ? 's' : ''} to choose`].filter(Boolean);
     $('problems').innerHTML = errors.length ? `<ul class="plain why">${errors.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
       : `<p class="ok">The build follows the rules.</p>`;
-    $('playInfo').innerHTML = [...blockers.map((x) => `<span class="why">${esc(x)}</span>`), open.length ? `<span class="muted">Still open: ${esc(open.join(', '))} (you can play anyway).</span>` : ''].filter(Boolean).join('<br>');
-    $('play').disabled = errors.length + blockers.length > 0;
+    $('playInfo').innerHTML = [...blockers.map((x) => `<span class="why">${esc(x)}</span>`), open.length ? `<span class="muted">Still open: ${esc(open.join(', '))} (you can play anyway; what you choose later is final).</span>` : ''].filter(Boolean).join('<br>');
+    for (const li of $('steps').querySelectorAll('[data-step]')) li.classList.toggle('on', li.dataset.step === WHO);
+    const ok = errors.length + blockers.length === 0;
+    if (WHO === 'hero') {
+      $('playTitle').textContent = 'Step 1 of 2: your hero';
+      $('partyBox').hidden = true;
+      $('play').textContent = 'Next: your companion';
+      $('play').disabled = !ok;
+      return;
+    }
+    $('playTitle').textContent = 'Step 2 of 2: your companion, then down';
+    $('partyBox').hidden = false;
+    const hero = savedBuild('hero');
+    const heroOk = hero && !playProblems(hero).length;
+    $('partyLine').innerHTML = heroOk ? `Hero: <b>${esc(describe(hero))}</b> · companion: <b>${esc(describe(S))}</b>`
+      : '<span class="why">Your hero is not ready yet: go back to step 1.</span>';
+    const cfg = dungeonRules.companion;
+    if (!$('cTactic').options.length) {
+      $('cTactic').innerHTML = cfg.tactics.map((t) => `<option value="${t}">${esc(TACTIC_TEXT[t] ?? t)}</option>`).join('');
+      $('cPersonality').innerHTML = cfg.personalities.map((x) => `<option>${esc(x)}</option>`).join('');
+      $('cPersonality').selectedIndex = Math.floor(Math.random() * cfg.personalities.length);
+    }
+    if ($('cTactic').dataset.cls !== S.classId) { $('cTactic').value = cfg.defaultTactic[S.classId] ?? 'defender'; $('cTactic').dataset.cls = S.classId; }
+    const take = $('takeCompanion').checked;
+    $('companionMore').hidden = !take;
+    $('endRunWrap').hidden = !runParty();
+    $('play').textContent = take ? 'Descend into the dungeon' : 'Descend alone (much harder)';
+    $('play').disabled = !heroOk || (take && !ok) || (!!runParty() && !$('endRun').checked);
+  }
+
+  /** The descent: the party goes to the map, which starts the new run from it. */
+  function descend() {
+    save();
+    const hero = savedBuild('hero');
+    const companion = $('takeCompanion').checked ? S : null;
+    try {
+      localStorage.setItem(ADVENTURE_STORE, JSON.stringify({ hero, companion, tactic: $('cTactic').value, personality: $('cPersonality').value }));
+    } catch { /* private mode */ }
+    location.href = MAP_URL;
+  }
+
+  function switchTo(who) {
+    if (who === WHO) return;
+    save();
+    WHO = who;
+    $('template').value = '';
+    load();
+    playerBuild();
+    renderSheet();
+    scrollTo({ top: 0 });
   }
 
   function renderOptions(c) {
@@ -261,17 +320,36 @@ import { DEV } from '../shared/dev.js';
     const per = sp.perDay[c.lvl - 1] || [];
     const am = c.m[sp.ability];
     const known = sp.known ? sp.known.table[c.lvl - 1] : null;
+    const knownAt = (L) => known?.[L - (sp.known.minLevel ?? 0)] ?? 0;
     const lines = per.map((n, i) => {
       const L = sp.minLevel + i;
+      if (L === 0) return ''; // cantrips have their own part below: a number chosen, each at will
       // the player sees the spells the game plays; developer mode also the index entries
       const list = D.spells.spells.filter((s) => s.levels[S.classId] === L && (DEV || s.detail === 'full'));
       const full = list.filter((s) => s.detail === 'full');
       const extra = bonusSpells(am, L);
-      return `<details><summary><b>Level ${L}</b>: ${n + extra} per day${extra ? ` (${n} + ${extra} bonus)` : ''}${known ? `, ${known[i] ?? 0} known` : ''}${S.classId === 'cleric' && L > 0 ? ' + 1 domain' : ''}${S.classId === 'wizard' && L > 0 ? ' + 1 school' : ''} <span class="muted">· ${DEV ? `${list.length} spells, ${full.length} full` : `${list.length} spells`}</span></summary>
+      return `<details><summary><b>Level ${L}</b>: ${n + extra} per day${extra ? ` (${n} + ${extra} bonus)` : ''}${known ? `, ${knownAt(L)} known` : ''}${S.classId === 'cleric' && L > 0 ? ' + 1 domain' : ''}${S.classId === 'wizard' && L > 0 ? ' + 1 school' : ''} <span class="muted">· ${DEV ? `${list.length} spells, ${full.length} full` : `${list.length} spells`}</span></summary>
         ${list.map((s) => `<span class="tag${s.detail === 'full' ? ' full' : ''}" title="${esc(s.text ?? 'index only')}">${esc(s.name.en)}</span>`).join('')}</details>`;
     }).join('');
-    $('spellsSheet').innerHTML = `<p class="muted">${esc(sp.type)} · ${esc(sp.mode)} · ${sp.ability.toUpperCase()} ${sign(am)} · caster level ${formula(sp.casterLevel, { level: c.lvl })} · save DC 10 + spell level ${sign(am)}</p>${lines || '<p class="muted">No spells at this level yet.</p>'}
+    $('spellsSheet').innerHTML = `<p class="muted">${esc(sp.type)} · ${esc(sp.mode)} · ${sp.ability.toUpperCase()} ${sign(am)} · caster level ${formula(sp.casterLevel, { level: c.lvl })} · save DC 10 + spell level ${sign(am)}</p>${cantripPart(c)}${lines || '<p class="muted">No spells at this level yet.</p>'}
       <p class="muted">${DEV ? 'Gold tags have full records; open' : 'Open'} the Spells tab for details.</p>`;
+  }
+
+  /** Cantrips: a fixed number (prepared or known), chosen here and cast at will; not spells per day. */
+  function cantripPart(c) {
+    const n = c.cantripSlots;
+    if (!n) return '';
+    const word = S.classId === 'cleric' || S.classId === 'druid' ? 'Orisons' : 'Cantrips';
+    const chosen = S.cantrips ?? [];
+    const full = chosen.length >= n;
+    const boxes = cantripOptions(S.classId).map((id) => {
+      const sp = D.spellsById[id];
+      const on = chosen.includes(id);
+      const plays = spellSupport(sp).castable;
+      return `<label class="check"><input type="checkbox" data-cantrip="${esc(id)}" ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
+        <span title="${esc(sp.text ?? '')}">${esc(sp.name.en)}${plays ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</span></label>`;
+    }).join('');
+    return `<fieldset class="cantrips"><legend><b>${word}</b>: choose ${n} (${chosen.length} chosen). Each one is cast at will, as often as you like.</legend>${boxes}</fieldset>`;
   }
 
   function renderKit(c) {
@@ -372,7 +450,7 @@ import { DEV } from '../shared/dev.js';
     for (const [id, key, num] of [['race', 'race'], ['cls', 'classId'], ['level', 'level', true], ['align', 'alignment'], ['raceChoice', 'raceChoice'], ['favored', 'favored'], ['weapon', 'weapon']]) {
       $(id).addEventListener('change', (e) => {
         S[key] = num ? Number(e.target.value) : e.target.value;
-        if (key === 'classId') { S.feats = {}; S.domains = []; S.school = null; S.weapon = null; }
+        if (key === 'classId') { S.feats = {}; S.domains = []; S.school = null; S.weapon = null; S.cantrips = []; }
         renderSheet();
       });
     }
@@ -389,6 +467,7 @@ import { DEV } from '../shared/dev.js';
       else if (t.dataset.feat !== undefined) { if (t.value) S.feats[t.dataset.feat] = t.value; else delete S.feats[t.dataset.feat]; }
       else if (t.dataset.dom !== undefined) S.domains[Number(t.dataset.dom)] = t.value;
       else if (t.dataset.school) S.school = t.value;
+      else if (t.dataset.cantrip) S.cantrips = t.checked ? [...(S.cantrips ?? []), t.dataset.cantrip] : (S.cantrips ?? []).filter((x) => x !== t.dataset.cantrip);
       else if (t.dataset.rank) S.ranks[t.dataset.rank] = Math.max(0, Math.min(S.level, Number(t.value) || 0));
       else return;
       renderSheet();
@@ -397,16 +476,9 @@ import { DEV } from '../shared/dev.js';
     for (const id of ['mq', 'mcr', 'mtype', 'mfull']) $(id).addEventListener('input', renderMonsters);
     for (const id of ['fq', 'ftype']) $(id).addEventListener('input', renderFeatsList);
     $('cq').addEventListener('input', renderConditions);
-    $('play').addEventListener('click', () => { save(); location.href = MAP_URL; });
-    for (const b of document.querySelectorAll('[data-who]')) b.addEventListener('click', () => {
-      if (b.dataset.who === WHO) return;
-      save();
-      WHO = b.dataset.who;
-      $('template').value = '';
-      load();
-      playerBuild();
-      renderSheet();
-    });
+    $('play').addEventListener('click', () => (WHO === 'hero' ? switchTo('companion') : descend()));
+    for (const id of ['takeCompanion', 'endRun']) $(id).addEventListener('change', renderPlay);
+    for (const b of document.querySelectorAll('[data-who]')) b.addEventListener('click', () => switchTo(b.dataset.who));
     $('loadTemplate').addEventListener('click', () => {
       const name = S.name || (WHO === 'companion' ? 'Companion' : 'Hero');
       S = normalizeBuild({ ...fresh(), ...pregeneratedBuild($('template').value, name) });
@@ -447,7 +519,8 @@ import { DEV } from '../shared/dev.js';
       racesById: byId(D.races), classesById: byId(D.classes), featsById: byId(D.feats), equipById: byId(D.equipment),
       spellsById: byId(D.spells.spells), tacticsById: byId(D.tactics),
     });
-    try { WHO = new URLSearchParams(location.search).get('for') ?? localStorage.getItem(WHO_STORE) ?? 'hero'; } catch { WHO = 'hero'; }
+    // a new adventure starts from the hero; ?for=companion opens the companion
+    try { const q = new URLSearchParams(location.search); WHO = q.has('new') ? 'hero' : q.get('for') ?? localStorage.getItem(WHO_STORE) ?? 'hero'; } catch { WHO = 'hero'; }
     if (!STORES[WHO]) WHO = 'hero';
     load();
     playerBuild();

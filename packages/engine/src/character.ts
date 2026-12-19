@@ -4,7 +4,7 @@
  * The temporary sheet (apps/sheet) and the dungeon run (run.ts) both read these numbers: one rule, one place.
  */
 import {
-  characterClass, feat, feats as allFeats, item, kit as classKit, MVP_CLASSES, MVP_MAX_LEVEL, race as raceById, rules, skills,
+  characterClass, feat, feats as allFeats, item, kit as classKit, MVP_CLASSES, MVP_MAX_LEVEL, race as raceById, rules, skills, spells as allSpells,
   type AbilityId, type CharacterClass, type Feat, type Item, type Kit, type Race,
 } from './data.ts';
 import { evaluateFormula } from './formula.ts';
@@ -71,6 +71,11 @@ export interface CharacterBuild {
   school: string | null;
   /** The weapon the hero fights with in the dungeon; by default the kit's first melee weapon. */
   weapon: string | null;
+  /**
+   * Cantrips (orisons for divine casters): a fixed number, chosen once, then cast at will (cantripSlots). Prepared
+   * casters prepare perDay's level-0 count, spontaneous ones know the level-0 count of their spells-known table.
+   */
+  cantrips: string[];
 }
 
 export interface FeatSlot {
@@ -169,7 +174,25 @@ export interface CharacterSheet {
   attacks: AttackLine[];
   /** The weapon used in the dungeon. */
   weapon: string | null;
+  /** How many cantrips the character has at this level (0 for classes without them). */
+  cantripSlots: number;
 }
+
+/**
+ * Cantrips at a level: the level-0 column of the spells per day for a prepared caster (spells prepared, each cast at
+ * will), or of the spells-known table for a spontaneous one. Not spells per day.
+ */
+export function cantripCount(cls: CharacterClass, level: number): number {
+  const sp = cls.spells;
+  if (!sp) return 0;
+  if (sp.minLevel === 0) return sp.perDay[level - 1]?.[0] ?? 0;
+  if (sp.known && (sp.known.minLevel ?? 0) === 0) return sp.known.table[level - 1]?.[0] ?? 0;
+  return 0;
+}
+
+/** The cantrips a class can choose: the full records of its level-0 spells (index entries do not play). */
+export const cantripOptions = (classId: string): string[] =>
+  allSpells.filter((x) => x.detail === 'full' && x.levels[classId] === 0).map((x) => x.id);
 
 /** Every number on the sheet, from the build. Works for every class and level (the MVP limits are in playProblems). */
 export function deriveCharacter(b: CharacterBuild): CharacterSheet {
@@ -253,7 +276,7 @@ export function deriveCharacter(b: CharacterBuild): CharacterSheet {
   const weapon = b.weapon && attacks.some((a) => a.weapon === b.weapon) ? b.weapon : melee;
 
   return {
-    build: b, race: r, cls, level, abilities, modifiers: m,
+    build: b, race: r, cls, level, abilities, modifiers: m, cantripSlots: cantripCount(cls, level),
     hitPoints: hp,
     ac: 10 + gear + dexAc + size.ac + dodge,
     touchAc: 10 + dexAc + size.ac + dodge,
@@ -363,13 +386,20 @@ export function buildProblems(b: CharacterBuild): string[] {
     else if (n < 0 || n > c.maxRanks) out.push(`${id}: ${n} ranks, at most ${c.maxRanks}`);
   }
   if (c.ranksSpent > c.skillBudget) out.push(`Skill ranks: ${c.ranksSpent} of ${c.skillBudget} spent`);
+  const chosen = b.cantrips ?? [];
+  const options = cantripOptions(b.classId);
+  for (const id of chosen) if (!options.includes(id)) out.push(`${id} is not a cantrip of the ${b.classId}`);
+  if (new Set(chosen).size < chosen.length) out.push('A cantrip is chosen twice');
+  if (chosen.length > c.cantripSlots) out.push(`Cantrips: ${chosen.length} chosen, ${c.cantripSlots} at this level`);
   return out;
 }
 
 /** Choices still open (not errors): empty feat slots, ability increases, unspent skill ranks. */
-export function pendingChoices(b: CharacterBuild): { feats: string[]; increases: number[]; ranks: number } {
+export function pendingChoices(b: CharacterBuild): { feats: string[]; increases: number[]; ranks: number; cantrips: number } {
   const c = deriveCharacter(b);
   return {
+    // a class with fewer full cantrip records than slots leaves nothing open
+    cantrips: Math.max(0, Math.min(c.cantripSlots, cantripOptions(b.classId).length) - (b.cantrips ?? []).length),
     feats: c.featSlots.filter((s) => !b.feats[s.id]).map((s) => s.label),
     increases: rules.abilityScores.increases.levels.filter((l) => l <= c.level && !b.increases[String(l)]),
     ranks: Math.max(0, c.skillBudget - c.ranksSpent),
@@ -392,7 +422,7 @@ const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'class
   fighter: {
     alignment: 'ln', raceChoice: 'str', scores: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 8 },
     feats: { 'general-1': 'toughness', race: 'dodge', 'class-1': 'weapon-focus:longsword' },
-    ranks: { perception: 1, climb: 1, intimidate: 1 }, domains: [], school: null, weapon: 'longsword',
+    ranks: { perception: 1, climb: 1, intimidate: 1 }, domains: [], school: null, weapon: 'longsword', cantrips: [],
   },
   rogue: {
     alignment: 'cn', raceChoice: 'dex', scores: { str: 12, dex: 16, con: 12, int: 14, wis: 10, cha: 10 },
@@ -401,12 +431,13 @@ const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'class
       perception: 1, stealth: 1, 'disable-device': 1, acrobatics: 1, 'sense-motive': 1, climb: 1, 'escape-artist': 1,
       'sleight-of-hand': 1, bluff: 1, diplomacy: 1, 'knowledge-dungeoneering': 1,
     },
-    domains: [], school: null, weapon: 'short-sword',
+    domains: [], school: null, weapon: 'short-sword', cantrips: [],
   },
   cleric: {
     alignment: 'ng', raceChoice: 'wis', scores: { str: 14, dex: 10, con: 14, int: 10, wis: 16, cha: 10 },
     feats: { 'general-1': 'toughness', race: 'improved-initiative' },
     ranks: { perception: 1, heal: 1, 'knowledge-religion': 1 }, domains: ['good', 'healing'], school: null, weapon: 'heavy-mace',
+    cantrips: ['guidance', 'stabilize', 'virtue'],
   },
   wizard: {
     alignment: 'n', raceChoice: 'int', scores: { str: 10, dex: 14, con: 14, int: 16, wis: 10, cha: 10 },
@@ -414,7 +445,7 @@ const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'class
     ranks: {
       'knowledge-arcana': 1, spellcraft: 1, perception: 1, 'knowledge-dungeoneering': 1, 'knowledge-planes': 1, linguistics: 1, appraise: 1,
     },
-    domains: [], school: 'evocation', weapon: 'quarterstaff',
+    domains: [], school: 'evocation', weapon: 'quarterstaff', cantrips: ['acid-splash', 'ray-of-frost', 'daze'],
   },
 };
 
@@ -460,5 +491,6 @@ export function normalizeBuild(raw: unknown): CharacterBuild {
     raceChoice: o.raceChoice ?? null, scores: { ...o.scores }, increases: { ...(o.increases ?? {}) },
     favored: o.favored === 'skill' ? 'skill' : 'hp', feats: { ...(o.feats ?? {}) }, ranks: { ...(o.ranks ?? {}) },
     domains: [...(o.domains ?? [])], school: o.school ?? null, weapon: o.weapon ?? null,
+    cantrips: Array.isArray(o.cantrips) ? o.cantrips.map(String) : [],
   };
 }

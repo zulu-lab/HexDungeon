@@ -14,11 +14,14 @@ Il motore si compila in JavaScript per il browser in `dist/web/engine/` (non ver
 npm run map   # compila e apre http://localhost:8765/apps/map/
 ```
 
-- **Eroe:** quello costruito nella scheda (`apps/sheet`, pulsante «Play on the map»), un codice eroe incollato, oppure
+- **Nuova avventura:** «New adventure» (o la schermata d'avvio) porta alla scheda: prima l'eroe, poi il compagno,
+  poi la discesa, che torna qui e avvia la partita. In modalità sviluppo «Quick run» apre la finestra con eroi pronti,
+  codici, seme e modalità test.
+- **Eroe:** quello costruito nella scheda; in «Quick run» anche un codice eroe incollato, oppure
   uno degli eroi pronti per le 4 classi dell'MVP. Ha il kit della classe (`data/kits.json`) e i numeri della scheda;
   un eroe con errori di regola o fuori dai limiti dell'MVP non parte. Le partite salvate prima della schermata di
   scontro (versioni 1 e 2) non si riprendono.
-- **Compagno AI:** nella finestra «New run» si sceglie il compagno (pronto, dalla scheda, da un codice o nessuno),
+- **Compagno AI:** al passo 2 della scheda (o in «Quick run») si sceglie il compagno (pronto, dalla scheda, da un codice o nessuno),
   il nome, il profilo in combattimento (difensore, guaritore, arciere) e il carattere per il narratore. Gioca i suoi
   turni da solo; nel riquadro «Party» ha i suoi PF, le sue pozioni, i suoi incantesimi e le sue scelte di livello.
 - **Incantesimi ed effetti:** fra uno scontro e l'altro l'eroe (e il compagno lanciatore) può lanciare incantesimi
