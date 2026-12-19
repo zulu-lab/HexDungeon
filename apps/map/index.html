@@ -55,7 +55,16 @@ label.check input{min-height:0;width:20px;height:20px}
 .stat span{font-size:12px;color:var(--dim)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .muted{color:var(--dim);font-size:14px}
-.log{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto;font-size:15px}
+.story{grid-column:1/-1}
+.storyHead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.storyHead h2{margin:0}
+.tabs{display:flex;gap:0}
+.tabs button[aria-selected="true"]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.journal{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;font-size:15px}
+.journal li{padding:5px 0;border-bottom:1px solid var(--line)}
+.journal li b{font-family:var(--px);font-size:10px;color:var(--gold);margin-right:6px}
+.small{font-size:12px;margin:6px 0 0}
+.log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;font-size:15px}
 .log li{padding:4px 0;border-bottom:1px solid var(--line)}
 .log li.round{color:var(--dim);font-size:12px;font-family:var(--px);padding-top:8px}
 .die{display:inline-block;font-family:var(--px);font-size:10px;border:1px solid var(--gold);color:var(--gold);padding:1px 4px;margin:0 0 0 6px;white-space:nowrap}
@@ -122,6 +131,24 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
   <div class="row"><a class="btn" id="sheetLink" href="../sheet/">Character sheet</a><button id="practiceOpen" type="button" class="dev-only">Practice fight</button><button id="runLink" type="button" hidden>Back to the run</button><button id="quickRun" type="button" class="dev-only">Quick run</button><button id="newRun" type="button">New adventure</button></div>
 </header>
 <main>
+  <section class="box story" id="storyBox" aria-labelledby="cellTitle" aria-live="polite">
+    <div class="storyHead">
+      <h2 id="cellTitle">Where you are</h2>
+      <div class="tabs" role="tablist" aria-label="What to read">
+        <button type="button" role="tab" data-tab="story" aria-selected="true">Narrator</button>
+        <button type="button" role="tab" data-tab="log" aria-selected="false">Full log (every roll)</button>
+      </div>
+    </div>
+    <div id="cell"></div>
+    <div id="storyPane" role="tabpanel">
+      <ul class="journal" id="journal"></ul>
+      <p class="muted small">The AI narrator is not connected yet: for now the game tells the story in short lines, without the dice.</p>
+    </div>
+    <div id="logPane" role="tabpanel" hidden>
+      <ul class="log" id="log"></ul>
+      <details class="dev-only"><summary>Facts for the narrator</summary><pre id="facts"></pre></details>
+    </div>
+  </section>
   <section class="box" id="fightBox" aria-labelledby="fightTitle" hidden>
     <h2 id="fightTitle">Fight</h2>
     <div id="fightLine"></div>
@@ -148,12 +175,6 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
     <section class="box" aria-labelledby="heroTitle">
       <h2 id="heroTitle">Party</h2>
       <div id="hero"></div>
-    </section>
-    <section class="box" aria-labelledby="cellTitle" aria-live="polite">
-      <h2 id="cellTitle">This cell</h2>
-      <div id="cell"></div>
-      <ul class="log" id="log"></ul>
-      <details class="dev-only"><summary>Facts for the narrator</summary><pre id="facts"></pre></details>
     </section>
   </div>
 </main>

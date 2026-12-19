@@ -172,6 +172,73 @@ function checksLine(outcome) {
   return list.length ? `<p class="checks">${list.map((c) => `<span class="${c.success ? 'ok' : 'bad'}">${esc(c.who)}: ${esc(checkName(c.skill))} ${c.total} vs ${c.dc} ${c.success ? '✓' : '✗'}</span>`).join(' ')}</p>` : '';
 }
 
+// ---------------------------------------------------------------- the story: narrator and full log
+
+/** Which tab of the story box is open: the narrator's short account, or the full log with every roll. */
+let storyTab = 'story';
+function showTab(tab) {
+  storyTab = tab;
+  for (const b of document.querySelectorAll('.tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+  $('storyPane').hidden = tab !== 'story';
+  $('logPane').hidden = tab !== 'log';
+  const list = tab === 'story' ? $('journal') : $('log');
+  list.scrollTop = list.scrollHeight;
+}
+for (const b of document.querySelectorAll('.tabs [data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
+
+/** An event as the narrator opens it: who or what the party meets, without the numbers of the rules. */
+function storyTitle(e) {
+  if (e.type !== 'encounter') return eventTitle(e);
+  const name = monster(e.creature).name.en;
+  return e.count === 1 ? `A ${name.toLowerCase()} attacks` : `${e.count} × ${name.toLowerCase()} attack`;
+}
+const RESULT_TEXT = { fighting: 'The fight is on.', victory: 'The party wins.', defeat: 'The party falls.', escaped: 'The party gets away.' };
+/** The story of an event in plain lines: the log without the dice, and for a fight only how it ends. */
+function storyLines(o) {
+  const plain = (l) => !l.rolls?.length && !/ vs |^Round \d+$/.test(l.text);
+  if (o.event.type !== 'encounter') return o.log.filter(plain).map((l) => l.text);
+  const keep = o.log.filter((l) => plain(l) && / falls$|reaches level|gets back up|is dead/.test(l.text)).map((l) => l.text);
+  return [...keep, RESULT_TEXT[o.result] ?? ''].filter(Boolean);
+}
+
+/**
+ * The narrator's journal, kept with the save: one entry per event (updated while a fight goes on), one when the party
+ * reaches a floor or the lobby. Returns whether it changed.
+ */
+function updateJournal(s) {
+  const j = save.journal ?? [];
+  const put = (key, title, text) => {
+    const i = j.findIndex((e) => e.key === key);
+    const e = { key, title, text };
+    if (i >= 0) { if (j[i].text === text && j[i].title === title) return false; j[i] = e; } else j.push(e);
+    return true;
+  };
+  let changed = false;
+  if (s.status === 'lobby' && !save.practice) changed = put(`lobby/${s.dungeon}`, 'Lobby', 'The party is back in the lobby, between dungeons.');
+  else if (s.status !== 'lobby') {
+    const floor = currentFloor(s);
+    const where = (k) => floor.cells[k]?.terrain ?? '';
+    if (!save.practice && s.visited.length && s.visited[0] === floor.entrance) {
+      changed = put(`${s.dungeon}/${s.depth}/arrive`, `Floor ${s.depth}`, `The party arrives in the ${where(floor.entrance)}.`) || changed;
+    }
+    if (s.last) {
+      const title = save.practice ? 'Arena' : `Floor ${s.depth} · ${where(s.last.cell)}`;
+      changed = put(`${s.dungeon}/${s.depth}/${s.last.cell}${save.practice ? `/${save.practice.seed}` : ''}`, title,
+        [storyTitle(s.last.outcome.event), ...storyLines(s.last.outcome)].join('. ').replace(/\.\./g, '.').replace(/([^.!?])$/, '$1.')) || changed;
+    }
+    if (s.status === 'dead') changed = put(`${s.dungeon}/end`, 'The end', `${s.hero.name} falls in the deep. The adventure is over.`) || changed;
+    if (s.status === 'won') changed = put(`${s.dungeon}/end`, 'The end', 'The party comes back from the deepest floor. The adventure is won.') || changed;
+  }
+  if (changed) save = { ...save, journal: j.slice(-60) };
+  return changed;
+}
+
+function renderJournal() {
+  const j = save.journal ?? [];
+  $('journal').innerHTML = j.length ? j.map((e) => `<li><b>${esc(e.title)}</b>${esc(e.text)}</li>`).join('') : '<li class="muted">The story starts with the first step.</li>';
+  if (storyTab === 'story') $('journal').scrollTop = $('journal').scrollHeight;
+}
+
 function render() {
   const s = save.state;
   const floor = currentFloor(s);
@@ -248,6 +315,8 @@ function render() {
     });
   }
 
+  if (updateJournal(s)) persist();
+  renderJournal();
   if (inLobby) {
     $('cell').innerHTML = '<p class="muted">The party is in the lobby, between dungeons.</p>';
     $('log').innerHTML = '';
@@ -261,8 +330,8 @@ function render() {
     ${here ? `<p class="ev">${esc(eventTitle(here.outcome.event))}</p>${checksLine(here.outcome)}` : `<p class="muted">${s.revisit ? 'You have been here before: nothing new happens.' : c.kind === 'entrance' ? 'You arrive on this floor.' : ''}</p>`}`;
   const log = here ? here.outcome.log : [];
   $('log').innerHTML = log.map((l) => (/^Round \d+$/.test(l.text) ? `<li class="round">${esc(l.text)}</li>` : `<li>${esc(l.text)}${dice(l.rolls)}</li>`)).join('');
-  if (fighting) $('log').scrollTop = $('log').scrollHeight; // follow the fight
-  $('cellTitle').textContent = fighting ? 'Fight log' : save.practice ? 'Last fight' : 'This cell';
+  $('log').scrollTop = $('log').scrollHeight; // follow the fight
+  $('cellTitle').textContent = fighting ? 'The fight' : save.practice ? 'Last fight' : 'Where you are';
   $('facts').textContent = JSON.stringify(narratorFacts(s), null, 2);
 }
 

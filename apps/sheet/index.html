@@ -113,6 +113,7 @@ label.tick{display:flex;gap:8px;align-items:center;color:var(--ink)}label.tick i
       <label>Start from a template <select id="template"></select></label>
       <button type="button" id="loadTemplate">Use template</button>
       <p class="muted" id="whoNote"></p>
+      <p id="topStatus"></p>
     </div>
     <div class="hero">
       <div class="portrait" id="portrait"></div>
@@ -128,25 +129,6 @@ label.tick{display:flex;gap:8px;align-items:center;color:var(--ink)}label.tick i
         </div>
         <div class="big" id="bigstats"></div>
       </div>
-    </div>
-    <div class="box play">
-      <h2 id="playTitle">Into the dungeon</h2>
-      <div id="problems"></div>
-      <p id="playInfo"></p>
-      <div id="partyBox" hidden>
-        <p id="partyLine"></p>
-        <label class="tick"><input type="checkbox" id="takeCompanion" checked> Take this companion into the dungeon</label>
-        <div class="fields" id="companionMore">
-          <label>In a fight <select id="cTactic"></select></label>
-          <label>Personality <select id="cPersonality"></select></label>
-        </div>
-        <label class="tick" id="endRunWrap" hidden><input type="checkbox" id="endRun"> End the adventure in progress and start this one</label>
-      </div>
-      <div class="row">
-        <button type="button" class="go" id="play">Enter the dungeon</button>
-        <button type="button" id="copyCode" class="dev-only">Copy hero code</button>
-      </div>
-      <label id="heroCodeWrap" class="dev-only" hidden>Hero code: paste it in the map's New run dialog <textarea id="heroCode" rows="2" readonly></textarea></label>
     </div>
     <div class="grid">
       <div class="box">
@@ -191,6 +173,26 @@ label.tick{display:flex;gap:8px;align-items:center;color:var(--ink)}label.tick i
       <h2>Skills</h2>
       <p class="pts" id="skillPoints"></p>
       <div class="scroll"><table id="skills"></table></div>
+    </div>
+    <div class="box play" id="playBox" style="margin-top:16px">
+      <h2 id="playTitle">Into the dungeon</h2>
+      <div id="problems"></div>
+      <p id="playInfo"></p>
+      <div id="partyBox" hidden>
+        <p id="partyLine"></p>
+        <label class="tick"><input type="checkbox" id="takeCompanion" checked> Take this companion into the dungeon</label>
+        <div class="fields" id="companionMore">
+          <label>In a fight <select id="cTactic"></select></label>
+          <label>Personality <select id="cPersonality"></select></label>
+        </div>
+        <label class="tick" id="endRunWrap" hidden><input type="checkbox" id="endRun"> End the adventure in progress and start this one</label>
+      </div>
+      <div class="row">
+        <button type="button" id="back" hidden>Back: your hero</button>
+        <button type="button" class="go" id="play">Enter the dungeon</button>
+        <button type="button" id="copyCode" class="dev-only">Copy hero code</button>
+      </div>
+      <label id="heroCodeWrap" class="dev-only" hidden>Hero code: paste it in the map's New run dialog <textarea id="heroCode" rows="2" readonly></textarea></label>
     </div>
   </section>
 

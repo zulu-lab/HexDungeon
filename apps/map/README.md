@@ -14,6 +14,10 @@ Il motore si compila in JavaScript per il browser in `dist/web/engine/` (non ver
 npm run map   # compila e apre http://localhost:8765/apps/map/
 ```
 
+- **Racconto in cima:** il riquadro in cima alla pagina dice dove si trova il gruppo e ha due schede. «Narrator» è
+  il diario dell'avventura in frasi brevi, senza dadi (una voce per evento, per piano e per la lobby, salvata con la
+  partita in `journal`): tiene il posto del narratore AI, che non è ancora collegato. «Full log (every roll)» è il
+  registro completo, con tutti i tiri.
 - **Nuova avventura:** «New adventure» (o la schermata d'avvio) porta alla scheda: prima l'eroe, poi il compagno,
   poi la discesa, che torna qui e avvia la partita. In modalità sviluppo «Quick run» apre la finestra con eroi pronti,
   codici, seme e modalità test.

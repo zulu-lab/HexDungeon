@@ -250,6 +250,11 @@ import { DEV } from '../shared/dev.js';
     $('playInfo').innerHTML = [...blockers.map((x) => `<span class="why">${esc(x)}</span>`), open.length ? `<span class="muted">Still open: ${esc(open.join(', '))} (you can play anyway; what you choose later is final).</span>` : ''].filter(Boolean).join('<br>');
     for (const li of $('steps').querySelectorAll('[data-step]')) li.classList.toggle('on', li.dataset.step === WHO);
     const ok = errors.length + blockers.length === 0;
+    // the way on is at the end of the sheet: the top says whether the build is ready and leads there
+    const fix = errors.length + blockers.length;
+    $('topStatus').innerHTML = `${fix ? `<span class="why">${fix} thing${fix > 1 ? 's' : ''} to fix before you go on.</span>` : `<span class="ok">Ready to go on.</span>`} <a href="#playBox" id="toEnd">${WHO === 'hero' ? 'Next step' : 'Descend'} at the end of the sheet ↓</a>`;
+    $('toEnd').onclick = (e) => { e.preventDefault(); $('playBox').scrollIntoView({ behavior: 'smooth' }); };
+    $('back').hidden = WHO === 'hero';
     if (WHO === 'hero') {
       $('playTitle').textContent = 'Step 1 of 2: your hero';
       $('partyBox').hidden = true;
@@ -552,6 +557,7 @@ import { DEV } from '../shared/dev.js';
     for (const id of ['fq', 'ftype']) $(id).addEventListener('input', renderFeatsList);
     $('cq').addEventListener('input', renderConditions);
     $('play').addEventListener('click', () => (WHO === 'hero' ? switchTo('companion') : descend()));
+    $('back').addEventListener('click', () => switchTo('hero'));
     for (const id of ['takeCompanion', 'endRun']) $(id).addEventListener('change', renderPlay);
     for (const b of document.querySelectorAll('[data-who]')) b.addEventListener('click', () => switchTo(b.dataset.who));
     $('loadTemplate').addEventListener('click', () => {

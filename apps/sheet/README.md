@@ -11,7 +11,9 @@ disegna e basta. Errori di regola e scelte aperte sono quelli di `buildProblems`
 npm run sheet        # compila il motore e apre http://localhost:8765/apps/sheet/
 ```
 
-- **Verso la mappa:** la scheda è il passo obbligato di una nuova avventura: «Next: your companion» passa al compagno,
+- **Verso la mappa:** la scheda è il passo obbligato di una nuova avventura. Il riquadro del passo sta in fondo
+  alla scheda, dopo le abilità, perché si compila dall'alto in basso; in cima una riga dice se la build è pronta e
+  porta in fondo. «Next: your companion» passa al compagno («Back: your hero» torna indietro),
   «Descend into the dungeon» lascia il gruppo alla mappa (`nethrune-new-adventure`), che avvia la partita. «Copy hero code» dà lo stesso eroe come testo, da incollare nella mappa
   quando le due pagine non condividono il salvataggio (per esempio pubblicate a indirizzi diversi).
 - **Eroe e compagno:** i pulsanti «Your hero» e «Your companion» passano da una scheda all'altra (il compagno si
