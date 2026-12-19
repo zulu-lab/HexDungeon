@@ -62,4 +62,9 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
   un'armatura +1 brilla. Lo stesso eroe sta sulla casella della mappa, nel riquadro del gruppo, nello scontro e nella
   scheda. Le caselle hanno icone pixel (`cellIcon`): scrigno di legno con fasce di ferro, spade incrociate, tagliola,
   straniero con lanterna, crollo, scale in un arco di pietra, «?» per le stanze non esplorate; la legenda usa le stesse.
+  Ogni tipo di creatura ha il suo sprite 16 x 16 (`monsterSprite(tipo, nome, id)`): umanoide, non morto, animale,
+  parassita, esterno, bestia magica, drago, umanoide mostruoso, aberrazione, vegetale, folletto, costrutto, melma, più
+  le forme di uccello, pesce, serpente, elementale e cubo. L'id sceglie forma e colori (`foeLook`): il colore del drago,
+  l'elemento di elementali e mefiti, goblin, coboldi, orchi, zombi, mummie e così via. Nello scontro le creature
+  grandi o più grosse stanno un po' più alte.
 - Il bilanciamento è ancora provvisorio: anche con il compagno nessuno arriva in fondo (`docs/motore-e-dati.md`).

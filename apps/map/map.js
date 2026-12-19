@@ -639,9 +639,10 @@ function renderLine(c, party, aim) {
   for (const { f, row } of tokens) {
     const x = (f.pos - lo) * HEX, y = h - 22 - (row + 1) * rowH;
     const m = f.monster ? monster(f.monster) : null;
-    const art = (f.side === 'hero' ? sprite(party[f.id]?.classId, party[f.id] && gearOf(party[f.id])) : monsterSprite(m.type, f.name))
-      // heroes are drawn a little larger: their sprite has room around it for the weapon and the shield
-      .replace('<svg ', f.side === 'hero' ? `<svg x="${x}" y="${y + 12}" width="${HEX}" height="${HEX + 10}" ` : `<svg x="${x + 4}" y="${y + 18}" width="${HEX - 8}" height="${HEX + 4}" `);
+    const art = (f.side === 'hero' ? sprite(party[f.id]?.classId, party[f.id] && gearOf(party[f.id])) : monsterSprite(m.type, f.name, m.id))
+      // heroes and foes fill the hex; a foe larger than medium stands a little taller
+      .replace('<svg ', f.side === 'hero' ? `<svg x="${x}" y="${y + 12}" width="${HEX}" height="${HEX + 10}" `
+        : ['large', 'huge', 'gargantuan', 'colossal'].includes(m.size) ? `<svg x="${x - 6}" y="${y + 6}" width="${HEX + 12}" height="${HEX + 16}" ` : `<svg x="${x}" y="${y + 14}" width="${HEX}" height="${HEX + 6}" `);
     const ratio = Math.max(0, f.hp / f.maxHp);
     parts.push(`<g class="token${f.id === current ? ' current' : ''}${f.side === 'hero' ? ' me' : ''}">
       ${f.id === aim ? `<text x="${x + HEX / 2}" y="${y + 66}" class="aim">▲</text>` : ''}
