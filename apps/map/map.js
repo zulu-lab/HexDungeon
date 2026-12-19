@@ -10,7 +10,7 @@ import {
   canPrepare, casterMode, maxSpellLevel, planOf, playableSpells, preparedSlots, prepareRunSpells, repertoire, learnableSpells, learnSpell,
   feat as featById, featSupport, featureWorks, skillWorks, channelOf, craftableItems, craftItem, craftingFeats, opposed,
 } from '../../dist/web/engine/index.js';
-import { monsterSprite, sprite } from '../shared/sprites.js';
+import { cellIcon, gearOf, monsterSprite, sprite } from '../shared/sprites.js';
 import { DEV, dropDevOptions } from '../shared/dev.js';
 
 dropDevOptions();
@@ -98,13 +98,17 @@ function ask(text, yes = 'Yes', no = 'No') {
 }
 
 // ---------------------------------------------------------------- map
-const ICON = { encounter: '⚔', treasure: '✦', trap: '▲', 'chance-encounter': '☺', mishap: '✶' };
 const LIGHT = { torchlit: 'var(--torchlit)', dim: 'var(--dimlit)', dark: 'var(--dark)' };
 const SIZE = 24;
 const corners = (x, y) => Array.from({ length: 6 }, (_, i) => {
   const a = (Math.PI / 180) * (60 * i - 30);
   return `${(x + (SIZE - 1) * Math.cos(a)).toFixed(1)},${(y + (SIZE - 1) * Math.sin(a)).toFixed(1)}`;
 }).join(' ');
+
+// the legend under the map, with the same pixel icons as the cells
+$('legend').innerHTML = [['you', null], ['unexplored', 'unexplored'], ['stairs', 'stairs'], ['fight', 'encounter'], ['treasure', 'treasure'],
+  ['trap', 'trap'], ['stranger', 'chance-encounter'], ['mishap', 'mishap']]
+  .map(([t, k]) => `<span>${k ? cellIcon(k, t) : '<i class="you-dot"></i>'}${t}</span>`).join('');
 
 function renderMap(s) {
   const floor = currentFloor(s);
@@ -130,12 +134,16 @@ function renderMap(s) {
     const label = `Cell ${c.id}${visited ? `, ${c.terrain}` : ', unexplored'}${c.kind === 'stairs' ? ', stairs down' : ''}`;
     const attrs = movable ? ` tabindex="0" role="button" data-key="${key}" aria-label="Move to ${esc(label)}"` : ` aria-label="${esc(label)}"`;
     parts.push(`<polygon class="${cls}" points="${corners(x, y)}" fill="${visited ? LIGHT[c.light] : ''}"${attrs}><title>${esc(label)}</title></polygon>`);
-    let glyph = '', color = 'var(--dim)';
-    if (here) { glyph = '◆'; color = 'var(--gold)'; }
-    else if (c.kind === 'stairs') { glyph = '▼'; color = 'var(--blue)'; }
-    else if (visited) glyph = ICON[cellEvent(floor, key, s.seed, partyContext(s))?.type] ?? ''; // events are fixed by the seed
-    else glyph = '?';
-    if (glyph) parts.push(`<text x="${x}" y="${y}" font-size="${here ? 14 : 11}" fill="${color}">${glyph}</text>`);
+    // pixel icons: the hero in their gear where the party stands, stairs, the event of a visited room, ? for the rest
+    let art = '';
+    if (here) art = sprite(s.hero.classId, gearOf(s.hero));
+    else if (c.kind === 'stairs') art = cellIcon('stairs', 'stairs down');
+    else if (visited) { const t = cellEvent(floor, key, s.seed, partyContext(s))?.type; art = t ? cellIcon(t) : ''; } // events are fixed by the seed
+    else art = cellIcon('unexplored', 'unexplored');
+    if (art) {
+      const size = here ? SIZE * 1.25 : SIZE * 0.95;
+      parts.push(art.replace('<svg ', `<svg class="icon" x="${(x - size / 2).toFixed(1)}" y="${(y - size / 2 - (here ? 2 : 0)).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" `));
+    }
   }
   svg.innerHTML = parts.join('');
 }
@@ -262,7 +270,7 @@ function render() {
     : s.status === 'dead' ? `<div class="banner">${esc(s.hero.name)} has fallen on floor ${s.depth}.</div>`
     : s.status === 'won' ? `<div class="banner won">${esc(s.hero.name)} has reached the bottom of the dungeon!</div>` : '';
   $('hero').innerHTML = `${banner}
-    <div><b>${esc(s.hero.name)}</b> <span class="muted">level ${s.hero.level} ${esc(race(s.hero.build.race).name.en.toLowerCase())} ${esc(s.hero.classId)} · ${esc(heroCondition(s.hero))}${save.test ? ' · test mode' : ''}</span></div>
+    <div class="who"><span class="mini" aria-hidden="true">${sprite(s.hero.classId, gearOf(s.hero))}</span><b>${esc(s.hero.name)}</b> <span class="muted">level ${s.hero.level} ${esc(race(s.hero.build.race).name.en.toLowerCase())} ${esc(s.hero.classId)} · ${esc(heroCondition(s.hero))}${save.test ? ' · test mode' : ''}</span></div>
     <div class="muted">Hit points ${s.hero.hp} / ${s.hero.maxHp}</div>
     <div class="bar ${ratio < 0.34 ? 'low' : ''}" role="img" aria-label="Hit points ${s.hero.hp} of ${s.hero.maxHp}"><i style="width:${(ratio * 100).toFixed(0)}%"></i></div>
     <div class="stats">
@@ -342,7 +350,7 @@ function companionPanel(s) {
   const potions = k.items.filter((i) => i === POTION).length;
   const st = memberStats(s, 'companion');
   return `<div class="companion">
-    <div><b>${esc(k.name)}</b> <span class="muted">companion · level ${k.level} ${esc(race(k.build.race).name.en.toLowerCase())} ${esc(k.classId)} · ${esc(k.tactic)} · ${esc(heroCondition(k))}</span></div>
+    <div class="who"><span class="mini" aria-hidden="true">${sprite(k.classId, gearOf(k))}</span><b>${esc(k.name)}</b> <span class="muted">companion · level ${k.level} ${esc(race(k.build.race).name.en.toLowerCase())} ${esc(k.classId)} · ${esc(k.tactic)} · ${esc(heroCondition(k))}</span></div>
     <div class="muted">Hit points ${k.hp} / ${k.maxHp} · AC ${st.ac} · attack ${st.attackBonus >= 0 ? '+' : ''}${st.attackBonus} (${esc(st.damage)}) · XP ${k.xp} · <i>${esc(k.personality)}</i></div>
     <div class="bar ${ratio < 0.34 ? 'low' : ''}" role="img" aria-label="Companion hit points ${k.hp} of ${k.maxHp}"><i style="width:${(ratio * 100).toFixed(0)}%"></i></div>
     <div class="row"><button type="button" id="companionPotion" ${potions && s.status === 'exploring' && k.hp < k.maxHp ? '' : 'disabled'}>${esc(k.name)}: potion (${potions})</button></div>
@@ -610,7 +618,8 @@ let target = null; // the foe the actions aim at: chosen in the initiative list,
 const conditionName = (id) => { try { return condition(id).name.en; } catch { return id; } };
 
 /** The fighters on the line: positions in hexes, a column of tokens where several stand on the same hex. */
-function renderLine(c, classes, aim) {
+/** The line of the fight; `party` holds the hero and the companion, drawn in their gear. */
+function renderLine(c, party, aim) {
   const shown = c.fighters.filter((f) => !f.out);
   const pos = shown.map((f) => f.pos);
   const lo = Math.min(...pos) - 1, hi = Math.max(...pos) + 1;
@@ -630,8 +639,9 @@ function renderLine(c, classes, aim) {
   for (const { f, row } of tokens) {
     const x = (f.pos - lo) * HEX, y = h - 22 - (row + 1) * rowH;
     const m = f.monster ? monster(f.monster) : null;
-    const art = (f.side === 'hero' ? sprite(classes[f.id]) : monsterSprite(m.type, f.name))
-      .replace('<svg ', `<svg x="${x + 4}" y="${y + 18}" width="${HEX - 8}" height="${HEX + 4}" `);
+    const art = (f.side === 'hero' ? sprite(party[f.id]?.classId, party[f.id] && gearOf(party[f.id])) : monsterSprite(m.type, f.name))
+      // heroes are drawn a little larger: their sprite has room around it for the weapon and the shield
+      .replace('<svg ', f.side === 'hero' ? `<svg x="${x}" y="${y + 12}" width="${HEX}" height="${HEX + 10}" ` : `<svg x="${x + 4}" y="${y + 18}" width="${HEX - 8}" height="${HEX + 4}" `);
     const ratio = Math.max(0, f.hp / f.maxHp);
     parts.push(`<g class="token${f.id === current ? ' current' : ''}${f.side === 'hero' ? ' me' : ''}">
       ${f.id === aim ? `<text x="${x + HEX / 2}" y="${y + 66}" class="aim">▲</text>` : ''}
@@ -650,7 +660,7 @@ function renderFight(s) {
   const hero = c.fighters.find((f) => f.id === 'hero');
   const living = c.fighters.filter((f) => f.side === 'foe' && !f.out).sort((a, b) => Math.abs(a.pos - hero.pos) - Math.abs(b.pos - hero.pos));
   if (!living.some((f) => f.id === target)) target = living[0]?.id ?? null;
-  $('fightLine').innerHTML = renderLine(c, { hero: s.hero.classId, companion: s.companion?.classId }, target);
+  $('fightLine').innerHTML = renderLine(c, { hero: s.hero, companion: s.companion }, target);
   // every fighter, in initiative order: hit points, distance from the hero, conditions; a click on a foe aims at it
   $('fightOrder').innerHTML = c.order.map((id, i) => {
     const f = c.fighters.find((x) => x.id === id);

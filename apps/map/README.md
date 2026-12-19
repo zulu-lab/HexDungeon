@@ -55,5 +55,11 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
 - **Arena di prova** («Practice fight»): l'eroe della partita (a PF pieni), quello della scheda o uno pronto, con o
   senza compagno, contro
   1–4 creature di qualsiasi scheda completa, ordinate per GS. Ha un suo salvataggio e non tocca la partita.
-- Gli sprite pixel delle classi e delle creature stanno in `apps/shared/sprites.js`, in comune con la scheda.
+- Gli sprite pixel stanno in `apps/shared/sprites.js`, in comune con la scheda: ogni sprite è fatto di livelli di
+  righe di testo (una lettera per pixel) e riceve un contorno scuro e un'ombra. L'eroe si compone dalla classe e
+  dall'equipaggiamento (`sprite(classe, gearOf(eroe))`): armatura (cuoio, cuoio borchiato, pelle, scaglie con
+  elmo), arma o bastone in mano, scudo al braccio, e mantello, cintura o amuleto comprati nella lobby; un'arma o
+  un'armatura +1 brilla. Lo stesso eroe sta sulla casella della mappa, nel riquadro del gruppo, nello scontro e nella
+  scheda. Le caselle hanno icone pixel (`cellIcon`): scrigno di legno con fasce di ferro, spade incrociate, tagliola,
+  straniero con lanterna, crollo, scale in un arco di pietra, «?» per le stanze non esplorate; la legenda usa le stesse.
 - Il bilanciamento è ancora provvisorio: anche con il compagno nessuno arriva in fondo (`docs/motore-e-dati.md`).

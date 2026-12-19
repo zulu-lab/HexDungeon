@@ -75,6 +75,12 @@ dialog{background:var(--panel);color:var(--ink);border:2px solid var(--gold);pad
 dialog::backdrop{background:#000a}
 dialog form{display:grid;gap:12px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--dim);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend svg{width:20px;height:20px}
+.you-dot{display:inline-block;width:12px;height:12px;border:3px solid var(--gold);transform:rotate(45deg) scale(.8)}
+#map .icon{pointer-events:none}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini svg{width:48px;height:50px;display:block;background:var(--bg);border:2px solid var(--line)}
 .banner{font-family:var(--px);font-size:12px;padding:10px;border:2px solid var(--red);color:var(--red);margin-bottom:10px}
 .banner.won{border-color:var(--gold);color:var(--gold)}
 #fightLine{overflow-x:auto;background:var(--bg);border:2px solid var(--line);padding:6px}
@@ -169,7 +175,7 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
   <section class="box" id="mapBox" aria-labelledby="mapTitle">
     <h2 id="mapTitle">Floor <span id="depth">1</span></h2>
     <svg id="map" role="group" aria-label="Dungeon floor"></svg>
-    <div class="legend" aria-hidden="true"><span>◆ you</span><span>? unexplored</span><span>▼ stairs</span><span>⚔ fight</span><span>✦ treasure</span><span>▲ trap</span><span>☺ stranger</span><span>✶ mishap</span></div>
+    <div class="legend" id="legend" aria-hidden="true"></div>
   </section>
   <div class="side">
     <section class="box" aria-labelledby="heroTitle">

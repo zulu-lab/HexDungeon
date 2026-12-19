@@ -135,7 +135,8 @@ import { DEV } from '../shared/dev.js';
     $('choiceWrap').hidden = !c.race.abilityScores.choice;
     options($('raceChoice'), ABS.map((a) => ({ v: a, t: a.toUpperCase() })), S.raceChoice);
     $('favored').value = S.favored;
-    $('portrait').innerHTML = sprite(S.classId) + `<p class="muted" style="margin:6px 0 0;text-align:center">${esc(S.name || 'Hero')}<br>${nm(c.race)} ${nm(c.cls)} ${c.lvl}</p>`;
+    // the portrait wears the gear of the sheet: the weapon chosen for the dungeon, the kit's armor and shield
+    $('portrait').innerHTML = sprite(S.classId, { weapon: S.weapon ?? c.weapon?.id ?? null, armor: c.armor?.id ?? null, shield: c.shield?.id ?? null, items: [] }) + `<p class="muted" style="margin:6px 0 0;text-align:center">${esc(S.name || 'Hero')}<br>${nm(c.race)} ${nm(c.cls)} ${c.lvl}</p>`;
 
     $('bigstats').innerHTML = [
       ['Hit points', c.hp], ['Armor class', c.ac], ['Initiative', sign(c.init)], ['Speed (hexes)', c.speed],
