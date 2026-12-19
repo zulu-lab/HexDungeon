@@ -578,10 +578,9 @@ function openLevelUp(who = 'hero') {
   const taken = new Set(Object.values(hero.build.feats));
   const slots = sheet.featSlots.filter((sl) => !hero.build.feats[sl.id]);
   const feats = slots.map((sl) => {
-    const opts = featOptions(sheet, sl).map((o) => {
-      const off = o.unmet.length > 0 || (taken.has(o.id) && !o.feat.repeatable);
-      return `<option value="${esc(o.id)}" ${off ? 'disabled' : ''}>${esc(o.label)}${o.unmet.length ? ` (needs ${esc(o.unmet.join(', '))})` : ''}</option>`;
-    });
+    // only the feats available now
+    const opts = featOptions(sheet, sl).filter((o) => !o.unmet.length && !(taken.has(o.id) && !o.feat.repeatable))
+      .map((o) => `<option value="${esc(o.id)}">${esc(o.label)}</option>`);
     return `<label>${esc(sl.label)}<select data-slot="${sl.id}"><option value="">Choose later</option>${opts.join('')}</select></label>`;
   });
   const increases = p.increases.map((l) => `<label>+1 ability score (level ${l})<select data-increase="${l}"><option value="">Choose later</option>

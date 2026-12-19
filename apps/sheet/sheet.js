@@ -206,11 +206,11 @@ import { DEV } from '../shared/dev.js';
     for (const [k, v] of Object.entries(S.feats)) if (!all.some((o) => o.id === v)) delete S.feats[k];
     const rows = slots.map((slot) => {
       const cur = S.feats[slot.id] || '';
-      const opts = featOptions(c.sheet, slot).map((o) => {
-        const miss = o.unmet;
+      // only the feats this character can take now (the one already in the slot stays, marked if it lost a prerequisite)
+      const opts = featOptions(c.sheet, slot).filter((o) => {
         const taken = Object.entries(S.feats).some(([k, v]) => k !== slot.id && v === o.id) && !o.feat.repeatable;
-        return `<option value="${esc(o.id)}"${cur === o.id ? ' selected' : ''}${(miss.length || taken) && cur !== o.id ? ' disabled' : ''}>${esc(o.label)}${miss.length ? ' ✗' : ''}</option>`;
-      }).join('');
+        return cur === o.id || (!o.unmet.length && !taken);
+      }).map((o) => `<option value="${esc(o.id)}"${cur === o.id ? ' selected' : ''}>${esc(o.label)}${o.unmet.length ? ' ✗' : ''}</option>`).join('');
       const f = D.featsById[cur.split(':')[0]];
       const miss = f ? unmetPrerequisites(f, c.sheet) : [];
       return `<div class="featrow"><label>${esc(slot.label)} <select data-feat="${esc(slot.id)}"><option value="">Choose…</option>${opts}</select></label>
@@ -219,7 +219,7 @@ import { DEV } from '../shared/dev.js';
     const granted = c.grantedFeats.map((id) => `<li>${esc(D.featsById[id]?.name.en ?? id)} <span class="muted">(from the race)</span></li>`).join('');
     const prof = c.cls.proficiencies;
     $('feats').innerHTML = `${rows}${granted ? `<ul class="plain">${granted}</ul>` : ''}
-      <p class="muted">Proficiencies: weapons ${esc(wordList(prof.weapons) || 'none')}; armor ${esc(wordList(prof.armor) || 'none')}; shields ${esc(wordList(prof.shields) || 'none')}. Options marked ✗ miss a prerequisite.</p>`;
+      <p class="muted">Proficiencies: weapons ${esc(wordList(prof.weapons) || 'none')}; armor ${esc(wordList(prof.armor) || 'none')}; shields ${esc(wordList(prof.shields) || 'none')}. The lists show only the feats available now: others open up with levels, scores and other feats (all of them are in the Feats tab).</p>`;
   }
 
   /** The other member's saved build (the hero while the companion is edited, and the other way round). */
