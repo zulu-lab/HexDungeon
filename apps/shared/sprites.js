@@ -88,7 +88,7 @@ const shadow = (px) => rects(px.map((r) => r.map((c) => (c ? '#0007' : null))), 
 // ---------------------------------------------------------------- heroes: a body dressed in its gear (18 x 20)
 
 const W = 18, H = 20;
-const SKIN = { s: '#e8b98f', S: '#c98f68', e: '#1b1410', m: '#a8604a' };
+const SKIN = { s: '#e8b98f', S: '#c98f68', e: '#1b1410' };
 const HAIR = { h: '#5a3a22', H: '#3f2816' };
 const BOOTS = { b: '#5a3a22', B: '#3a2614' };
 
@@ -98,7 +98,7 @@ const HEAD = [
   '.....hhhhhhhh.....',
   '.....hsssssSh.....',
   '.....hsessesh.....',
-  '......ssmsSS......',
+  '......ssssSS......',
   '.......sSSs.......',
 ];
 const BODY = [
