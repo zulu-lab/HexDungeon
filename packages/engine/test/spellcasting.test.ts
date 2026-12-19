@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   beginFight, currentFloor, canCast, canPrepare, castableSpells, castSpellBetweenFights, createHero, defaultPlan, descend, enterLobby, heroAct, planOf,
   preparationProblems, preparedSlots, prepareRunSpells, prepareSpells, pregeneratedBuild, repertoire, restInLobby, spell, spellsLeft,
-  spendSpell, startRun, type Hero,
+  spendSpell, startRun, learnableSpells, learnSpell, type Hero,
 } from '../src/index.ts';
 
 const hero = (cls: string) => createHero(pregeneratedBuild(cls, 'Test'));
@@ -108,4 +108,39 @@ test('between fights the prepared spell is used up like in a fight', () => {
   const f = beginFight(1, after.hero, [{ creature: 'goblin', count: 1 }]);
   assert.ok(!castableSpells(f).some((x) => x.spell.id === 'mage-armor'));
   void heroAct;
+});
+
+test('a wizard learns more spells in the lobby: from a scroll or a teacher, with a Spellcraft check', () => {
+  const rich = { ...hero('wizard'), coinsCp: 100000 };
+  let s = enterLobby({ ...startRun(8, rich), hero: { ...rich, items: [...rich.items, 'scroll:grease', 'scroll:bless'] } });
+  const options = learnableSpells(s);
+  // the scroll of grease can be copied; bless is not a wizard spell; the teacher has every 1st-level spell not in the book
+  assert.ok(options.some((o) => o.spell === 'grease' && o.from === 'scroll' && o.costCp === 1000 && o.dc === 16));
+  assert.ok(!options.some((o) => o.spell === 'bless'));
+  assert.ok(options.some((o) => o.spell === 'identify' && o.from === 'teacher' && o.costCp === 1500));
+  assert.ok(!options.some((o) => o.spell === 'sleep')); // already in the book
+  assert.ok(!options.some((o) => o.level > 1)); // only levels the wizard can cast
+  // a success writes the spell, pays and uses up the scroll; a failure costs nothing and waits for a new rank
+  let tried = 0, wrote = false, failed = false;
+  for (let turn = 0; turn < 40 && !(wrote && failed); turn++) {
+    const r = learnSpell({ ...s, turn }, { spell: 'grease', from: 'scroll' });
+    tried++;
+    if (r.success) {
+      wrote = true;
+      assert.ok(repertoire(r.state.hero, 1).includes('grease'));
+      assert.equal(r.state.hero.coinsCp, 100000 - 1000);
+      assert.ok(!r.state.hero.items.includes('scroll:grease'));
+    } else {
+      failed = true;
+      assert.equal(r.state.hero.coinsCp, 100000);
+      assert.ok(learnableSpells(r.state).find((o) => o.spell === 'grease')!.blocked);
+      assert.throws(() => learnSpell(r.state, { spell: 'grease', from: 'scroll' }), /new rank/);
+    }
+  }
+  assert.ok(wrote && failed, `tried ${tried}`);
+  // a spell learned can be prepared after the next rest
+  const learned = { ...s.hero, learned: ['grease'] };
+  assert.deepEqual(preparationProblems(learned, { 1: ['grease', 'sleep', 'magic-missile'] }), []);
+  // a cleric learns nothing: it prepares from the whole list
+  assert.deepEqual(learnableSpells(enterLobby(startRun(8, hero('cleric')))), []);
 });

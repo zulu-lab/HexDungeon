@@ -375,7 +375,7 @@ import { DEV } from '../shared/dev.js';
       const cap = spellbookCapacity(c.cls, c.lvl, c.m.int);
       const top = maxSpellLevel(c.cls, c.lvl);
       const ids = Array.from({ length: Math.max(0, top) }, (_, i) => classSpells(i + 1)).flat();
-      return pickList(`<b>Spellbook</b>: ${cap} spells (${(S.spellbook ?? []).length} written). After each rest you prepare from the book; each new level writes 2 more.`, 'data-book', ids, S.spellbook ?? [], cap);
+      return pickList(`<b>Spellbook</b>: ${cap} spells (${(S.spellbook ?? []).length} written). After each rest you prepare from the book; each new level writes 2 more for free; any other spell is copied in the lobby, from a scroll or a teacher, with a Spellcraft check and a writing cost.`, 'data-book', ids, S.spellbook ?? [], cap);
     }
     if (sp.mode === 'spontaneous') {
       return Array.from({ length: Math.max(0, maxSpellLevel(c.cls, c.lvl)) }, (_, i) => i + 1).map((L) => {

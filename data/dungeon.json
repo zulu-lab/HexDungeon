@@ -212,6 +212,16 @@
       { "id": "belt-of-giant-strength-2", "name": { "en": "Belt of Giant Strength +2", "it": "Cintura della forza del gigante +2" }, "slot": "belt", "pricing": "ability-bonus-enhancement", "bonus": 2, "costCp": 400000, "minLevel": 4, "effects": [{ "type": "modifier", "stat": "str", "bonusType": "enhancement", "value": 2 }] },
       { "id": "belt-of-incredible-dexterity-2", "name": { "en": "Belt of Incredible Dexterity +2", "it": "Cintura della destrezza incredibile +2" }, "slot": "belt", "pricing": "ability-bonus-enhancement", "bonus": 2, "costCp": 400000, "minLevel": 4, "effects": [{ "type": "modifier", "stat": "dex", "bonusType": "enhancement", "value": 2 }] }
     ],
+    "spellLearning": {
+      "note": "Wizards only: a cleric prepares from the whole list, a spontaneous caster learns its spells known at new levels. Beyond the free spells of each level (spells.book in classes.json) a wizard learns a spell in the lobby by copying it into the spellbook: from a scroll in the pack (the scroll is used up on a success) or from a teacher's spellbook (a fee on top of the writing cost). Core Rulebook: a Spellcraft check against 15 + the spell level, the writing cost of the Spellbooks table (spell level squared x 10 gp), paid only on a success; after a failure that spell can be tried again only with a new rank in Spellcraft. Only spells of a level the wizard can cast",
+      "check": { "skills": ["spellcraft"], "dc": "15 + spellLevel", "by": "hero" },
+      "writingCostCp": "spellLevel * spellLevel * 1000",
+      "teacher": {
+        "name": { "en": "Spell teacher", "it": "Maestro di incantesimi" },
+        "feeCp": "spellLevel * spellLevel * 500",
+        "feeNote": "Half the writing cost, the usual fee of the Core Rulebook to copy from another wizard's spellbook"
+      }
+    },
     "slots": { "ring": 2, "shoulders": 1, "neck": 1, "belt": 1, "weapon": 1, "armor": 1 }
   },
   "combat": {

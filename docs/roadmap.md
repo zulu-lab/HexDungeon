@@ -75,8 +75,10 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [x] Incantesimi preparati e spontanei (`spellcasting.ts`): chi prepara sceglie una volta dopo ogni riposo (dalla lista
       il chierico, dal grimorio il mago), con lo slot di dominio o di scuola; il chierico converte un incantesimo
       preparato in una cura; chi lancia spontaneamente sceglie i conosciuti a ogni livello; tutto torna col riposo
+- [x] Grimorio del mago: gratis 3 + Int alla creazione e 2 a ogni livello, gli altri ricopiati nella lobby da pergamene
+      o dal maestro di incantesimi con Sapienza Magica (`learnableSpells`, `learnSpell`, dati `lobby.spellLearning`)
 - [ ] Le orazioni Guidance, Stabilize, Light e Detect Magic hanno la scheda ma non hanno ancora effetto nel dungeon;
-      scuole opposte del mago e grimori trovati da ricopiare
+      scuole opposte del mago e grimori trovati nel dungeon da ricopiare
 - [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
       con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone,
       tesoro tarato sulla ricchezza per livello, materiali (`materials.json`). Serve `data/quest-schemas.json` dall'agent dei dati

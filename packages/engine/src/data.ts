@@ -401,6 +401,8 @@ export interface DungeonRules {
     spellItems: { maxSpellLevel: string | number; casterLevel: string | number };
     merchants: { id: string; name: Name; sells: 'potion' | 'scroll' | 'magic-item' }[];
     magicItems: MagicItem[];
+    /** Wizards learn spells beyond the free ones by copying them into the spellbook (lobby.ts). */
+    spellLearning: { check: SkillCheck; writingCostCp: string | number; teacher: { name: Name; feeCp: string | number } };
     /** How many items of each slot count at once. */
     slots: Record<string, number>;
   };

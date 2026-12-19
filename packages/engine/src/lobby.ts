@@ -9,9 +9,14 @@ import type { CharacterBuild } from './character.ts';
 import { lastsOrHeals, spellSupport } from './combat.ts';
 import { dungeonRules, spells, type CompanionTactic } from './data.ts';
 import { evaluateFormula } from './formula.ts';
-import { createCompanion, gainXp, xpForLevel, type Companion, type Hero } from './hero.ts';
+import { createRng, roll } from './dice.ts';
+import { seedFrom } from './dungeon.ts';
+import { characterClass } from './data.ts';
+import { maxSpellLevel } from './character.ts';
+import type { LogEntry } from './log.ts';
+import { createCompanion, gainXp, heroSheet, skillBonus, xpForLevel, type Companion, type Hero } from './hero.ts';
 import { itemInfo, isItem, spellItemLevel, type ItemInfo } from './items.ts';
-import { restSpells } from './spellcasting.ts';
+import { repertoire, restSpells } from './spellcasting.ts';
 import { currentFloor, partySize, type RunState, type Who } from './run.ts';
 
 const cfg = () => dungeonRules.lobby;
@@ -135,4 +140,80 @@ export function leaveLobby(s: RunState): RunState {
   const next = { ...s, turn: s.turn + 1, dungeon: s.dungeon + 1, depth: newDungeonDepth(s), status: 'exploring' as const };
   const floor = currentFloor(next);
   return { ...next, position: floor.entrance, visited: [floor.entrance] };
+}
+
+// ---------------------------------------------------------------- learning spells (wizards)
+
+export interface LearnOption {
+  spell: string;
+  level: number;
+  /** A scroll in the pack (used up on a success) or the teacher's spellbook (a fee on top). */
+  from: 'scroll' | 'teacher';
+  /** Writing cost plus the teacher's fee, paid only on a success. */
+  costCp: number;
+  dc: number;
+  /** Why it cannot be tried now (a failed copy waits for a new rank in Spellcraft; not enough coins). */
+  blocked?: string;
+}
+
+const learning = () => cfg().spellLearning;
+const memberOf = (s: RunState, who: Who): Hero => {
+  const h = who === 'companion' ? s.companion : s.hero;
+  if (!h) throw new Error('No companion');
+  return h;
+};
+
+/** The spells a wizard of the party can copy into the spellbook now: from its scrolls, or from the teacher. */
+export function learnableSpells(s: RunState, who: Who = 'hero'): LearnOption[] {
+  const h = memberOf(s, who);
+  if (!heroSheet(h).cls.spells?.book) return [];
+  const top = maxSpellLevel(characterClass(h.classId), h.level);
+  const known = new Set(Array.from({ length: Math.max(0, top) }, (_, i) => repertoire(h, i + 1)).flat());
+  const ranks = h.build.ranks.spellcraft ?? 0;
+  const option = (id: string, from: 'scroll' | 'teacher'): LearnOption => {
+    const level = spells.find((x) => x.id === id)!.levels[h.classId]!;
+    const write = evaluateFormula(learning().writingCostCp, { spellLevel: level }).value;
+    const fee = from === 'teacher' ? evaluateFormula(learning().teacher.feeCp, { spellLevel: level }).value : 0;
+    const dc = evaluateFormula(learning().check.dc, { spellLevel: level }).value;
+    const failed = h.copyFailed?.[id];
+    const blocked = failed !== undefined && ranks <= failed ? 'a failed copy: try again with a new rank in Spellcraft'
+      : h.coinsCp < write + fee ? 'not enough coins' : undefined;
+    return { spell: id, level, from, costCp: write + fee, dc, ...(blocked ? { blocked } : {}) };
+  };
+  const fits = (id: string) => {
+    const l = spells.find((x) => x.id === id && x.detail === 'full')?.levels[h.classId];
+    return l !== undefined && l >= 1 && l <= top && !known.has(id);
+  };
+  const scrolls = [...new Set(h.items.filter((i) => i.startsWith('scroll:')).map((i) => i.slice('scroll:'.length)))].filter(fits).map((id) => option(id, 'scroll'));
+  const teacher = spells.filter((x) => fits(x.id)).map((x) => option(x.id, 'teacher'));
+  return [...scrolls, ...teacher].sort((a, b) => a.level - b.level || a.costCp - b.costCp);
+}
+
+/**
+ * A wizard copies a spell into the spellbook (lobby only): a Spellcraft check against 15 + the spell level; a success
+ * writes it, pays the cost and uses up the scroll; a failure costs nothing and waits for a new rank in Spellcraft.
+ */
+export function learnSpell(s: RunState, choice: { spell: string; from: 'scroll' | 'teacher' }, who: Who = 'hero'): { state: RunState; log: LogEntry[]; success: boolean } {
+  inLobby(s);
+  const option = learnableSpells(s, who).find((o) => o.spell === choice.spell && o.from === choice.from);
+  if (!option) throw new Error(`Cannot copy ${choice.spell} now`);
+  if (option.blocked) throw new Error(`Cannot copy ${choice.spell}: ${option.blocked}`);
+  const h = memberOf(s, who);
+  const turn = s.turn + 1;
+  const r = roll('1d20', createRng(seedFrom(s.seed, 'turn', turn)));
+  const bonus = skillBonus(h, 'spellcraft') ?? heroSheet(h).modifiers.int;
+  const total = r.total + bonus;
+  const success = total >= option.dc;
+  const name = spells.find((x) => x.id === choice.spell)!.name.en;
+  const log: LogEntry[] = [{ text: `${h.name}: Spellcraft ${r.total}${bonus >= 0 ? '+' : ''}${bonus} = ${total} vs DC ${option.dc}: ${success ? `${name} is written in the spellbook (${option.costCp / 100} gp)` : `${name} cannot be copied (nothing paid; try again with a new rank in Spellcraft)`}`, rolls: [r] }];
+  let next: Hero;
+  if (success) {
+    const items = [...h.items];
+    if (choice.from === 'scroll') items.splice(items.indexOf(`scroll:${choice.spell}`), 1);
+    next = { ...h, items, coinsCp: h.coinsCp - option.costCp, learned: [...(h.learned ?? []), choice.spell] };
+  } else {
+    next = { ...h, copyFailed: { ...(h.copyFailed ?? {}), [choice.spell]: h.build.ranks.spellcraft ?? 0 } };
+  }
+  const state = who === 'companion' ? { ...s, turn, companion: next as Companion } : { ...s, turn, hero: next };
+  return { state, log, success };
 }

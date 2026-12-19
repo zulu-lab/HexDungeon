@@ -7,7 +7,7 @@ import {
   castSpellBetweenFights, describeRounds, fighterStats, spell, spellsBetweenFights,
   buyItem, enterLobby, itemInfo, isItem, leaveLobby, lobbyStock, newDungeonDepth, recruitCompanion, restCost, restInLobby, sellableItems,
   sellItem, wornMagicItems, MVP_CLASSES, checkName, cantripOptions, spellSupport,
-  canPrepare, casterMode, maxSpellLevel, planOf, playableSpells, preparedSlots, prepareRunSpells, repertoire,
+  canPrepare, casterMode, maxSpellLevel, planOf, playableSpells, preparedSlots, prepareRunSpells, repertoire, learnableSpells, learnSpell,
 } from '../../dist/web/engine/index.js';
 import { monsterSprite, sprite } from '../shared/sprites.js';
 import { DEV, dropDevOptions } from '../shared/dev.js';
@@ -405,6 +405,7 @@ function renderLobby(s) {
     <div class="row"><button type="button" id="lobbyRest" ${tired && s.hero.coinsCp >= cost ? '' : 'disabled'}>Rest${cost ? ` (${gp(cost)})` : ''}: hit points and spells</button>
       <button type="button" class="go" id="lobbyLeave">Enter a new dungeon</button></div>
     ${s.companion ? '' : recruitPart(s)}
+    ${learnPart(s)}
     <div class="lobby-part">
       <div class="row">${s.companion ? `<label>Shopping for <select id="shopper"><option value="hero" ${who === 'hero' ? 'selected' : ''}>${esc(s.hero.name)}</option><option value="companion" ${who === 'companion' ? 'selected' : ''}>${esc(s.companion.name)}</option></select></label>` : ''}
       <span class="muted">${esc(k.name)} has ${gp(k.coinsCp)}. Each one pays with their own coins; the merchants buy at half price.</span></div>
@@ -418,6 +419,15 @@ function renderLobby(s) {
   $('shopper')?.addEventListener('input', (e) => { shopper = e.target.value; render(); });
   for (const b of $('lobby').querySelectorAll('[data-buy]')) b.addEventListener('click', () => attempt((x) => buyItem(x, b.dataset.buy, who)));
   for (const b of $('lobby').querySelectorAll('[data-sell]')) b.addEventListener('click', () => attempt((x) => sellItem(x, b.dataset.sell, who)));
+  for (const b of $('lobby').querySelectorAll('[data-learn]')) b.addEventListener('click', () => {
+    const [w, from] = b.dataset.learn.split(':');
+    const spellId = from === 'scroll' ? b.dataset.spell : $(`teach-${w}`).value;
+    try {
+      const r = learnSpell(save.state, { spell: spellId, from }, w);
+      apply(r.state);
+      toast(r.log.map((e) => e.text).join(' '));
+    } catch (err) { toast(err.message); }
+  });
   $('hire')?.addEventListener('click', () => {
     const cls = $('hireClass').value;
     const build = cls === 'sheet' ? sheetBuild('companion') : pregeneratedBuild(cls, $('hireName').value.trim() || 'Companion');
@@ -428,6 +438,23 @@ function renderLobby(s) {
     $('hireTactic').value = dungeonRules.companion.defaultTactic[cls] ?? 'defender';
     $('hireName').disabled = $('hireClass').value === 'sheet';
   });
+}
+
+/** A wizard's spellbook: free spells come with each level, the others are copied from scrolls or from the teacher. */
+function learnPart(s) {
+  const L = dungeonRules.lobby.spellLearning;
+  return ['hero', 'companion'].filter((w) => memberOf(s, w) && characterClass(memberOf(s, w).classId).spells?.book).map((w) => {
+    const h = memberOf(s, w);
+    const opts = learnableSpells(s, w);
+    const label = (o) => `${spell(o.spell).name.en} (level ${o.level}, DC ${o.dc}, ${gp(o.costCp)})${o.blocked ? ` – ${o.blocked}` : ''}`;
+    const scrolls = opts.filter((o) => o.from === 'scroll');
+    const taught = opts.filter((o) => o.from === 'teacher');
+    return `<div class="lobby-part"><p><b>${esc(h.name)}'s spellbook</b> <span class="muted">Each level writes ${esc(h.name)}'s free spells; the others are copied here with a Spellcraft check, paid only on a success. A failed copy waits for a new rank in Spellcraft.</span></p>
+      ${scrolls.map((o) => `<div class="ware"><span>Copy the scroll of ${esc(label(o))}</span><button type="button" data-learn="${w}:scroll" data-spell="${esc(o.spell)}" ${o.blocked ? 'disabled' : ''}>Copy</button></div>`).join('')}
+      <div class="row"><label>${esc(L.teacher.name.en)} <select id="teach-${w}">${taught.map((o) => `<option value="${esc(o.spell)}" ${o.blocked ? 'disabled' : ''}>${esc(label(o))}</option>`).join('')}</select></label>
+        <button type="button" data-learn="${w}:teacher" ${taught.some((o) => !o.blocked) ? '' : 'disabled'}>Learn</button>
+        <span class="muted">The teacher's fee is half the writing cost.</span></div></div>`;
+  }).join('');
 }
 
 /** A new companion, ready-made, at the hero's level: its level-up choices open afterwards. */
@@ -574,8 +601,8 @@ function openLevelUp(who = 'hero') {
   const pickBox = (title, attr, ids, limit, more = '') => `<fieldset data-limit="${limit}"><legend>${title}</legend>
     ${ids.map((id) => `<label class="check"><input type="checkbox" ${attr}="${esc(id)}" ${more}> ${esc(spell(id).name.en)} <span class="muted">(level ${spell(id).levels[hero.classId]})</span>${spellSupport(spell(id)).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</label>`).join('')}</fieldset>`;
   const top = maxSpellLevel(characterClass(hero.classId), hero.level);
-  const book = hero.build.spellbook ?? [];
-  const bookPart = p.spellbook ? pickBox(`Spellbook: write ${p.spellbook} spell${p.spellbook > 1 ? 's' : ''} (you prepare from the book after each rest)`, 'data-book',
+  const book = [...(hero.build.spellbook ?? []), ...(hero.learned ?? [])];
+  const bookPart = p.spellbook ? pickBox(`Spellbook: write ${p.spellbook} free spell${p.spellbook > 1 ? 's' : ''} (you prepare from the book after each rest; others are copied in the lobby)`, 'data-book',
     Array.from({ length: Math.max(0, top) }, (_, i) => playableSpells(hero.classId, i + 1).map((x) => x.id)).flat().filter((id) => !book.includes(id)), p.spellbook) : '';
   const knownPart = Object.entries(p.spellsKnown).map(([l, n]) => pickBox(`Level ${l}: learn ${n} spell${n > 1 ? 's' : ''} (cast them with the slots of the day)`, 'data-spell',
     playableSpells(hero.classId, Number(l)).map((x) => x.id).filter((id) => !(hero.build.spellsKnown?.[l] ?? []).includes(id)), n, `data-known="${l}"`)).join('');

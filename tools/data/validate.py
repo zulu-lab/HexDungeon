@@ -1049,6 +1049,9 @@ for x in lobby["magicItems"]:
         check(e["type"] == "modifier" and e["stat"] in STATS and e["bonusType"] in BONUS_TYPES and isinstance(e["value"], int),
               f"{where}: effect {e}")
 check(all(isinstance(n, int) and n > 0 for n in lobby["slots"].values()), "dungeon lobby: slots")
+sl = lobby["spellLearning"]
+check_skill_check(sl["check"], "dungeon lobby spellLearning")
+check(formula_ok(sl["writingCostCp"]) and formula_ok(sl["teacher"]["feeCp"]) and set(sl["teacher"]["name"]) == {"en", "it"}, "dungeon lobby: spellLearning costs and teacher")
 
 # ---------------------------------------------------------------- English only (name.it is the one exception)
 ITALIAN = re.compile(

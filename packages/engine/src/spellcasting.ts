@@ -47,7 +47,7 @@ export function repertoire(h: Hero, level: number): string[] {
   if (!sp) return [];
   if (sp.mode === 'spontaneous') return level === 0 ? [...(h.build.cantrips ?? [])] : [...(h.build.spellsKnown?.[levelKey(level)] ?? [])];
   if (level === 0) return cantripOptions(h.classId);
-  if (sp.book) return (h.build.spellbook ?? []).filter((id) => byId(id)?.levels[h.classId] === level);
+  if (sp.book) return [...new Set([...(h.build.spellbook ?? []), ...(h.learned ?? [])])].filter((id) => byId(id)?.levels[h.classId] === level);
   const own = allSpells.filter((x) => x.detail === 'full' && x.levels[h.classId] === level).map((x) => x.id);
   const domain = Object.entries(domainSpells(h)).filter(([, l]) => l === level).map(([id]) => id);
   return [...new Set([...own, ...domain])];

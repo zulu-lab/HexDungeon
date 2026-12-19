@@ -26,8 +26,9 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
   turni da solo; nel riquadro «Party» ha i suoi PF, le sue pozioni, i suoi incantesimi e le sue scelte di livello.
 - **Preparare gli incantesimi:** chierico e mago scelgono dopo ogni riposo, una volta e prima di lanciare, gli
   incantesimi del giorno (pulsante «Prepare spells», finestra con uno slot per riga e lo slot di dominio o di scuola).
-  Il riquadro mostra cosa resta fino al prossimo riposo; il passaggio di livello aggiunge le pagine del grimorio o gli
-  incantesimi conosciuti.
+  Il riquadro mostra cosa resta fino al prossimo riposo; il passaggio di livello aggiunge le pagine gratuite del grimorio
+  o gli incantesimi conosciuti. Nella lobby il mago ricopia altri incantesimi da una pergamena («Copy») o dal maestro di
+  incantesimi («Learn»), con un tiro di Sapienza Magica mostrato nel messaggio.
 - **Incantesimi ed effetti:** fra uno scontro e l'altro l'eroe (e il compagno lanciatore) può lanciare incantesimi
   che curano o durano, scelti da un elenco del motore (pulsante «Cast»). CA, attacco, danni e tiri salvezza dei
   pannelli contano gli effetti attivi, mostrati con il tempo che resta; durano oltre lo scontro e finiscono col

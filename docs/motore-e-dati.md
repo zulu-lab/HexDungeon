@@ -173,7 +173,9 @@ seme dà gli stessi tiri nel browser e sul server.
     consuma quando si lancia (`spellsUsed` conta per livello e per incantesimo, `"1:bless"`). Il chierico prepara da
     tutta la lista della classe più gli incantesimi dei suoi domini (lanciati al livello del dominio, `spellLevelFor`);
     il mago dal **grimorio** (`build.spellbook`): 3 + modificatore di Intelligenza incantesimi di 1° livello alla
-    creazione, 2 a ogni livello nuovo, di un livello che sa lanciare (`spellbookCapacity`, dati `book`). Chi non sceglie
+    creazione, 2 a ogni livello nuovo, di un livello che sa lanciare (`spellbookCapacity`, dati `book`), gratis; gli altri
+    li impara nella lobby (vedi «Lobby», *Grimorio*). Il chierico conosce tutta la lista, il mago tutti i trucchetti
+    (come nel manuale): sono gli incantesimi di 1° livello e oltre che il mago deve scrivere nel grimorio. Chi non sceglie
     usa la preparazione del gioco (`defaultPlan`: tiene quella di prima e riempie gli slot nuovi, prima gli incantesimi
     con un effetto); lanciare un incantesimo prima di preparare la accetta fino al riposo successivo. Il compagno prepara così.
   - *Lancio spontaneo del chierico* (dati `spontaneous` della classe): un incantesimo preparato, non quello di dominio,
@@ -181,8 +183,7 @@ seme dà gli stessi tiri nel browser e sul server.
     il neutrale: decide l'allineamento). Il guaritore così resta tale anche senza cure preparate.
   - *Chi lancia spontaneamente* (stregone, bardo) sceglie gli **incantesimi conosciuti** a ogni livello nuovo
     (`build.spellsKnown`, quanti dice la tabella dei conosciuti, `knownCount`) e li lancia con gli slot del giorno.
-  - Lasciato per dopo: le scuole opposte del mago (gli costano due slot), ricopiare nel grimorio da pergamene e
-    grimori trovati, il druido (fuori dall'MVP) e la scelta dell'energia del chierico neutrale.
+  - Lasciato per dopo: le scuole opposte del mago (gli costano due slot), ricopiare grimori trovati nel dungeon, il druido (fuori dall'MVP) e la scelta dell'energia del chierico neutrale.
 - **Mostri:** seguono il loro profilo tattico (vedi «Profili tattici»): l'arciere tiene la distanza e si ritira, il
   codardo fugge ferito, il branco punta il più debole, il predatore carica. `caster` per ora gioca come `aggressive`.
   Il bersaglio dipende dal profilo, tra chi il mostro può raggiungere in questo turno: il predatore punta chi ha
@@ -415,6 +416,14 @@ Nel motore (`packages/engine/src/lobby.ts`, `items.ts`; regole in `data/dungeon.
   (`rest.costCp: 0`): con un costo diventa una locanda.
 - **Nuovo compagno.** `recruitCompanion` funziona solo se il gruppo non ne ha uno. Parte da una scheda pronta, sale al
   livello dell'eroe con i suoi PE, e le scelte di livello restano aperte sulla schermata solita.
+- **Grimorio** (solo il mago; dati `lobby.spellLearning`). Oltre agli incantesimi gratuiti di ogni livello, il mago ne
+  ricopia altri nel grimorio: da una pergamena nello zaino (che si consuma se riesce) o dal grimorio del **maestro di
+  incantesimi** (`teacher`, che chiede in più metà del costo di scrittura). `learnableSpells` elenca le scelte, solo
+  incantesimi con la scheda completa di un livello che il mago sa lanciare; `learnSpell` tira Sapienza Magica contro
+  CD 15 + livello (`check.dc`), col seme del turno. Se riesce paga il costo di scrittura della tabella dei grimori
+  (livello² × 10 mo, `writingCostCp`) più l'eventuale compenso e scrive l'incantesimo in `Hero.learned`, che
+  `repertoire` aggiunge al grimorio; se fallisce non paga nulla e quell'incantesimo si ritenta solo con un nuovo grado
+  in Sapienza Magica (`copyFailed`).
 - **Mercanti.** `lobbyStock` dà la merce che segue il livello dell'eroe:
   - **pozioni e pergamene** degli incantesimi dell'MVP, fino al livello di incantesimo che un incantatore pieno del
     livello dell'eroe sa lanciare (`spellItems.maxSpellLevel`: 1° ai livelli 1–2, 2° ai livelli 3–4), al livello
