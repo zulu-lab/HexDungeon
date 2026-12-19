@@ -9,7 +9,7 @@ import {
 } from './data.ts';
 import { evaluateFormula } from './formula.ts';
 
-export type ItemKind = 'gear' | 'potion' | 'scroll' | 'magic-item' | 'material';
+export type ItemKind = 'gear' | 'potion' | 'scroll' | 'magic-item' | 'material' | 'spellbook';
 
 export interface ItemInfo {
   id: string;
@@ -26,6 +26,8 @@ export interface ItemInfo {
   /** Magic items: the record, and the weapon or armor it was made for. */
   magic?: MagicItem;
   base?: string;
+  /** A spellbook found in the dungeon (spellbook:grease+sleep): the spells written in it. */
+  bookSpells?: string[];
 }
 
 /** The lowest level of a spell among the MVP classes (a potion of cure light wounds is a 1st-level potion). */
@@ -66,10 +68,24 @@ function magicItem(id: string, magicId: string, base: string | undefined): ItemI
   return { id, kind: 'magic-item', name, priceCp, sellCp: halfPrice(priceCp), magic: m, ...(base ? { base } : {}) };
 }
 
+/** A spellbook found in the dungeon: worth the writing cost of its spells (lobby.spellLearning), sold for half. */
+function spellbookItem(id: string, list: string): ItemInfo {
+  const cls = dungeonRules.treasure.lockedChest.spellbook.class;
+  const ids = list.split('+').filter(Boolean);
+  const found = ids.map((x) => spells.find((s) => s.id === x && s.detail === 'full' && s.levels[cls] !== undefined));
+  if (!ids.length || found.some((s) => !s)) throw new Error(`Unknown item: ${id}`);
+  const priceCp = found.reduce((n, s) => n + evaluateFormula(dungeonRules.lobby.spellLearning.writingCostCp, { spellLevel: s!.levels[cls]! }).value, 0);
+  return { id, kind: 'spellbook', name: `Spellbook (${found.map((s) => s!.name.en).join(', ')})`, priceCp, sellCp: Math.floor(priceCp / 2), bookSpells: ids };
+}
+
+/** A spellbook item id for a list of spells. */
+export const spellbookId = (ids: string[]): string => `spellbook:${ids.join('+')}`;
+
 /** What an item id is, with its prices. Throws for an id that names nothing. */
 export function itemInfo(id: string): ItemInfo {
   const [head, choice] = id.split(':') as [string, string | undefined];
   if (head === 'potion' || head === 'scroll') return spellItem(head, id, choice ?? '');
+  if (head === 'spellbook') return spellbookItem(id, choice ?? '');
   if (dungeonRules.lobby.magicItems.some((m) => m.id === head)) return magicItem(id, head, choice);
   const mat: Material | undefined = materials.find((x) => x.id === id);
   if (mat) return { id, kind: 'material', name: mat.name.en, priceCp: mat.saleValueCp, sellCp: mat.saleValueCp };

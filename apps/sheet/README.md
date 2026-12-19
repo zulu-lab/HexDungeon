@@ -20,6 +20,11 @@ npm run sheet        # compila il motore e apre http://localhost:8765/apps/sheet
   un numero preciso, ognuno a volontà. Lì il mago scrive il suo grimorio (3 + Int al 1° livello) e lo stregone sceglie
   i conosciuti; il chierico prepara dalla lista intera, nel dungeon. Con una partita in corso la scheda avvisa che quella
   partita tiene il suo gruppo: ciò che si costruisce vale per la prossima.
+- **Energia e scuole opposte:** il chierico né buono né malvagio sceglie una volta l'energia (cure o infliggi, e
+  incanalare energia) nel riquadro dei domini; il mago specialista sceglie due scuole opposte nel riquadro della scuola.
+- **In grigio:** talenti, privilegi di classe, abilità, incantesimi e poteri di dominio o di scuola che non hanno
+  ancora effetto nel dungeon. Gli elenchi dei talenti mettono prima quelli che funzionano; accanto al talento scelto
+  un'etichetta dice se gioca nella schermata di scontro o se crea oggetti nella lobby.
 - **Salvataggi vecchi:** la versione 1 (`nethrune-sheet-v1`) si converte da sola; un talento salvato senza la sua
   scelta (Arma focalizzata senza l'arma) lascia la casella libera.
 

@@ -4,8 +4,8 @@
  * The temporary sheet (apps/sheet) and the dungeon run (run.ts) both read these numbers: one rule, one place.
  */
 import {
-  characterClass, feat, feats as allFeats, item, kit as classKit, MVP_CLASSES, MVP_MAX_LEVEL, race as raceById, rules, skills, spells as allSpells,
-  type AbilityId, type CharacterClass, type Feat, type Item, type Kit, type Race,
+  arcaneSchools, characterClass, feat, feats as allFeats, item, kit as classKit, MVP_CLASSES, MVP_MAX_LEVEL, race as raceById, rules, skills, spells as allSpells,
+  type AbilityId, type CharacterClass, type Effect, type Feat, type Item, type Kit, type Race,
 } from './data.ts';
 import { evaluateFormula } from './formula.ts';
 
@@ -80,6 +80,13 @@ export interface CharacterBuild {
   spellbook: string[];
   /** Spontaneous casters (sorcerer, bard): the spells known of level 1 and up, by spell level; chosen at each new level. */
   spellsKnown: Record<string, string[]>;
+  /**
+   * Clerics: the energy they channel and turn prepared spells into (cures or inflict spells). A good cleric channels
+   * positive energy, an evil one negative; a neutral one chooses once (energyOf).
+   */
+  energy: 'positive' | 'negative' | null;
+  /** Specialist wizards: the two opposition schools, whose spells take two slots to prepare. */
+  opposition: string[];
 }
 
 export interface FeatSlot {
@@ -96,6 +103,28 @@ const effectsOf = (r: Race) => r.traits.flatMap((t) => t.effects ?? []);
 const hasRule = (r: Race, id: string) => effectsOf(r).some((e) => e.type === 'rule' && e.id === id);
 const baseFeat = (id: string) => id.split(':')[0]!;
 const signed = (n: number) => (n === 0 ? '' : n > 0 ? `+${n}` : `${n}`);
+
+/** Feats taken for one weapon, skill or school: written feat:choice (weapon-focus:longsword, spell-focus:evocation). */
+export const FEAT_CHOICES: Record<string, 'weapon' | 'skill' | 'school'> = {
+  'weapon-focus': 'weapon', 'greater-weapon-focus': 'weapon', 'weapon-specialization': 'weapon', 'greater-weapon-specialization': 'weapon',
+  'skill-focus': 'skill', 'spell-focus': 'school', 'greater-spell-focus': 'school',
+};
+
+/** A cleric's energy: positive for a good one, negative for an evil one, the choice for a neutral one (null: none yet or not a cleric). */
+export function energyOf(b: Pick<CharacterBuild, 'classId' | 'alignment' | 'energy'>): 'positive' | 'negative' | null {
+  if (!characterClass(b.classId).spells?.spontaneous) return null;
+  if (['lg', 'ng', 'cg'].includes(b.alignment)) return 'positive';
+  if (['le', 'ne', 'ce'].includes(b.alignment)) return 'negative';
+  return b.energy ?? null;
+}
+
+/** Whether a build is a cleric that has to choose its energy (neither good nor evil). */
+export const choosesEnergy = (b: Pick<CharacterBuild, 'classId' | 'alignment'>): boolean =>
+  !!characterClass(b.classId).spells?.spontaneous && !['lg', 'ng', 'cg', 'le', 'ne', 'ce'].includes(b.alignment);
+
+/** Whether a build is a specialist wizard, which chooses two opposition schools. */
+export const hasOpposition = (b: Pick<CharacterBuild, 'classId' | 'school'>): boolean =>
+  !!characterClass(b.classId).spells?.schoolSlot && !!b.school && arcaneSchools.some((x) => x.id === b.school && x.specialist);
 
 /** The feat slots a build has at its level, ordered by level. */
 export function featSlots(b: Pick<CharacterBuild, 'race' | 'classId' | 'level'>): FeatSlot[] {
@@ -180,6 +209,10 @@ export interface CharacterSheet {
   weapon: string | null;
   /** How many cantrips the character has at this level (0 for classes without them). */
   cantripSlots: number;
+  /** The effects of the feats the character has, with the weapon, skill or school chosen for them (combat reads these). */
+  featEffects: { feat: string; choice?: string; effect: Effect }[];
+  /** Class features up to the level (feature ids). */
+  features: string[];
 }
 
 /**
@@ -224,9 +257,19 @@ export function knownCount(cls: CharacterClass, level: number, spellLevel: numbe
 const castLevels = (cls: CharacterClass, level: number): number[] =>
   Array.from({ length: Math.max(0, maxSpellLevel(cls, level)) }, (_, i) => i + 1);
 
-/** The cantrips a class can choose: the full records of its level-0 spells (index entries do not play). */
-export const cantripOptions = (classId: string): string[] =>
-  allSpells.filter((x) => x.detail === 'full' && x.levels[classId] === 0).map((x) => x.id);
+/**
+ * The cantrips a class can choose: the full records of its level-0 spells (index entries do not play). A specialist
+ * wizard's book has every cantrip but those of its opposition schools.
+ */
+export const cantripOptions = (classId: string, opposition: string[] = []): string[] =>
+  allSpells.filter((x) => x.detail === 'full' && x.levels[classId] === 0 && !opposition.includes(x.school)).map((x) => x.id);
+
+/** The number of a class feature at a level, from its values by level (trap sense +1 at 3rd, armor training 1 at 3rd); 0 before. */
+export function featureValue(cls: CharacterClass, id: string, level: number): number {
+  const f = cls.features.find((x) => x.id === id);
+  const v = Object.entries((f?.values ?? {}) as Record<string, number | string>).filter(([l]) => Number(l) <= level).pop()?.[1];
+  return typeof v === 'number' ? v : 0;
+}
 
 /** Every number on the sheet, from the build. Works for every class and level (the MVP limits are in playProblems). */
 export function deriveCharacter(b: CharacterBuild): CharacterSheet {
@@ -249,28 +292,47 @@ export function deriveCharacter(b: CharacterBuild): CharacterSheet {
   const chosen = slots.map((s) => b.feats[s.id]).filter((f): f is string => !!f);
   const grantedFeats = effectsOf(r).filter((e) => e.type === 'rule' && e.id === 'bonus-feat' && e.feat !== 'any').map((e) => String(e.feat));
   const all = [...chosen, ...grantedFeats];
-  const has = (id: string) => all.some((f) => baseFeat(f) === id);
+  const featEffects = all.flatMap((id) => {
+    const [base, choice] = id.split(':') as [string, string | undefined];
+    const f = allFeats.find((x) => x.id === base);
+    return (f?.effects ?? []).map((effect) => ({ feat: base, ...(choice ? { choice } : {}), effect }));
+  });
+  const vars: Record<string, number> = { level, hitDice: level, bab, ...Object.fromEntries(ABILITIES.map((a) => [`${a}Mod`, m[a]])) };
+  const value = (e: Effect, ranks = 0) => evaluateFormula((ranks >= 10 && e.valueWith10Ranks !== undefined ? e.valueWith10Ranks : e.value) as string | number, vars).value;
+  /** Feat modifiers to a stat that always count (no "when"), for one choice if given. */
+  const featMod = (stat: string, opts: { choice?: string; ranks?: number; type?: string; when?: string } = {}) => featEffects
+    .filter(({ effect: e, choice }) => e.type === 'modifier' && e.stat === stat && (opts.when ? e.when === opts.when : !e.when)
+      && (opts.choice === undefined || choice === opts.choice) && (opts.type === undefined || e.bonusType === opts.type))
+    .reduce((sum, { effect }) => sum + value(effect, opts.ranks ?? 0), 0);
+  const featRule = (id: string) => featEffects.filter(({ effect: e }) => e.type === 'rule' && e.id === id);
+  const features = [...new Set(cls.table.slice(0, level).flatMap((row) => row.special))];
 
   // racial modifiers that always apply (no "when")
   const always = (stat: string) => effectsOf(r).filter((e) => e.type === 'modifier' && e.stat === stat && !e.when).reduce((s, e) => s + Number(e.value), 0);
 
   let hp = hitPoints(cls.id, level, abilities.con);
   if (b.favored === 'hp') hp += level;
-  if (has('toughness')) hp += Math.max(3, level);
+  for (const { effect } of featRule('extra-hp')) hp += evaluateFormula(effect.formula as string, vars).value;
 
   const k = classKit(cls.id);
   const armor = k?.armor ? item(k.armor) : null;
   const shield = k?.shield ? item(k.shield) : null;
-  const maxDex = Math.min(armor?.maxDex ?? 99, shield?.maxDex ?? 99);
+  // fighter's armor training: at each step 1 less armor check penalty and 1 more maximum Dex bonus (values by level)
+  const trainingSteps = featureValue(cls, 'armor-training', level);
+  const training = armor ? trainingSteps : 0;
+  const maxDex = Math.min((armor?.maxDex ?? 99) + training, shield?.maxDex ?? 99);
   const dexAc = Math.min(m.dex, maxDex);
-  const acp = (armor?.armorCheckPenalty ?? 0) + (shield?.armorCheckPenalty ?? 0);
-  const dodge = has('dodge') ? 1 : 0;
-  const gear = (armor?.acBonus ?? 0) + (shield?.acBonus ?? 0);
+  const acp = Math.min(0, (armor?.armorCheckPenalty ?? 0) + training) + (shield?.armorCheckPenalty ?? 0);
+  const dodge = featMod('ac', { type: 'dodge' });
+  const gear = (armor?.acBonus ?? 0) + (shield ? (shield.acBonus ?? 0) + featMod('shield-ac') : 0);
 
   let speed = r.speed;
-  if (armor && armor.type !== 'light' && !hasRule(r, 'speed-not-reduced-by-armor-or-load')) {
+  // armor training also keeps the normal speed in medium armor (1st step) and in heavy armor (2nd step)
+  const trainedFor = trainingSteps >= 2 ? ['medium', 'heavy'] : trainingSteps >= 1 ? ['medium'] : [];
+  if (armor && armor.type !== 'light' && !trainedFor.includes(String(armor.type)) && !hasRule(r, 'speed-not-reduced-by-armor-or-load')) {
     speed = rules.speedInMediumOrHeavyArmor[String(r.speed)] ?? speed;
   }
+  if (!armor || armor.type === 'light') speed += featMod('speed', { when: 'light-or-no-armor' });
   const saveBonus = always('saves');
 
   const perLevel = Math.max(1, evaluateFormula(rules.skills.ranksPerLevel, { classRanks: cls.skillRanks, intMod: m.int }).value);
@@ -282,7 +344,7 @@ export function deriveCharacter(b: CharacterBuild): CharacterSheet {
   for (const s of skills) {
     const ranks = b.ranks[s.id] ?? 0;
     const classSkill = classSkills.has(s.id);
-    const focus = all.includes(`skill-focus:${s.id}`) ? (ranks >= 10 ? 6 : 3) : 0;
+    const focus = featMod('chosen-skill', { choice: s.id, ranks }) + featMod(s.id, { ranks });
     const other = (classSkill && ranks > 0 ? rules.skills.classSkillBonus : 0) + (s.armorCheckPenalty ? acp : 0) + always(s.id) + focus;
     skillLines[s.id] = { total: s.trainedOnly && ranks === 0 ? null : ranks + m[s.ability] + other, ranks, classSkill, ability: s.ability, other };
   }
@@ -291,19 +353,20 @@ export function deriveCharacter(b: CharacterBuild): CharacterSheet {
   for (const w of (k?.weapons ?? []).map((x) => item(x.id))) {
     const ranged = w.handling === 'ranged';
     const thrown = (w.groups ?? []).includes('thrown');
-    const finesse = has('weapon-finesse') && w.handling === 'light';
-    const focus = all.includes(`weapon-focus:${w.id}`) ? 1 : 0;
+    const finesse = featRule('weapon-finesse').length > 0 && w.handling === 'light';
+    const focus = featMod('chosen-weapon-attack', { choice: w.id });
+    const special = featMod('chosen-weapon-damage', { choice: w.id });
     const dice = r.size === 'small' ? String(rules.smallWeaponDamage[w.damage ?? ''] ?? w.damage) : String(w.damage ?? '1d3');
     const strDamage = ranged ? 0 : w.handling === 'two-handed' ? Math.floor(m.str * 1.5) : m.str;
     const critical = w.critical ?? { from: 20, x: 2 };
     attacks.push({
       weapon: w.id, mode: ranged ? 'ranged' : 'melee', critical,
       attack: bab + (ranged ? m.dex : finesse ? Math.max(m.str, m.dex) : m.str) + size.attack + focus,
-      damage: `${dice}${signed(strDamage)}`,
+      damage: `${dice}${signed(strDamage + special)}`,
       ...(ranged ? { rangeIncrement: w.rangeIncrement } : {}),
     });
     if (thrown && !ranged) {
-      attacks.push({ weapon: w.id, mode: 'thrown', critical, attack: bab + m.dex + size.attack + focus, damage: `${dice}${signed(m.str)}`, rangeIncrement: w.rangeIncrement });
+      attacks.push({ weapon: w.id, mode: 'thrown', critical, attack: bab + m.dex + size.attack + focus, damage: `${dice}${signed(m.str + special)}`, rangeIncrement: w.rangeIncrement });
     }
   }
   const melee = attacks.find((a) => a.mode === 'melee')?.weapon ?? attacks[0]?.weapon ?? null;
@@ -315,22 +378,22 @@ export function deriveCharacter(b: CharacterBuild): CharacterSheet {
     ac: 10 + gear + dexAc + size.ac + dodge,
     touchAc: 10 + dexAc + size.ac + dodge,
     flatFootedAc: 10 + gear + size.ac + Math.min(0, m.dex),
-    initiative: m.dex + (has('improved-initiative') ? 4 : 0),
+    initiative: m.dex + featMod('initiative'),
     speed,
     bab: row.bab,
     cmb: bab + m.str + size.cmbCmd,
     cmd: 10 + bab + m.str + m.dex + size.cmbCmd + dodge,
     saves: {
-      fortitude: row.fortitude + m.con + saveBonus + (has('great-fortitude') ? 2 : 0),
-      reflex: row.reflex + m.dex + saveBonus + (has('lightning-reflexes') ? 2 : 0),
-      will: row.will + m.wis + saveBonus + (has('iron-will') ? 2 : 0),
+      fortitude: row.fortitude + m.con + saveBonus + featMod('fortitude'),
+      reflex: row.reflex + m.dex + saveBonus + featMod('reflex'),
+      will: row.will + m.wis + saveBonus + featMod('will'),
     },
     armorCheckPenalty: acp,
     kit: k, armor, shield,
     featIds: [...new Set(all.map(baseFeat))],
     featSlots: slots, grantedFeats,
     skillBudget, ranksSpent: Object.values(b.ranks).reduce((s, v) => s + v, 0), maxRanks,
-    skills: skillLines, attacks, weapon,
+    skills: skillLines, attacks, weapon, featEffects, features,
   };
 }
 
@@ -364,13 +427,25 @@ export interface FeatOption {
 }
 
 /** Feats a slot can take, with their choices (Weapon Focus per kit weapon, Skill Focus per skill), sorted by name. */
+/** The feats of a sheet as written in the build, with their choices (weapon-focus:longsword), chosen and granted. */
+const chosenFeats = (c: CharacterSheet): string[] => [...c.featSlots.map((s) => c.build.feats[s.id]).filter((f): f is string => !!f), ...c.grantedFeats];
+
 export function featOptions(c: CharacterSheet, slot: FeatSlot): FeatOption[] {
   const out: FeatOption[] = [];
   for (const f of [...allFeats].sort((a, b) => a.name.en.localeCompare(b.name.en))) {
     if (slot.combatOnly && !f.types.includes('combat')) continue;
     const unmet = unmetPrerequisites(f, c);
-    if (f.id === 'weapon-focus') for (const w of c.kit?.weapons ?? []) out.push({ id: `${f.id}:${w.id}`, label: `${f.name.en} (${item(w.id).name.en.toLowerCase()})`, feat: f, unmet });
-    else if (f.id === 'skill-focus') for (const s of skills) out.push({ id: `${f.id}:${s.id}`, label: `${f.name.en} (${s.name.en.toLowerCase()})`, feat: f, unmet });
+    const kind = FEAT_CHOICES[f.id];
+    // a feat for one choice needs its prerequisite feats for the same choice (Weapon Specialization: Weapon Focus with that weapon)
+    const sameChoice = (choice: string, name: string) => [...unmet, ...(f.prerequisites?.feats ?? [])
+      .filter((p) => FEAT_CHOICES[baseFeat(p)] && !chosenFeats(c).includes(`${baseFeat(p)}:${choice}`) && c.featIds.includes(baseFeat(p)))
+      .map((p) => `${allFeats.find((x) => x.id === baseFeat(p))?.name.en ?? p} (${name})`)];
+    const each = (choices: { id: string; name: string }[]) => {
+      for (const x of choices) out.push({ id: `${f.id}:${x.id}`, label: `${f.name.en} (${x.name.toLowerCase()})`, feat: f, unmet: sameChoice(x.id, x.name.toLowerCase()) });
+    };
+    if (kind === 'weapon') each((c.kit?.weapons ?? []).map((w) => ({ id: w.id, name: item(w.id).name.en })));
+    else if (kind === 'skill') each(skills.map((s) => ({ id: s.id, name: s.name.en })));
+    else if (kind === 'school') each(arcaneSchools.filter((x) => x.specialist).map((x) => ({ id: x.id, name: x.name.en })));
     else out.push({ id: f.id, label: f.name.en, feat: f, unmet });
   }
   return out;
@@ -394,6 +469,12 @@ export function buildProblems(b: CharacterBuild): string[] {
   }
   if (c.race.abilityScores.choice && !b.raceChoice) out.push('Choose the ability for the racial bonus');
   if (!allowedAlignments(b.classId).includes(b.alignment)) out.push(`Alignment ${b.alignment} is not allowed for the ${b.classId}`);
+  if (choosesEnergy(b) && !b.energy) out.push('Choose the energy you channel: positive (cures) or negative (inflict spells)');
+  if (hasOpposition(b)) {
+    const opp = b.opposition ?? [];
+    const ok = opp.length === 2 && new Set(opp).size === 2 && opp.every((x) => x !== b.school && arcaneSchools.some((s) => s.id === x && s.specialist));
+    if (!ok) out.push('Choose two opposition schools, other than your own school');
+  } else if ((b.opposition ?? []).length) out.push('Only a specialist wizard has opposition schools');
   for (const l of rules.abilityScores.increases.levels) {
     const a = b.increases[String(l)];
     if (a && !ABILITIES.includes(a)) out.push(`Unknown ability for the increase at level ${l}: ${a}`);
@@ -421,7 +502,7 @@ export function buildProblems(b: CharacterBuild): string[] {
   }
   if (c.ranksSpent > c.skillBudget) out.push(`Skill ranks: ${c.ranksSpent} of ${c.skillBudget} spent`);
   const chosen = b.cantrips ?? [];
-  const options = cantripOptions(b.classId);
+  const options = cantripOptions(b.classId, b.opposition ?? []);
   for (const id of chosen) if (!options.includes(id)) out.push(`${id} is not a cantrip of the ${b.classId}`);
   if (new Set(chosen).size < chosen.length) out.push('A cantrip is chosen twice');
   if (chosen.length > c.cantripSlots) out.push(`Cantrips: ${chosen.length} chosen, ${c.cantripSlots} at this level`);
@@ -482,7 +563,7 @@ export function pendingChoices(b: CharacterBuild): PendingChoices {
   }
   return {
     // a class with fewer full cantrip records than slots leaves nothing open
-    cantrips: sp?.mode === 'spontaneous' ? Math.max(0, Math.min(c.cantripSlots, cantripOptions(b.classId).length) - (b.cantrips ?? []).length) : 0,
+    cantrips: sp?.mode === 'spontaneous' ? Math.max(0, Math.min(c.cantripSlots, cantripOptions(b.classId, b.opposition ?? []).length) - (b.cantrips ?? []).length) : 0,
     spellbook: Math.max(0, Math.min(spellbookCapacity(c.cls, c.level, c.modifiers.int) - book.length, bookRoom)),
     spellsKnown: known,
     feats: c.featSlots.filter((s) => !b.feats[s.id]).map((s) => s.label),
@@ -507,7 +588,7 @@ const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'class
   fighter: {
     alignment: 'ln', raceChoice: 'str', scores: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 8 },
     feats: { 'general-1': 'toughness', race: 'dodge', 'class-1': 'weapon-focus:longsword' },
-    ranks: { perception: 1, climb: 1, intimidate: 1 }, domains: [], school: null, weapon: 'longsword', cantrips: [], spellbook: [], spellsKnown: {},
+    ranks: { perception: 1, climb: 1, intimidate: 1 }, domains: [], school: null, weapon: 'longsword', cantrips: [], spellbook: [], spellsKnown: {}, energy: null, opposition: [],
   },
   rogue: {
     alignment: 'cn', raceChoice: 'dex', scores: { str: 12, dex: 16, con: 12, int: 14, wis: 10, cha: 10 },
@@ -516,13 +597,13 @@ const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'class
       perception: 1, stealth: 1, 'disable-device': 1, acrobatics: 1, 'sense-motive': 1, climb: 1, 'escape-artist': 1,
       'sleight-of-hand': 1, bluff: 1, diplomacy: 1, 'knowledge-dungeoneering': 1,
     },
-    domains: [], school: null, weapon: 'short-sword', cantrips: [], spellbook: [], spellsKnown: {},
+    domains: [], school: null, weapon: 'short-sword', cantrips: [], spellbook: [], spellsKnown: {}, energy: null, opposition: [],
   },
   cleric: {
     alignment: 'ng', raceChoice: 'wis', scores: { str: 14, dex: 10, con: 14, int: 10, wis: 16, cha: 10 },
     feats: { 'general-1': 'toughness', race: 'improved-initiative' },
     ranks: { perception: 1, heal: 1, 'knowledge-religion': 1 }, domains: ['good', 'healing'], school: null, weapon: 'heavy-mace',
-    cantrips: ['resistance', 'virtue', 'guidance'], spellbook: [], spellsKnown: {},
+    cantrips: ['resistance', 'virtue', 'guidance'], spellbook: [], spellsKnown: {}, energy: null, opposition: [],
   },
   wizard: {
     alignment: 'n', raceChoice: 'int', scores: { str: 10, dex: 14, con: 14, int: 16, wis: 10, cha: 10 },
@@ -531,7 +612,7 @@ const PREGENERATED: Record<string, Omit<CharacterBuild, 'name' | 'race' | 'class
       'knowledge-arcana': 1, spellcraft: 1, perception: 1, 'knowledge-dungeoneering': 1, 'knowledge-planes': 1, linguistics: 1, appraise: 1,
     },
     domains: [], school: 'evocation', weapon: 'quarterstaff', cantrips: ['acid-splash', 'ray-of-frost', 'daze'],
-    spellbook: ['magic-missile', 'mage-armor', 'sleep', 'color-spray', 'burning-hands', 'shield', 'shocking-grasp'], spellsKnown: {},
+    spellbook: ['magic-missile', 'mage-armor', 'sleep', 'color-spray', 'burning-hands', 'shield', 'shocking-grasp'], spellsKnown: {}, energy: null, opposition: ['divination', 'necromancy'],
   },
 };
 
@@ -580,5 +661,7 @@ export function normalizeBuild(raw: unknown): CharacterBuild {
     cantrips: Array.isArray(o.cantrips) ? o.cantrips.map(String) : [],
     spellbook: Array.isArray(o.spellbook) ? o.spellbook.map(String) : [],
     spellsKnown: Object.fromEntries(Object.entries(o.spellsKnown ?? {}).map(([l, ids]) => [l, Array.isArray(ids) ? ids.map(String) : []])),
+    energy: o.energy === 'positive' || o.energy === 'negative' ? o.energy : null,
+    opposition: Array.isArray(o.opposition) ? o.opposition.map(String) : [],
   };
 }

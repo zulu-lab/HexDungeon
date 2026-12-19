@@ -60,7 +60,7 @@ test('cantrips: a fixed number from the level-0 column, chosen once, then at wil
   // a prepared caster prepares its cantrips after each rest: nothing to choose once and for all
   assert.equal(pendingChoices({ ...w, cantrips: [] }).cantrips, 0);
   // a spontaneous caster knows them: an open choice, not an error, like its spells known
-  const sorcerer = { ...w, classId: 'sorcerer', raceChoice: 'cha' as const, cantrips: [], spellbook: [], school: null, ranks: {} };
+  const sorcerer = { ...w, classId: 'sorcerer', raceChoice: 'cha' as const, cantrips: [], spellbook: [], school: null, opposition: [], ranks: {} };
   assert.deepEqual(buildProblems(sorcerer), []);
   assert.equal(pendingChoices(sorcerer).cantrips, 4);
   assert.deepEqual(pendingChoices(sorcerer).spellsKnown, { 1: 2 });

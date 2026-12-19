@@ -37,6 +37,10 @@ export interface Hero {
   learned?: string[];
   /** Wizards: spells whose copy failed, with the Spellcraft ranks then: they can be tried again with a new rank. */
   copyFailed?: Record<string, number>;
+  /** Clerics: channel energy used since the last rest. */
+  channelUsed?: number;
+  /** An item made in the lobby since the last rest (one a day: crafting.json itemsPerDay). */
+  craftedToday?: boolean;
   /** Spells that still last (mage armor for hours, bless for minutes): they go into the next fight and run down on the map. */
   effects?: ActiveEffect[];
   /** Temporary hit points that still last (false life), lost first. */
@@ -145,14 +149,14 @@ export function heroStats(h: Hero): HeroStats {
   const ac = c.ac + dex + acShift(list, worn);
   const touch = c.touchAc + dex + acShift(list, worn, [], TOUCH_EXCLUDED);
   const flat = c.flatFootedAc + acShift(list, worn, [], ['dodge']);
-  const damageBonus = (ranged && attack.mode !== 'thrown' ? 0 : str) + stackModifiers(list, 'weapon-damage');
+  const damageBonus = (ranged && attack.mode !== 'thrown' ? 0 : str) + stackModifiers(list, 'weapon-damage') + stackModifiers(list, ranged ? 'ranged-damage' : 'melee-damage');
   const saves = stackModifiers(list, 'saves');
   return {
     ac,
     touchAc: touch,
     flatFootedAc: flat,
     bab: c.bab[0]!,
-    attackBonus: attack.attack + (ranged ? dex : str) + stackModifiers(list, 'attack') + (ranged ? 0 : stackModifiers(list, 'melee-attack')),
+    attackBonus: attack.attack + (ranged ? dex : str) + stackModifiers(list, 'attack') + stackModifiers(list, ranged ? 'ranged-attack' : 'melee-attack'),
     damage: damageBonus ? addBonus(attack.damage, damageBonus) : attack.damage,
     perception: skillBonus(h, 'perception') ?? c.modifiers.wis,
     fortitude: c.saves.fortitude + saves,

@@ -77,8 +77,14 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       preparato in una cura; chi lancia spontaneamente sceglie i conosciuti a ogni livello; tutto torna col riposo
 - [x] Grimorio del mago: gratis 3 + Int alla creazione e 2 a ogni livello, gli altri ricopiati nella lobby da pergamene
       o dal maestro di incantesimi con Sapienza Magica (`learnableSpells`, `learnSpell`, dati `lobby.spellLearning`)
-- [ ] Le orazioni Guidance, Stabilize, Light e Detect Magic hanno la scheda ma non hanno ancora effetto nel dungeon;
-      scuole opposte del mago e grimori trovati nel dungeon da ricopiare
+- [x] Talenti con un tasto: opzioni di combattimento (Attacco poderoso, Maestria, Mira letale, Colpo arcano),
+      Incalzare, Tiro rapido e i passivi dai loro effetti; Scrivere pergamene e Mescere pozioni nella lobby
+- [x] Chierico: energia scelta una volta dal neutrale, incanalare energia in scontro e fra gli scontri; mago: scuole
+      opposte (due slot) e grimori trovati negli scrigni da ricopiare; privilegi di guerriero e ladro nel dungeon
+- [x] In grigio nella scheda e al passaggio di livello ciò che non ha effetto nel dungeon (talenti, privilegi,
+      abilità, incantesimi, poteri di dominio e di scuola)
+- [ ] Le orazioni Guidance, Stabilize, Light e Detect Magic, i poteri dei domini e delle scuole, le manovre e il
+      combattimento con due armi sono ancora in grigio
 - [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
       con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone,
       tesoro tarato sulla ricchezza per livello, materiali (`materials.json`). Serve `data/quest-schemas.json` dall'agent dei dati

@@ -18,6 +18,7 @@ import kitsJson from '../../../data/kits.json' with { type: 'json' };
 import craftingJson from '../../../data/crafting.json' with { type: 'json' };
 import materialsJson from '../../../data/materials.json' with { type: 'json' };
 import domainsJson from '../../../data/domains.json' with { type: 'json' };
+import schoolsJson from '../../../data/arcane-schools.json' with { type: 'json' };
 
 export type AbilityId = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 /** English name plus the Italian one (null until translated). */
@@ -366,7 +367,11 @@ export interface DungeonRules {
     coinsCp: string | number;
     items: { id: string; chance: number }[];
     /** Sometimes a locked chest: opening it adds its own coins and items. */
-    lockedChest: { chance: number; text: string; check: SkillCheck; coinsCp: string | number; items: { id: string; chance: number }[] };
+    lockedChest: {
+      chance: number; text: string; check: SkillCheck; coinsCp: string | number; items: { id: string; chance: number }[];
+      /** A wizard's spellbook in the chest: some spells of the class list, up to a spell level that grows with the floor. */
+      spellbook: { chance: number; class: string; spells: string; maxSpellLevel: string };
+    };
   };
   traps: {
     id: string; name: Name; spot: SkillCheck;
@@ -430,7 +435,12 @@ export interface Crafting {
   magic: {
     sellPrice: string;
     zeroLevelSpellValue: number;
-    itemTypes: { id: string; basePrice?: string; spellLevels?: [number, number]; excludedRange?: string }[];
+    /** The skill of the creation check (spellcraft), its DC on the item's caster level, and what the maker pays. */
+    skill: string;
+    checkDc: string;
+    creationCost: string;
+    itemsPerDay: number;
+    itemTypes: { id: string; feat: string; basePrice?: string; spellLevels?: [number, number]; excludedRange?: string }[];
   };
 }
 
@@ -464,6 +474,9 @@ export const crafting = craftingJson as unknown as Crafting;
 export const materials = (materialsJson as unknown as { materials: Material[] }).materials;
 /** Cleric domains: the domain spell of each spell level. */
 export const domains = (domainsJson as unknown as { domains: Domain[] }).domains;
+/** The arcane schools of the wizard (data/arcane-schools.json): the eight schools a specialist picks from, and universalist. */
+export interface ArcaneSchool { id: string; name: Name; specialist: boolean }
+export const arcaneSchools = schoolsJson as unknown as ArcaneSchool[];
 
 /** The 4 MVP classes (docs/piano.md). */
 export const MVP_CLASSES = ['fighter', 'rogue', 'cleric', 'wizard'] as const;

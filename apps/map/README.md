@@ -28,7 +28,13 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
   incantesimi del giorno (pulsante «Prepare spells», finestra con uno slot per riga e lo slot di dominio o di scuola).
   Il riquadro mostra cosa resta fino al prossimo riposo; il passaggio di livello aggiunge le pagine gratuite del grimorio
   o gli incantesimi conosciuti. Nella lobby il mago ricopia altri incantesimi da una pergamena («Copy») o dal maestro di
-  incantesimi («Learn»), con un tiro di Sapienza Magica mostrato nel messaggio.
+  incantesimi («Learn»), con un tiro di Sapienza Magica mostrato nel messaggio, e anche dai grimori trovati negli
+  scrigni (che restano nello zaino).
+- **Talenti e poteri:** nel riquadro «Party» ogni membro ha l'elenco dei suoi talenti (in grigio quelli senza effetto
+  nel dungeon) e gli usi di incanalare energia del chierico. Nella lobby chi ha Scrivere pergamene o Mescere pozioni
+  sceglie l'oggetto e preme «Make» (uno al giorno, il tiro nel messaggio). Nella schermata di scontro il gruppo
+  «Feats and powers» raccoglie le opzioni dei talenti (Attacco poderoso…, gratuite, fino al turno dopo) e incanalare
+  energia; Incalzare e Tiro rapido stanno fra gli attacchi.
 - **Incantesimi ed effetti:** fra uno scontro e l'altro l'eroe (e il compagno lanciatore) può lanciare incantesimi
   che curano o durano, scelti da un elenco del motore (pulsante «Cast»). CA, attacco, danni e tiri salvezza dei
   pannelli contano gli effetti attivi, mostrati con il tempo che resta; durano oltre lo scontro e finiscono col

@@ -1610,7 +1610,7 @@
       ],
       "domainSlot": 1,
       "spontaneous": {
-        "note": "Spontaneous casting: a prepared spell (not the domain slot) can be lost to cast the spell of the same level listed here. Positive energy for clerics who are not evil, negative energy for evil ones (house rule: the choice of a neutral cleric of the Core Rulebook is made by the alignment)",
+        "note": "Spontaneous casting: a prepared spell (not the domain slot) can be lost to cast the spell of the same level listed here. Positive energy (cures) for a good cleric, negative (inflict spells) for an evil one; a neutral cleric chooses once, at creation, and keeps the choice for channel energy too (Core Rulebook)",
         "positive": { "1": "cure-light-wounds", "2": "cure-moderate-wounds", "3": "cure-serious-wounds", "4": "cure-critical-wounds" },
         "negative": { "1": "inflict-light-wounds", "2": "inflict-moderate-wounds", "3": "inflict-serious-wounds", "4": "inflict-critical-wounds" }
       },
@@ -1647,6 +1647,9 @@
           19
         ],
         "text": "3 + Cha modifier times per day, a 6-hex burst that heals the living or harms undead (positive) or the reverse (negative). Will save DC 10 + half level + Cha modifier for half.",
+        "uses": "3 + chaMod",
+        "saveDc": "10 + floor(level / 2) + chaMod",
+        "mvpTargets": "Single line without a grid: the burst reaches every ally (healing) or every foe it harms",
         "values": {
           "1": "1d6",
           "3": "2d6",

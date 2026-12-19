@@ -7,10 +7,10 @@
  * (seedFrom(seed, "step", step)), so a replay gives the same rolls. The engine decides; the narrator only tells
  * the outcome afterwards. What the first version leaves out is listed in docs/motore-e-dati.md.
  */
-import { abilityModifier, type CharacterSheet } from './character.ts';
+import { abilityModifier, energyOf, type CharacterSheet } from './character.ts';
 import { createRng, roll, type Roll } from './dice.ts';
 import {
-  condition as conditionById, dungeonRules, item, monster as monsterById, rules, spells as allSpells, type AbilityId, type Effect,
+  condition as conditionById, dungeonRules, feats as allFeats, item, monster as monsterById, rules, spells as allSpells, type AbilityId, type Effect,
   type Monster, type MonsterAttack, type Spell,
 } from './data.ts';
 import { seedFrom } from './dungeon.ts';
@@ -52,10 +52,14 @@ export interface Fighter {
   shown?: string;
   /** Flat-footed until it acts for the first time. */
   acted: boolean;
+  /** No attack of opportunity left this round (one a round; more with Combat Reflexes, aooCount counts them). */
   aooUsed: boolean;
+  aooCount?: number;
   conditions: ActiveCondition[];
   buffs: ActiveBuff[];
   out: null | 'dead' | 'fled';
+  /** Uncanny dodge (rogue 4th): never flat-footed. */
+  uncanny?: boolean;
 }
 
 /** What the hero still has this turn. */
@@ -112,7 +116,12 @@ export function fighterStats(fight: Fight, id = 'hero'): HeroStats {
 }
 
 export type HeroAction =
-  | { type: 'attack'; target: string; weapon: string; mode: 'melee' | 'ranged' | 'thrown' }
+  /** feat: an attack of a feat (cleave, great-cleave: more foes after a hit; rapid-shot: two shots, a full-round action) */
+  | { type: 'attack'; target: string; weapon: string; mode: 'melee' | 'ranged' | 'thrown'; feat?: string }
+  /** A combat option of a feat (Power Attack, Combat Expertise, Deadly Aim, Arcane Strike): free, until the next turn. */
+  | { type: 'option'; feat: string }
+  /** Clerics: channel energy, healing the party or harming foes (the undead for positive energy, the living for negative). */
+  | { type: 'channel'; aim: 'heal' | 'harm' }
   | { type: 'charge'; target: string }
   | { type: 'advance' }
   | { type: 'retreat' }
@@ -146,6 +155,49 @@ export const COMBAT_CONDITIONS = new Set([
 ]);
 const NO_ACTIONS = new Set(['no-actions', 'helpless', 'unconscious']);
 const MODIFIER_STATS = new Set(['ac', 'attack', 'melee-attack', 'saves', 'weapon-damage', 'next-attack', 'str', 'dex', 'speed']);
+
+// ---------------------------------------------------------------- feats and class features in a fight
+
+/** The feat effects of a hero (with the choice made for them): rules and situational modifiers that a fight applies. */
+const featRules = (h: Hero, id: string) => heroSheet(h).featEffects.filter((x) => x.effect.type === 'rule' && x.effect.id === id);
+const featVars = (h: Hero): Record<string, number> => {
+  const sheet = heroSheet(h);
+  const sp = sheet.cls.spells;
+  return {
+    level: h.level, bab: sheet.bab[0]!, casterLevel: sp ? evaluateFormula(sp.casterLevel, { level: h.level }).value : 0,
+    ...Object.fromEntries(Object.entries(sheet.modifiers).map(([a, v]) => [`${a}Mod`, v])),
+  };
+};
+/** Sum of a hero's feat modifiers to a stat in a situation ("within-6-hexes"), or always on when `when` is null. */
+function featBonus(h: Hero, stat: string, when: string | null, choice?: string): number {
+  return heroSheet(h).featEffects
+    .filter(({ effect: e, choice: c }) => e.type === 'modifier' && e.stat === stat && (when ? e.when === when : !e.when) && (choice === undefined || c === choice))
+    .reduce((sum, { effect }) => sum + evaluateFormula(effect.value as string | number, featVars(h)).value, 0);
+}
+
+/** The combat options of a hero's feats (Power Attack…): the feat and its rule. */
+export const combatOptions = (h: Hero) => featRules(h, 'combat-option').map((x) => ({ feat: x.feat, rule: x.effect }));
+
+/** Clerics: channel energy now (positive or negative), the dice, uses left and the save DC; null without the feature. */
+export function channelOf(h: Hero): { energy: 'positive' | 'negative'; dice: string; uses: number; left: number; dc: number } | null {
+  const sheet = heroSheet(h);
+  const f = sheet.cls.features.find((x) => x.id === 'channel-energy');
+  const energy = energyOf(h.build);
+  if (!f || !energy || !sheet.features.includes('channel-energy')) return null;
+  const vars = featVars(h);
+  const dice = Object.entries((f.values ?? {}) as Record<string, string>).filter(([l]) => Number(l) <= h.level).pop()?.[1] ?? '1d6';
+  const uses = evaluateFormula(String(f.uses ?? '3 + chaMod'), vars).value
+    + featRules(h, 'channel-uses').reduce((n, x) => n + evaluateFormula(x.effect.value as string | number, vars).value, 0);
+  const dc = evaluateFormula(String(f.saveDc ?? '10 + floor(level / 2) + chaMod'), vars).value + featBonus(h, 'channel-dc', null);
+  return { energy, dice, uses: Math.max(0, uses), left: Math.max(0, uses - (h.channelUsed ?? 0)), dc };
+}
+
+/** Attacks of opportunity a fighter can make in a round: 1, plus Dex modifier with Combat Reflexes. */
+function aooPerRound(f: Fighter, party: Party): number {
+  const h = f.side === 'hero' ? party[f.id] : undefined;
+  if (!h) return 1;
+  return 1 + Math.max(0, featRules(h, 'extra-attacks-of-opportunity').reduce((n, x) => n + evaluateFormula(x.effect.value as string | number, featVars(h)).value, 0));
+}
 /** Spell rules that are handled here or change nothing in a fight on the line. */
 const HANDLED_RULES = new Set([
   'counters', 'reversed-on-undead', 'immune-for', 'waking', 'ignores-concealment', 'new-save-each-round', 'undead-flee',
@@ -181,7 +233,8 @@ function conditionRules(f: Fighter): Set<string> {
   return out;
 }
 const canAct = (f: Fighter) => alive(f) && ![...conditionRules(f)].some((r) => NO_ACTIONS.has(r));
-const losesDex = (f: Fighter) => !f.acted || [...conditionRules(f)].some((r) => r === 'loses-dex-to-ac' || r === 'helpless');
+/** Denied its Dex bonus: flat-footed before it acts (not with uncanny dodge), or a condition that takes it away. */
+const losesDex = (f: Fighter) => (!f.acted && !f.uncanny) || [...conditionRules(f)].some((r) => r === 'loses-dex-to-ac' || r === 'helpless');
 
 function immunities(f: Fighter): Set<string> {
   const m = mon(f);
@@ -216,7 +269,7 @@ function abilityShift(f: Fighter, a: AbilityId, sheet: CharacterSheet | null): n
  * Armor class against an attack. A creature denied its Dex bonus (flat-footed, stunned, blinded) loses Dex and
  * dodge bonuses; a helpless one counts Dex 0. Touch attacks ignore armor, shield and natural armor.
  */
-function armorClass(f: Fighter, party: Party, kind: 'melee' | 'ranged', touch: boolean): number {
+function armorClass(f: Fighter, party: Party, kind: 'melee' | 'ranged', touch: boolean, situation?: string): number {
   const noDex = losesDex(f);
   let ac: number;
   let worn = { armor: 0, shield: 0 };
@@ -225,6 +278,8 @@ function armorClass(f: Fighter, party: Party, kind: 'melee' | 'ranged', touch: b
     worn = wornAc(s);
     ac = noDex ? (touch ? s.touchAc - (s.ac - s.flatFootedAc) : s.flatFootedAc) : touch ? s.touchAc : s.ac;
     if (!noDex) ac += abilityShift(f, 'dex', s);
+    // feats that count in one situation (Mobility: +4 dodge against attacks of opportunity for moving)
+    if (situation && !noDex) ac += featBonus(party[f.id]!, 'ac', situation);
   } else {
     const a = mon(f)!.ac!;
     ac = noDex ? (touch ? a.touch - (a.normal - a.flatFooted) : a.flatFooted) : touch ? a.touch : a.normal;
@@ -382,11 +437,15 @@ interface AttackSpec {
   sneak?: string;
   /** Flat bonus to weapon damage (divine favor). */
   damageBonus?: number;
+  /** Bonus on the roll that confirms a critical hit (Critical Focus). */
+  confirm?: number;
+  /** The situation of the target's armor class ("provoked-by-moving" for an attack of opportunity on a moving foe). */
+  situation?: string;
 }
 
 function attack(c: Combat, party: Party, att: Fighter, target: Fighter, a: AttackSpec, rng: () => number): boolean {
-  const ac = armorClass(target, party, a.kind, a.touch);
-  let bonus = a.bonus + modifier(att, 'attack') + (a.kind === 'melee' ? modifier(att, 'melee-attack') : 0);
+  const ac = armorClass(target, party, a.kind, a.touch, a.situation);
+  let bonus = a.bonus + modifier(att, 'attack') + modifier(att, a.kind === 'melee' ? 'melee-attack' : 'ranged-attack');
   const next = att.buffs.find((b) => b.effects.some((e) => e.stat === 'next-attack'));
   if (next) {
     bonus += Number(next.effects.find((e) => e.stat === 'next-attack')!.value);
@@ -411,7 +470,7 @@ function attack(c: Combat, party: Party, att: Fighter, target: Fighter, a: Attac
   if (nat >= a.critical.from && !immunities(target).has('critical-hits')) {
     const confirm = d20(rng);
     rolls.push(confirm);
-    if (confirm.dice[0] !== 1 && (confirm.dice[0] === 20 || confirm.total + bonus >= ac)) { mult = a.critical.x; c.notable.push(`${att.name} landed a critical hit`); }
+    if (confirm.dice[0] !== 1 && (confirm.dice[0] === 20 || confirm.total + bonus + (a.confirm ?? 0) >= ac)) { mult = a.critical.x; c.notable.push(`${att.name} landed a critical hit`); }
   }
   if (a.damage === null) {
     log(c, `${att.name}: ${a.name} hits ${target.name} (${vs})`, rolls);
@@ -454,16 +513,19 @@ function heroAttackSpec(hero: Hero, f: Fighter, weapon: string, mode: 'melee' | 
   const dexShift = abilityShift(f, 'dex', sheet);
   const sneak = sheet.cls.features.find((x) => x.id === 'sneak-attack');
   const sneakDice = sneak?.values ? Object.entries(sneak.values as Record<string, string>).filter(([l]) => Number(l) <= hero.level).pop()?.[1] : undefined;
+  // Point-Blank Shot: +1 on ranged attack and damage within 6 hexes
+  const close = ranged && distance <= 6 ? featBonus(hero, 'ranged-attack-and-damage', 'within-6-hexes') : 0;
   return {
     name: w.name.en.toLowerCase(),
-    bonus: line.attack - 2 * increments + (ranged ? dexShift : strShift),
+    bonus: line.attack - 2 * increments + (ranged ? dexShift : strShift) + close,
     damage: line.damage + (ranged && mode !== 'thrown' ? '' : strShift ? signed(strShift) : ''),
     damageTypes: w.damageType ?? ['bludgeoning'],
     critical: line.critical,
     kind: ranged ? 'ranged' : 'melee',
     touch: false,
     weapon: true,
-    damageBonus: modifier(f, 'weapon-damage'),
+    damageBonus: modifier(f, 'weapon-damage') + modifier(f, ranged ? 'ranged-damage' : 'melee-damage') + close,
+    confirm: featBonus(hero, 'critical-confirmation', null),
     ...(sneakDice && (!ranged || distance <= 6) ? { sneak: sneakDice } : {}),
   };
 }
@@ -499,19 +561,21 @@ function meleeLine(h: Hero) {
 }
 
 /** Attacks of opportunity against a creature that moves away, casts or shoots next to its foes. */
-function provoke(c: Combat, party: Party, mover: Fighter, why: string, rng: () => number) {
+function provoke(c: Combat, party: Party, mover: Fighter, why: string, rng: () => number, moving = false) {
+  const situation = moving ? { situation: 'provoked-by-moving' } : {};
   for (const f of foesOf(c, mover)) {
     if (!alive(mover) || f.aooUsed || !threatens(f, mover)) continue;
-    f.aooUsed = true;
+    f.aooCount = (f.aooCount ?? 0) + 1;
+    f.aooUsed = f.aooCount >= aooPerRound(f, party);
     log(c, `${mover.name} ${why}: attack of opportunity from ${f.name}`);
     if (f.side === 'hero') {
       const member = party[f.id]!;
       const melee = meleeLine(member);
-      if (melee) attack(c, party, f, mover, heroAttackSpec(member, f, melee.weapon, 'melee', dist(f, mover)), rng);
+      if (melee) attack(c, party, f, mover, { ...heroAttackSpec(member, f, melee.weapon, 'melee', dist(f, mover)), ...situation }, rng);
     } else {
       const a = meleeAttacks(mon(f)!)[0]!;
       if (a.type === 'swarm') swarmDamage(c, f, mover, a, rng);
-      else attack(c, party, f, mover, monsterAttackSpec(mon(f)!, f, a), rng);
+      else attack(c, party, f, mover, { ...monsterAttackSpec(mon(f)!, f, a), ...situation }, rng);
     }
   }
 }
@@ -550,6 +614,7 @@ export function startCombat(seed: number, hero: Hero, groups: FoeGroup[], compan
   const member = (id: string, h: Hero, pos: number): Fighter => ({
     id, side: 'hero', name: h.name, pos, hp: h.hp, maxHp: h.maxHp, tempHp: h.tempHp ?? 0,
     initiative: 0, acted: false, aooUsed: false, conditions: [], buffs: [...structuredClone(h.effects ?? []), ...gearBuff(h)], out: h.hp > cfg().deathAt ? null : 'dead',
+    ...(heroSheet(h).features.includes('uncanny-dodge') ? { uncanny: true } : {}),
   });
   c.fighters.push(member('hero', hero, 0));
   // the defender stands next to the hero; the healer and the archer 1 hex behind
@@ -596,7 +661,9 @@ const heroOf = (c: Combat) => fighter(c, 'hero');
 function beginTurn(c: Combat, f: Fighter, party: Party, rng: () => number) {
   f.acted = true;
   f.aooUsed = false;
-  f.buffs = f.buffs.filter((b) => b.source !== 'total-defense' && b.source !== 'charge');
+  f.aooCount = 0;
+  // what lasts until the next turn: total defense, a charge, the options and penalties of feats (source "feat:power-attack")
+  f.buffs = f.buffs.filter((b) => b.source !== 'total-defense' && b.source !== 'charge' && !b.source.startsWith('feat:'));
   for (const b of f.buffs) if (b.rounds !== null) b.rounds--;
   f.buffs = f.buffs.filter((b) => b.rounds === null || b.rounds > 0);
   for (const x of f.conditions) {
@@ -967,7 +1034,8 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
   const sp = sheet.cls.spells;
   const casterLevel = item ? item.casterLevel : evaluateFormula(sp!.casterLevel, { level: hero.level }).value;
   const castMod = item || !sp ? Math.floor(spellLevel / 2) : sheet.modifiers[sp.ability];
-  const dc = item ? item.dc : 10 + spellLevel + castMod;
+  // Spell Focus: +1 to the DC of the spells of the chosen school
+  const dc = item ? item.dc : 10 + spellLevel + castMod + featBonus(hero, 'chosen-school-dc', null, s.school);
   const vars = { level: casterLevel, bab: sheet.bab[0]!, wisMod: sheet.modifiers.wis, intMod: sheet.modifiers.int, chaMod: sheet.modifiers.cha };
   log(c, item?.potion ? `${h.name} drinks a ${item.name.toLowerCase()}` : item ? `${h.name} reads a ${item.name.toLowerCase()}` : `${h.name} casts ${s.name.en}`);
   // casting next to a foe: cast defensively (concentration DC 15 + 2 x spell level) instead of provoking
@@ -1163,12 +1231,33 @@ export function memberActions(fight: Fight, id: string): ActionOption[] {
         if (a.mode === 'melee' ? d > 1 : !a.rangeIncrement || d > a.rangeIncrement * (a.mode === 'thrown' ? 5 : 10) || d < 1) continue;
         if (blocked(c, h, f) && a.mode === 'melee') continue;
         const spec = heroAttackSpec(hero, h, a.weapon, a.mode, d);
-        const bonus = spec.bonus + (a.mode === 'melee' ? 0 : intoMelee(c, h, f, sheet.featIds));
-        out.push({
-          action: { type: 'attack', target: f.id, weapon: a.weapon, mode: a.mode },
-          label: `${a.mode === 'thrown' ? 'Throw' : a.mode === 'ranged' ? 'Shoot' : 'Attack'} ${f.name} with the ${spec.name} (${signed(bonus)})`,
-          cost: 'standard', ...(a.mode !== 'melee' && threatened ? { note: 'provokes attacks of opportunity' } : {}),
-        });
+        const bonus = spec.bonus + (a.mode === 'melee' ? 0 : intoMelee(c, h, f, sheet.featIds))
+          + modifier(h, 'attack') + modifier(h, a.mode === 'melee' ? 'melee-attack' : 'ranged-attack');
+        const verb = a.mode === 'thrown' ? 'Throw' : a.mode === 'ranged' ? 'Shoot' : 'Attack';
+        const note = a.mode !== 'melee' && threatened ? { note: 'provokes attacks of opportunity' } : {};
+        out.push({ action: { type: 'attack', target: f.id, weapon: a.weapon, mode: a.mode }, label: `${verb} ${f.name} with the ${spec.name} (${signed(bonus)})`, cost: 'standard', ...note });
+        // attacks of feats: Cleave (another foe next to you after a hit), Rapid Shot (two shots in a full round)
+        for (const r of featRules(hero, 'cleave')) {
+          if (a.mode !== 'melee' || foes.filter((x) => dist(h, x) <= 1).length < 2) continue;
+          out.push({ action: { type: 'attack', target: f.id, weapon: a.weapon, mode: a.mode, feat: r.feat }, label: `${featName(r.feat)}: attack ${f.name} (${signed(bonus)}), then another foe next to you if it hits`, cost: 'standard', note: `${signed(Number(r.effect.ac ?? 0))} AC until your next turn` });
+        }
+        for (const r of featRules(hero, 'extra-attack')) {
+          if (!fullRound || !((r.effect.modes as string[]) ?? []).includes(a.mode)) continue;
+          const pen = Number(r.effect.attack ?? 0);
+          out.push({ action: { type: 'attack', target: f.id, weapon: a.weapon, mode: a.mode, feat: r.feat }, label: `${featName(r.feat)}: ${1 + Number(r.effect.attacks ?? 1)} attacks on ${f.name} (${signed(bonus + pen)} each)`, cost: 'full-round', ...note });
+        }
+      }
+    }
+    // clerics: channel energy (a supernatural ability: it does not provoke)
+    const ch = channelOf(hero);
+    if (ch && ch.left > 0) {
+      const tag = `${ch.dice}, ${ch.left} left`;
+      const living = (x: Fighter) => mon(x)?.type !== 'undead';
+      if (ch.energy === 'positive') {
+        if (c.fighters.some((x) => x.side === h.side && x.out === null && x.hp < x.maxHp)) out.push({ action: { type: 'channel', aim: 'heal' }, label: `Channel positive energy: heal the party (${tag})`, cost: 'standard' });
+        if (foes.some((x) => !living(x))) out.push({ action: { type: 'channel', aim: 'harm' }, label: `Channel positive energy: harm the undead (${tag}, Will DC ${ch.dc} for half)`, cost: 'standard' });
+      } else if (foes.some(living)) {
+        out.push({ action: { type: 'channel', aim: 'harm' }, label: `Channel negative energy: harm the living foes (${tag}, Will DC ${ch.dc} for half)`, cost: 'standard' });
       }
     }
     const provokes = threatened ? { note: 'provokes attacks of opportunity' } : {};
@@ -1233,8 +1322,71 @@ export function memberActions(fight: Fight, id: string): ActionOption[] {
       out.push({ action: { type: 'charge', target: near.id }, label: `Charge ${near.name} (+2 attack, -2 AC)`, cost: 'full-round' });
     }
   }
+  // combat options of feats, chosen before attacking: they last until the next turn
+  if (t.standard) {
+    for (const o of combatOptions(hero)) {
+      if (h.buffs.some((b) => b.source === `feat:${o.feat}`)) continue;
+      const v = optionValues(hero, o.rule);
+      const dmg = item(hero.weapon).handling === 'two-handed' && (o.rule.modes as string[]).includes('melee') ? v.twoHanded : v.damage;
+      const parts = [v.attack ? `${signed(v.attack)} attack` : '', dmg ? `${signed(dmg)} damage` : '', v.ac ? `${signed(v.ac)} AC` : ''].filter(Boolean);
+      out.push({ action: { type: 'option', feat: o.feat }, label: `${featName(o.feat)} until your next turn (${parts.join(', ')}; ${(o.rule.modes as string[]).join(' and ')})`, cost: 'free' });
+    }
+  }
   out.push({ action: { type: 'end-turn' }, label: 'End turn', cost: 'free' });
   return out;
+}
+
+const featName = (id: string) => allFeats.find((x) => x.id === id)?.name.en ?? id;
+
+/** The numbers of a combat option for a hero now (they grow with the base attack bonus or the caster level). */
+function optionValues(h: Hero, rule: Effect): { attack: number; damage: number; twoHanded: number; ac: number } {
+  const vars = featVars(h);
+  const val = (x: unknown) => (x === undefined ? 0 : evaluateFormula(x as string | number, vars).value);
+  const damage = val(rule.damage);
+  return { attack: val(rule.attack), damage, twoHanded: rule.twoHandedDamage === undefined ? damage : val(rule.twoHandedDamage), ac: val(rule.ac) };
+}
+
+/** A combat option as a buff on the fighter until its next turn: attack penalty, damage and AC for the attacks it names. */
+function optionBuff(h: Hero, feat: string, rule: Effect): ActiveEffect {
+  const v = optionValues(h, rule);
+  const modes = (rule.modes as string[]) ?? [];
+  const melee = modes.includes('melee');
+  const ranged = modes.includes('ranged') || modes.includes('thrown');
+  const twoHanded = melee && item(h.weapon).handling === 'two-handed';
+  const effects: Effect[] = [];
+  const add = (stat: string, value: number, bonusType = 'untyped') => { if (value) effects.push({ type: 'modifier', stat, value, bonusType }); };
+  if (melee && ranged) add('attack', v.attack);
+  else add(melee ? 'melee-attack' : 'ranged-attack', v.attack);
+  if (melee) add('melee-damage', twoHanded ? v.twoHanded : v.damage);
+  if (ranged) add('ranged-damage', v.damage);
+  add('ac', v.ac, 'dodge');
+  return { source: `feat:${feat}`, rounds: null, effects };
+}
+
+/** Channel energy: heals every hero of the line, or harms the foes it hurts (Will save for half). */
+function channel(c: Combat, party: Party, id: string, aim: 'heal' | 'harm', rng: () => number) {
+  const hero = party[id]!;
+  const h = fighter(c, id);
+  const ch = channelOf(hero)!;
+  party[id] = { ...hero, channelUsed: (hero.channelUsed ?? 0) + 1 };
+  const r = rollExpr(ch.dice, rng);
+  if (aim === 'heal') {
+    log(c, `${h.name} channels positive energy`, r.rolls);
+    for (const t of c.fighters.filter((x) => x.side === h.side && x.out === null)) {
+      const healed = heal(t, r.total);
+      if (healed) log(c, `${t.name} heals ${healed}`);
+    }
+    return;
+  }
+  log(c, `${h.name} channels ${ch.energy} energy`, r.rolls);
+  const hit = foesOf(c, h).filter((x) => (mon(x)?.type === 'undead') === (ch.energy === 'positive'));
+  for (const t of hit) {
+    const sv = d20(rng);
+    const bonus = saveBonus(t, party, 'will');
+    const ok = sv.total + bonus >= ch.dc;
+    const dealt = hurt(c, t, ok ? Math.floor(r.total / 2) : r.total, ch.energy);
+    log(c, `${t.name}: Will ${sv.total}${signed(bonus)} = ${sv.total + bonus} vs DC ${ch.dc}${ok ? ', half' : ''}: ${dealt} damage`, [sv]);
+  }
 }
 
 /** Every action the player's hero can take now. */
@@ -1257,13 +1409,53 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
     case 'attack': {
       const target = fighter(c, action.target);
       if (action.mode !== 'melee') provoke(c, party, h, 'shoots next to a foe', rng);
-      const spec = heroAttackSpec(hero, h, action.weapon, action.mode, dist(h, target));
-      const penalty = action.mode === 'melee' ? 0 : intoMelee(c, h, target, heroSheet(hero).featIds);
-      if (penalty) log(c, `${h.name} shoots into melee (${penalty})`);
-      if (alive(h)) attack(c, party, h, target, { ...spec, bonus: spec.bonus + penalty }, rng);
+      const rule = action.feat ? heroSheet(hero).featEffects.find((x) => x.feat === action.feat && x.effect.type === 'rule')?.effect : undefined;
+      const strike = (t: Fighter, extra = 0) => {
+        const spec = heroAttackSpec(hero, h, action.weapon, action.mode, dist(h, t));
+        const penalty = action.mode === 'melee' ? 0 : intoMelee(c, h, t, heroSheet(hero).featIds);
+        if (penalty) log(c, `${h.name} shoots into melee (${penalty})`);
+        return alive(h) && attack(c, party, h, t, { ...spec, bonus: spec.bonus + penalty + extra }, rng);
+      };
+      if (rule?.id === 'extra-attack') {
+        // Rapid Shot: every attack at the penalty; once the target falls, the next shot goes to another foe in range
+        log(c, `${h.name} uses ${featName(action.feat!)}`);
+        let aim = target;
+        for (let i = 0; i <= Number(rule.attacks ?? 1) && alive(h); i++) {
+          if (!alive(aim)) { const next = foesOf(c, h).sort((a, b) => dist(h, a) - dist(h, b))[0]; if (!next) break; aim = next; }
+          strike(aim, Number(rule.attack ?? 0));
+        }
+        t.standard = false; t.move = false;
+        break;
+      }
+      let hit = strike(target);
+      if (rule?.id === 'cleave') {
+        // Cleave: after a hit, one more attack on another foe next to the attacker; Great Cleave goes on while it hits
+        h.buffs.push({ source: `feat:${action.feat}`, rounds: null, effects: [{ type: 'modifier', stat: 'ac', value: Number(rule.ac ?? -2), bonusType: 'penalty' }] });
+        const struck = new Set([target.id]);
+        while (hit && alive(h)) {
+          const next = foesOf(c, h).find((x) => dist(h, x) <= 1 && !struck.has(x.id));
+          if (!next) break;
+          struck.add(next.id);
+          log(c, `${featName(action.feat!)}: ${h.name} swings on at ${next.name}`);
+          hit = strike(next);
+          if (!rule.chain) break;
+        }
+      }
       useStandard();
       break;
     }
+    case 'option': {
+      const o = combatOptions(hero).find((x) => x.feat === action.feat)!;
+      const buff = optionBuff(hero, o.feat, o.rule);
+      h.buffs.push(buff);
+      log(c, `${h.name} uses ${featName(o.feat)}: ${buff.effects.map((e) => `${String(e.stat)} ${signed(Number(e.value))}`).join(', ')} until the next turn`);
+      break;
+    }
+    case 'channel':
+      channel(c, party, id, action.aim, rng);
+      hero = party[id]!;
+      useStandard();
+      break;
     case 'charge': {
       const target = fighter(c, action.target);
       moveOnLine(c, h, towards(h, target), dist(h, target) - 1);
@@ -1277,7 +1469,7 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
     }
     case 'advance': {
       const before = h.pos;
-      if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, party, h, 'moves', rng);
+      if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, party, h, 'moves', rng, true);
       if (alive(h)) moveOnLine(c, h, towards(h, near!), speed);
       log(c, `${h.name} advances ${Math.abs(h.pos - before)} hexes`);
       useMove(); t.moved = true;
@@ -1285,7 +1477,7 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
     }
     case 'retreat': {
       const before = h.pos;
-      if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, party, h, 'moves away', rng);
+      if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, party, h, 'moves away', rng, true);
       if (alive(h)) moveOnLine(c, h, (towards(h, near!) * -1) as 1 | -1, speed);
       log(c, `${h.name} falls back ${Math.abs(h.pos - before)} hexes`);
       useMove(); t.moved = true;
@@ -1302,7 +1494,7 @@ function act(c: Combat, party: Party, id: string, action: HeroAction, rng: () =>
       moveOnLine(c, h, dir, 1);
       if (speed * 2 > 1) {
         // the first hex does not provoke; leaving a square still threatened does
-        if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, party, h, 'keeps withdrawing', rng);
+        if (foesOf(c, h).some((f) => threatens(f, h))) provoke(c, party, h, 'keeps withdrawing', rng, true);
         if (alive(h)) moveOnLine(c, h, dir, speed * 2 - 1);
       }
       log(c, `${h.name} withdraws ${Math.abs(h.pos - before)} hexes`);
@@ -1405,8 +1597,16 @@ export function spellsBetweenFights(hero: Hero, companion: Companion | null, id 
   for (const p of potionsOf(caster).filter((p) => lastsOrHeals(p.spell!))) {
     out.push({ spell: p.spell!.id, item: p.id, label: `Drink a ${p.name.toLowerCase()} (${caster.items.filter((i) => i === p.id).length} left)` });
   }
+  // a cleric of positive energy heals the whole party with channel energy
+  const ch = channelOf(caster);
+  if (ch?.energy === 'positive' && ch.left > 0 && Object.values(party).some((x) => x.hp < x.maxHp)) {
+    out.push({ spell: CHANNEL, label: `Channel positive energy: heal the party (${ch.dice}, ${ch.left} left)` });
+  }
   return out;
 }
+
+/** The choice of spellsBetweenFights that stands for channel energy (no spell has this id). */
+export const CHANNEL = 'channel-energy';
 
 /** Casts a spell between fights (a slot, a scroll or a potion is used up): the effects go on the heroes and last as long as the spell. */
 export function castBetweenFights(hero: Hero, companion: Companion | null, id: string, choice: { spell: string; target?: string; item?: string }, seed: number):
@@ -1416,6 +1616,12 @@ export function castBetweenFights(hero: Hero, companion: Companion | null, id: s
   }
   const party: Party = companion ? { hero, companion } : { hero };
   const caster = party[id]!;
+  if (choice.spell === CHANNEL) {
+    const c = partyLine(seed, party);
+    channel(c, party, id, 'heal', createRng(seed));
+    const f = fightFrom(c, party);
+    return { hero: f.hero, companion: f.companion, log: c.log };
+  }
   const s = allSpells.find((x) => x.id === choice.spell)!;
   const it = choice.item ? itemInfo(choice.item) : null;
   const level = it ? s.levels[caster.classId] ?? 0 : spellLevelFor(caster, s) ?? 0;
@@ -1494,6 +1700,9 @@ export function companionAction(fight: Fight, id = 'companion'): HeroAction {
   if (tactic === 'healer') {
     // the fallen first: a hero below 0 hit points has the lowest share
     const hurt = c.fighters.filter((f) => f.side === me.side && inFight(f) && f.hp / f.maxHp < 0.5).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+    // channel energy heals everyone at once: worth it when the whole party is hurt
+    const channelHeal = pick((o) => o.action.type === 'channel' && o.action.aim === 'heal');
+    if (channelHeal && hurt.length >= 2) return channelHeal;
     for (const a of hurt) {
       const heal = options.filter((o) => isCast(o) && healing(spellOf(o)) && (targetOf(o) ?? id) === a.id).sort((x, y) => levelOf(y) - levelOf(x))[0];
       if (heal) return heal.action;

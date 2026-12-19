@@ -7,7 +7,8 @@
  */
 import type { CharacterBuild } from './character.ts';
 import { lastsOrHeals, spellSupport } from './combat.ts';
-import { dungeonRules, spells, type CompanionTactic } from './data.ts';
+import { crafting, dungeonRules, spells, type CompanionTactic } from './data.ts';
+import { CRAFTED_TYPES } from './support.ts';
 import { evaluateFormula } from './formula.ts';
 import { createRng, roll } from './dice.ts';
 import { seedFrom } from './dungeon.ts';
@@ -16,7 +17,7 @@ import { maxSpellLevel } from './character.ts';
 import type { LogEntry } from './log.ts';
 import { createCompanion, gainXp, heroSheet, skillBonus, xpForLevel, type Companion, type Hero } from './hero.ts';
 import { itemInfo, isItem, spellItemLevel, type ItemInfo } from './items.ts';
-import { repertoire, restSpells } from './spellcasting.ts';
+import { canCast, repertoire, restSpells, spendSpell } from './spellcasting.ts';
 import { currentFloor, partySize, type RunState, type Who } from './run.ts';
 
 const cfg = () => dungeonRules.lobby;
@@ -147,8 +148,8 @@ export function leaveLobby(s: RunState): RunState {
 export interface LearnOption {
   spell: string;
   level: number;
-  /** A scroll in the pack (used up on a success) or the teacher's spellbook (a fee on top). */
-  from: 'scroll' | 'teacher';
+  /** A scroll in the pack (used up on a success), a spellbook found in the dungeon (kept) or the teacher's spellbook (a fee on top). */
+  from: 'scroll' | 'book' | 'teacher';
   /** Writing cost plus the teacher's fee, paid only on a success. */
   costCp: number;
   dc: number;
@@ -170,7 +171,7 @@ export function learnableSpells(s: RunState, who: Who = 'hero'): LearnOption[] {
   const top = maxSpellLevel(characterClass(h.classId), h.level);
   const known = new Set(Array.from({ length: Math.max(0, top) }, (_, i) => repertoire(h, i + 1)).flat());
   const ranks = h.build.ranks.spellcraft ?? 0;
-  const option = (id: string, from: 'scroll' | 'teacher'): LearnOption => {
+  const option = (id: string, from: LearnOption['from']): LearnOption => {
     const level = spells.find((x) => x.id === id)!.levels[h.classId]!;
     const write = evaluateFormula(learning().writingCostCp, { spellLevel: level }).value;
     const fee = from === 'teacher' ? evaluateFormula(learning().teacher.feeCp, { spellLevel: level }).value : 0;
@@ -185,15 +186,18 @@ export function learnableSpells(s: RunState, who: Who = 'hero'): LearnOption[] {
     return l !== undefined && l >= 1 && l <= top && !known.has(id);
   };
   const scrolls = [...new Set(h.items.filter((i) => i.startsWith('scroll:')).map((i) => i.slice('scroll:'.length)))].filter(fits).map((id) => option(id, 'scroll'));
+  // spellbooks found in the dungeon, in anyone's pack: copying does not use them up
+  const books = [...new Set([s.hero, s.companion].flatMap((m) => m?.items ?? []).filter((i) => i.startsWith('spellbook:') && isItem(i)).flatMap((i) => itemInfo(i).bookSpells ?? []))]
+    .filter((id) => fits(id) && !scrolls.some((o) => o.spell === id)).map((id) => option(id, 'book'));
   const teacher = spells.filter((x) => fits(x.id)).map((x) => option(x.id, 'teacher'));
-  return [...scrolls, ...teacher].sort((a, b) => a.level - b.level || a.costCp - b.costCp);
+  return [...scrolls, ...books, ...teacher].sort((a, b) => a.level - b.level || a.costCp - b.costCp);
 }
 
 /**
  * A wizard copies a spell into the spellbook (lobby only): a Spellcraft check against 15 + the spell level; a success
  * writes it, pays the cost and uses up the scroll; a failure costs nothing and waits for a new rank in Spellcraft.
  */
-export function learnSpell(s: RunState, choice: { spell: string; from: 'scroll' | 'teacher' }, who: Who = 'hero'): { state: RunState; log: LogEntry[]; success: boolean } {
+export function learnSpell(s: RunState, choice: { spell: string; from: LearnOption['from'] }, who: Who = 'hero'): { state: RunState; log: LogEntry[]; success: boolean } {
   inLobby(s);
   const option = learnableSpells(s, who).find((o) => o.spell === choice.spell && o.from === choice.from);
   if (!option) throw new Error(`Cannot copy ${choice.spell} now`);
@@ -214,6 +218,91 @@ export function learnSpell(s: RunState, choice: { spell: string; from: 'scroll' 
   } else {
     next = { ...h, copyFailed: { ...(h.copyFailed ?? {}), [choice.spell]: h.build.ranks.spellcraft ?? 0 } };
   }
+  const state = who === 'companion' ? { ...s, turn, companion: next as Companion } : { ...s, turn, hero: next };
+  return { state, log, success };
+}
+
+// ---------------------------------------------------------------- making items (item creation feats)
+
+export interface CraftOption {
+  /** The item made: potion:cure-light-wounds, scroll:magic-missile. */
+  item: string;
+  name: string;
+  /** The feat that makes it. */
+  feat: string;
+  spell: string;
+  spellLevel: number;
+  /** What the maker pays: half the price (crafting.json creationCost), paid at the start. */
+  costCp: number;
+  /** Spellcraft against 5 + the item's caster level. */
+  dc: number;
+  blocked?: string;
+}
+
+/** The item creation feats of a hero: the chosen ones and those a class feature gives (the wizard's Scribe Scroll). */
+export function craftingFeats(h: Hero): string[] {
+  const sheet = heroSheet(h);
+  const own = [...sheet.featIds, ...sheet.features];
+  return crafting.magic.itemTypes.filter((t) => own.includes(t.feat) && CRAFTED_TYPES.has(t.id)).map((t) => t.feat);
+}
+
+/**
+ * What a hero can make in the lobby with its item creation feats: potions and scrolls of the spells it can cast now
+ * (casting one uses it up, as the Core Rulebook asks), at the caster level of the merchants' items. One item a day.
+ */
+export function craftableItems(s: RunState, who: Who = 'hero'): CraftOption[] {
+  const h = memberOf(s, who);
+  const feats = craftingFeats(h);
+  if (!feats.length) return [];
+  const top = maxSpellLevel(characterClass(h.classId), h.level);
+  const out: CraftOption[] = [];
+  for (const type of crafting.magic.itemTypes.filter((t) => feats.includes(t.feat))) {
+    const [lo, hi] = type.spellLevels ?? [0, 9];
+    for (let level = 0; level <= top; level++) {
+      for (const id of repertoire(h, level)) {
+        const sp = spells.find((x) => x.id === id)!;
+        if (sp.detail !== 'full' || level < lo || level > hi) continue;
+        if (type.excludedRange && sp.range?.type === type.excludedRange) continue;
+        // a potion only of a spell that helps the one who drinks it, like the merchant's (potionSpell)
+        if (type.id === 'potion' && !potionSpell(id)) continue;
+        const itemId = `${type.id}:${id}`;
+        if (!isItem(itemId)) continue;
+        const info = itemInfo(itemId);
+        const costCp = Math.floor(evaluateFormula(crafting.magic.creationCost, { basePrice: info.priceCp }).value);
+        const dc = evaluateFormula(crafting.magic.checkDc, { casterLevel: info.casterLevel ?? 1 }).value;
+        const blocked = h.craftedToday ? 'one item a day: rest first'
+          : !canCast(h, sp, level) ? (level === 0 ? 'not a cantrip you have' : 'no prepared spell of it left')
+          : h.coinsCp < costCp ? 'not enough coins' : undefined;
+        if (out.some((o) => o.item === itemId)) continue;
+        out.push({ item: itemId, name: info.name, feat: type.feat, spell: id, spellLevel: level, costCp, dc, ...(blocked ? { blocked } : {}) });
+      }
+    }
+  }
+  return out.sort((a, b) => a.spellLevel - b.spellLevel || a.name.localeCompare(b.name));
+}
+
+/**
+ * Makes an item in the lobby: the cost is paid and the spell cast; a Spellcraft check against 5 + caster level makes
+ * it work (a failure wastes the materials, Core Rulebook). Returns the log with the die.
+ */
+export function craftItem(s: RunState, itemId: string, who: Who = 'hero'): { state: RunState; log: LogEntry[]; success: boolean } {
+  inLobby(s);
+  const option = craftableItems(s, who).find((o) => o.item === itemId);
+  if (!option) throw new Error(`Cannot make ${itemId} now`);
+  if (option.blocked) throw new Error(`Cannot make ${option.name}: ${option.blocked}`);
+  const h = memberOf(s, who);
+  const turn = s.turn + 1;
+  const r = roll('1d20', createRng(seedFrom(s.seed, 'turn', turn)));
+  const bonus = skillBonus(h, crafting.magic.skill) ?? heroSheet(h).modifiers.int;
+  const total = r.total + bonus;
+  const success = total >= option.dc;
+  const sp = spells.find((x) => x.id === option.spell)!;
+  let next: Hero = spendSpell({ ...h, coinsCp: h.coinsCp - option.costCp, craftedToday: true }, sp, option.spellLevel);
+  if (success) next = { ...next, items: [...next.items, option.item] };
+  const log: LogEntry[] = [{
+    text: `${h.name} makes a ${option.name.toLowerCase()} (${option.costCp / 100} gp): Spellcraft ${r.total}${bonus >= 0 ? '+' : ''}${bonus} = ${total} vs DC ${option.dc}: ${success ? 'it works' : 'it does not work, the materials are lost'}`,
+    rolls: [r],
+  }];
   const state = who === 'companion' ? { ...s, turn, companion: next as Companion } : { ...s, turn, hero: next };
   return { state, log, success };
 }

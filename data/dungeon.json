@@ -74,7 +74,14 @@
       "text": "A locked chest stands among the coins",
       "check": { "skills": ["disable-device", "str"], "dc": "15 + depth", "by": "party" },
       "coinsCp": "2d6 * 100 * depth",
-      "items": [{ "id": "potion-of-cure-light-wounds", "chance": 50 }]
+      "items": [{ "id": "potion-of-cure-light-wounds", "chance": 50 }],
+      "spellbook": {
+        "note": "A wizard's spellbook left in the chest: spells of the wizard list (full records) up to maxSpellLevel. A wizard of the party copies them in the lobby like a scroll (lobby.spellLearning), and the book is not used up; anyone can sell it",
+        "chance": 15,
+        "class": "wizard",
+        "spells": "1d3",
+        "maxSpellLevel": "min(2, floor((depth + 1) / 2))"
+      }
     }
   },
   "traps": [

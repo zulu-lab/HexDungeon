@@ -8,6 +8,7 @@ import {
   buyItem, enterLobby, itemInfo, isItem, leaveLobby, lobbyStock, newDungeonDepth, recruitCompanion, restCost, restInLobby, sellableItems,
   sellItem, wornMagicItems, MVP_CLASSES, checkName, cantripOptions, spellSupport,
   canPrepare, casterMode, maxSpellLevel, planOf, playableSpells, preparedSlots, prepareRunSpells, repertoire, learnableSpells, learnSpell,
+  feat as featById, featSupport, featureWorks, skillWorks, channelOf, craftableItems, craftItem, craftingFeats, opposed,
 } from '../../dist/web/engine/index.js';
 import { monsterSprite, sprite } from '../shared/sprites.js';
 import { DEV, dropDevOptions } from '../shared/dev.js';
@@ -212,6 +213,7 @@ function render() {
     ${effectsNote(st)}
     ${castBox(s, 'hero')}
     ${spellNote(s.hero)}
+    ${featNote(s, 'hero')}
     ${pendingNote(s.hero, 'hero')}
     ${s.companion ? companionPanel(s) : ''}
     ${inLobby ? '' : `<p class="muted">Explored ${s.visited.length} of ${Object.keys(floor.cells).length} cells.</p>`}`;
@@ -230,6 +232,17 @@ function render() {
   }
   for (const b of $('hero').querySelectorAll('[data-levelup]')) b.addEventListener('click', () => openLevelUp(b.dataset.levelup));
   for (const b of $('hero').querySelectorAll('[data-prepare]')) b.addEventListener('click', () => openPrepare(b.dataset.prepare));
+  for (const b of $('hero').querySelectorAll('[data-craft]')) {
+    b.addEventListener('click', () => {
+      const pick = $(`craft-${b.dataset.craft}`).value;
+      if (!pick) return;
+      try {
+        const r = craftItem(save.state, pick, b.dataset.craft);
+        apply(r.state);
+        toast(r.log.map((e) => e.text).join(' '));
+      } catch (err) { toast(err.message); }
+    });
+  }
 
   if (inLobby) {
     $('cell').innerHTML = '<p class="muted">The party is in the lobby, between dungeons.</p>';
@@ -264,6 +277,7 @@ function companionPanel(s) {
     ${effectsNote(st)}
     ${castBox(s, 'companion')}
     ${spellNote(k, 'companion')}
+    ${featNote(s, 'companion')}
     ${pendingNote(k, 'companion')}
   </div>`;
 }
@@ -277,7 +291,10 @@ function effectsNote(st) {
   return `<div class="effects">${st.effects.map((e) => `<span class="chip buff" title="${esc(e.text)}">${esc(spellName(e.source))}: ${esc(e.text || 'active')} · ${esc(e.left)}</span>`).join(' ')}</div>`;
 }
 
-const spellName = (id) => { try { return spell(id).name.en; } catch { return { 'total-defense': 'Total defense', charge: 'Charge', 'magic-items': 'Magic items' }[id] ?? id; } };
+const spellName = (id) => {
+  if (id.startsWith('feat:')) { try { return featById(id.slice(5)).name.en; } catch { return id; } }
+  try { return spell(id).name.en; } catch { return { 'total-defense': 'Total defense', charge: 'Charge', 'magic-items': 'Magic items' }[id] ?? id; }
+};
 
 /** Spells cast between fights (mage armor before the next door, a cure after a fight): the engine lists the legal ones. */
 function castBox(s, who) {
@@ -287,6 +304,38 @@ function castBox(s, who) {
   if (!options.length) return '';
   return `<div class="row cast"><select id="cast-${who}" aria-label="${esc(k.name)}: spell to cast">${options.map((o) => `<option value="${esc(JSON.stringify({ spell: o.spell, ...(o.target ? { target: o.target } : {}), ...(o.item ? { item: o.item } : {}) }))}">${esc(o.label)}</option>`).join('')}</select>
     <button type="button" data-cast="${who}">${who === 'hero' ? 'Use' : `${esc(k.name)}: use`}</button></div>`;
+}
+
+/**
+ * The feats of a party member: in grey those with no effect in the dungeon yet; combat feats play on the combat
+ * screen, and item creation feats make potions and scrolls here when the party is in the lobby (one item a day).
+ */
+function featNote(s, who) {
+  const h = memberOf(s, who);
+  const sheet = heroSheet(h);
+  const label = (id) => {
+    const [base, choice] = id.split(':');
+    let f; try { f = featById(base); } catch { return { text: id, works: false }; }
+    const choiceName = choice ? ` (${(() => { try { return item(choice).name.en.toLowerCase(); } catch { return choice.replace(/-/g, ' '); } })()})` : '';
+    const sup = featSupport(f);
+    return { text: `${f.name.en}${choiceName}`, works: sup.works, how: sup.how };
+  };
+  const ids = [...Object.values(h.build.feats), ...sheet.grantedFeats, ...craftingFeats(h).filter((x) => !sheet.featIds.includes(x))];
+  if (!ids.length) return '';
+  const chips = ids.map(label).map((x) => `<span class="${x.works ? '' : 'noeffect'}" title="${x.works ? (x.how === 'combat' ? 'On the combat screen' : x.how === 'crafting' ? 'Makes items in the lobby' : 'Always on') : 'No effect in the dungeon yet'}">${esc(x.text)}</span>`).join(', ');
+  const ch = channelOf(h);
+  const channelLine = ch ? `<p class="muted">Channel ${ch.energy} energy: ${ch.left} of ${ch.uses} left today (${esc(ch.dice)}${ch.energy === 'positive' ? ', heals the party' : ', harms the living'}).</p>` : '';
+  let craft = '';
+  if (craftingFeats(h).length) {
+    if (s.status === 'lobby' && !save.practice) {
+      const opts = craftableItems(s, who);
+      const why = opts.find((o) => o.blocked)?.blocked;
+      craft = !opts.some((o) => !o.blocked) ? `<p class="muted">Item creation: nothing to make now${why ? ` (${esc(why)})` : ''}.</p>` : `<div class="row cast"><select id="craft-${who}" aria-label="${esc(h.name)}: item to make">${opts.map((o) => `<option value="${esc(o.item)}" ${o.blocked ? 'disabled' : ''}>${esc(o.name)} · ${gp(o.costCp)}, Spellcraft DC ${o.dc}${o.blocked ? ` – ${esc(o.blocked)}` : ''}</option>`).join('')}</select>
+        <button type="button" data-craft="${who}" ${opts.some((o) => !o.blocked) ? '' : 'disabled'}>Make</button></div>
+        <p class="muted">One item a day: casting the spell uses it up, the cost (half the price) is paid at the start, and a failed Spellcraft check wastes it.</p>`;
+    } else craft = '<p class="muted">Item creation: potions and scrolls are made in the lobby.</p>';
+  }
+  return `<p class="muted feats">Feats: ${chips}</p>${channelLine}${craft}`;
 }
 
 /** Spells until the next rest: what a prepared caster prepared (and the button to prepare), or a spontaneous caster's slots and spells. */
@@ -324,7 +373,7 @@ function openPrepare(who) {
   const hero = memberOf(save.state, who);
   const slots = preparedSlots(hero);
   const plan = planOf(hero);
-  const opt = (ids, value, empty) => `${empty ? '<option value="">(empty)</option>' : ''}${ids.map((id) => `<option value="${esc(id)}" ${id === value ? 'selected' : ''}>${esc(spell(id).name.en)}${spellSupport(spell(id)).castable ? '' : ' (no use in the dungeon yet)'}</option>`).join('')}`;
+  const opt = (ids, value, empty) => `${empty ? '<option value="">(empty)</option>' : ''}${ids.map((id) => `<option value="${esc(id)}" ${id === value ? 'selected' : ''}${spellSupport(spell(id)).castable ? '' : ' class="noeffect"'}>${esc(spell(id).name.en)}${opposed(hero, id) ? ' (opposition: takes 2 slots)' : ''}${spellSupport(spell(id)).castable ? '' : ' (no use in the dungeon yet)'}</option>`).join('')}`;
   $('prepareTitle').textContent = `Prepare spells: ${hero.name}`;
   $('prepare').dataset.who = who;
   $('prepareBody').innerHTML = Object.entries(slots).map(([l, slot]) => {
@@ -392,7 +441,7 @@ function renderLobby(s) {
   const k = memberOf(s, who);
   const cost = restCost(s);
   const party = [s.hero, s.companion].filter(Boolean);
-  const tired = party.some((h) => h.hp < h.maxHp || Object.values(h.spellsUsed).some((n) => n > 0));
+  const tired = party.some((h) => h.hp < h.maxHp || Object.values(h.spellsUsed).some((n) => n > 0) || h.craftedToday || (h.channelUsed ?? 0) > 0);
   const empty = { potion: 'Nothing for your level yet.', scroll: 'Nobody in the party can read scrolls.', 'magic-item': 'Nothing for your level yet: come back at level 2.' };
   const shop = (m) => {
     const wares = lobbyStock(s, m.id);
@@ -402,7 +451,7 @@ function renderLobby(s) {
   const counts = (id) => k.items.filter((x) => x === id).length;
   const sell = sellableItems(k);
   $('lobby').innerHTML = `<p class="muted">The dungeon you left is gone: the next descent opens a new one on floor ${newDungeonDepth(s)}.</p>
-    <div class="row"><button type="button" id="lobbyRest" ${tired && s.hero.coinsCp >= cost ? '' : 'disabled'}>Rest${cost ? ` (${gp(cost)})` : ''}: hit points and spells</button>
+    <div class="row"><button type="button" id="lobbyRest" ${tired && s.hero.coinsCp >= cost ? '' : 'disabled'}>Rest${cost ? ` (${gp(cost)})` : ''}: hit points, spells and daily uses</button>
       <button type="button" class="go" id="lobbyLeave">Enter a new dungeon</button></div>
     ${s.companion ? '' : recruitPart(s)}
     ${learnPart(s)}
@@ -421,7 +470,7 @@ function renderLobby(s) {
   for (const b of $('lobby').querySelectorAll('[data-sell]')) b.addEventListener('click', () => attempt((x) => sellItem(x, b.dataset.sell, who)));
   for (const b of $('lobby').querySelectorAll('[data-learn]')) b.addEventListener('click', () => {
     const [w, from] = b.dataset.learn.split(':');
-    const spellId = from === 'scroll' ? b.dataset.spell : $(`teach-${w}`).value;
+    const spellId = from === 'teacher' ? $(`teach-${w}`).value : b.dataset.spell;
     try {
       const r = learnSpell(save.state, { spell: spellId, from }, w);
       apply(r.state);
@@ -447,10 +496,10 @@ function learnPart(s) {
     const h = memberOf(s, w);
     const opts = learnableSpells(s, w);
     const label = (o) => `${spell(o.spell).name.en} (level ${o.level}, DC ${o.dc}, ${gp(o.costCp)})${o.blocked ? ` – ${o.blocked}` : ''}`;
-    const scrolls = opts.filter((o) => o.from === 'scroll');
+    const scrolls = opts.filter((o) => o.from === 'scroll' || o.from === 'book');
     const taught = opts.filter((o) => o.from === 'teacher');
     return `<div class="lobby-part"><p><b>${esc(h.name)}'s spellbook</b> <span class="muted">Each level writes ${esc(h.name)}'s free spells; the others are copied here with a Spellcraft check, paid only on a success. A failed copy waits for a new rank in Spellcraft.</span></p>
-      ${scrolls.map((o) => `<div class="ware"><span>Copy the scroll of ${esc(label(o))}</span><button type="button" data-learn="${w}:scroll" data-spell="${esc(o.spell)}" ${o.blocked ? 'disabled' : ''}>Copy</button></div>`).join('')}
+      ${scrolls.map((o) => `<div class="ware"><span>${o.from === 'book' ? 'Copy from a found spellbook' : 'Copy the scroll of'} ${esc(label(o))}</span><button type="button" data-learn="${w}:${o.from}" data-spell="${esc(o.spell)}" ${o.blocked ? 'disabled' : ''}>Copy</button></div>`).join('')}
       <div class="row"><label>${esc(L.teacher.name.en)} <select id="teach-${w}">${taught.map((o) => `<option value="${esc(o.spell)}" ${o.blocked ? 'disabled' : ''}>${esc(label(o))}</option>`).join('')}</select></label>
         <button type="button" data-learn="${w}:teacher" ${taught.some((o) => !o.blocked) ? '' : 'disabled'}>Learn</button>
         <span class="muted">The teacher's fee is half the writing cost.</span></div></div>`;
@@ -480,6 +529,7 @@ const COST = { standard: 'standard', move: 'move', 'full-round': 'full round', '
 const GROUPS = [
   ['Attack', (a) => a.type === 'attack' || a.type === 'charge'],
   ['Spells', (a) => a.type === 'cast'],
+  ['Feats and powers', (a) => a.type === 'option' || a.type === 'channel'],
   ['Move', (a) => ['advance', 'retreat', 'step', 'withdraw'].includes(a.type)],
   ['Other', () => true],
 ];
@@ -580,7 +630,8 @@ function openLevelUp(who = 'hero') {
   const feats = slots.map((sl) => {
     // only the feats available now
     const opts = featOptions(sheet, sl).filter((o) => !o.unmet.length && !(taken.has(o.id) && !o.feat.repeatable))
-      .map((o) => `<option value="${esc(o.id)}">${esc(o.label)}</option>`);
+      .sort((a, b) => Number(featSupport(b.feat).works) - Number(featSupport(a.feat).works))
+      .map((o) => `<option value="${esc(o.id)}"${featSupport(o.feat).works ? '' : ' class="noeffect"'}>${esc(o.label)}${featSupport(o.feat).works ? '' : ' (no effect in the dungeon yet)'}</option>`);
     return `<label>${esc(sl.label)}<select data-slot="${sl.id}"><option value="">Choose later</option>${opts.join('')}</select></label>`;
   });
   const increases = p.increases.map((l) => `<label>+1 ability score (level ${l})<select data-increase="${l}"><option value="">Choose later</option>
@@ -590,15 +641,15 @@ function openLevelUp(who = 'hero') {
       const line = sheet.skills[sk.id];
       if (!line) return '';
       const room = sheet.maxRanks - line.ranks;
-      return `<label class="rank"><span>${esc(sk.name.en)}${line.classSkill ? ' ★' : ''} <span class="muted">${line.ranks} → </span></span>
+      return `<label class="rank${skillWorks(sk.id) ? '' : ' noeffect'}"${skillWorks(sk.id) ? '' : ' title="No effect in the dungeon yet"'}><span>${esc(sk.name.en)}${line.classSkill ? ' ★' : ''} <span class="muted">${line.ranks} → </span></span>
         <input type="number" min="0" max="${Math.max(0, room)}" value="0" data-rank="${sk.id}" ${room > 0 ? '' : 'disabled'} aria-label="New ranks in ${esc(sk.name.en)}"></label>`;
-    }).join('')}</div><p class="muted">★ class skill (+3 once it has a rank)</p></fieldset>` : '';
+    }).join('')}</div><p class="muted">★ class skill (+3 once it has a rank). Skills in grey have no effect in the dungeon yet.</p></fieldset>` : '';
   const have = hero.build.cantrips ?? [];
   const cantrips = p.cantrips ? `<fieldset><legend>Cantrips: choose ${p.cantrips} more, each cast at will</legend>
-    ${cantripOptions(hero.classId).filter((id) => !have.includes(id)).map((id) => `<label class="check"><input type="checkbox" data-cantrip="${esc(id)}"> ${esc(spell(id).name.en)}${spellSupport(spell(id)).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</label>`).join('')}
+    ${cantripOptions(hero.classId, hero.build.opposition ?? []).filter((id) => !have.includes(id)).map((id) => `<label class="check${spellSupport(spell(id)).castable ? '' : ' noeffect'}"><input type="checkbox" data-cantrip="${esc(id)}"> ${esc(spell(id).name.en)}${spellSupport(spell(id)).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</label>`).join('')}
     ${have.length ? `<p class="muted">Already chosen: ${esc(have.map((id) => spell(id).name.en).join(', '))}</p>` : ''}</fieldset>` : '';
   const pickBox = (title, attr, ids, limit, more = '') => `<fieldset data-limit="${limit}"><legend>${title}</legend>
-    ${ids.map((id) => `<label class="check"><input type="checkbox" ${attr}="${esc(id)}" ${more}> ${esc(spell(id).name.en)} <span class="muted">(level ${spell(id).levels[hero.classId]})</span>${spellSupport(spell(id)).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</label>`).join('')}</fieldset>`;
+    ${ids.map((id) => `<label class="check${spellSupport(spell(id)).castable ? '' : ' noeffect'}"><input type="checkbox" ${attr}="${esc(id)}" ${more}> ${esc(spell(id).name.en)} <span class="muted">(level ${spell(id).levels[hero.classId]}${opposed(hero, id) ? ', opposition: 2 slots' : ''})</span>${spellSupport(spell(id)).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</label>`).join('')}</fieldset>`;
   const top = maxSpellLevel(characterClass(hero.classId), hero.level);
   const book = [...(hero.build.spellbook ?? []), ...(hero.learned ?? [])];
   const bookPart = p.spellbook ? pickBox(`Spellbook: write ${p.spellbook} free spell${p.spellbook > 1 ? 's' : ''} (you prepare from the book after each rest; others are copied in the lobby)`, 'data-book',

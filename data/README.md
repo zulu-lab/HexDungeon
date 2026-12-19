@@ -9,9 +9,9 @@ di verità: li consegna l'agent dei dati, il Master li integra (procedura in `CL
 | `rules.json` | Acquisto a punti 20, punti ferita, talenti e aumenti per livello, taglie, allineamenti, lingue, esperienza |
 | `skills.json` | 35 abilità (26, con Conoscenze divisa in 10) |
 | `races.json` | 7 razze base con tratti ed effetti |
-| `classes.json` | 11 classi base, livelli 1–20: progressioni, capacità, incantesimi al giorno e conosciuti |
+| `classes.json` | 11 classi base, livelli 1–20: progressioni, capacità, incantesimi al giorno e conosciuti; incanalare energia con `uses` e `saveDc` |
 | `equipment.json`, `kits.json` | Oggetti dei kit e kit iniziale fisso per classe |
-| `feats.json` | 174 talenti del Core Rulebook più 4 del Bestiary usati dai mostri (Multiattack, Flyby Attack, Ability Focus, Hover) |
+| `feats.json` | 174 talenti del Core Rulebook più 4 del Bestiary usati dai mostri (Multiattack, Flyby Attack, Ability Focus, Hover); gli effetti dei talenti che il motore gioca in combattimento vengono da `tools/data/batches/feats_engine_effects.py` (regole `combat-option`, `cleave`, `extra-attack`, `extra-attacks-of-opportunity`) |
 | `domains.json`, `bloodlines.json`, `arcane-schools.json` | Domini, stirpi, scuole arcane |
 | `rage-powers.json`, `rogue-talents.json` | Poteri d'ira, talenti del ladro e talenti avanzati |
 | `animal-companions.json`, `familiars.json` | Compagni animali e famigli con le loro tabelle |
@@ -20,7 +20,7 @@ di verità: li consegna l'agent dei dati, il Master li integra (procedura in `CL
 | `monsters.json` | Indice del Bestiary 1 fino a GS 5; tutte le 200 schede complete, verificate pagina per pagina (10 draghi giovani con `ageCategory`; soffio in `breathWeapon`) |
 | `crafting.json` | Creazione degli oggetti dal Core Rulebook (Artigianato con CD e avanzamento; oggetti magici con talenti, costi, tempi e formule dei prezzi) e regole della casa in `houseRules` (materiali al doppio del valore, periodi di 36 ore reali) |
 | `materials.json` | 24 materiali di crafting del dungeon: uno per talento di creazione in 3 grandezze (100, 300, 500 mo), con `saleValueCp` |
-| `dungeon.json` | Regole della casa del dungeon a esagoni: dimensione dei piani, pesi degli eventi, tesori (con lo scrigno chiuso), trappole, imprevisti, incontri fortuiti, prove di abilità degli eventi (`skillChecks`: `spot`, `disarm`, `check`, `improve`), compagno AI (profili, predefiniti, caratteri), budget degli scontri (livello medio del gruppo, PE per GS, difficoltà, zone con covi), schermata di scontro (con la morte a −10 PF, `combat.deathAt`), tempo che passa a ogni mossa (`floor.roundsPerMove`), lobby (`lobby`: piano del nuovo dungeon, riposo, livelli di pozioni e pergamene, mercanti, oggetti magici provvisori con slot, grimorio del mago `spellLearning`: prova, costo di scrittura e maestro di incantesimi) |
+| `dungeon.json` | Regole della casa del dungeon a esagoni: dimensione dei piani, pesi degli eventi, tesori (con lo scrigno chiuso), trappole, imprevisti, incontri fortuiti, prove di abilità degli eventi (`skillChecks`: `spot`, `disarm`, `check`, `improve`), grimori negli scrigni (`lockedChest.spellbook`), compagno AI (profili, predefiniti, caratteri), budget degli scontri (livello medio del gruppo, PE per GS, difficoltà, zone con covi), schermata di scontro (con la morte a −10 PF, `combat.deathAt`), tempo che passa a ogni mossa (`floor.roundsPerMove`), lobby (`lobby`: piano del nuovo dungeon, riposo, livelli di pozioni e pergamene, mercanti, oggetti magici provvisori con slot, grimorio del mago `spellLearning`: prova, costo di scrittura e maestro di incantesimi) |
 | `templates.json` | Modelli di creatura celestiale e immonda, applicati dalle evocazioni |
 | `tactics.json` | Profili tattici di mostri e compagno (`defender` e `healer` sono solo del compagno, `archer` è di entrambi) |
 | `sources.json` | Fonti con la loro riga della Section 15 (OGL, SRD, PRD, manuali, creature del Tome of Horrors), esclusioni e piano dei blocchi |

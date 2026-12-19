@@ -5,12 +5,14 @@
  * the "fighting" status until the fight ends, one action of the hero at a time (fightAction).
  */
 import { createRng, roll, type Roll } from './dice.ts';
-import { applyLevelChoices, gainXp, heroCondition, heroStats, skillBonus, type Companion, type Hero, type LevelChoices } from './hero.ts';
+import { applyLevelChoices, gainXp, heroCondition, heroSheet, heroStats, skillBonus, type Companion, type Hero, type LevelChoices } from './hero.ts';
+import { featureValue } from './character.ts';
 import { autoHeroAction, beginFight, castBetweenFights, heroAct, type Combat, type Fight, type FoeGroup, type HeroAction } from './combat.ts';
 import { tickEffects } from './effects.ts';
 import { prepareSpells, restSpells, type SpellPlan } from './spellcasting.ts';
 import type { LogEntry } from './log.ts';
-import { dungeonRules, item, monster, skills, type DungeonSave, type Effect, type SkillCheck } from './data.ts';
+import { dungeonRules, item, monster, skills, spells, type DungeonSave, type Effect, type SkillCheck } from './data.ts';
+import { itemInfo, spellbookId } from './items.ts';
 import { cellEvent, generateFloor, seedFrom, type CellEvent, type Floor, type PartyContext } from './dungeon.ts';
 import { evaluateFormula } from './formula.ts';
 import { areAdjacent, neighbors, parseHexKey, hexKey } from './hex.ts';
@@ -58,12 +60,16 @@ export const checkName = (id: string): string => ABILITY_NAMES[id] ?? skills.fin
  * A skill check outside a fight (dungeon.json skillChecks): the member allowed to try with the best total, on the
  * best of the listed skills, rolls d20 against the dc. Nobody can try a skill that needs a rank nobody has.
  */
-function skillCheck(check: SkillCheck, party: Hero[], depth: number, rng: () => number, out: Outcome): CheckResult & { margin: number } {
+function skillCheck(check: SkillCheck, party: Hero[], depth: number, rng: () => number, out: Outcome, trap = false): CheckResult & { margin: number } {
   const dc = evaluateFormula(check.dc, { depth }).value;
   let best: { who: Hero; skill: string; bonus: number } | null = null;
   for (const who of check.by === 'hero' ? party.slice(0, 1) : party) {
     for (const skill of check.skills) {
-      const bonus = skillBonus(who, skill);
+      const base = skillBonus(who, skill);
+      // trapfinding (rogue): half the level, at least 1, on Perception to find traps and on Disable Device
+      const finder = base !== null && heroSheet(who).features.includes('trapfinding') && (skill === 'disable-device' || (trap && skill === 'perception'))
+        ? Math.max(1, Math.floor(who.level / 2)) : 0;
+      const bonus = base === null ? null : base + finder;
       if (bonus !== null && (!best || bonus > best.bonus)) best = { who, skill, bonus };
     }
   }
@@ -102,12 +108,17 @@ function saveRoll(save: DungeonSave, bonus: number, depth: number, rng: () => nu
   return ok;
 }
 
+/** Evasion: the feature, in light or no armor. */
+const evades = (h: Hero) => heroSheet(h).features.includes('evasion') && (!h.armor || item(h.armor).type === 'light');
+
 /** Effects of a trap or mishap on the hero. */
-function applyEffects(effects: Effect[], save: Pick<DungeonSave, 'outcome'> | undefined, saved: boolean, depth: number,
+function applyEffects(effects: Effect[], save: (Pick<DungeonSave, 'outcome'> & { type?: string }) | undefined, saved: boolean, depth: number,
   rng: () => number, log: LogEntry[], out: Outcome, hero: Hero) {
   for (const e of effects) {
     if (e.type === 'damage') {
       if (saved && save?.outcome === 'negates') continue;
+      // evasion (rogue, light or no armor): a Reflex save for half takes no damage
+      if (saved && save?.outcome === 'half' && save.type === 'reflex' && evades(hero)) { log.push({ text: `${hero.name} evades the damage` }); continue; }
       const d = rollDamage(e, depth, rng);
       const total = saved && save?.outcome === 'half' ? Math.max(1, Math.floor(d.total / 2)) : d.total;
       out.hpLost += total;
@@ -133,6 +144,25 @@ function findItems(list: { id: string; chance: number }[], rng: () => number, ou
     const r = roll('1d100', rng);
     if (r.total <= it.chance) { out.items.push(it.id); out.log.push({ text: `${item(it.id).name.en} (${r.total} ≤ ${it.chance})`, rolls: [r] }); }
   }
+}
+
+/** Sometimes a wizard's spellbook in an opened chest, with some spells of the class list up to a level set by the floor. */
+function findSpellbook(depth: number, rng: () => number, out: Outcome) {
+  const b = dungeonRules.treasure.lockedChest.spellbook;
+  const r = roll('1d100', rng);
+  if (r.total > b.chance) return;
+  const top = evaluateFormula(b.maxSpellLevel, { depth }).value;
+  const pool = spells.filter((x) => x.detail === 'full' && (x.levels[b.class] ?? 0) >= 1 && x.levels[b.class]! <= top).map((x) => x.id);
+  const n = Math.min(pool.length, evaluateFormula(b.spells, { depth }, rng).value);
+  const ids: string[] = [];
+  while (ids.length < n) {
+    const pick = pool[Math.floor(rng() * pool.length)]!;
+    if (!ids.includes(pick)) ids.push(pick);
+  }
+  if (!ids.length) return;
+  const id = spellbookId(ids);
+  out.items.push(id);
+  out.log.push({ text: `${itemInfo(id).name} (${r.total} ≤ ${b.chance})`, rolls: [r] });
 }
 
 const ATTITUDES = ['unfriendly', 'indifferent', 'friendly'];
@@ -164,6 +194,7 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
           out.coinsCp += more.value;
           out.log.push({ text: `In the chest: ${more.value / 100} gp`, rolls: more.rolls });
           findItems(t.lockedChest.items, rng, out);
+          findSpellbook(depth, rng, out);
         } else out.log.push({ text: 'The chest stays shut' });
       }
       out.result = 'found';
@@ -171,10 +202,10 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
     }
     case 'trap': {
       const trap = dungeonRules.traps.find((t) => t.id === event.trap)!;
-      const spot = skillCheck(trap.spot, party, depth, rng, out);
+      const spot = skillCheck(trap.spot, party, depth, rng, out, true);
       out.noticed = spot.success;
       if (spot.success) {
-        const d = skillCheck(trap.disarm.check, party, depth, rng, out);
+        const d = skillCheck(trap.disarm.check, party, depth, rng, out, true);
         out.disarmed = d.success;
         if (d.success) {
           out.xpGained = evaluateFormula(trap.disarm.xp, { depth }).value;
@@ -190,7 +221,9 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
         out.log.push({ text: `The ${trap.name.en} goes off!` });
         out.notable.push('a disarm attempt set the trap off');
       }
-      const saved = saveRoll(trap.save, s[trap.save.type], depth, rng, out.log);
+      // trap sense (rogue): a bonus on Reflex saves against traps
+      const sense = trap.save.type === 'reflex' ? featureValue(heroSheet(hero).cls, 'trap-sense', hero.level) : 0;
+      const saved = saveRoll(trap.save, s[trap.save.type] + sense, depth, rng, out.log);
       applyEffects(trap.effects, trap.save, saved, depth, rng, out.log, out, hero);
       out.result = out.hpLost ? 'hit' : 'avoided';
       break;
@@ -512,7 +545,7 @@ function baseFacts(e: CellEvent, outcome: Outcome): Record<string, unknown> {
       return { type: 'encounter', enemies: Array.from({ length: e.count }, () => monster(e.creature).name.en.toLowerCase()), ...(outcome.result === 'fighting' ? { in_progress: true } : {}) };
     case 'treasure':
       return {
-        type: 'treasure', items: [...(outcome.coinsCp > 0 ? [`${outcome.coinsCp / 100} gold pieces`] : []), ...outcome.items.map((i) => item(i).name.en.toLowerCase())],
+        type: 'treasure', items: [...(outcome.coinsCp > 0 ? [`${outcome.coinsCp / 100} gold pieces`] : []), ...outcome.items.map((i) => itemInfo(i).name.toLowerCase())],
         ...(outcome.chest ? { locked_chest: outcome.chest } : {}),
       };
     case 'trap':

@@ -4,7 +4,7 @@
  * or a school. Spontaneous casters (sorcerer, bard) cast the spells they know, chosen at each new level, with the slots
  * of the day. Every slot comes back with the rest. Cantrips are never used up.
  */
-import { cantripCount, cantripOptions } from './character.ts';
+import { cantripCount, cantripOptions, energyOf } from './character.ts';
 import { domains, spells as allSpells, type Spell } from './data.ts';
 import { heroSheet, spellSlots, type Hero } from './hero.ts';
 
@@ -46,12 +46,18 @@ export function repertoire(h: Hero, level: number): string[] {
   const sp = spellsOf(h);
   if (!sp) return [];
   if (sp.mode === 'spontaneous') return level === 0 ? [...(h.build.cantrips ?? [])] : [...(h.build.spellsKnown?.[levelKey(level)] ?? [])];
-  if (level === 0) return cantripOptions(h.classId);
+  if (level === 0) return cantripOptions(h.classId, h.build.opposition ?? []);
   if (sp.book) return [...new Set([...(h.build.spellbook ?? []), ...(h.learned ?? [])])].filter((id) => byId(id)?.levels[h.classId] === level);
   const own = allSpells.filter((x) => x.detail === 'full' && x.levels[h.classId] === level).map((x) => x.id);
   const domain = Object.entries(domainSpells(h)).filter(([, l]) => l === level).map(([id]) => id);
   return [...new Set([...own, ...domain])];
 }
+
+/** A specialist wizard's spell of an opposition school: it takes two slots of its level to prepare. */
+export const opposed = (h: Hero, id: string): boolean => (h.build.opposition ?? []).includes(byId(id)?.school ?? '');
+
+/** Slots a prepared spell takes: two for a spell of an opposition school, else one. */
+export const slotCost = (h: Hero, id: string): number => (opposed(h, id) ? 2 : 1);
 
 /** The slots a prepared caster fills after a rest, by spell level: level 0 for cantrips, then the levels it casts. */
 export function preparedSlots(h: Hero): Record<string, PreparedSlots> {
@@ -84,7 +90,8 @@ export function defaultPlan(h: Hero, previous: SpellPlan = h.prepared ?? {}): Sp
   for (const [l, slot] of Object.entries(preparedSlots(h))) {
     const level = Number(l);
     const reps = repertoire(h, level);
-    const order = [...reps.filter(useful), ...reps.filter((id) => !useful(id))];
+    // opposition spells last: they take two slots
+    const order = [...reps.filter((id) => useful(id) && !opposed(h, id)), ...reps.filter((id) => !useful(id) && !opposed(h, id))];
     if (level === 0) {
       const start = [...(previous[l] ?? []), ...(h.build.cantrips ?? [])].filter((id, i, a) => reps.includes(id) && a.indexOf(id) === i);
       out[l] = [...start, ...order.filter((id) => !start.includes(id))].slice(0, slot.base);
@@ -94,8 +101,9 @@ export function defaultPlan(h: Hero, previous: SpellPlan = h.prepared ?? {}): Sp
     const kept = (previous[l] ?? []).filter((id) => reps.includes(id));
     const special = slot.extra ? kept.find((id) => slot.eligible.includes(id)) ?? order.find((id) => slot.eligible.includes(id)) : undefined;
     if (special) kept.splice(kept.indexOf(special), kept.includes(special) ? 1 : 0);
-    list.push(...kept.slice(0, slot.base));
-    for (let i = 0; list.length < slot.base && order.length; i++) list.push(order[i % order.length]!);
+    let used = 0;
+    for (const id of kept) if (used + slotCost(h, id) <= slot.base) { list.push(id); used += slotCost(h, id); }
+    for (let i = 0; used < slot.base && order.length; i++) { list.push(order[i % order.length]!); used++; }
     if (special) list.push(special);
     out[l] = list;
   }
@@ -120,7 +128,11 @@ export function preparationProblems(h: Hero, plan: SpellPlan): string[] {
       continue;
     }
     const usesExtra = slot.extra > 0 && ids.some((id) => slot.eligible.includes(id));
-    if (ids.length > slot.base + (usesExtra ? slot.extra : 0)) out.push(`Level ${l}: ${ids.length} spells prepared, ${slot.base + slot.extra} slots${slot.extra ? ' (one only for a domain or school spell)' : ''}`);
+    // a spell of an opposition school takes two slots
+    const taken = ids.reduce((n, id) => n + slotCost(h, id), 0);
+    if (taken > slot.base + (usesExtra ? slot.extra : 0)) {
+      out.push(`Level ${l}: ${ids.length} spells prepared${taken > ids.length ? ` (${taken} slots: an opposition spell takes two)` : ''}, ${slot.base + slot.extra} slots${slot.extra ? ' (one only for a domain or school spell)' : ''}`);
+    }
   }
   return out;
 }
@@ -142,7 +154,7 @@ export function spellsLeft(h: Hero, level: number): number {
 export function conversionSpell(h: Hero, level: number): string | null {
   const conv = spellsOf(h)?.spontaneous;
   if (!conv || level < 1) return null;
-  const energy = ['le', 'ne', 'ce'].includes(h.build.alignment) ? conv.negative : conv.positive;
+  const energy = energyOf(h.build) === 'negative' ? conv.negative : energyOf(h.build) === 'positive' ? conv.positive : undefined;
   const id = energy?.[levelKey(level)];
   return id && byId(id)?.detail === 'full' ? id : null;
 }
@@ -189,9 +201,12 @@ export function prepareSpells<H extends Hero>(h: H, plan: SpellPlan): H {
   return { ...h, prepared: clean, prepareOpen: false };
 }
 
-/** A rest: every slot comes back; a prepared caster keeps its preparation (new slots filled) and may choose again. */
+/**
+ * A rest: every slot comes back, and the uses per day (channel energy, the item made in the lobby); a prepared caster
+ * keeps its preparation (new slots filled) and may choose again.
+ */
 export function restSpells<H extends Hero>(h: H): H {
-  if (casterMode(h) !== 'prepared') return { ...h, spellsUsed: {} };
-  const rested = { ...h, spellsUsed: {} };
+  const rested = { ...h, spellsUsed: {}, channelUsed: 0, craftedToday: false };
+  if (casterMode(h) !== 'prepared') return rested;
   return { ...rested, prepared: defaultPlan(rested, planOf(h)), prepareOpen: true };
 }

@@ -1167,7 +1167,19 @@
     "prerequisites": {
       "other": "able to cast arcane spells"
     },
-    "benefit": "Swift action: weapons deal +1 damage (more at higher caster level) and count as magic for 1 round."
+    "benefit": "Swift action: weapons deal +1 damage (more at higher caster level) and count as magic for 1 round.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "combat-option",
+        "modes": [
+          "melee",
+          "ranged",
+          "thrown"
+        ],
+        "damage": "1 + floor(casterLevel / 5)"
+      }
+    ]
   },
   {
     "id": "blind-fight",
@@ -1227,7 +1239,18 @@
         "int": 13
       }
     },
-    "benefit": "Take -1 on melee attacks for +1 dodge AC, more as base attack bonus grows."
+    "benefit": "Take -1 on melee attacks for +1 dodge AC, more as base attack bonus grows.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "combat-option",
+        "modes": [
+          "melee"
+        ],
+        "attack": "-1 - floor(bab / 4)",
+        "ac": "1 + floor(bab / 4)"
+      }
+    ]
   },
   {
     "id": "improved-disarm",
@@ -1391,7 +1414,14 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Extra attacks of opportunity per round equal to Dex modifier; can make them while flat-footed."
+    "benefit": "Extra attacks of opportunity per round equal to Dex modifier; can make them while flat-footed.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-attacks-of-opportunity",
+        "value": "dexMod"
+      }
+    ]
   },
   {
     "id": "stand-still",
@@ -1625,7 +1655,19 @@
       },
       "bab": 1
     },
-    "benefit": "Take -1 on ranged attacks for +2 damage, more as base attack bonus grows."
+    "benefit": "Take -1 on ranged attacks for +2 damage, more as base attack bonus grows.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "combat-option",
+        "modes": [
+          "ranged",
+          "thrown"
+        ],
+        "attack": "-1 - floor(bab / 4)",
+        "damage": "2 + 2 * floor(bab / 4)"
+      }
+    ]
   },
   {
     "id": "defensive-combat-training",
@@ -1720,7 +1762,16 @@
         "dex": 13
       }
     },
-    "benefit": "+4 dodge AC against attacks of opportunity caused by moving."
+    "benefit": "+4 dodge AC against attacks of opportunity caused by moving.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": 4,
+        "bonusType": "dodge",
+        "when": "provoked-by-moving"
+      }
+    ]
   },
   {
     "id": "spring-attack",
@@ -2248,7 +2299,13 @@
         "point-blank-shot"
       ]
     },
-    "benefit": "No -4 penalty for shooting into melee."
+    "benefit": "No -4 penalty for shooting into melee.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "no-shooting-into-melee-penalty"
+      }
+    ]
   },
   {
     "id": "improved-precise-shot",
@@ -2313,7 +2370,19 @@
         "dex": 13
       }
     },
-    "benefit": "One extra ranged attack in a full attack; all attacks at -2."
+    "benefit": "One extra ranged attack in a full attack; all attacks at -2.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-attack",
+        "modes": [
+          "ranged",
+          "thrown"
+        ],
+        "attacks": 1,
+        "attack": -2
+      }
+    ]
   },
   {
     "id": "manyshot",
@@ -2376,7 +2445,19 @@
       },
       "bab": 1
     },
-    "benefit": "Take -1 on melee attacks for +2 damage (+3 two-handed), more as base attack bonus grows."
+    "benefit": "Take -1 on melee attacks for +2 damage (+3 two-handed), more as base attack bonus grows.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "combat-option",
+        "modes": [
+          "melee"
+        ],
+        "attack": "-1 - floor(bab / 4)",
+        "damage": "2 + 2 * floor(bab / 4)",
+        "twoHandedDamage": "3 + 3 * floor(bab / 4)"
+      }
+    ]
   },
   {
     "id": "cleave",
@@ -2397,7 +2478,14 @@
       },
       "bab": 1
     },
-    "benefit": "Standard action: if the attack hits, attack another adjacent foe; -2 AC until your next turn."
+    "benefit": "Standard action: if the attack hits, attack another adjacent foe; -2 AC until your next turn.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cleave",
+        "ac": -2
+      }
+    ]
   },
   {
     "id": "great-cleave",
@@ -2419,7 +2507,15 @@
       },
       "bab": 4
     },
-    "benefit": "Keep making Cleave attacks against new adjacent foes as long as you hit."
+    "benefit": "Keep making Cleave attacks against new adjacent foes as long as you hit.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cleave",
+        "ac": -2,
+        "chain": true
+      }
+    ]
   },
   {
     "id": "improved-bull-rush",
@@ -2925,7 +3021,13 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Use Dex instead of Str on attack rolls with light weapons, rapiers and similar weapons."
+    "benefit": "Use Dex instead of Str on attack rolls with light weapons, rapiers and similar weapons.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "weapon-finesse"
+      }
+    ]
   },
   {
     "id": "weapon-focus",

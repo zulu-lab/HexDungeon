@@ -4,6 +4,7 @@
 import {
   allowedAlignments, buildProblems, dungeonRules, featOptions, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
   normalizeBuild, pendingChoices, playProblems, pregeneratedBuild, cantripOptions, spellSupport, knownCount, maxSpellLevel, spellbookCapacity, races, rules, skills, spells, tactics, unmetPrerequisites,
+  featSupport, featureWorks, skillWorks, choosesEnergy, hasOpposition,
 } from '../../dist/web/engine/index.js';
 import { sprite } from '../shared/sprites.js';
 import { DEV } from '../shared/dev.js';
@@ -45,7 +46,7 @@ import { DEV } from '../shared/dev.js';
   // ---------------------------------------------------------------- state
   const fresh = () => ({ name: '', race: 'human', classId: 'fighter', level: 1, alignment: 'n', raceChoice: 'str',
     scores: { str: 16, dex: 13, con: 14, int: 10, wis: 12, cha: 8 }, increases: {}, favored: 'hp', feats: {}, ranks: {},
-    domains: [], school: null, weapon: null, cantrips: [], spellbook: [], spellsKnown: {} });
+    domains: [], school: null, weapon: null, cantrips: [], spellbook: [], spellsKnown: {}, energy: null, opposition: [] });
   /** Version 1 kept feats as a list in slot order and used shorter keys: move them to the engine's build. */
   function fromV1(o) {
     const b = { ...fresh(), name: o.name ?? '', race: o.race, classId: o.cls, level: o.level, alignment: o.align, raceChoice: o.raceChoice,
@@ -83,7 +84,7 @@ import { DEV } from '../shared/dev.js';
   /** The player's start: a level-1 build of an MVP class (developer mode keeps any class and level). */
   function playerBuild() {
     if (!D.racesById[S.race] || !D.classesById[S.classId]) S = blank();
-    if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null, cantrips: [], spellbook: [], spellsKnown: {} };
+    if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null, cantrips: [], spellbook: [], spellsKnown: {}, energy: null, opposition: [] };
     if (!DEV) S.level = 1;
     // feats that need a choice and were saved without one leave their slot open
     for (const [k, v] of Object.entries(S.feats)) if (v === 'weapon-focus' || v === 'skill-focus') delete S.feats[k];
@@ -186,7 +187,8 @@ import { DEV } from '../shared/dev.js';
     $('features').innerHTML = `<ul class="plain">${ids.map((id) => {
       const f = fById[id];
       const v = f?.values && !Array.isArray(f.values) ? Object.entries(f.values).filter(([k]) => /^\d+$/.test(k) && Number(k) <= c.lvl).pop() : null;
-      return `<li><b>${f ? nm(f) : esc(id)}</b>${v ? ` <span class="tag">${esc(typeof v[1] === 'object' ? JSON.stringify(v[1]) : v[1])}</span>` : ''}<br><span class="muted">${esc(f?.text ?? '')}</span></li>`;
+      const works = featureWorks(id);
+      return `<li${works ? '' : ' class="noeffect"'}><b>${f ? nm(f) : esc(id)}</b>${v ? ` <span class="tag">${esc(typeof v[1] === 'object' ? JSON.stringify(v[1]) : v[1])}</span>` : ''}${works ? '' : ' <span class="muted">(no effect in the dungeon yet)</span>'}<br><span class="muted">${esc(f?.text ?? '')}</span></li>`;
     }).join('')}</ul>`;
     renderOptions(c);
     $('traits').innerHTML = `<ul class="plain">${c.race.traits.map((t) => `<li><b>${nm(t)}</b><br><span class="muted">${esc(t.text ?? '')}</span></li>`).join('')}</ul>
@@ -210,16 +212,20 @@ import { DEV } from '../shared/dev.js';
       const opts = featOptions(c.sheet, slot).filter((o) => {
         const taken = Object.entries(S.feats).some(([k, v]) => k !== slot.id && v === o.id) && !o.feat.repeatable;
         return cur === o.id || (!o.unmet.length && !taken);
-      }).map((o) => `<option value="${esc(o.id)}"${cur === o.id ? ' selected' : ''}>${esc(o.label)}${o.unmet.length ? ' ✗' : ''}</option>`).join('');
+      }).sort((a, b) => Number(featSupport(b.feat).works) - Number(featSupport(a.feat).works))
+        .map((o) => `<option value="${esc(o.id)}"${cur === o.id ? ' selected' : ''}${featSupport(o.feat).works ? '' : ' class="noeffect"'}>${esc(o.label)}${o.unmet.length ? ' ✗' : ''}${featSupport(o.feat).works ? '' : ' (no effect in the dungeon yet)'}</option>`).join('');
       const f = D.featsById[cur.split(':')[0]];
       const miss = f ? unmetPrerequisites(f, c.sheet) : [];
+      const how = f ? featSupport(f) : null;
+      const use = !how ? '' : !how.works ? '<span class="noeffect">No effect in the dungeon yet.</span>'
+        : how.how === 'combat' ? '<span class="tag">combat screen</span>' : how.how === 'crafting' ? '<span class="tag">make items in the lobby</span>' : '';
       return `<div class="featrow"><label>${esc(slot.label)} <select data-feat="${esc(slot.id)}"><option value="">Choose…</option>${opts}</select></label>
-        ${f ? `<span class="muted">${esc(f.benefit)}</span>` : ''}${miss.length ? `<span class="why">Missing: ${esc(miss.join(', '))}</span>` : ''}</div>`;
+        ${f ? `<span class="${how?.works ? 'muted' : 'noeffect'}">${esc(f.benefit)}</span> ${use}` : ''}${miss.length ? `<span class="why">Missing: ${esc(miss.join(', '))}</span>` : ''}</div>`;
     }).join('');
-    const granted = c.grantedFeats.map((id) => `<li>${esc(D.featsById[id]?.name.en ?? id)} <span class="muted">(from the race)</span></li>`).join('');
+    const granted = c.grantedFeats.map((id) => `<li${D.featsById[id] && !featSupport(D.featsById[id]).works ? ' class="noeffect"' : ''}>${esc(D.featsById[id]?.name.en ?? id)} <span class="muted">(from the race)</span></li>`).join('');
     const prof = c.cls.proficiencies;
     $('feats').innerHTML = `${rows}${granted ? `<ul class="plain">${granted}</ul>` : ''}
-      <p class="muted">Proficiencies: weapons ${esc(wordList(prof.weapons) || 'none')}; armor ${esc(wordList(prof.armor) || 'none')}; shields ${esc(wordList(prof.shields) || 'none')}. The lists show only the feats available now: others open up with levels, scores and other feats (all of them are in the Feats tab).</p>`;
+      <p class="muted">Proficiencies: weapons ${esc(wordList(prof.weapons) || 'none')}; armor ${esc(wordList(prof.armor) || 'none')}; shields ${esc(wordList(prof.shields) || 'none')}. The lists show only the feats available now: others open up with levels, scores and other feats (all of them are in the Feats tab). Feats in grey have no effect in the dungeon yet; combat feats show up on the combat screen, item creation feats in the party panel when the party is in the lobby.</p>`;
   }
 
   /** The other member's saved build (the hero while the companion is edited, and the other way round). */
@@ -300,15 +306,31 @@ import { DEV } from '../shared/dev.js';
       const doms = D.domains.domains;
       S.domains = [S.domains[0] || doms[0].id, S.domains[1] || doms[1].id];
       $('options').innerHTML = [0, 1].map((i) => `<label>Domain ${i + 1} <select data-dom="${i}">${doms.map((d) => `<option value="${esc(d.id)}"${S.domains[i] === d.id ? ' selected' : ''}${S.domains[1 - i] === d.id ? ' disabled' : ''}>${esc(d.name.en)}</option>`).join('')}</select></label>`).join('') +
-        S.domains.map((id) => { const d = doms.find((x) => x.id === id); return `<h3 style="margin-top:12px">${nm(d)}</h3><ul class="plain">${d.powers.map((p) => `<li><b>${nm(p)}</b>${p.level ? ` <span class="tag">level ${esc(p.level)}</span>` : ''}<br><span class="muted">${esc(p.text ?? '')}</span></li>`).join('')}</ul><p class="muted">Domain spells: ${Object.entries(d.spells).map(([l, x]) => `${esc(l)}. ${esc(D.spellsById[x.id]?.name.en ?? x.id)}${x.limit ? ` (${esc(x.limit)})` : ''}`).join(' · ')}</p>`; }).join('');
+        energyPart() +
+        S.domains.map((id) => { const d = doms.find((x) => x.id === id); return `<h3 style="margin-top:12px">${nm(d)}</h3><ul class="plain">${d.powers.map((p) => `<li class="noeffect"><b>${nm(p)}</b>${p.level ? ` <span class="tag">level ${esc(p.level)}</span>` : ''}<br><span class="muted">${esc(p.text ?? '')}</span></li>`).join('')}</ul><p class="muted">Domain spells: ${Object.entries(d.spells).map(([l, x]) => `${esc(l)}. ${esc(D.spellsById[x.id]?.name.en ?? x.id)}${x.limit ? ` (${esc(x.limit)})` : ''}`).join(' · ')}</p>`; }).join('');
     } else if (S.classId === 'wizard') {
       box.hidden = false; $('optionsTitle').textContent = 'Arcane school';
       const sch = D['arcane-schools'];
       if (!S.school) S.school = sch[0].id;
       const s = sch.find((x) => x.id === S.school) || sch[0];
+      const opp = (S.opposition ?? []).filter((x) => x !== s.id);
+      if (!hasOpposition(S)) S.opposition = [];
+      const oppSel = (i) => `<label>Opposition school ${i + 1} <select data-opp="${i}"><option value="">Choose…</option>${sch.filter((x) => x.specialist && x.id !== s.id).map((x) => `<option value="${esc(x.id)}"${opp[i] === x.id ? ' selected' : ''}${opp[1 - i] === x.id ? ' disabled' : ''}>${esc(x.name.en)}</option>`).join('')}</select></label>`;
       $('options').innerHTML = `<label>School <select data-school="1">${sch.map((x) => `<option value="${esc(x.id)}"${x.id === s.id ? ' selected' : ''}>${esc(x.name.en)}</option>`).join('')}</select></label>
-        <ul class="plain" style="margin-top:8px">${(s.powers || []).map((p) => `<li><b>${nm(p)}</b>${p.level ? ` <span class="tag">level ${esc(p.level)}</span>` : ''}<br><span class="muted">${esc(p.text ?? '')}</span></li>`).join('')}</ul>`;
+        ${hasOpposition(S) ? `<div class="row">${oppSel(0)}${oppSel(1)}</div><p class="muted">A specialist gets one more spell slot per level for its school (the school slot), and gives up two opposition schools: their spells take two slots to prepare, and their cantrips are not in the spellbook.</p>` : ''}
+        <ul class="plain" style="margin-top:8px">${(s.powers || []).map((p) => `<li class="noeffect"><b>${nm(p)}</b>${p.level ? ` <span class="tag">level ${esc(p.level)}</span>` : ''}<br><span class="muted">${esc(p.text ?? '')}</span></li>`).join('')}</ul>`;
     } else box.hidden = true;
+  }
+
+  /** A neutral cleric chooses once the energy it channels and turns prepared spells into; a good or evil one has no choice. */
+  function energyPart() {
+    if (choosesEnergy(S)) {
+      return `<label>Energy <select data-energy="1"><option value="">Choose…</option><option value="positive"${S.energy === 'positive' ? ' selected' : ''}>Positive: cure spells, channel heals the party</option><option value="negative"${S.energy === 'negative' ? ' selected' : ''}>Negative: inflict spells, channel harms the living</option></select></label>
+        <p class="muted">Neither good nor evil, you choose once which energy you channel. The choice stays for good.</p>`;
+    }
+    S.energy = null;
+    const evil = ['le', 'ne', 'ce'].includes(S.alignment);
+    return `<p class="muted">Your alignment gives you ${evil ? 'negative energy: inflict spells, and channel energy harms the living' : 'positive energy: cure spells, and channel energy heals the party'}.</p>`;
   }
 
   function bonusSpells(abilityMod, spellLevel) {
@@ -330,10 +352,10 @@ import { DEV } from '../shared/dev.js';
       const full = list.filter((s) => s.detail === 'full');
       const extra = bonusSpells(am, L);
       return `<details><summary><b>Level ${L}</b>: ${n + extra} per day${extra ? ` (${n} + ${extra} bonus)` : ''}${known ? `, ${knownAt(L)} known` : ''}${S.classId === 'cleric' && L > 0 ? ' + 1 domain' : ''}${S.classId === 'wizard' && L > 0 ? ' + 1 school' : ''} <span class="muted">· ${DEV ? `${list.length} spells, ${full.length} full` : `${list.length} spells`}</span></summary>
-        ${list.map((s) => `<span class="tag${s.detail === 'full' ? ' full' : ''}" title="${esc(s.text ?? 'index only')}">${esc(s.name.en)}</span>`).join('')}</details>`;
+        ${list.map((s) => `<span class="tag${s.detail === 'full' ? ' full' : ''}${s.detail === 'full' && !spellSupport(s).castable ? ' noeffect' : ''}" title="${esc(s.detail === 'full' && !spellSupport(s).castable ? 'No effect in the dungeon yet' : s.text ?? 'index only')}">${esc(s.name.en)}</span>`).join('')}</details>`;
     }).join('');
     $('spellsSheet').innerHTML = `<p class="muted">${esc(sp.type)} · ${esc(sp.mode)} · ${sp.ability.toUpperCase()} ${sign(am)} · caster level ${formula(sp.casterLevel, { level: c.lvl })} · save DC 10 + spell level ${sign(am)}</p>${cantripPart(c)}${repertoirePart(c)}${lines || '<p class="muted">No spells at this level yet.</p>'}
-      <p class="muted">${DEV ? 'Gold tags have full records; open' : 'Open'} the Spells tab for details.</p>`;
+      <p class="muted">${DEV ? 'Gold tags have full records; open' : 'Open'} the Spells tab for details. Spells in grey have no effect in the dungeon yet.</p>`;
   }
 
   /** Cantrips: a fixed number (prepared or known), chosen here and cast at will; not spells per day. */
@@ -343,11 +365,11 @@ import { DEV } from '../shared/dev.js';
     const word = S.classId === 'cleric' || S.classId === 'druid' ? 'Orisons' : 'Cantrips';
     const chosen = S.cantrips ?? [];
     const full = chosen.length >= n;
-    const boxes = cantripOptions(S.classId).map((id) => {
+    const boxes = cantripOptions(S.classId, S.opposition ?? []).map((id) => {
       const sp = D.spellsById[id];
       const on = chosen.includes(id);
       const plays = spellSupport(sp).castable;
-      return `<label class="check"><input type="checkbox" data-cantrip="${esc(id)}" ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
+      return `<label class="check${plays ? '' : ' noeffect'}"><input type="checkbox" data-cantrip="${esc(id)}" ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
         <span title="${esc(sp.text ?? '')}">${esc(sp.name.en)}${plays ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</span></label>`;
     }).join('');
     const how = c.cls.spells.mode === 'prepared'
@@ -362,8 +384,10 @@ import { DEV } from '../shared/dev.js';
     return `<fieldset class="cantrips"><legend>${title}</legend>${ids.map((id) => {
       const sp = D.spellsById[id];
       const on = chosen.includes(id);
-      return `<label class="check"><input type="checkbox" ${attr}="${esc(id)}" ${more} ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
-        <span title="${esc(sp.text ?? '')}">${esc(sp.name.en)}${spellSupport(sp).castable ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</span></label>`;
+      const plays = spellSupport(sp).castable;
+      const opp = (S.opposition ?? []).includes(sp.school);
+      return `<label class="check${plays ? '' : ' noeffect'}"><input type="checkbox" ${attr}="${esc(id)}" ${more} ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
+        <span title="${esc(sp.text ?? '')}">${esc(sp.name.en)}${opp ? ' <span class="muted">(opposition: 2 slots)</span>' : ''}${plays ? '' : ' <span class="muted">(no use in the dungeon yet)</span>'}</span></label>`;
     }).join('')}</fieldset>`;
   }
   const classSpells = (L) => D.spells.spells.filter((x) => x.detail === 'full' && x.levels[S.classId] === L).map((x) => x.id);
@@ -411,7 +435,8 @@ import { DEV } from '../shared/dev.js';
       const line = c.skills[s.id];
       const r = line.ranks, isCs = line.classSkill, other = line.other, total = line.total;
       const untrained = total === null;
-      return `<tr><td>${isCs ? '<span class="cs" title="Class skill">◆</span> ' : ''}${nm(s)}${s.trainedOnly ? ' <span class="muted">(trained)</span>' : ''}</td>
+      const works = skillWorks(s.id);
+      return `<tr${works ? '' : ' class="noeffect" title="No effect in the dungeon yet"'}><td>${isCs ? '<span class="cs" title="Class skill">◆</span> ' : ''}${nm(s)}${s.trainedOnly ? ' <span class="muted">(trained)</span>' : ''}</td>
         <td class="num">${untrained ? '—' : sign(total)}</td>
         <td><input class="ranks" type="number" min="0" max="${c.maxRanks}" value="${r}" data-rank="${esc(s.id)}" id="rank-${esc(s.id)}" aria-label="Ranks in ${nm(s)}"></td>
         <td class="num">${s.ability.toUpperCase()} ${sign(c.m[s.ability])}</td><td class="num">${other ? sign(other) : ''}</td></tr>`;
@@ -485,7 +510,7 @@ import { DEV } from '../shared/dev.js';
     for (const [id, key, num] of [['race', 'race'], ['cls', 'classId'], ['level', 'level', true], ['align', 'alignment'], ['raceChoice', 'raceChoice'], ['favored', 'favored'], ['weapon', 'weapon']]) {
       $(id).addEventListener('change', (e) => {
         S[key] = num ? Number(e.target.value) : e.target.value;
-        if (key === 'classId') { S.feats = {}; S.domains = []; S.school = null; S.weapon = null; S.cantrips = []; S.spellbook = []; S.spellsKnown = {}; }
+        if (key === 'classId') { S.feats = {}; S.domains = []; S.school = null; S.weapon = null; S.cantrips = []; S.spellbook = []; S.spellsKnown = {}; S.energy = null; S.opposition = []; }
         renderSheet();
       });
     }
@@ -501,7 +526,9 @@ import { DEV } from '../shared/dev.js';
       if (t.dataset.inc) S.increases[t.dataset.inc] = t.value;
       else if (t.dataset.feat !== undefined) { if (t.value) S.feats[t.dataset.feat] = t.value; else delete S.feats[t.dataset.feat]; }
       else if (t.dataset.dom !== undefined) S.domains[Number(t.dataset.dom)] = t.value;
-      else if (t.dataset.school) S.school = t.value;
+      else if (t.dataset.school) { S.school = t.value; S.opposition = (S.opposition ?? []).filter((x) => x !== t.value); }
+      else if (t.dataset.opp !== undefined) { const o = [...(S.opposition ?? [])]; o[Number(t.dataset.opp)] = t.value; S.opposition = o.filter(Boolean); }
+      else if (t.dataset.energy) S.energy = t.value || null;
       else if (t.dataset.book) S.spellbook = t.checked ? [...(S.spellbook ?? []), t.dataset.book] : (S.spellbook ?? []).filter((x) => x !== t.dataset.book);
       else if (t.dataset.known) {
         const L = t.dataset.known, have = S.spellsKnown?.[L] ?? [];

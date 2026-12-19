@@ -179,11 +179,49 @@ seme dà gli stessi tiri nel browser e sul server.
     usa la preparazione del gioco (`defaultPlan`: tiene quella di prima e riempie gli slot nuovi, prima gli incantesimi
     con un effetto); lanciare un incantesimo prima di preparare la accetta fino al riposo successivo. Il compagno prepara così.
   - *Lancio spontaneo del chierico* (dati `spontaneous` della classe): un incantesimo preparato, non quello di dominio,
-    si può perdere per lanciare la cura del suo livello (infliggere per un chierico malvagio; regola della casa per
-    il neutrale: decide l'allineamento). Il guaritore così resta tale anche senza cure preparate.
+    si può perdere per lanciare la cura del suo livello (infliggere per un chierico malvagio). Il guaritore così resta
+    tale anche senza cure preparate. **Energia** (`energyOf`, `build.energy`): positiva per il chierico buono, negativa
+    per il malvagio; il chierico né buono né malvagio (LN, N, CN) la sceglie una volta nella scheda (`choosesEnergy`;
+    senza scelta la build ha un errore) e la tiene per sempre, per le cure o gli infliggi e per incanalare energia.
+  - *Scuole opposte* (`build.opposition`, `hasOpposition`): il mago specialista sceglie nella scheda due scuole diverse
+    dalla sua. Un loro incantesimo occupa **due slot** del suo livello nella preparazione (`slotCost`, `opposed`;
+    `preparationProblems` conta gli slot), la preparazione del gioco le lascia per ultime, e i trucchetti di quelle
+    scuole non sono nel grimorio (`cantripOptions(classe, opposte)`, dati `book.starting.cantrips`). Il mago
+    universalista non ne ha.
   - *Chi lancia spontaneamente* (stregone, bardo) sceglie gli **incantesimi conosciuti** a ogni livello nuovo
     (`build.spellsKnown`, quanti dice la tabella dei conosciuti, `knownCount`) e li lancia con gli slot del giorno.
-  - Lasciato per dopo: le scuole opposte del mago (gli costano due slot), ricopiare grimori trovati nel dungeon, il druido (fuori dall'MVP) e la scelta dell'energia del chierico neutrale.
+  - Lasciato per dopo: il druido (fuori dall'MVP), i poteri dei domini e delle scuole (in grigio nella scheda).
+- **Incanalare energia** (chierico, `channelOf`; dati `uses`, `saveDc` e `values` di `channel-energy`): 3 + mod. di
+  Carisma usi al giorno (+2 con Incanalare extra), d6 dalla tabella. Azione standard che non provoca:
+  - energia positiva: cura tutto il gruppo, anche chi è a terra (MVP: «solo alleati = tutti»), oppure ferisce i
+    non morti nemici;
+  - energia negativa: ferisce i nemici viventi.
+  I nemici colpiti fanno un tiro salvezza su Volontà, CD 10 + metà livello + mod. di Carisma (+2 con Incanalare
+  migliorato), per dimezzare. Fra gli scontri l'energia positiva cura il gruppo (`spellsBetweenFights`, scelta
+  `CHANNEL`). Il compagno guaritore la usa quando almeno due del gruppo sono sotto metà dei PF. Gli usi tornano col
+  riposo (`Hero.channelUsed`).
+- **Talenti in combattimento** (`combat.ts`; effetti in `data/feats.json`, vedi «Talenti che funzionano»):
+  - *opzioni di combattimento* (regola `combat-option`): Attacco poderoso, Maestria in combattimento, Mira letale e
+    Colpo arcano sono un'azione gratuita nel gruppo «Feats and powers». Valgono fino al turno successivo, come buff
+    `feat:<id>`: penalità all'attacco, danni (Attacco poderoso con l'arma a due mani usa `twoHandedDamage`) e CA di
+    schivata, per gli attacchi elencati in `modes`. I numeri crescono con il BAB o il livello dell'incantatore;
+  - *Incalzare* e *Incalzare superiore* (regola `cleave`): un attacco che, se colpisce, prosegue su un altro nemico
+    adiacente (il superiore continua finché colpisce), con −2 alla CA fino al turno dopo. Compare solo se ci sono
+    almeno due nemici a 1 esagono;
+  - *Tiro rapido* (regola `extra-attack`): azione di round completo con un tiro in più, tutti a −2; se il bersaglio
+    cade, il colpo successivo va al nemico più vicino;
+  - *passivi*: Tiro ravvicinato (+1 a colpire e ai danni entro 6 esagoni), Tiro preciso, Mobilità (+4 di schivata
+    contro gli attacchi di opportunità provocati muovendosi), Riflessi in combattimento (tanti attacchi di
+    opportunità in più quanto il mod. di Destrezza), Critico focalizzato (+4 per confermare), Arma focalizzata e
+    Specializzazione in un'arma (sull'arma scelta), Incantesimi focalizzati (+1 alla CD della scuola scelta).
+- **Privilegi di classe nel dungeon:**
+  - guerriero: addestramento nelle armature, cioè −1 alla penalità, +1 al Des massimo e velocità piena in armatura
+    media dal 3° livello (`featureValue`);
+  - ladro, scoprire trappole: metà livello (minimo 1) a Percezione per trovare trappole e a Disattivare congegni;
+  - ladro, eludere: niente danni con un TS su Riflessi riuscito «a metà», in armatura leggera o senza;
+  - ladro, percepire trappole: bonus ai TS su Riflessi contro le trappole;
+  - ladro, schivare prodigioso: mai colto alla sprovvista.
+  Gli altri privilegi (aura, legame arcano, coraggio, talenti del ladro) sono in grigio nella scheda.
 - **Mostri:** seguono il loro profilo tattico (vedi «Profili tattici»): l'arciere tiene la distanza e si ritira, il
   codardo fugge ferito, il branco punta il più debole, il predatore carica. `caster` per ora gioca come `aggressive`.
   Il bersaglio dipende dal profilo, tra chi il mostro può raggiungere in questo turno: il predatore punta chi ha
@@ -416,6 +454,19 @@ Nel motore (`packages/engine/src/lobby.ts`, `items.ts`; regole in `data/dungeon.
   (`rest.costCp: 0`): con un costo diventa una locanda.
 - **Nuovo compagno.** `recruitCompanion` funziona solo se il gruppo non ne ha uno. Parte da una scheda pronta, sale al
   livello dell'eroe con i suoi PE, e le scelte di livello restano aperte sulla schermata solita.
+- **Creare oggetti** (`craftableItems`, `craftItem`; regole in `crafting.json` → `magic`): con Scrivere pergamene
+  (il mago lo ha come privilegio) o Mescere pozioni, chi ha il talento fa pozioni e pergamene degli incantesimi che
+  può lanciare adesso. Le pozioni vanno solo per incantesimi che aiutano chi beve, come quelle del mercante. Il
+  livello dell'incantatore è quello degli oggetti della lobby. Il resto:
+  - **costo:** metà del prezzo (`creationCost`), pagato subito;
+  - **incantesimo:** lanciarlo lo consuma (`spendSpell`); un trucchetto non consuma nulla;
+  - **prova:** Sapienza Magica contro CD 5 + livello dell'incantatore (`checkDc`); se fallisce, i materiali sono persi;
+  - **limite:** un oggetto al giorno (`itemsPerDay`, `Hero.craftedToday`, che torna col riposo).
+  Bacchette, verghe, bastoni, armi e anelli chiedono un livello dell'incantatore da 5 in su: sono in grigio.
+- **Grimori trovati:** a volte in uno scrigno aperto c'è un grimorio (dati `treasure.lockedChest.spellbook`: 15%, 1d3
+  incantesimi del mago fino al livello `min(2, floor((depth + 1) / 2))`). È l'oggetto `spellbook:grease+sleep`, che
+  vale il costo di scrittura dei suoi incantesimi e si vende a metà. Un mago del gruppo ricopia quegli incantesimi
+  nella lobby come da una pergamena (`from: 'book'`): stessa prova e stesso costo, ma il libro resta.
 - **Grimorio** (solo il mago; dati `lobby.spellLearning`). Oltre agli incantesimi gratuiti di ogni livello, il mago ne
   ricopia altri nel grimorio: da una pergamena nello zaino (che si consuma se riesce) o dal grimorio del **maestro di
   incantesimi** (`teacher`, che chiede in più metà del costo di scrittura). `learnableSpells` elenca le scelte, solo
@@ -747,9 +798,16 @@ partita (`run.ts`) leggono gli stessi calcoli.
 - **Scheda:** `deriveCharacter(build)` calcola punteggi finali, PF (con classe preferita e Robustezza), CA normale, di
   contatto e colta alla sprovvista, iniziativa, velocità in esagoni (ridotta dall'armatura media o pesante, salvo i
   nani), BAB, BMC, DMC, tiri salvezza, penalità di armatura, abilità, e gli attacchi con le armi del kit (taglia
-  piccola, Arma accurata, Arma focalizzata, due mani). Per ora contano i talenti con un effetto fisso: Schivare,
-  Robustezza, Iniziativa migliorata, Arma accurata, Arma focalizzata, Abilità focalizzata, Tempra possente, Riflessi
-  fulminei, Volontà di ferro. Gli altri arrivano con la schermata di scontro.
+  piccola, Arma accurata, Arma focalizzata, due mani). I talenti contano dai loro effetti (`featEffects` della scheda):
+  i modificatori sempre attivi (abilità, anche con `valueWith10Ranks`; CA di schivata, iniziativa, tiri salvezza,
+  CA dello scudo, velocità in armatura leggera, arma, abilità o scuola scelta) e le regole `extra-hp`, `weapon-finesse`.
+- **Talenti che funzionano** (`support.ts`): `featSupport(talento)` dice se un talento ha effetto nel dungeon e come
+  (`passive`, `combat`, `crafting`): funziona se ogni suo effetto è una primitiva che il motore gioca (`FEAT_RULES`,
+  statistiche e situazioni note); i talenti di creazione se fanno pozioni o pergamene. Allo stesso modo
+  `featureWorks` (privilegi di classe) e `skillWorks` (abilità usate da una prova del dungeon o da una ricetta). La
+  scheda e il passaggio di livello mostrano il resto **in grigio** («no effect in the dungeon yet»), come gli
+  incantesimi senza effetto (`spellSupport`). I talenti con una scelta (`FEAT_CHOICES`: arma, abilità, scuola)
+  chiedono i prerequisiti per la stessa scelta (Specializzazione in un'arma con l'arma di Arma focalizzata).
 - **Controlli:** `buildProblems` elenca gli errori di regola (point buy, prerequisiti dei talenti, talenti da
   combattimento del guerriero, gradi, allineamento); `pendingChoices` le scelte ancora aperte, che non sono errori;
   `playProblems` aggiunge i limiti dell'MVP (4 classi, livello 4). Un eroe con errori non entra nel dungeon.
