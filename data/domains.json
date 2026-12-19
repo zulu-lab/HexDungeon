@@ -104,7 +104,17 @@
             "it": "Parlare con gli animali"
           },
           "level": 1,
-          "text": "Speak with animals for 3 + cleric level rounds per day."
+          "text": "Speak with animals for 3 + cleric level rounds per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "spell-like-abilities",
+              "spells": [
+                "speak-with-animals"
+              ],
+              "roundsPerDay": "3 + level"
+            }
+          ]
         },
         {
           "id": "animal-companion",
@@ -113,7 +123,14 @@
             "it": "Compagno animale"
           },
           "level": 4,
-          "text": "Gain an animal companion (effective druid level = cleric level - 3)."
+          "text": "Gain an animal companion (effective druid level = cleric level - 3).",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "animal-companion",
+              "effectiveDruidLevel": "level - 3"
+            }
+          ]
         }
       ],
       "spells": {
@@ -249,7 +266,16 @@
             "it": "Tocco del caos"
           },
           "level": 1,
-          "text": "For 1 round the target rolls d20 twice and takes the worse result. 3 + Wis modifier times per day."
+          "text": "For 1 round the target rolls d20 twice and takes the worse result. 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "roll-twice-take-worse",
+              "rounds": 1,
+              "attack": "melee-touch",
+              "uses": "3 + wisMod"
+            }
+          ]
         },
         {
           "id": "chaos-blade",
@@ -390,7 +416,26 @@
             "it": "Tocco calmante"
           },
           "level": 1,
-          "text": "A touch heals 1d6 + cleric level nonlethal damage and removes fatigued, shaken and sickened. 3 + Wis modifier times per day."
+          "text": "A touch heals 1d6 + cleric level nonlethal damage and removes fatigued, shaken and sickened. 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "heal",
+              "dice": "1d6",
+              "bonus": "level",
+              "healsNonlethalOnly": true,
+              "uses": "3 + wisMod",
+              "action": "standard"
+            },
+            {
+              "type": "rule",
+              "id": "remove-conditions",
+              "conditions": [
+                "fatigued",
+                "shaken",
+                "sickened"
+              ]
+            }
+          ]
         },
         {
           "id": "unity",
@@ -448,7 +493,22 @@
           },
           "level": 1,
           "text": "The target suffers a 20% miss chance for half cleric level rounds (min 1). 3 + Wis modifier times per day. Grants Blind-Fight.",
-          "feat": "blind-fight"
+          "feat": "blind-fight",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "miss-chance",
+              "value": 20,
+              "rounds": "max(1, floor(level / 2))",
+              "attack": "melee-touch",
+              "uses": "3 + wisMod"
+            },
+            {
+              "type": "rule",
+              "id": "bonus-feat",
+              "feat": "blind-fight"
+            }
+          ]
         },
         {
           "id": "eyes-of-darkness",
@@ -507,7 +567,19 @@
             "it": "Tocco sanguinante"
           },
           "level": 1,
-          "text": "A living creature takes 1d6 damage per round for half cleric level rounds (min 1). 3 + Wis modifier times per day."
+          "text": "A living creature takes 1d6 damage per round for half cleric level rounds (min 1). 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "attack": "melee-touch",
+              "repeats": "every-round",
+              "rounds": "max(1, floor(level / 2))",
+              "targets": "living",
+              "uses": "3 + wisMod",
+              "action": "standard"
+            }
+          ]
         },
         {
           "id": "deaths-embrace",
@@ -904,7 +976,24 @@
             "it": "Tocco della gloria"
           },
           "level": 1,
-          "text": "The target adds cleric level to one Cha-based check within 1 hour. 3 + Wis modifier times per day."
+          "text": "The target adds cleric level to one Cha-based check within 1 hour. 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "granted-bonus",
+              "stats": [
+                "cha-based-check"
+              ],
+              "value": "level",
+              "bonusType": "untyped",
+              "within": {
+                "unit": "hours",
+                "value": 1
+              },
+              "attack": "melee-touch",
+              "uses": "3 + wisMod"
+            }
+          ]
         },
         {
           "id": "divine-presence",
@@ -1137,7 +1226,14 @@
             "it": "Custode del sapere"
           },
           "level": 1,
-          "text": "A touch reveals a creature's abilities as a Knowledge check of 15 + cleric level + Wis modifier."
+          "text": "A touch reveals a creature's abilities as a Knowledge check of 15 + cleric level + Wis modifier.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "touch-identify",
+              "check": "15 + level + wisMod"
+            }
+          ]
         },
         {
           "id": "remote-viewing",
@@ -1206,7 +1302,16 @@
             "it": "Tocco della legge"
           },
           "level": 1,
-          "text": "For 1 round a willing creature treats every d20 roll as a natural 11. 3 + Wis modifier times per day."
+          "text": "For 1 round a willing creature treats every d20 roll as a natural 11. 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "rolls-as-natural-11",
+              "rounds": 1,
+              "willingOnly": true,
+              "uses": "3 + wisMod"
+            }
+          ]
         },
         {
           "id": "staff-of-order",
@@ -1266,7 +1371,14 @@
             "it": "Liberazione"
           },
           "level": 1,
-          "text": "Ignore effects that impede movement, as freedom of movement, for cleric level rounds per day."
+          "text": "Ignore effects that impede movement, as freedom of movement, for cleric level rounds per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "freedom-of-movement",
+              "roundsPerDay": "level"
+            }
+          ]
         },
         {
           "id": "freedoms-call",
@@ -1323,7 +1435,16 @@
             "it": "Un po' di fortuna"
           },
           "level": 1,
-          "text": "For 1 round a willing creature rolls d20 twice and takes the better result. 3 + Wis modifier times per day."
+          "text": "For 1 round a willing creature rolls d20 twice and takes the better result. 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "roll-twice-take-better",
+              "rounds": 1,
+              "willingOnly": true,
+              "uses": "3 + wisMod"
+            }
+          ]
         },
         {
           "id": "good-fortune",
@@ -1380,7 +1501,17 @@
             "it": "Visione della follia"
           },
           "level": 1,
-          "text": "For 3 rounds the target gains a bonus equal to half cleric level on attacks, saves or checks and an equal penalty on the other two. 3 + Wis modifier times per day."
+          "text": "For 3 rounds the target gains a bonus equal to half cleric level on attacks, saves or checks and an equal penalty on the other two. 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "vision-of-madness",
+              "value": "max(1, floor(level / 2))",
+              "rounds": 3,
+              "attack": "melee-touch",
+              "uses": "3 + wisMod"
+            }
+          ]
         },
         {
           "id": "aura-of-madness",
@@ -1437,7 +1568,17 @@
             "it": "Mano dell'accolito"
           },
           "level": 1,
-          "text": "Throw a melee weapon up to 6 hexes using Wis for the attack roll; it returns. 3 + Wis modifier times per day."
+          "text": "Throw a melee weapon up to 6 hexes using Wis for the attack roll; it returns. 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "throw-melee-weapon",
+              "rangeHexes": 6,
+              "attackAbility": "wis",
+              "returns": true,
+              "uses": "3 + wisMod"
+            }
+          ]
         },
         {
           "id": "dispelling-touch",
@@ -1582,7 +1723,17 @@
             "it": "Pugno di legno"
           },
           "level": 1,
-          "text": "Unarmed strikes deal lethal damage, do not provoke and gain a damage bonus of half cleric level (min 1), for 3 + Wis modifier rounds per day."
+          "text": "Unarmed strikes deal lethal damage, do not provoke and gain a damage bonus of half cleric level (min 1), for 3 + Wis modifier rounds per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "wooden-fist",
+              "roundsPerDay": "3 + wisMod",
+              "damageBonus": "max(1, floor(level / 2))",
+              "lethal": true,
+              "armedWhenUnarmed": true
+            }
+          ]
         },
         {
           "id": "bramble-armor",
@@ -1788,7 +1939,33 @@
           },
           "level": 1,
           "text": "Create a rune in an adjacent hex that deals 1d6 energy + 1 per two cleric levels to the first creature entering it. 3 + Wis modifier times per day. Grants Scribe Scroll.",
-          "feat": "scribe-scroll"
+          "feat": "scribe-scroll",
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "damageTypeChoice": [
+                "acid",
+                "cold",
+                "electricity",
+                "fire",
+                "sonic"
+              ],
+              "trap": "adjacent-hex",
+              "duration": {
+                "unit": "rounds",
+                "value": "level"
+              },
+              "uses": "3 + wisMod",
+              "action": "standard"
+            },
+            {
+              "type": "rule",
+              "id": "bonus-feat",
+              "feat": "scribe-scroll"
+            }
+          ]
         },
         {
           "id": "spell-rune",
@@ -2058,7 +2235,23 @@
             "it": "Copia"
           },
           "level": 1,
-          "text": "Create an illusory double, as mirror image, for cleric level rounds. 3 + Wis modifier times per day."
+          "text": "Create an illusory double, as mirror image, for cleric level rounds. 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "rule",
+              "id": "spell-like-abilities",
+              "spells": [
+                "mirror-image"
+              ],
+              "duration": {
+                "unit": "rounds",
+                "value": "level"
+              },
+              "images": 1,
+              "action": "move",
+              "uses": "3 + wisMod"
+            }
+          ]
         },
         {
           "id": "masters-illusion",
@@ -2289,7 +2482,26 @@
             "it": "Scoppio della tempesta"
           },
           "level": 1,
-          "text": "Ranged touch within 6 hexes: 1d6 nonlethal + 1 per two cleric levels, and -2 on attacks for 1 round. 3 + Wis modifier times per day."
+          "text": "Ranged touch within 6 hexes: 1d6 nonlethal + 1 per two cleric levels, and -2 on attacks for 1 round. 3 + Wis modifier times per day.",
+          "effects": [
+            {
+              "type": "damage",
+              "dice": "1d6",
+              "bonus": "floor(level / 2)",
+              "attack": "ranged-touch",
+              "uses": "3 + wisMod",
+              "action": "standard",
+              "damageType": "nonlethal",
+              "rangeHexes": 6,
+              "afterHit": {
+                "type": "modifier",
+                "stat": "attack",
+                "value": -2,
+                "bonusType": "penalty",
+                "when": "for-1-round"
+              }
+            }
+          ]
         },
         {
           "id": "lightning-lord",

@@ -631,5 +631,233 @@
     ],
     "costCp": 5065,
     "leftoverCp": 1935
+  },
+  {
+    "class": "oracle",
+    "weapons": [
+      {
+        "id": "heavy-mace",
+        "quantity": 1
+      },
+      {
+        "id": "light-crossbow",
+        "quantity": 1
+      }
+    ],
+    "armor": "hide-armor",
+    "shield": "heavy-wooden-shield",
+    "items": [
+      {
+        "id": "crossbow-bolts",
+        "quantity": 1
+      },
+      {
+        "id": "spell-component-pouch",
+        "quantity": 1
+      },
+      {
+        "id": "backpack",
+        "quantity": 1
+      },
+      {
+        "id": "bedroll",
+        "quantity": 1
+      },
+      {
+        "id": "flint-and-steel",
+        "quantity": 1
+      },
+      {
+        "id": "torch",
+        "quantity": 5
+      },
+      {
+        "id": "trail-rations",
+        "quantity": 5
+      },
+      {
+        "id": "waterskin",
+        "quantity": 1
+      },
+      {
+        "id": "belt-pouch",
+        "quantity": 1
+      }
+    ],
+    "free": [],
+    "costCp": 8265,
+    "leftoverCp": 2235
+  },
+  {
+    "class": "magus",
+    "weapons": [
+      {
+        "id": "longsword",
+        "quantity": 1
+      },
+      {
+        "id": "light-crossbow",
+        "quantity": 1
+      }
+    ],
+    "armor": "studded-leather",
+    "shield": null,
+    "items": [
+      {
+        "id": "crossbow-bolts",
+        "quantity": 1
+      },
+      {
+        "id": "spellbook",
+        "quantity": 1
+      },
+      {
+        "id": "spell-component-pouch",
+        "quantity": 1
+      },
+      {
+        "id": "backpack",
+        "quantity": 1
+      },
+      {
+        "id": "bedroll",
+        "quantity": 1
+      },
+      {
+        "id": "flint-and-steel",
+        "quantity": 1
+      },
+      {
+        "id": "torch",
+        "quantity": 5
+      },
+      {
+        "id": "trail-rations",
+        "quantity": 5
+      },
+      {
+        "id": "waterskin",
+        "quantity": 1
+      },
+      {
+        "id": "belt-pouch",
+        "quantity": 1
+      }
+    ],
+    "free": [],
+    "costCp": 10365,
+    "leftoverCp": 3635
+  },
+  {
+    "class": "witch",
+    "weapons": [
+      {
+        "id": "quarterstaff",
+        "quantity": 1
+      },
+      {
+        "id": "dagger",
+        "quantity": 1
+      },
+      {
+        "id": "light-crossbow",
+        "quantity": 1
+      }
+    ],
+    "armor": null,
+    "shield": null,
+    "items": [
+      {
+        "id": "crossbow-bolts",
+        "quantity": 1
+      },
+      {
+        "id": "spell-component-pouch",
+        "quantity": 1
+      },
+      {
+        "id": "backpack",
+        "quantity": 1
+      },
+      {
+        "id": "bedroll",
+        "quantity": 1
+      },
+      {
+        "id": "flint-and-steel",
+        "quantity": 1
+      },
+      {
+        "id": "torch",
+        "quantity": 5
+      },
+      {
+        "id": "trail-rations",
+        "quantity": 5
+      },
+      {
+        "id": "waterskin",
+        "quantity": 1
+      },
+      {
+        "id": "belt-pouch",
+        "quantity": 1
+      }
+    ],
+    "free": [],
+    "costCp": 5065,
+    "leftoverCp": 5435
+  },
+  {
+    "class": "alchemist",
+    "weapons": [
+      {
+        "id": "light-crossbow",
+        "quantity": 1
+      },
+      {
+        "id": "dagger",
+        "quantity": 1
+      }
+    ],
+    "armor": "studded-leather",
+    "shield": null,
+    "items": [
+      {
+        "id": "crossbow-bolts",
+        "quantity": 1
+      },
+      {
+        "id": "backpack",
+        "quantity": 1
+      },
+      {
+        "id": "bedroll",
+        "quantity": 1
+      },
+      {
+        "id": "flint-and-steel",
+        "quantity": 1
+      },
+      {
+        "id": "torch",
+        "quantity": 5
+      },
+      {
+        "id": "trail-rations",
+        "quantity": 5
+      },
+      {
+        "id": "waterskin",
+        "quantity": 1
+      },
+      {
+        "id": "belt-pouch",
+        "quantity": 1
+      }
+    ],
+    "free": [],
+    "costCp": 7065,
+    "leftoverCp": 3435
   }
 ]

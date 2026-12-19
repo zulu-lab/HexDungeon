@@ -72,7 +72,21 @@
         "channel-energy"
       ]
     },
-    "benefit": "Channel energy can heal or harm outsiders of one chosen alignment."
+    "benefit": "Choose chaotic, evil, good or lawful: your channel energy can heal or harm outsiders of that subtype instead of its normal effect (chosen each use). Repeatable for another alignment.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "channel-option",
+        "option": "outsiders-of-alignment",
+        "subtypes": [
+          "chaotic",
+          "evil",
+          "good",
+          "lawful"
+        ]
+      }
+    ],
+    "repeatable": true
   },
   {
     "id": "animal-affinity",
@@ -114,7 +128,15 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "No attack penalty in light armor."
+    "benefit": "Light armor's check penalty applies only to Strength- and Dexterity-based skill checks. Normal: in armor you are not proficient with, its armor check penalty applies to attack rolls and to all skill checks that involve moving.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficiency",
+        "category": "armor",
+        "group": "light"
+      }
+    ]
   },
   {
     "id": "armor-proficiency-medium",
@@ -131,7 +153,15 @@
         "armor-proficiency-light"
       ]
     },
-    "benefit": "No attack penalty in medium armor."
+    "benefit": "As light armor proficiency, for medium armor. Normal: in armor you are not proficient with, its armor check penalty applies to attack rolls and to all skill checks that involve moving.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficiency",
+        "category": "armor",
+        "group": "medium"
+      }
+    ]
   },
   {
     "id": "armor-proficiency-heavy",
@@ -148,7 +178,15 @@
         "armor-proficiency-medium"
       ]
     },
-    "benefit": "No attack penalty in heavy armor."
+    "benefit": "As light armor proficiency, for heavy armor. Normal: in armor you are not proficient with, its armor check penalty applies to attack rolls and to all skill checks that involve moving.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficiency",
+        "category": "armor",
+        "group": "heavy"
+      }
+    ]
   },
   {
     "id": "athletic",
@@ -194,7 +232,16 @@
         "spell-focus:conjuration"
       ]
     },
-    "benefit": "Summoned creatures gain +4 Str and +4 Con."
+    "benefit": "Creatures you conjure with any summon spell get +4 enhancement bonus to Strength and Constitution for the spell's duration.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "summoned-creature-bonus",
+        "bonusType": "enhancement",
+        "str": 4,
+        "con": 4
+      }
+    ]
   },
   {
     "id": "combat-casting",
@@ -233,7 +280,18 @@
         "channel-negative-energy"
       ]
     },
-    "benefit": "Channel energy can take control of undead."
+    "benefit": "Standard action, one use of negative channel energy: undead within 6 hexes save (Will, DC 10 + half cleric level + Charisma modifier) or fall under your control, up to total Hit Dice equal to your cleric level. Intelligent undead get a new save each day.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "command-undead",
+        "action": "standard",
+        "rangeHexes": 6,
+        "save": "will",
+        "dc": "10 + floor(level / 2) + chaMod",
+        "maxHitDice": "level"
+      }
+    ]
   },
   {
     "id": "deceitful",
@@ -304,7 +362,38 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "+4 on checks and saves against nonlethal damage, exhaustion and harsh environments; can sleep in light or medium armor."
+    "benefit": "+4 on Swim checks against nonlethal damage from exhaustion; on Constitution checks to keep running, avoid nonlethal damage from a forced march, hold your breath and resist starvation or thirst; and on Fortitude saves against hot or cold environments and suffocation. You can sleep in light or medium armor without becoming fatigued.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "swim",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "avoid-nonlethal-from-exhaustion"
+      },
+      {
+        "type": "modifier",
+        "stat": "con",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "run-forced-march-hold-breath-starvation-or-thirst"
+      },
+      {
+        "type": "modifier",
+        "stat": "fortitude",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "vs-hot-or-cold-environment-or-suffocation"
+      },
+      {
+        "type": "rule",
+        "id": "sleep-in-armor",
+        "armor": [
+          "light",
+          "medium"
+        ]
+      }
+    ]
   },
   {
     "id": "diehard",
@@ -321,7 +410,19 @@
         "endurance"
       ]
     },
-    "benefit": "Stabilizes automatically below 0 hp and can keep acting as if disabled."
+    "benefit": "Below 0 hit points you stabilize automatically and can choose to act as if disabled: staggered, and each standard action or strenuous action deals you 1 damage. You still die at negative hit points equal to your Constitution score.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "auto-stabilize"
+      },
+      {
+        "type": "rule",
+        "id": "act-below-zero-hp",
+        "condition": "staggered",
+        "damagePerStandardAction": 1
+      }
+    ]
   },
   {
     "id": "eschew-materials",
@@ -334,7 +435,14 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Cast spells without material components costing 1 gp or less."
+    "benefit": "You cast spells without material components that cost 1 gp or less (the spell still provokes as normal); costlier components are still needed.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ignore-material-components",
+        "maxCostCp": 100
+      }
+    ]
   },
   {
     "id": "elemental-channel",
@@ -351,7 +459,21 @@
         "channel-energy"
       ]
     },
-    "benefit": "Channel energy can heal or harm elementals of one chosen element."
+    "benefit": "Choose air, earth, fire or water: your channel energy can heal or harm outsiders of that subtype instead of its normal effect (chosen each use). Repeatable for another element.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "channel-option",
+        "option": "outsiders-of-element",
+        "subtypes": [
+          "air",
+          "earth",
+          "fire",
+          "water"
+        ]
+      }
+    ],
+    "repeatable": true
   },
   {
     "id": "extra-channel",
@@ -417,7 +539,16 @@
         "mercy"
       ]
     },
-    "benefit": "Gain one more mercy."
+    "benefit": "Choose one more mercy you could select; your lay on hands also applies it. Repeatable for another mercy.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-choice",
+        "feature": "mercy",
+        "value": 1
+      }
+    ],
+    "repeatable": true
   },
   {
     "id": "extra-performance",
@@ -525,7 +656,15 @@
         "great-fortitude"
       ]
     },
-    "benefit": "Once per day, reroll a Fortitude save."
+    "benefit": "Once per day you may reroll a Fortitude save before the result is revealed; you must take the second roll.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "reroll-save",
+        "save": "fortitude",
+        "uses": "1/day"
+      }
+    ]
   },
   {
     "id": "improved-channel",
@@ -563,7 +702,14 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Counterspell with any spell of the same school, one or more levels higher."
+    "benefit": "You can counter a spell with a spell of the same school that is one or more levels higher. Normal: only the same spell or one designated to counter it.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "counterspell-same-school",
+        "minLevelAbove": 1
+      }
+    ]
   },
   {
     "id": "improved-familiar",
@@ -576,9 +722,35 @@
     ],
     "source": "pf1-core",
     "prerequisites": {
-      "other": "able to acquire a new familiar, compatible alignment, sufficiently high level"
+      "other": "able to acquire a new familiar, compatible alignment, sufficiently high level",
+      "casterLevel": 3
     },
-    "benefit": "Gain a more powerful familiar."
+    "benefit": "When you could gain a new familiar, you can choose an improved one whose alignment is within one step of yours on each axis: at arcane spellcaster level 3 a celestial hawk (neutral good), a dire rat (neutral) or a fiendish viper (neutral evil). Higher options start at 5th level. It keeps its type and does not gain speak with animals of its kind.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "familiar-options",
+        "options": [
+          {
+            "monster": "hawk-familiar",
+            "template": "celestial",
+            "alignment": "ng",
+            "minLevel": 3
+          },
+          {
+            "monster": "dire-rat",
+            "alignment": "n",
+            "minLevel": 3
+          },
+          {
+            "monster": "viper-familiar",
+            "template": "fiendish",
+            "alignment": "ne",
+            "minLevel": 3
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "iron-will",
@@ -616,7 +788,15 @@
         "iron-will"
       ]
     },
-    "benefit": "Once per day, reroll a Will save."
+    "benefit": "Once per day you may reroll a Will save before the result is revealed; you must take the second roll.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "reroll-save",
+        "save": "will",
+        "uses": "1/day"
+      }
+    ]
   },
   {
     "id": "leadership",
@@ -629,7 +809,7 @@
     ],
     "source": "pf1-core",
     "prerequisites": {
-      "other": "character level 7"
+      "characterLevel": 7
     },
     "benefit": "Attract a cohort and followers."
   },
@@ -669,7 +849,15 @@
         "lightning-reflexes"
       ]
     },
-    "benefit": "Once per day, reroll a Reflex save."
+    "benefit": "Once per day you may reroll a Reflex save before the result is revealed; you must take the second roll.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "reroll-save",
+        "save": "reflex",
+        "uses": "1/day"
+      }
+    ]
   },
   {
     "id": "magical-aptitude",
@@ -711,8 +899,17 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "No penalty on attacks with one chosen martial weapon.",
-    "repeatable": true
+    "benefit": "No penalty on attacks with one chosen martial weapon (repeatable for another). Normal: -4.",
+    "repeatable": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficiency",
+        "category": "weapon",
+        "group": "martial",
+        "choose": 1
+      }
+    ]
   },
   {
     "id": "master-craftsman",
@@ -725,7 +922,10 @@
     ],
     "source": "pf1-core",
     "prerequisites": {
-      "other": "5 ranks in a Craft or Profession skill"
+      "ranksOneOf": {
+        "craft": 5,
+        "profession": 5
+      }
     },
     "benefit": "Craft magic items with a Craft or Profession skill, even without casting spells."
   },
@@ -747,7 +947,13 @@
         "wild-shape"
       ]
     },
-    "benefit": "Cast spells while in wild shape."
+    "benefit": "You can cast spells in a wild shape form, replacing verbal and somatic components with the form's noises and gestures; material components and foci must be melded into the form.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cast-while-wild-shaped"
+      }
+    ]
   },
   {
     "id": "nimble-moves",
@@ -764,7 +970,14 @@
         "dex": 13
       }
     },
-    "benefit": "Ignore 1 hex (5 ft) of difficult terrain each round."
+    "benefit": "Each round you can move through 1 hex of difficult terrain as if it were normal terrain.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ignore-difficult-terrain",
+        "hexesPerRound": 1
+      }
+    ]
   },
   {
     "id": "acrobatic-steps",
@@ -784,7 +997,15 @@
         "dex": 15
       }
     },
-    "benefit": "Ignore 4 hexes (20 ft) of difficult terrain each round."
+    "benefit": "Each round you can move through 3 hexes of difficult terrain as if it were normal terrain; with Nimble Moves, 4 hexes.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ignore-difficult-terrain",
+        "hexesPerRound": 3,
+        "withNimbleMoves": 4
+      }
+    ]
   },
   {
     "id": "persuasive",
@@ -826,7 +1047,26 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Run at five times normal speed and keep the Dex bonus to AC while running."
+    "benefit": "You run at 5 times your speed (4 times in heavy armor or with a heavy load), keep your Dexterity bonus to AC while running and get +4 on Acrobatics checks for a running jump. Normal: 4 times (3 in heavy armor or load), and you lose your Dexterity bonus to AC.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "run-multiplier",
+        "normal": 5,
+        "heavy": 4
+      },
+      {
+        "type": "rule",
+        "id": "keep-dex-ac-while-running"
+      },
+      {
+        "type": "modifier",
+        "stat": "acrobatics",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "running-jump"
+      }
+    ]
   },
   {
     "id": "selective-channeling",
@@ -846,7 +1086,14 @@
         "channel-energy"
       ]
     },
-    "benefit": "Exclude a number of targets equal to Cha modifier from channel energy."
+    "benefit": "When you channel energy, choose up to your Charisma modifier targets in the area that it does not affect. Normal: it affects every target in the 6-hex burst.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "channel-exclude-targets",
+        "count": "chaMod"
+      }
+    ]
   },
   {
     "id": "self-sufficient",
@@ -888,7 +1135,15 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "No attack penalty when using a shield (except tower shields)."
+    "benefit": "A shield's check penalty applies only to Strength- and Dexterity-based skill checks (not tower shields). Normal: it applies to attack rolls and moving skill checks.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficiency",
+        "category": "armor",
+        "group": "shield"
+      }
+    ]
   },
   {
     "id": "simple-weapon-proficiency",
@@ -901,7 +1156,15 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "No penalty on attacks with simple weapons."
+    "benefit": "No penalty on attacks with simple weapons. Normal: -4 with weapons you are not proficient with.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficiency",
+        "category": "weapon",
+        "group": "simple"
+      }
+    ]
   },
   {
     "id": "skill-focus",
@@ -987,8 +1250,15 @@
     "prerequisites": {
       "other": "1st-level wizard"
     },
-    "benefit": "Choose spells equal to Int modifier: prepare them without the spellbook.",
-    "repeatable": true
+    "benefit": "Choose spells you know equal to your Intelligence modifier: you can prepare them without a spellbook. Repeatable for more spells. Normal: only read magic without a spellbook.",
+    "repeatable": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "prepare-without-spellbook",
+        "count": "intMod"
+      }
+    ]
   },
   {
     "id": "spell-penetration",
@@ -1102,7 +1372,22 @@
         "channel-positive-energy"
       ]
     },
-    "benefit": "Channel energy can make undead flee."
+    "benefit": "Standard action, one use of positive channel energy: undead within 6 hexes save (Will, DC 10 + half cleric level + Charisma modifier) or flee as if panicked for 1 minute; intelligent undead get a new save each round. The channel has no other effect.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "turn-undead",
+        "action": "standard",
+        "rangeHexes": 6,
+        "save": "will",
+        "dc": "10 + floor(level / 2) + chaMod",
+        "condition": "panicked",
+        "duration": {
+          "unit": "minutes",
+          "value": 1
+        }
+      }
+    ]
   },
   {
     "id": "agile-maneuvers",
@@ -1115,7 +1400,14 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Use Dex instead of Str for CMB."
+    "benefit": "Use your Dexterity modifier instead of Strength for your CMB. Normal: Strength.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cmb-ability",
+        "ability": "dex"
+      }
+    ]
   },
   {
     "id": "arcane-armor-training",
@@ -1133,7 +1425,15 @@
       ],
       "casterLevel": 3
     },
-    "benefit": "Swift action: arcane spell failure -10% for the round."
+    "benefit": "Swift action: reduce the arcane spell failure chance of your armor by 10% for the spells you cast this round.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "reduce-arcane-spell-failure",
+        "value": 10,
+        "action": "swift"
+      }
+    ]
   },
   {
     "id": "arcane-armor-mastery",
@@ -1167,7 +1467,7 @@
     "prerequisites": {
       "other": "able to cast arcane spells"
     },
-    "benefit": "Swift action: weapons deal +1 damage (more at higher caster level) and count as magic for 1 round.",
+    "benefit": "Swift action: for 1 round your weapons deal +1 damage and count as magic for damage reduction; +1 more per 5 caster levels (+5 at 20th).",
     "effects": [
       {
         "type": "rule",
@@ -1192,7 +1492,23 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Reroll concealment miss chances in melee; invisible attackers gain no melee advantage."
+    "benefit": "In melee, reroll a miss caused by concealment once; invisible melee attackers get no bonus against you (you keep your Dexterity bonus to AC); blinded or in darkness you need no Acrobatics check to move at full speed. No effect against blink.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "reroll-concealment-miss",
+        "attack": "melee"
+      },
+      {
+        "type": "rule",
+        "id": "invisible-attackers-no-bonus",
+        "attack": "melee"
+      },
+      {
+        "type": "rule",
+        "id": "blind-move-without-acrobatics"
+      }
+    ]
   },
   {
     "id": "catch-off-guard",
@@ -1205,7 +1521,18 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "No penalty with improvised melee weapons; unarmed foes are flat-footed against them."
+    "benefit": "No penalty with improvised melee weapons; unarmed foes are flat-footed against your attacks with them. Normal: -4.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficient-with",
+        "item": "improvised-melee"
+      },
+      {
+        "type": "rule",
+        "id": "unarmed-foes-flat-footed-vs-improvised"
+      }
+    ]
   },
   {
     "id": "channel-smite",
@@ -1222,7 +1549,15 @@
         "channel-energy"
       ]
     },
-    "benefit": "Spend a use of channel energy to add its damage to a melee hit."
+    "benefit": "Swift action before a melee attack: spend one channel energy use; on a hit the target also takes the channel damage (undead for positive energy, living creatures for negative), Will half. A miss still spends the use.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "channel-smite",
+        "action": "swift",
+        "save": "will-half"
+      }
+    ]
   },
   {
     "id": "combat-expertise",
@@ -1239,7 +1574,7 @@
         "int": 13
       }
     },
-    "benefit": "Take -1 on melee attacks for +1 dodge AC, more as base attack bonus grows.",
+    "benefit": "Before a melee attack or full attack, take -1 on melee attacks and combat maneuver checks for +1 dodge bonus to AC until your next turn; both grow by 1 at base attack bonus +4 and every 4 after.",
     "effects": [
       {
         "type": "rule",
@@ -1270,7 +1605,17 @@
         "int": 13
       }
     },
-    "benefit": "+2 on disarm attempts and to CMD against disarm; no attack of opportunity."
+    "benefit": "You do not provoke an attack of opportunity when you attempt a disarm combat maneuver; +2 on checks to disarm a foe and +2 to your CMD against disarm attempts.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "maneuver-bonus",
+        "maneuver": "disarm",
+        "cmb": 2,
+        "cmd": 2,
+        "noAttackOfOpportunity": true
+      }
+    ]
   },
   {
     "id": "greater-disarm",
@@ -1312,7 +1657,14 @@
         "int": 13
       }
     },
-    "benefit": "Feint as a move action."
+    "benefit": "You can feint as a move action. Normal: a standard action.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "feint-action",
+        "action": "move"
+      }
+    ]
   },
   {
     "id": "greater-feint",
@@ -1354,7 +1706,17 @@
         "int": 13
       }
     },
-    "benefit": "+2 on trip attempts and to CMD against trip; no attack of opportunity."
+    "benefit": "You do not provoke an attack of opportunity when you attempt a trip combat maneuver; +2 on checks to trip a foe and +2 to your CMD against trip attempts.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "maneuver-bonus",
+        "maneuver": "trip",
+        "cmb": 2,
+        "cmd": 2,
+        "noAttackOfOpportunity": true
+      }
+    ]
   },
   {
     "id": "greater-trip",
@@ -1401,7 +1763,14 @@
       },
       "bab": 4
     },
-    "benefit": "Full-round action: one melee attack against every foe within reach."
+    "benefit": "Instead of a full attack, one melee attack at your full base attack bonus against each foe within reach (separate rolls); you give up any extra attacks from other feats or abilities.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "whirlwind-attack",
+        "action": "full-round"
+      }
+    ]
   },
   {
     "id": "combat-reflexes",
@@ -1414,7 +1783,7 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Extra attacks of opportunity per round equal to Dex modifier; can make them while flat-footed.",
+    "benefit": "You make extra attacks of opportunity each round equal to your Dexterity bonus, and can make them while flat-footed. Normal: one per round, not while flat-footed.",
     "effects": [
       {
         "type": "rule",
@@ -1438,7 +1807,13 @@
         "combat-reflexes"
       ]
     },
-    "benefit": "An attack of opportunity can stop a foe's movement with a combat maneuver check."
+    "benefit": "When a foe provokes an attack of opportunity by moving out of or within a hex you threaten, you can make a combat maneuver check as that attack; on a success it cannot move for the rest of its turn (it can still act).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "stand-still"
+      }
+    ]
   },
   {
     "id": "critical-focus",
@@ -1655,7 +2030,7 @@
       },
       "bab": 1
     },
-    "benefit": "Take -1 on ranged attacks for +2 damage, more as base attack bonus grows.",
+    "benefit": "Take -1 on ranged attacks for +2 ranged damage until your next turn; -1/+2 more at base attack bonus +4 and every 4 after. Not on touch attacks or effects that deal no damage.",
     "effects": [
       {
         "type": "rule",
@@ -1680,7 +2055,13 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Use total Hit Dice instead of base attack bonus for CMD."
+    "benefit": "Your total Hit Dice count as your base attack bonus for your CMD.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cmd-uses-hit-dice-as-bab"
+      }
+    ]
   },
   {
     "id": "disruptive",
@@ -1762,7 +2143,7 @@
         "dex": 13
       }
     },
-    "benefit": "+4 dodge AC against attacks of opportunity caused by moving.",
+    "benefit": "+4 dodge bonus to AC against attacks of opportunity provoked by moving out of or through a threatened hex.",
     "effects": [
       {
         "type": "modifier",
@@ -1793,7 +2174,15 @@
       },
       "bab": 4
     },
-    "benefit": "Move, make one melee attack, then keep moving, without provoking from the target."
+    "benefit": "Full-round action: move up to your speed and make one melee attack at any point, without provoking from the target. You must move at least 2 hexes before the attack, the total move cannot exceed your speed, and you cannot attack a foe adjacent to you at the start of your turn.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "spring-attack",
+        "minMoveHexes": 2,
+        "action": "full-round"
+      }
+    ]
   },
   {
     "id": "wind-stance",
@@ -1851,8 +2240,17 @@
     "prerequisites": {
       "bab": 1
     },
-    "benefit": "No penalty on attacks with one chosen exotic weapon.",
-    "repeatable": true
+    "benefit": "No penalty on attacks with one chosen exotic weapon (repeatable for another). Normal: -4.",
+    "repeatable": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficiency",
+        "category": "weapon",
+        "group": "exotic",
+        "choose": 1
+      }
+    ]
   },
   {
     "id": "improved-critical",
@@ -1903,7 +2301,17 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Counts as armed when unarmed; can deal lethal damage."
+    "benefit": "You count as armed when unarmed: no attack of opportunity when you attack unarmed, and your unarmed strikes deal lethal or nonlethal damage at your choice. Normal: you provoke and deal only nonlethal damage.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "armed-when-unarmed"
+      },
+      {
+        "type": "rule",
+        "id": "unarmed-lethal-or-nonlethal"
+      }
+    ]
   },
   {
     "id": "deflect-arrows",
@@ -1923,7 +2331,15 @@
         "dex": 13
       }
     },
-    "benefit": "Once per round, deflect one ranged weapon attack."
+    "benefit": "Once per round, when a ranged weapon would hit you, you deflect it and take no damage; you need a free hand, must be aware of the attack and not flat-footed. Not against massive ranged weapons or spell effects.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "deflect-ranged-attack",
+        "perRound": 1,
+        "needsFreeHand": true
+      }
+    ]
   },
   {
     "id": "snatch-arrows",
@@ -1944,7 +2360,14 @@
         "dex": 15
       }
     },
-    "benefit": "Catch a deflected missile and throw it back."
+    "benefit": "When you deflect a ranged attack you can catch it instead; a thrown weapon can be thrown back at once (even out of turn) or kept. You need a free hand.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "catch-ranged-attack",
+        "throwBack": true
+      }
+    ]
   },
   {
     "id": "improved-grapple",
@@ -1964,7 +2387,17 @@
         "dex": 13
       }
     },
-    "benefit": "+2 on grapple and to CMD against grapple; no attack of opportunity."
+    "benefit": "You do not provoke an attack of opportunity when you attempt a grapple combat maneuver; +2 on checks to grapple a foe and +2 to your CMD against grapple attempts.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "maneuver-bonus",
+        "maneuver": "grapple",
+        "cmb": 2,
+        "cmd": 2,
+        "noAttackOfOpportunity": true
+      }
+    ]
   },
   {
     "id": "greater-grapple",
@@ -2003,7 +2436,18 @@
         "improved-unarmed-strike"
       ]
     },
-    "benefit": "An unarmed hit reduces the target's speed to 1 hex (Fortitude save negates)."
+    "benefit": "Standard action, one unarmed attack: if it hits, the target's land speed drops to 1 hex for Wisdom modifier rounds unless it saves (Fortitude, DC 10 + half your level + Wisdom modifier).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "unarmed-speed-reduction",
+        "action": "standard",
+        "speedHexes": 1,
+        "rounds": "wisMod",
+        "save": "fortitude",
+        "dc": "10 + floor(level / 2) + wisMod"
+      }
+    ]
   },
   {
     "id": "gorgons-fist",
@@ -2064,7 +2508,22 @@
       },
       "bab": 8
     },
-    "benefit": "Once per day per 4 levels, an unarmed hit stuns the target for 1 round (Fortitude save negates)."
+    "benefit": "Declare before an unarmed attack: if it deals damage, the foe saves (Fortitude, DC 10 + half your level + Wisdom modifier) or is stunned for 1 round. Once per day per 4 levels, at most once per round; not against creatures immune to critical hits. A monk gets it at 1st level and uses the monk's number of uses.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "stunning-fist",
+        "uses": "floor(level / 4)",
+        "perRound": 1,
+        "save": "fortitude",
+        "dc": "10 + floor(level / 2) + wisMod",
+        "condition": "stunned",
+        "duration": {
+          "unit": "rounds",
+          "value": 1
+        }
+      }
+    ]
   },
   {
     "id": "improvised-weapon-mastery",
@@ -2136,7 +2595,15 @@
         "ride": 1
       }
     },
-    "benefit": "Once per round, a Ride check can negate a hit on your mount."
+    "benefit": "Once per round, when your mount is hit, a Ride check (immediate action) negates the hit if it beats the attack roll.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "protect-mount",
+        "action": "immediate",
+        "perRound": 1
+      }
+    ]
   },
   {
     "id": "mounted-archery",
@@ -2156,7 +2623,15 @@
         "ride": 1
       }
     },
-    "benefit": "Halves the penalty for ranged attacks while mounted."
+    "benefit": "Your penalty for ranged attacks while mounted is halved: -2 when the mount takes a double move, -4 when it runs.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "mounted-ranged-penalty",
+        "doubleMove": -2,
+        "running": -4
+      }
+    ]
   },
   {
     "id": "ride-by-attack",
@@ -2176,7 +2651,13 @@
         "ride": 1
       }
     },
-    "benefit": "Move before and after a mounted charge."
+    "benefit": "When mounted and charging, you can move, attack and move again, in a straight line, up to double your mount's speed; you do not provoke from the target.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ride-by-attack"
+      }
+    ]
   },
   {
     "id": "spirited-charge",
@@ -2197,7 +2678,15 @@
         "ride": 1
       }
     },
-    "benefit": "Double damage on a mounted charge (triple with a lance)."
+    "benefit": "A mounted charge deals double damage with a melee weapon (triple with a lance).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "mounted-charge-damage",
+        "multiplier": 2,
+        "lanceMultiplier": 3
+      }
+    ]
   },
   {
     "id": "trample",
@@ -2217,7 +2706,18 @@
         "ride": 1
       }
     },
-    "benefit": "Overrun while mounted; the target cannot avoid you and the mount can attack it."
+    "benefit": "When mounted, a foe cannot choose to avoid your overrun; your mount can make one hoof attack against a foe you knock prone, with the +4 bonus against prone targets.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "overrun-cannot-be-avoided",
+        "when": "mounted"
+      },
+      {
+        "type": "rule",
+        "id": "mount-hoof-attack-on-prone"
+      }
+    ]
   },
   {
     "id": "unseat",
@@ -2243,7 +2743,13 @@
         "ride": 1
       }
     },
-    "benefit": "After a lance hit on a charge, a free bull rush can knock the rider off its mount."
+    "benefit": "When you hit with a lance on a mounted charge, a free bull rush (no attack of opportunity) can knock the target off its mount and prone.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "unseat"
+      }
+    ]
   },
   {
     "id": "point-blank-shot",
@@ -2282,7 +2788,14 @@
         "point-blank-shot"
       ]
     },
-    "benefit": "Range increment penalty is -1 instead of -2."
+    "benefit": "Range increment penalties are -1 per full increment instead of -2.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "range-increment-penalty",
+        "value": -1
+      }
+    ]
   },
   {
     "id": "precise-shot",
@@ -2299,7 +2812,7 @@
         "point-blank-shot"
       ]
     },
-    "benefit": "No -4 penalty for shooting into melee.",
+    "benefit": "No -4 penalty for shooting or throwing at a foe engaged in melee.",
     "effects": [
       {
         "type": "rule",
@@ -2370,7 +2883,7 @@
         "dex": 13
       }
     },
-    "benefit": "One extra ranged attack in a full attack; all attacks at -2.",
+    "benefit": "On a full attack with a ranged weapon, one extra attack at your highest bonus; every attack that round takes -2.",
     "effects": [
       {
         "type": "rule",
@@ -2427,7 +2940,14 @@
       },
       "bab": 4
     },
-    "benefit": "Move, make one ranged attack, then keep moving."
+    "benefit": "Full-round action: move up to your speed and make one ranged attack at any point of the move. Normal: you cannot move both before and after a ranged attack.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "shot-on-the-run",
+        "action": "full-round"
+      }
+    ]
   },
   {
     "id": "power-attack",
@@ -2445,7 +2965,7 @@
       },
       "bab": 1
     },
-    "benefit": "Take -1 on melee attacks for +2 damage (+3 two-handed), more as base attack bonus grows.",
+    "benefit": "Before a melee attack or full attack, take -1 on melee attacks and combat maneuver checks for +2 melee damage (+50% with a two-handed weapon or a one-handed weapon in two hands, -50% with an off-hand weapon or secondary natural attack) until your next turn; -1/+2 more at base attack bonus +4 and every 4 after.",
     "effects": [
       {
         "type": "rule",
@@ -2478,7 +2998,7 @@
       },
       "bab": 1
     },
-    "benefit": "Standard action: if the attack hits, attack another adjacent foe; -2 AC until your next turn.",
+    "benefit": "Standard action: one attack at your full base attack bonus; if it hits, one extra attack at the same bonus against a foe adjacent to the first and within reach (once per round). You take -2 to AC until your next turn.",
     "effects": [
       {
         "type": "rule",
@@ -2507,7 +3027,7 @@
       },
       "bab": 4
     },
-    "benefit": "Keep making Cleave attacks against new adjacent foes as long as you hit.",
+    "benefit": "As Cleave, but after each hit you can attack another adjacent foe within reach, never the same foe twice in the round. You take -2 to AC until your next turn.",
     "effects": [
       {
         "type": "rule",
@@ -2536,7 +3056,17 @@
       },
       "bab": 1
     },
-    "benefit": "+2 on bull rush and to CMD against it; no attack of opportunity."
+    "benefit": "You do not provoke an attack of opportunity when you attempt a bull rush combat maneuver; +2 on checks to bull rush a foe and +2 to your CMD against bull rush attempts.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "maneuver-bonus",
+        "maneuver": "bull rush",
+        "cmb": 2,
+        "cmd": 2,
+        "noAttackOfOpportunity": true
+      }
+    ]
   },
   {
     "id": "greater-bull-rush",
@@ -2579,7 +3109,21 @@
       },
       "bab": 1
     },
-    "benefit": "+2 on overrun and to CMD against it; no attack of opportunity; targets cannot avoid you."
+    "benefit": "You do not provoke an attack of opportunity when you attempt a overrun combat maneuver; +2 on checks to overrun a foe and +2 to your CMD against overrun attempts. Targets cannot choose to avoid you.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "maneuver-bonus",
+        "maneuver": "overrun",
+        "cmb": 2,
+        "cmd": 2,
+        "noAttackOfOpportunity": true
+      },
+      {
+        "type": "rule",
+        "id": "overrun-cannot-be-avoided"
+      }
+    ]
   },
   {
     "id": "greater-overrun",
@@ -2622,7 +3166,17 @@
       },
       "bab": 1
     },
-    "benefit": "+2 on sunder and to CMD against it; no attack of opportunity."
+    "benefit": "You do not provoke an attack of opportunity when you attempt a sunder combat maneuver; +2 on checks to sunder a foe and +2 to your CMD against sunder attempts.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "maneuver-bonus",
+        "maneuver": "sunder",
+        "cmb": 2,
+        "cmd": 2,
+        "noAttackOfOpportunity": true
+      }
+    ]
   },
   {
     "id": "greater-sunder",
@@ -2659,7 +3213,15 @@
     "prerequisites": {
       "bab": 1
     },
-    "benefit": "Draw a weapon as a free action; throw weapons at full attack rate."
+    "benefit": "Draw a weapon as a free action (a hidden weapon as a move action); you can throw weapons at your full number of attacks. Normal: drawing is a move action.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "draw-weapon",
+        "action": "free",
+        "hiddenAction": "move"
+      }
+    ]
   },
   {
     "id": "shield-focus",
@@ -2732,7 +3294,13 @@
         "shield-proficiency"
       ]
     },
-    "benefit": "Keep the shield bonus to AC when bashing with it."
+    "benefit": "You keep your shield's bonus to AC when you shield bash. Normal: you lose it until your next turn.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "keep-shield-ac-when-bashing"
+      }
+    ]
   },
   {
     "id": "shield-slam",
@@ -2790,7 +3358,15 @@
         "shield-proficiency"
       ]
     },
-    "benefit": "No attack penalty when using a tower shield."
+    "benefit": "A tower shield's check penalty applies only to Strength- and Dexterity-based skill checks. Normal: it applies to attack rolls and moving skill checks, Ride included.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficiency",
+        "category": "armor",
+        "group": "tower-shield"
+      }
+    ]
   },
   {
     "id": "step-up",
@@ -2805,7 +3381,14 @@
     "prerequisites": {
       "bab": 1
     },
-    "benefit": "When an adjacent foe takes a step away, follow with a step of your own."
+    "benefit": "When an adjacent foe takes a 5-foot step away, you can take a 1-hex step as an immediate action to stay adjacent; you then cannot take a 1-hex step on your next turn, and a move action on that turn moves 1 hex less.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "step-up",
+        "action": "immediate"
+      }
+    ]
   },
   {
     "id": "strike-back",
@@ -2833,7 +3416,21 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "No penalty with improvised ranged weapons; +1 with splash weapons."
+    "benefit": "No penalty with improvised thrown weapons; +1 circumstance on attack rolls with thrown splash weapons. Normal: -4 with improvised weapons.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficient-with",
+        "item": "improvised-ranged"
+      },
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 1,
+        "bonusType": "circumstance",
+        "when": "thrown-splash-weapon"
+      }
+    ]
   },
   {
     "id": "two-weapon-fighting",
@@ -2850,7 +3447,15 @@
         "dex": 15
       }
     },
-    "benefit": "Two-weapon penalties drop by 2 (main hand) and 6 (off hand)."
+    "benefit": "Your penalties for fighting with two weapons drop by 2 for the primary hand and by 6 for the off hand. Normal: -6 and -10, each 2 less with a light off-hand weapon.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "two-weapon-penalties-reduced",
+        "primary": 2,
+        "offHand": 6
+      }
+    ]
   },
   {
     "id": "double-slice",
@@ -2870,7 +3475,14 @@
         "dex": 15
       }
     },
-    "benefit": "Add full Str bonus to off-hand damage."
+    "benefit": "Add your full Strength bonus to damage rolls with your off-hand weapon. Normal: half.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "off-hand-strength-damage",
+        "multiplier": 1
+      }
+    ]
   },
   {
     "id": "improved-two-weapon-fighting",
@@ -2933,7 +3545,23 @@
         "dex": 15
       }
     },
-    "benefit": "+1 shield bonus to AC when wielding two weapons (+2 when fighting defensively)."
+    "benefit": "Wielding a double weapon or two weapons (not natural or unarmed attacks): +1 shield bonus to AC, +2 when fighting defensively or in total defense.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": 1,
+        "bonusType": "shield",
+        "when": "wielding-two-weapons"
+      },
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": 2,
+        "bonusType": "shield",
+        "when": "wielding-two-weapons-and-fighting-defensively"
+      }
+    ]
   },
   {
     "id": "two-weapon-rend",
@@ -3021,7 +3649,7 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Use Dex instead of Str on attack rolls with light weapons, rapiers and similar weapons.",
+    "benefit": "Use your Dexterity modifier instead of Strength on attack rolls with light weapons, rapiers, whips and spiked chains (natural weapons count as light); a shield's check penalty then applies to those attacks.",
     "effects": [
       {
         "type": "rule",
@@ -3069,7 +3697,16 @@
         "weapon-focus"
       ]
     },
-    "benefit": "Full-round action: Intimidate check to demoralize every foe within 6 hexes that can see you."
+    "benefit": "Full-round action while wielding your Weapon Focus weapon: one Intimidate check to demoralize every foe within 6 hexes that can see you.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "demoralize-all",
+        "action": "full-round",
+        "rangeHexes": 6,
+        "weapon": "weapon-focus"
+      }
+    ]
   },
   {
     "id": "shatter-defenses",
@@ -3255,7 +3892,16 @@
     "prerequisites": {
       "casterLevel": 3
     },
-    "benefit": "Create potions of spells up to 3rd level."
+    "benefit": "Create a potion of a spell of 3rd level or lower that you know and that targets creatures or objects: 2 hours if the base price is 250 gp or less, otherwise 1 day per 1,000 gp; raw materials cost half the base price.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "craft-magic-item",
+        "category": "potion",
+        "maxSpellLevel": 3,
+        "rules": "crafting.json magic"
+      }
+    ]
   },
   {
     "id": "craft-magic-arms-and-armor",
@@ -3330,7 +3976,15 @@
     "prerequisites": {
       "casterLevel": 3
     },
-    "benefit": "Create wondrous items."
+    "benefit": "Create wondrous items: 1 day per 1,000 gp of price, raw materials at half the price; you can mend a broken one for half the materials and time.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "craft-magic-item",
+        "category": "wondrous",
+        "rules": "crafting.json magic"
+      }
+    ]
   },
   {
     "id": "forge-ring",
@@ -3360,7 +4014,15 @@
     "prerequisites": {
       "casterLevel": 1
     },
-    "benefit": "Create scrolls of any spell you know."
+    "benefit": "Create a scroll of any spell you know: 2 hours if the base price is 250 gp or less, otherwise 1 day per 1,000 gp; raw materials cost half the base price.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "craft-magic-item",
+        "category": "scroll",
+        "rules": "crafting.json magic"
+      }
+    ]
   },
   {
     "id": "empower-spell",
@@ -3373,8 +4035,16 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Variable numeric effects are increased by half.",
-    "levelIncrease": 2
+    "benefit": "Every variable numeric effect of the spell is increased by half; saves and opposed rolls are not affected.",
+    "levelIncrease": 2,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "metamagic",
+        "levelIncrease": 2,
+        "effect": "variable-numbers-x1.5"
+      }
+    ]
   },
   {
     "id": "enlarge-spell",
@@ -3387,8 +4057,16 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Doubles the range of close, medium and long range spells.",
-    "levelIncrease": 1
+    "benefit": "Doubles the range of a close, medium or long range spell.",
+    "levelIncrease": 1,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "metamagic",
+        "levelIncrease": 1,
+        "effect": "range-x2"
+      }
+    ]
   },
   {
     "id": "extend-spell",
@@ -3401,8 +4079,16 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Doubles the duration.",
-    "levelIncrease": 1
+    "benefit": "Doubles the duration (not concentration, instantaneous or permanent).",
+    "levelIncrease": 1,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "metamagic",
+        "levelIncrease": 1,
+        "effect": "duration-x2"
+      }
+    ]
   },
   {
     "id": "heighten-spell",
@@ -3415,8 +4101,16 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Cast the spell as if it were of a higher level, up to 9th.",
-    "levelIncrease": "variable"
+    "benefit": "The spell is treated as a higher-level spell (up to 9th) for its DC, effects and slot.",
+    "levelIncrease": "variable",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "metamagic",
+        "levelIncrease": "chosen",
+        "effect": "higher-level"
+      }
+    ]
   },
   {
     "id": "maximize-spell",
@@ -3429,8 +4123,16 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Variable numeric effects are maximized.",
-    "levelIncrease": 3
+    "benefit": "Every variable numeric effect of the spell is maximized; with Empower, add half of the normal roll.",
+    "levelIncrease": 3,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "metamagic",
+        "levelIncrease": 3,
+        "effect": "variable-numbers-maximized"
+      }
+    ]
   },
   {
     "id": "quicken-spell",
@@ -3443,8 +4145,16 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Cast the spell as a swift action.",
-    "levelIncrease": 4
+    "benefit": "Cast the spell as a swift action, without provoking; not for spells with a casting time longer than 1 round.",
+    "levelIncrease": 4,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "metamagic",
+        "levelIncrease": 4,
+        "effect": "swift-casting"
+      }
+    ]
   },
   {
     "id": "silent-spell",
@@ -3457,8 +4167,16 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Cast the spell without verbal components.",
-    "levelIncrease": 1
+    "benefit": "Cast without verbal components (not bard spells).",
+    "levelIncrease": 1,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "metamagic",
+        "levelIncrease": 1,
+        "effect": "no-verbal"
+      }
+    ]
   },
   {
     "id": "still-spell",
@@ -3471,8 +4189,16 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Cast the spell without somatic components.",
-    "levelIncrease": 1
+    "benefit": "Cast without somatic components.",
+    "levelIncrease": 1,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "metamagic",
+        "levelIncrease": 1,
+        "effect": "no-somatic"
+      }
+    ]
   },
   {
     "id": "widen-spell",
@@ -3485,8 +4211,16 @@
     ],
     "source": "pf1-core",
     "prerequisites": {},
-    "benefit": "Doubles the area of the spell.",
-    "levelIncrease": 3
+    "benefit": "Doubles the area of a burst, emanation or spread.",
+    "levelIncrease": 3,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "metamagic",
+        "levelIncrease": 3,
+        "effect": "area-x2"
+      }
+    ]
   },
   {
     "id": "multiattack",
@@ -3501,7 +4235,14 @@
     "prerequisites": {
       "other": "three or more natural attacks"
     },
-    "benefit": "Secondary natural attacks take only -2 instead of -5."
+    "benefit": "Your secondary natural attacks take -2 instead of -5.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "secondary-natural-attack-penalty",
+        "value": -2
+      }
+    ]
   },
   {
     "id": "flyby-attack",
@@ -3516,7 +4257,13 @@
     "prerequisites": {
       "other": "fly speed"
     },
-    "benefit": "While flying, take a standard action at any point during a move."
+    "benefit": "When flying, you can take a move action and another standard action at any point during the move.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "flyby-attack"
+      }
+    ]
   },
   {
     "id": "ability-focus",
@@ -3555,6 +4302,4189 @@
     "prerequisites": {
       "other": "fly speed"
     },
-    "benefit": "Hovers without a Fly check. Large or larger, within 4 hexes of loose debris: a 12-hex cloud puts out small open flames; concealment from 3 hexes, total concealment from 5 hexes."
+    "benefit": "You can hover without Fly checks; a Large or larger creature hovering near the ground raises a cloud of debris that gives concealment within 1 hex per size category above Medium.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "hover-without-check"
+      },
+      {
+        "type": "rule",
+        "id": "hover-debris-cloud"
+      }
+    ]
+  },
+  {
+    "id": "extra-bombs",
+    "name": {
+      "en": "Extra Bombs",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "features": [
+        "bomb"
+      ]
+    },
+    "benefit": "Two more bombs per day; stacks.",
+    "repeatable": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "bomb-uses",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "extra-discovery",
+    "name": {
+      "en": "Extra Discovery",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "features": [
+        "discovery"
+      ]
+    },
+    "benefit": "One more discovery whose prerequisites you meet.",
+    "repeatable": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-choice",
+        "feature": "discovery",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "extra-hex",
+    "name": {
+      "en": "Extra Hex",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "features": [
+        "hex"
+      ]
+    },
+    "benefit": "One more hex whose prerequisites you meet.",
+    "repeatable": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-choice",
+        "feature": "hex",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "extra-revelation",
+    "name": {
+      "en": "Extra Revelation",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "features": [
+        "revelation"
+      ]
+    },
+    "benefit": "One more revelation whose prerequisites you meet.",
+    "repeatable": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-choice",
+        "feature": "revelation",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "extra-arcana",
+    "name": {
+      "en": "Extra Arcana",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-um",
+    "prerequisites": {
+      "features": [
+        "magus-arcana"
+      ]
+    },
+    "benefit": "One more magus arcana whose prerequisites you meet.",
+    "repeatable": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-choice",
+        "feature": "magus-arcana",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "extra-arcane-pool",
+    "name": {
+      "en": "Extra Arcane Pool",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-um",
+    "prerequisites": {
+      "features": [
+        "arcane-pool"
+      ]
+    },
+    "benefit": "Arcane pool +2 points; stacks.",
+    "repeatable": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "arcane-pool-points",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "allied-spellcaster",
+    "name": {
+      "en": "Allied Spellcaster",
+      "it": null
+    },
+    "types": [
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "casterLevel": 1,
+      "ally": "adjacent"
+    },
+    "benefit": "Adjacent to an ally with the feat: +2 competence on caster level checks against spell resistance; +4 and +1 caster level for the spell's effects if the ally has the same spell prepared or known.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "caster-level-check",
+        "value": 2,
+        "bonusType": "competence",
+        "when": "vs-spell-resistance-ally-adjacent"
+      }
+    ]
+  },
+  {
+    "id": "coordinated-defense",
+    "name": {
+      "en": "Coordinated Defense",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "ally": "adjacent"
+    },
+    "benefit": "Adjacent to an ally with the feat: +2 competence to CMD, +4 if the foe is larger than both of you.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "cmd",
+        "value": 2,
+        "bonusType": "competence",
+        "when": "ally-with-feat-adjacent"
+      }
+    ]
+  },
+  {
+    "id": "coordinated-maneuvers",
+    "name": {
+      "en": "Coordinated Maneuvers",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "ally": "adjacent"
+    },
+    "benefit": "Adjacent to an ally with the feat: +2 competence on combat maneuver checks, +4 to break free of a grapple.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cmb-bonus",
+        "value": 2,
+        "bonusType": "competence",
+        "when": "ally-with-feat-adjacent",
+        "grappleEscape": 4
+      }
+    ]
+  },
+  {
+    "id": "duck-and-cover",
+    "name": {
+      "en": "Duck and Cover",
+      "it": null
+    },
+    "types": [
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "ally": "same-effect"
+    },
+    "benefit": "When you and an adjacent ally with the feat both save on Reflex against the same effect, you may use either roll (with your modifiers); using the ally's knocks you prone (or staggers you next turn). +2 cover to AC against ranged attacks if the ally has a shield.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "use-ally-roll",
+        "roll": "reflex",
+        "cost": {
+          "condition": "prone"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookout",
+    "name": {
+      "en": "Lookout",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "ally": "adjacent"
+    },
+    "benefit": "Adjacent to an ally with the feat: you act in the surprise round if it can (initiative: the lower of yours and its minus 1); if both of you could act, a standard and a move action in the surprise round.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "surprise-round-with-ally"
+      }
+    ]
+  },
+  {
+    "id": "outflank",
+    "name": {
+      "en": "Outflank",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "bab": 4,
+      "ally": "flanking"
+    },
+    "benefit": "Flanking a foe with an ally with the feat: flanking bonus +4 instead of +2; your critical hit on it provokes an attack of opportunity from that ally.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "flanking-bonus",
+        "value": 4
+      },
+      {
+        "type": "rule",
+        "id": "critical-provokes-ally-attack"
+      }
+    ]
+  },
+  {
+    "id": "paired-opportunists",
+    "name": {
+      "en": "Paired Opportunists",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "ally": "adjacent"
+    },
+    "benefit": "Adjacent to an ally with the feat: +4 circumstance on attacks of opportunity against foes you both threaten; foes that provoke from the ally provoke from you (one attack per creature per action).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 4,
+        "bonusType": "circumstance",
+        "when": "attack-of-opportunity-ally-adjacent"
+      }
+    ]
+  },
+  {
+    "id": "precise-strike",
+    "name": {
+      "en": "Precise Strike",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "dex": 13
+      },
+      "bab": 1,
+      "ally": "flanking"
+    },
+    "benefit": "Flanking a foe with an ally with the feat: +1d6 precision damage on each melee hit (stacks with sneak attack, not multiplied on a critical hit).",
+    "effects": [
+      {
+        "type": "damage",
+        "dice": "1d6",
+        "damageType": "precision",
+        "when": "flanking-with-ally"
+      }
+    ]
+  },
+  {
+    "id": "shield-wall",
+    "name": {
+      "en": "Shield Wall",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "feats": [
+        "shield-proficiency"
+      ],
+      "ally": "adjacent"
+    },
+    "benefit": "With a shield, adjacent to an ally with the feat and a shield: your shield bonus +1 (ally's buckler or light shield) or +2 (heavy or tower).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "shield-ac",
+        "value": 1,
+        "bonusType": "untyped",
+        "when": "ally-light-shield-adjacent"
+      },
+      {
+        "type": "modifier",
+        "stat": "shield-ac",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "ally-heavy-shield-adjacent"
+      }
+    ]
+  },
+  {
+    "id": "shielded-caster",
+    "name": {
+      "en": "Shielded Caster",
+      "it": null
+    },
+    "types": [
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "ally": "adjacent"
+    },
+    "benefit": "Adjacent to an ally with the feat: +4 competence on concentration checks (+1 more if it has a light shield, +2 with a heavy one); increases to concentration DCs by foes threatening you both are halved.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "concentration",
+        "value": 4,
+        "bonusType": "competence",
+        "when": "ally-with-feat-adjacent"
+      }
+    ]
+  },
+  {
+    "id": "swap-places",
+    "name": {
+      "en": "Swap Places",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "ally": "adjacent"
+    },
+    "benefit": "Adjacent to a willing ally of your size with the feat: move into its hex while it takes yours (immediate action, it does not provoke, you do).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "swap-hexes-with-ally"
+      }
+    ]
+  },
+  {
+    "id": "arcane-talent",
+    "name": {
+      "en": "Arcane Talent",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "cha": 10
+      },
+      "races": [
+        "elf",
+        "half-elf",
+        "gnome"
+      ]
+    },
+    "benefit": "Choose a 0-level spell: cast it 3 times a day as a spell-like ability.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "spell-like-abilities",
+        "uses": "3/day",
+        "spellLevel": 0,
+        "choice": true
+      }
+    ]
+  },
+  {
+    "id": "breadth-of-experience",
+    "name": {
+      "en": "Breadth of Experience",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "dwarf",
+        "elf",
+        "gnome"
+      ],
+      "other": "at least 100 years old"
+    },
+    "benefit": "+2 on all Knowledge and Profession checks, which can be made untrained.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "profession",
+        "value": 2,
+        "bonusType": "untyped"
+      },
+      {
+        "type": "rule",
+        "id": "knowledge-bonus",
+        "value": 2,
+        "untrained": true
+      }
+    ]
+  },
+  {
+    "id": "childlike",
+    "name": {
+      "en": "Childlike",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "cha": 13
+      },
+      "races": [
+        "halfling"
+      ]
+    },
+    "benefit": "Take 10 on Bluff to seem innocent; +2 on Disguise to pass as a human child, without the race and age penalties.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "disguise",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "pass-as-human-child"
+      }
+    ]
+  },
+  {
+    "id": "eclectic",
+    "name": {
+      "en": "Eclectic",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ]
+    },
+    "benefit": "One more favored class (its bonus also for levels already taken).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-favored-class"
+      }
+    ]
+  },
+  {
+    "id": "elven-accuracy",
+    "name": {
+      "en": "Elven Accuracy",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "elf"
+      ]
+    },
+    "benefit": "With a longbow or shortbow (composite too), reroll a miss chance from concealment once.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "reroll-concealment-miss",
+        "weapons": [
+          "longbow",
+          "shortbow",
+          "composite-longbow",
+          "composite-shortbow"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fight-on",
+    "name": {
+      "en": "Fight On",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "con": 13
+      },
+      "races": [
+        "dwarf",
+        "half-orc",
+        "orc"
+      ]
+    },
+    "benefit": "Once a day, immediate action at 0 hp or less: temporary hit points equal to Con modifier for 1 minute.",
+    "effects": [
+      {
+        "type": "temp-hp",
+        "value": "conMod",
+        "uses": "1/day",
+        "when": "at-0-hp-or-less"
+      }
+    ]
+  },
+  {
+    "id": "gnome-trickster",
+    "name": {
+      "en": "Gnome Trickster",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "cha": 13
+      },
+      "races": [
+        "gnome"
+      ],
+      "racialTraits": [
+        "gnome-magic"
+      ]
+    },
+    "benefit": "Mage hand and prestidigitation once a day each as spell-like abilities.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "spell-like-abilities",
+        "uses": "1/day",
+        "each": true,
+        "spells": [
+          "mage-hand",
+          "prestidigitation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "groundling",
+    "name": {
+      "en": "Groundling",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "cha": 13
+      },
+      "races": [
+        "gnome"
+      ],
+      "racialTraits": [
+        "gnome-magic"
+      ]
+    },
+    "benefit": "Speak with animals at will, only with burrowing animals.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "spell-like-abilities",
+        "uses": "at-will",
+        "spells": [
+          "speak-with-animals"
+        ],
+        "limit": "burrowing animals"
+      }
+    ]
+  },
+  {
+    "id": "improved-stonecunning",
+    "name": {
+      "en": "Improved Stonecunning",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "wis": 13
+      },
+      "races": [
+        "dwarf"
+      ],
+      "racialTraits": [
+        "stonecunning"
+      ]
+    },
+    "benefit": "+4 on Perception to notice unusual stonework (instead of the +2 of stonecunning).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "perception",
+        "value": 4,
+        "bonusType": "racial",
+        "when": "notice-unusual-stonework"
+      }
+    ]
+  },
+  {
+    "id": "ironguts",
+    "name": {
+      "en": "Ironguts",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "con": 13
+      },
+      "races": [
+        "dwarf",
+        "half-orc",
+        "orc"
+      ]
+    },
+    "benefit": "+2 racial on saves against nauseated, sickened and ingested poisons; +2 on Survival to find food for yourself.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 2,
+        "bonusType": "racial",
+        "when": "vs-nausea-sickness-ingested-poison"
+      }
+    ]
+  },
+  {
+    "id": "ironhide",
+    "name": {
+      "en": "Ironhide",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "con": 13
+      },
+      "races": [
+        "dwarf",
+        "half-orc",
+        "orc"
+      ]
+    },
+    "benefit": "+1 natural armor bonus to AC.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": 1,
+        "bonusType": "natural-armor"
+      }
+    ]
+  },
+  {
+    "id": "keen-scent",
+    "name": {
+      "en": "Keen Scent",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "wis": 13
+      },
+      "races": [
+        "half-orc",
+        "orc"
+      ]
+    },
+    "benefit": "The scent special ability.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "special-ability",
+        "ability": "scent"
+      }
+    ]
+  },
+  {
+    "id": "smell-fear",
+    "name": {
+      "en": "Smell Fear",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "feats": [
+        "keen-scent"
+      ],
+      "races": [
+        "half-orc",
+        "orc"
+      ]
+    },
+    "benefit": "+4 on Perception to notice shaken, frightened or panicked creatures by scent; Perception instead of Sense Motive against them.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "perception",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "detect-frightened-by-scent"
+      }
+    ]
+  },
+  {
+    "id": "leaf-singer",
+    "name": {
+      "en": "Leaf Singer",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "cha": 13
+      },
+      "features": [
+        "bardic-performance"
+      ],
+      "races": [
+        "elf",
+        "half-elf"
+      ]
+    },
+    "benefit": "In a forest, audible bardic performances have double range or area; your performances get +2 DC against fey anywhere.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "performance-range-doubled",
+        "where": "forest"
+      }
+    ]
+  },
+  {
+    "id": "light-step",
+    "name": {
+      "en": "Light Step",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "feats": [
+        "acrobatic-steps",
+        "nimble-moves"
+      ],
+      "races": [
+        "elf"
+      ]
+    },
+    "benefit": "Ignores difficult terrain in natural environments.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ignore-natural-difficult-terrain"
+      }
+    ]
+  },
+  {
+    "id": "lucky-halfling",
+    "name": {
+      "en": "Lucky Halfling",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "halfling"
+      ]
+    },
+    "benefit": "Once a day, when an ally within 6 hexes saves, roll the same save; the ally may use your roll.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "share-save-roll",
+        "uses": "1/day",
+        "rangeHexes": 6
+      }
+    ]
+  },
+  {
+    "id": "pass-for-human",
+    "name": {
+      "en": "Pass for Human",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "half-elf",
+        "half-orc",
+        "halfling"
+      ],
+      "other": "a halfling also needs Childlike"
+    },
+    "benefit": "+10 on Disguise to pass as human, no race penalty; take 10 in human lands.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "disguise",
+        "value": 10,
+        "bonusType": "untyped",
+        "when": "pass-as-human"
+      }
+    ]
+  },
+  {
+    "id": "racial-heritage",
+    "name": {
+      "en": "Racial Heritage",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ]
+    },
+    "benefit": "Choose another humanoid race: you count as human and that race for race-related effects.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "counts-as-race",
+        "choice": true
+      }
+    ]
+  },
+  {
+    "id": "razortusk",
+    "name": {
+      "en": "Razortusk",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "half-orc"
+      ]
+    },
+    "benefit": "A bite for 1d4 + Str modifier (proficient); in a full attack it is secondary (base attack -5, half Str).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "natural-attack",
+        "attack": {
+          "name": "bite",
+          "damage": "1d4",
+          "damageTypes": [
+            "bludgeoning",
+            "piercing",
+            "slashing"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "shared-insight",
+    "name": {
+      "en": "Shared Insight",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "wis": 13
+      },
+      "races": [
+        "half-elf"
+      ]
+    },
+    "benefit": "Move action: friendly creatures within 6 hexes that see or hear you get +2 on Perception for Wis modifier rounds (min 1).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ally-skill-bonus",
+        "skill": "perception",
+        "value": 2,
+        "rounds": "max(1, wisMod)"
+      }
+    ]
+  },
+  {
+    "id": "sociable",
+    "name": {
+      "en": "Sociable",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "cha": 13
+      },
+      "races": [
+        "half-elf"
+      ]
+    },
+    "benefit": "Move action: you and friendly creatures within 6 hexes get +2 on Diplomacy for Cha modifier rounds (min 1).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ally-skill-bonus",
+        "skill": "diplomacy",
+        "value": 2,
+        "rounds": "max(1, chaMod)"
+      }
+    ]
+  },
+  {
+    "id": "smash",
+    "name": {
+      "en": "Smash",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "feats": [
+        "power-attack"
+      ],
+      "races": [
+        "half-orc"
+      ]
+    },
+    "benefit": "Ignores the first 5 hardness of unattended objects; +5 on Strength checks to break doors.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ignore-hardness",
+        "value": 5
+      },
+      {
+        "type": "modifier",
+        "stat": "str-dex-checks",
+        "value": 5,
+        "bonusType": "untyped",
+        "when": "break-doors"
+      }
+    ]
+  },
+  {
+    "id": "steel-soul",
+    "name": {
+      "en": "Steel Soul",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "dwarf"
+      ],
+      "racialTraits": [
+        "hardy"
+      ]
+    },
+    "benefit": "+4 racial on saves against spells and spell-like abilities (instead of hardy's +2).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 4,
+        "bonusType": "racial",
+        "when": "vs-spells-and-spell-like-abilities"
+      }
+    ]
+  },
+  {
+    "id": "stone-faced",
+    "name": {
+      "en": "Stone-Faced",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "dwarf"
+      ]
+    },
+    "benefit": "+4 on Bluff to lie or hide feelings or motives (not feints or secret messages); Sense Motive hunches about you are DC 25.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "bluff",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "lie-or-hide-motives"
+      }
+    ]
+  },
+  {
+    "id": "stone-singer",
+    "name": {
+      "en": "Stone Singer",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "cha": 13
+      },
+      "features": [
+        "bardic-performance"
+      ],
+      "races": [
+        "dwarf"
+      ]
+    },
+    "benefit": "Underground, audible bardic performances have double range or area and reach deaf creatures with tremorsense; your performances get +2 DC against earth creatures anywhere.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "performance-range-doubled",
+        "where": "underground"
+      }
+    ]
+  },
+  {
+    "id": "war-singer",
+    "name": {
+      "en": "War Singer",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "abilityScores": {
+        "cha": 13
+      },
+      "features": [
+        "bardic-performance"
+      ],
+      "races": [
+        "half-orc",
+        "orc"
+      ]
+    },
+    "benefit": "On a battlefield with a dozen or more fighters, audible bardic performances have double range or area; your performances get +2 DC against orcs anywhere.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "performance-range-doubled",
+        "where": "battlefield"
+      }
+    ]
+  },
+  {
+    "id": "well-prepared",
+    "name": {
+      "en": "Well-Prepared",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-apg",
+    "prerequisites": {
+      "races": [
+        "halfling"
+      ]
+    },
+    "benefit": "Once a day, a Sleight of Hand check (DC 10 + the item's gp cost) produces a mundane portable item, paid for normally.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "produce-item",
+        "uses": "1/day",
+        "dc": "10 + price / 100"
+      }
+    ]
+  },
+  {
+    "id": "brewmaster",
+    "name": {
+      "en": "Brewmaster",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "dwarf"
+      ],
+      "ranks": {
+        "craft": 1,
+        "profession": 1
+      },
+      "other": "the ranks are in Craft (alchemy) and Profession (brewer)"
+    },
+    "benefit": "+2 on Craft (alchemy) and Profession (brewer) checks; +1 DC to ingested poisons you make.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "craft",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "alchemy"
+      },
+      {
+        "type": "modifier",
+        "stat": "profession",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "brewer"
+      },
+      {
+        "type": "rule",
+        "id": "crafted-poison-dc",
+        "value": 1,
+        "poisonType": "ingested"
+      }
+    ]
+  },
+  {
+    "id": "goblin-cleaver",
+    "name": {
+      "en": "Goblin Cleaver",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "dwarf"
+      ],
+      "abilityScores": {
+        "str": 13
+      },
+      "feats": [
+        "cleave",
+        "power-attack"
+      ]
+    },
+    "benefit": "With Cleave or Great Cleave, after the first hit the extra attacks can target any smaller foe you threaten, not only adjacent ones; +2 circumstance on those extra attacks against goblinoid humanoids.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cleave-any-threatened",
+        "sizes": "smaller"
+      },
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 2,
+        "bonusType": "circumstance",
+        "when": "cleave-extra-attack-vs-goblinoid-subtype"
+      }
+    ]
+  },
+  {
+    "id": "orc-hewer",
+    "name": {
+      "en": "Orc Hewer",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "dwarf"
+      ],
+      "abilityScores": {
+        "str": 13
+      },
+      "feats": [
+        "cleave",
+        "goblin-cleaver",
+        "power-attack"
+      ]
+    },
+    "benefit": "As Goblin Cleaver, but the extra attacks can target foes of your size or smaller; +2 circumstance on those extra attacks against orc humanoids.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "cleave-any-threatened",
+        "sizes": "same-or-smaller"
+      },
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 2,
+        "bonusType": "circumstance",
+        "when": "cleave-extra-attack-vs-orc-subtype"
+      }
+    ]
+  },
+  {
+    "id": "ledge-walker",
+    "name": {
+      "en": "Ledge Walker",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "dwarf"
+      ],
+      "abilityScores": {
+        "dex": 13
+      },
+      "racialTraits": [
+        "stability"
+      ]
+    },
+    "benefit": "Full speed while balancing with Acrobatics on narrow surfaces; +4 on Climb checks to catch yourself or another falling creature; +4 on saves against effects that knock you prone (not CMD against bull rush or trip).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "balance-at-full-speed"
+      },
+      {
+        "type": "modifier",
+        "stat": "climb",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "catch-falling"
+      },
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "vs-knocked-prone"
+      }
+    ]
+  },
+  {
+    "id": "toxic-recovery",
+    "name": {
+      "en": "Toxic Recovery",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "dwarf"
+      ],
+      "racialTraits": [
+        "hardy"
+      ]
+    },
+    "benefit": "A successful save against a poison heals 1 point of the ability damage it dealt; whenever you heal ability damage (natural or magical) you heal 1 more point. No effect on penalties or drain.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "heal-poison-ability-damage-on-save",
+        "value": 1
+      },
+      {
+        "type": "rule",
+        "id": "extra-ability-damage-healed",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "attuned-to-the-wild",
+    "name": {
+      "en": "Attuned to the Wild",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "elf"
+      ]
+    },
+    "benefit": "Choose a favored terrain of the ranger (not urban): your natural healing (hit points and ability damage from a night's rest) doubles there. Repeatable for another terrain; the effects do not stack.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "natural-healing-doubled",
+        "terrainChoice": "favored-terrain",
+        "excludeTerrains": [
+          "urban"
+        ]
+      }
+    ],
+    "repeatable": true
+  },
+  {
+    "id": "elven-battle-training",
+    "name": {
+      "en": "Elven Battle Training",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "elf"
+      ],
+      "bab": 1
+    },
+    "benefit": "+2 to CMD against disarm and sunder of an elven weapon you wield; wielding an elven melee weapon gives one extra attack of opportunity per round (stacks with Combat Reflexes).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "cmd",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "vs-disarm-or-sunder-of-elven-weapon"
+      },
+      {
+        "type": "rule",
+        "id": "extra-attacks-of-opportunity",
+        "value": 1,
+        "weapons": [
+          "elven-curve-blade",
+          "longsword",
+          "rapier"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "guardian-of-the-wild",
+    "name": {
+      "en": "Guardian of the Wild",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "elf"
+      ],
+      "feats": [
+        "attuned-to-the-wild"
+      ]
+    },
+    "benefit": "+2 dodge bonus to AC in a terrain chosen for Attuned to the Wild (only one terrain counts at a time).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": 2,
+        "bonusType": "dodge",
+        "when": "in-attuned-terrain"
+      }
+    ]
+  },
+  {
+    "id": "mage-of-the-wild",
+    "name": {
+      "en": "Mage of the Wild",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "elf"
+      ],
+      "feats": [
+        "attuned-to-the-wild"
+      ]
+    },
+    "benefit": "+2 on caster level checks, concentration checks, Knowledge (arcana) and Spellcraft in a terrain chosen for Attuned to the Wild (only one terrain counts at a time).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "caster-level-check",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "in-attuned-terrain"
+      },
+      {
+        "type": "modifier",
+        "stat": "concentration",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "in-attuned-terrain"
+      },
+      {
+        "type": "modifier",
+        "stat": "knowledge-arcana",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "in-attuned-terrain"
+      },
+      {
+        "type": "modifier",
+        "stat": "spellcraft",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "in-attuned-terrain"
+      }
+    ]
+  },
+  {
+    "id": "casual-illusionist",
+    "name": {
+      "en": "Casual Illusionist",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "gnome"
+      ],
+      "racialTraits": [
+        "gnome-magic"
+      ]
+    },
+    "benefit": "+2 racial bonus on Bluff, Disguise and Sleight of Hand while you have an unused gnome magic spell-like ability (+4 at 10th level). Counts as Deceitful for prerequisites.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "bluff",
+        "value": 2,
+        "bonusType": "racial",
+        "when": "gnome-magic-use-left"
+      },
+      {
+        "type": "modifier",
+        "stat": "disguise",
+        "value": 2,
+        "bonusType": "racial",
+        "when": "gnome-magic-use-left"
+      },
+      {
+        "type": "modifier",
+        "stat": "sleight-of-hand",
+        "value": 2,
+        "bonusType": "racial",
+        "when": "gnome-magic-use-left"
+      },
+      {
+        "type": "rule",
+        "id": "counts-as-feat",
+        "feat": "deceitful"
+      }
+    ]
+  },
+  {
+    "id": "expanded-resistance",
+    "name": {
+      "en": "Expanded Resistance",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "gnome"
+      ],
+      "racialTraits": [
+        "illusion-resistance"
+      ]
+    },
+    "benefit": "Choose a school other than illusion: +2 racial bonus on saves against its spells and effects. Repeatable for another school.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 2,
+        "bonusType": "racial",
+        "when": "vs-chosen-school"
+      }
+    ],
+    "repeatable": true
+  },
+  {
+    "id": "great-hatred",
+    "name": {
+      "en": "Great Hatred",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "gnome"
+      ],
+      "racialTraits": [
+        "hatred"
+      ]
+    },
+    "benefit": "+1 more on melee and thrown weapon attacks against the targets of your hatred trait (stacks with it).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 1,
+        "bonusType": "untyped",
+        "when": "melee-or-thrown-vs-hatred-targets"
+      }
+    ]
+  },
+  {
+    "id": "vast-hatred",
+    "name": {
+      "en": "Vast Hatred",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "gnome"
+      ],
+      "racialTraits": [
+        "hatred"
+      ]
+    },
+    "benefit": "Choose two creature types (and subtypes) from the ranger's favored enemy list: your hatred bonus applies to them too. Repeatable for two more types.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "hatred-extra-targets",
+        "choose": 2,
+        "from": "favored-enemy"
+      }
+    ],
+    "repeatable": true
+  },
+  {
+    "id": "discerning-eye",
+    "name": {
+      "en": "Discerning Eye",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "elf",
+        "half-elf"
+      ],
+      "racialTraits": [
+        "keen-senses"
+      ]
+    },
+    "benefit": "+2 racial bonus on saves against illusions; +2 on Linguistics to detect forgeries, which you can do untrained.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 2,
+        "bonusType": "racial",
+        "when": "vs-illusion"
+      },
+      {
+        "type": "modifier",
+        "stat": "linguistics",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "detect-forgery"
+      },
+      {
+        "type": "rule",
+        "id": "untrained-skill-use",
+        "skill": "linguistics",
+        "use": "detect-forgery"
+      }
+    ]
+  },
+  {
+    "id": "exiles-path",
+    "name": {
+      "en": "Exile's Path",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-elf"
+      ]
+    },
+    "benefit": "Once per day, reroll a failed Will save against an enchantment; the new result stands.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "reroll-save",
+        "save": "will",
+        "when": "failed-vs-enchantment",
+        "uses": "1/day"
+      }
+    ]
+  },
+  {
+    "id": "shared-manipulation",
+    "name": {
+      "en": "Shared Manipulation",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-elf"
+      ],
+      "abilityScores": {
+        "cha": 13
+      }
+    },
+    "benefit": "Move action: allies within 6 hexes that see or hear you get +2 on Bluff or Intimidate (chosen each time) for Charisma modifier rounds (minimum 1).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ally-skill-bonus",
+        "skill": [
+          "bluff",
+          "intimidate"
+        ],
+        "value": 2,
+        "rangeHexes": 6,
+        "action": "move",
+        "rounds": "max(1, chaMod)"
+      }
+    ]
+  },
+  {
+    "id": "blood-vengeance",
+    "name": {
+      "en": "Blood Vengeance",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-orc",
+        "orc"
+      ],
+      "alignment": "nonlawful"
+    },
+    "benefit": "When an ally with at least your Hit Dice drops below 0 hit points or dies, on your next turn you can enter a lesser rage (free action): as barbarian rage with +2 morale to Strength and Constitution, for 4 rounds (+4 per further fallen ally); fatigued after, and not usable while fatigued.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "lesser-rage",
+        "trigger": "ally-hd-at-least-yours-falls",
+        "rounds": 4,
+        "str": 2,
+        "con": 2,
+        "fatigueAfter": true
+      }
+    ]
+  },
+  {
+    "id": "destroyers-blessing",
+    "name": {
+      "en": "Destroyer's Blessing",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-orc",
+        "orc"
+      ],
+      "features": [
+        "rage"
+      ]
+    },
+    "benefit": "While raging, a successful sunder restores 1 round of rage, and breaking the object also heals 1 hit point; once per round.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "regain-rage-round",
+        "trigger": "successful-sunder",
+        "perRound": 1,
+        "healIfBroken": 1
+      }
+    ]
+  },
+  {
+    "id": "ferocious-resolve",
+    "name": {
+      "en": "Ferocious Resolve",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-orc"
+      ],
+      "abilityScores": {
+        "con": 13
+      },
+      "racialTraits": [
+        "orc-ferocity"
+      ]
+    },
+    "benefit": "You gain the ferocity ability (fight on below 0 hit points, staggered, losing 1 hit point each round) and +2 on Intimidate while using it.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ferocity",
+        "condition": "staggered",
+        "hpLossPerRound": 1
+      },
+      {
+        "type": "modifier",
+        "stat": "intimidate",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "using-ferocity"
+      }
+    ]
+  },
+  {
+    "id": "ferocious-tenacity",
+    "name": {
+      "en": "Ferocious Tenacity",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-orc",
+        "orc"
+      ],
+      "racialTraits": [
+        "orc-ferocity",
+        "ferocity"
+      ],
+      "features": [
+        "rage"
+      ]
+    },
+    "benefit": "Once per day while raging, when a hit would kill you, spend rounds of rage (immediate action): each reduces the damage by 1, down to 1. If you are still unconscious, the rage ends.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "spend-rage-to-reduce-lethal-damage",
+        "perRound": 1,
+        "uses": "1/day"
+      }
+    ]
+  },
+  {
+    "id": "gore-fiend",
+    "name": {
+      "en": "Gore Fiend",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-orc",
+        "orc"
+      ],
+      "features": [
+        "rage"
+      ]
+    },
+    "benefit": "While raging, confirming a melee critical hit, or being hit by a confirmed critical, restores 1 round of rage (up to the daily maximum); once per round.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "regain-rage-round",
+        "trigger": "critical-dealt-or-taken",
+        "perRound": 1
+      }
+    ]
+  },
+  {
+    "id": "horde-charge",
+    "name": {
+      "en": "Horde Charge",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-orc",
+        "orc"
+      ],
+      "bab": 1,
+      "ally": "any"
+    },
+    "benefit": "Charging in the same round as an ally with the feat: +2 on attack and damage rolls besides the charge bonus (first attack only).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "charge-same-round-as-ally"
+      },
+      {
+        "type": "modifier",
+        "stat": "weapon-damage",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "charge-same-round-as-ally"
+      }
+    ]
+  },
+  {
+    "id": "resilient-brute",
+    "name": {
+      "en": "Resilient Brute",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-orc",
+        "orc"
+      ]
+    },
+    "benefit": "Once per day, when a critical hit is confirmed against you, treat half the damage as nonlethal (not if immune to nonlethal damage).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "half-critical-damage-nonlethal",
+        "uses": "1/day"
+      }
+    ]
+  },
+  {
+    "id": "sympathetic-rage",
+    "name": {
+      "en": "Sympathetic Rage",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-orc",
+        "orc"
+      ],
+      "alignment": "nonlawful"
+    },
+    "benefit": "Adjacent to a raging ally, enter a lesser rage on your turn (free action): as barbarian rage with +2 morale to Strength and Constitution, while you stay adjacent to a raging ally; fatigued after, and not usable while fatigued.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "lesser-rage",
+        "trigger": "adjacent-raging-ally",
+        "str": 2,
+        "con": 2,
+        "fatigueAfter": true
+      }
+    ]
+  },
+  {
+    "id": "thrill-of-the-kill",
+    "name": {
+      "en": "Thrill of the Kill",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "half-orc",
+        "orc"
+      ],
+      "features": [
+        "rage"
+      ]
+    },
+    "benefit": "While raging, dropping or killing a foe with at least your Hit Dice restores 1 round of rage; once per round.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "regain-rage-round",
+        "trigger": "drop-foe-hd-at-least-yours",
+        "perRound": 1
+      }
+    ]
+  },
+  {
+    "id": "born-alone",
+    "name": {
+      "en": "Born Alone",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "orc"
+      ]
+    },
+    "benefit": "Killing or knocking out a foe in melee gives temporary hit points equal to your Constitution bonus (minimum 1) until your next turn (no stacking; not against helpless foes or those with less than half your Hit Dice).",
+    "effects": [
+      {
+        "type": "temp-hp",
+        "value": "max(1, conMod)",
+        "when": "melee-drop-foe",
+        "duration": "until-next-turn"
+      }
+    ]
+  },
+  {
+    "id": "bullying-blow",
+    "name": {
+      "en": "Bullying Blow",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "orc"
+      ],
+      "ranks": {
+        "intimidate": 1
+      }
+    },
+    "benefit": "Standard action: a melee attack at -2; if it deals damage, demoralize the foe with Intimidate as a free action.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "attack-then-demoralize",
+        "attackPenalty": -2,
+        "action": "standard"
+      }
+    ]
+  },
+  {
+    "id": "ferocious-action",
+    "name": {
+      "en": "Ferocious Action",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "orc"
+      ],
+      "racialTraits": [
+        "ferocity"
+      ]
+    },
+    "benefit": "At 0 hit points or fewer you lose 2 hit points per round but are not staggered (1 per round while raging).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ferocity-not-staggered",
+        "hpLossPerRound": 2,
+        "hpLossWhileRaging": 1
+      }
+    ]
+  },
+  {
+    "id": "foment-the-blood",
+    "name": {
+      "en": "Foment the Blood",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "orc"
+      ],
+      "features": [
+        "channel-energy"
+      ]
+    },
+    "benefit": "Instead of the normal effect on orcs, your channel gives them a bonus equal to its dice on weapon damage and critical confirmation rolls until your next turn; other creatures are affected normally.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "channel-option",
+        "option": "orc-weapon-damage-bonus",
+        "value": "channel-dice"
+      }
+    ]
+  },
+  {
+    "id": "grudge-fighter",
+    "name": {
+      "en": "Grudge Fighter",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "orc"
+      ]
+    },
+    "benefit": "+1 morale bonus on attack and damage rolls against creatures that attacked you in this combat.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 1,
+        "bonusType": "morale",
+        "when": "vs-creature-that-attacked-you"
+      },
+      {
+        "type": "modifier",
+        "stat": "weapon-damage",
+        "value": 1,
+        "bonusType": "morale",
+        "when": "vs-creature-that-attacked-you"
+      }
+    ]
+  },
+  {
+    "id": "resolute-rager",
+    "name": {
+      "en": "Resolute Rager",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "orc"
+      ],
+      "features": [
+        "rage"
+      ]
+    },
+    "benefit": "While raging, a new save at the start of each turn against a fear effect that allows one; success ends it.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "repeat-save-each-turn",
+        "vs": "fear",
+        "when": "raging"
+      }
+    ]
+  },
+  {
+    "id": "reverse-feint",
+    "name": {
+      "en": "Reverse-Feint",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "orc"
+      ],
+      "feats": [
+        "toughness"
+      ],
+      "bab": 1
+    },
+    "benefit": "Move action: an adjacent foe gets +4 on its next attack against you; hit or miss, you make one melee attack against it as an immediate action at +2.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "reverse-feint",
+        "foeBonus": 4,
+        "counterAttackBonus": 2,
+        "action": "move"
+      }
+    ]
+  },
+  {
+    "id": "trap-wrecker",
+    "name": {
+      "en": "Trap Wrecker",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "orc"
+      ],
+      "feats": [
+        "power-attack"
+      ],
+      "ranks": {
+        "disable-device": 1
+      }
+    },
+    "benefit": "Full-round action: hit a nonmagical trap you can reach (AC = its Disable Device DC); damage of at least half the DC disables it, otherwise (or on a miss) it goes off.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "smash-trap",
+        "action": "full-round",
+        "nonmagicalOnly": true
+      }
+    ]
+  },
+  {
+    "id": "cautious-fighter",
+    "name": {
+      "en": "Cautious Fighter",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "halfling"
+      ]
+    },
+    "benefit": "+2 to the dodge bonus to AC from fighting defensively or total defense.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": 2,
+        "bonusType": "dodge",
+        "when": "fighting-defensively-or-total-defense"
+      }
+    ]
+  },
+  {
+    "id": "blundering-defense",
+    "name": {
+      "en": "Blundering Defense",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "halfling"
+      ],
+      "feats": [
+        "cautious-fighter"
+      ]
+    },
+    "benefit": "Fighting defensively or in total defense, adjacent allies get a luck bonus to AC and CMD equal to half your dodge bonus from it.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "adjacent-allies-luck-bonus",
+        "stats": [
+          "ac",
+          "cmd"
+        ],
+        "value": "half-defensive-dodge-bonus"
+      }
+    ]
+  },
+  {
+    "id": "courageous-resolve",
+    "name": {
+      "en": "Courageous Resolve",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "halfling"
+      ],
+      "racialTraits": [
+        "fearless"
+      ]
+    },
+    "benefit": "Your racial bonus on saves against fear from Fearless rises from +2 to +4.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "racial-bonus-raised",
+        "trait": "fearless",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "desperate-swing",
+    "name": {
+      "en": "Desperate Swing",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "halfling"
+      ],
+      "feats": [
+        "cautious-fighter"
+      ],
+      "bab": 1
+    },
+    "benefit": "Once per day, one melee attack at -4 during total defense; +4 on critical confirmation rolls while fighting defensively or with this attack.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "attack-in-total-defense",
+        "attackPenalty": -4,
+        "uses": "1/day"
+      },
+      {
+        "type": "modifier",
+        "stat": "critical-confirmation",
+        "value": 4,
+        "bonusType": "untyped",
+        "when": "fighting-defensively"
+      }
+    ]
+  },
+  {
+    "id": "risky-striker",
+    "name": {
+      "en": "Risky Striker",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "halfling"
+      ],
+      "bab": 1
+    },
+    "benefit": "Take -1 to AC for +2 melee damage against creatures two or more sizes larger, until your next turn; -1/+2 more at base attack bonus +4 and every 4 after.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "risky-strike",
+        "acPenalty": "1 + floor(bab / 4)",
+        "damage": "2 * (1 + floor(bab / 4))",
+        "when": "vs-two-sizes-larger"
+      }
+    ]
+  },
+  {
+    "id": "uncanny-defense",
+    "name": {
+      "en": "Uncanny Defense",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "halfling"
+      ],
+      "feats": [
+        "cautious-fighter"
+      ],
+      "bab": 3
+    },
+    "benefit": "Fighting defensively or in total defense, add half the dodge bonus from it to Reflex saves and CMD.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "defensive-bonus-to",
+        "stats": [
+          "reflex",
+          "cmd"
+        ],
+        "value": "half-defensive-dodge-bonus"
+      }
+    ]
+  },
+  {
+    "id": "defiant-luck",
+    "name": {
+      "en": "Defiant Luck",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ]
+    },
+    "benefit": "Once per day, after a natural 1 on a save or a critical hit confirmed on you, reroll the save or make the attacker reroll the confirmation.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "reroll",
+        "what": [
+          "natural-1-save",
+          "critical-confirmation-against-you"
+        ],
+        "uses": "1/day"
+      }
+    ]
+  },
+  {
+    "id": "inexplicable-luck",
+    "name": {
+      "en": "Inexplicable Luck",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ],
+      "feats": [
+        "defiant-luck"
+      ]
+    },
+    "benefit": "Once per day, +8 on one d20 roll declared before rolling (+4 if declared after).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "d20-bonus",
+        "before": 8,
+        "after": 4,
+        "uses": "1/day"
+      }
+    ]
+  },
+  {
+    "id": "bestow-luck",
+    "name": {
+      "en": "Bestow Luck",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ],
+      "feats": [
+        "defiant-luck",
+        "inexplicable-luck"
+      ]
+    },
+    "benefit": "One more daily use of Defiant Luck; you can use Inexplicable Luck on an ally that sees and hears you (immediate action).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-feat-use",
+        "feat": "defiant-luck",
+        "value": 1
+      },
+      {
+        "type": "rule",
+        "id": "share-feat",
+        "feat": "inexplicable-luck"
+      }
+    ]
+  },
+  {
+    "id": "fast-learner",
+    "name": {
+      "en": "Fast Learner",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ],
+      "abilityScores": {
+        "int": 13
+      }
+    },
+    "benefit": "Each favored class level gives both +1 hit point and +1 skill rank.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "favored-class-both-bonuses"
+      }
+    ]
+  },
+  {
+    "id": "fearless-curiosity",
+    "name": {
+      "en": "Fearless Curiosity",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ],
+      "abilityScores": {
+        "cha": 13
+      }
+    },
+    "benefit": "+1 on saves against emotion effects; under a fear effect at the start of your turn, a new save lowers it one step (panicked to frightened to shaken to none).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 1,
+        "bonusType": "untyped",
+        "when": "vs-emotion"
+      },
+      {
+        "type": "rule",
+        "id": "fear-step-down-save"
+      }
+    ]
+  },
+  {
+    "id": "heroic-will",
+    "name": {
+      "en": "Heroic Will",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ],
+      "feats": [
+        "iron-will"
+      ],
+      "baseSave": {
+        "will": 4
+      }
+    },
+    "benefit": "Once per day, a new save against a harmful Will condition (standard action, or no action at the start of your turn if dominated, which ends your turn on a success).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "new-save",
+        "save": "will",
+        "uses": "1/day",
+        "action": "standard"
+      }
+    ]
+  },
+  {
+    "id": "huntmaster",
+    "name": {
+      "en": "Huntmaster",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ],
+      "ranks": {
+        "handle-animal": 1
+      },
+      "featuresOneOf": [
+        "nature-bond",
+        "hunters-bond",
+        "divine-bond"
+      ],
+      "other": "the animal companion or mount option of the feature"
+    },
+    "benefit": "+2 on Handle Animal and Knowledge (nature) with one animal type (bird, dog, small cat or horse; horse for a mount); your companion or mount of that type counts you as one level higher.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "handle-animal",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "chosen-animal-type"
+      },
+      {
+        "type": "modifier",
+        "stat": "knowledge-nature",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "chosen-animal-type"
+      },
+      {
+        "type": "rule",
+        "id": "companion-level-bonus",
+        "value": 1,
+        "animals": [
+          "bird",
+          "dog",
+          "small-cat",
+          "horse"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "improvisation",
+    "name": {
+      "en": "Improvisation",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ],
+      "abilityScores": {
+        "int": 13
+      },
+      "feats": [
+        "fast-learner"
+      ]
+    },
+    "benefit": "+2 on checks with skills in which you have no ranks; you can use trained-only skills untrained.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "skill-checks",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "no-ranks"
+      },
+      {
+        "type": "rule",
+        "id": "trained-only-skills-untrained"
+      }
+    ]
+  },
+  {
+    "id": "improved-improvisation",
+    "name": {
+      "en": "Improved Improvisation",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ],
+      "abilityScores": {
+        "int": 13
+      },
+      "feats": [
+        "fast-learner",
+        "improvisation"
+      ]
+    },
+    "benefit": "Nonproficiency penalties with weapons, armor and shields are halved; the Improvisation bonus rises to +4.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "nonproficiency-penalty-halved"
+      },
+      {
+        "type": "rule",
+        "id": "feat-bonus-raised",
+        "feat": "improvisation",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "martial-versatility",
+    "name": {
+      "en": "Martial Versatility",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ],
+      "classLevel": {
+        "fighter": 4
+      }
+    },
+    "benefit": "Choose a combat feat you have that applies to one weapon: it applies to every weapon of that weapon's group. Repeatable for another feat.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "feat-weapon-to-group"
+      }
+    ],
+    "repeatable": true
+  },
+  {
+    "id": "surge-of-success",
+    "name": {
+      "en": "Surge of Success",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "human"
+      ]
+    },
+    "benefit": "Confirming a critical hit or rolling a natural 20 on a save gives +2 circumstance on one attack, save, skill or ability check (chosen before rolling) before the end of your next turn.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "triggered-bonus",
+        "value": 2,
+        "bonusType": "circumstance",
+        "trigger": "critical-or-natural-20-save"
+      }
+    ]
+  },
+  {
+    "id": "angelic-blood",
+    "name": {
+      "en": "Angelic Blood",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "aasimar"
+      ],
+      "abilityScores": {
+        "con": 13
+      }
+    },
+    "benefit": "+2 on saves against evil effects and on Constitution checks to stabilize; when you take bleed or blood drain damage, each adjacent undead or evil creature takes 1 damage.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "vs-evil"
+      },
+      {
+        "type": "modifier",
+        "stat": "con",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "check-to-stabilize"
+      },
+      {
+        "type": "rule",
+        "id": "bleed-harms-adjacent",
+        "value": 1,
+        "targets": [
+          "undead",
+          "evil-subtype"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "angelic-flesh",
+    "name": {
+      "en": "Angelic Flesh",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "aasimar"
+      ],
+      "feats": [
+        "angelic-blood"
+      ]
+    },
+    "benefit": "-2 on Disguise and Stealth. Choose one: brazen (fire resistance 5, +2 on saves against fire), golden (+2 on saves against blindness, dazzle, patterns and light; +1 caster level for pattern and light spells), silver (+2 on saves against paralysis, petrification and poison; your natural and unarmed attacks count as silver), steel (+1 natural armor; your natural and unarmed attacks count as cold iron).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "disguise",
+        "value": -2,
+        "bonusType": "untyped"
+      },
+      {
+        "type": "modifier",
+        "stat": "stealth",
+        "value": -2,
+        "bonusType": "untyped"
+      },
+      {
+        "type": "rule",
+        "id": "choice",
+        "options": {
+          "brazen": [
+            {
+              "type": "rule",
+              "id": "energy-resistance",
+              "resistances": {
+                "fire": 5
+              }
+            },
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": 2,
+              "bonusType": "untyped",
+              "when": "vs-fire"
+            }
+          ],
+          "golden": [
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": 2,
+              "bonusType": "untyped",
+              "when": "vs-blind-dazzle-pattern-light"
+            },
+            {
+              "type": "rule",
+              "id": "caster-level-bonus",
+              "value": 1,
+              "appliesTo": "pattern-or-light-spells"
+            }
+          ],
+          "silver": [
+            {
+              "type": "modifier",
+              "stat": "saves",
+              "value": 2,
+              "bonusType": "untyped",
+              "when": "vs-paralysis-petrification-poison"
+            },
+            {
+              "type": "rule",
+              "id": "natural-attacks-count-as",
+              "material": "silver"
+            }
+          ],
+          "steel": [
+            {
+              "type": "modifier",
+              "stat": "ac",
+              "value": 1,
+              "bonusType": "natural-armor"
+            },
+            {
+              "type": "rule",
+              "id": "natural-attacks-count-as",
+              "material": "cold-iron"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "celestial-servant",
+    "name": {
+      "en": "Celestial Servant",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "aasimar"
+      ],
+      "featuresOneOf": [
+        "nature-bond",
+        "hunters-bond",
+        "divine-bond",
+        "arcane-bond",
+        "witchs-familiar"
+      ],
+      "other": "an animal companion, familiar or mount"
+    },
+    "benefit": "Your animal companion, familiar or mount gains the celestial template and becomes a magical beast (still an animal for Handle Animal and wild empathy).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "companion-template",
+        "template": "celestial"
+      }
+    ]
+  },
+  {
+    "id": "channel-force",
+    "name": {
+      "en": "Channel Force",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "aasimar"
+      ],
+      "features": [
+        "channel-energy"
+      ],
+      "channelDice": 2
+    },
+    "benefit": "When you channel energy to deal damage, you can instead affect one target within 6 hexes; if it fails its save, push or pull it 1 hex per 2d6 of channel damage.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "channel-option",
+        "option": "single-target-push-pull",
+        "rangeHexes": 6,
+        "hexesPer2Dice": 1
+      }
+    ]
+  },
+  {
+    "id": "heavenly-radiance",
+    "name": {
+      "en": "Heavenly Radiance",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "aasimar"
+      ],
+      "racialTraits": [
+        "spell-like-ability"
+      ]
+    },
+    "benefit": "One more daily use of daylight; a use can instead cast flare burst (1st level) as a spell-like ability (Charisma-based DC). Repeatable.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "extra-spell-like-use",
+        "spell": "daylight",
+        "value": 1
+      },
+      {
+        "type": "rule",
+        "id": "spell-like-option",
+        "cost": {
+          "spell": "daylight",
+          "uses": 1
+        },
+        "spells": {
+          "1": [
+            "flare-burst"
+          ]
+        },
+        "dc": "10 + spellLevel + chaMod"
+      }
+    ],
+    "repeatable": true
+  },
+  {
+    "id": "armor-of-the-pit",
+    "name": {
+      "en": "Armor of the Pit",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "tiefling"
+      ]
+    },
+    "benefit": "+2 natural armor bonus to AC.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": 2,
+        "bonusType": "natural-armor"
+      }
+    ]
+  },
+  {
+    "id": "expanded-fiendish-resistance",
+    "name": {
+      "en": "Expanded Fiendish Resistance",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "tiefling"
+      ]
+    },
+    "benefit": "Resistance 5 to one of acid, cold, electricity or fire you do not already resist. Repeatable for another.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "energy-resistance",
+        "choose": 1,
+        "energies": [
+          "acid",
+          "cold",
+          "electricity",
+          "fire"
+        ],
+        "value": 5,
+        "notAlreadyResisted": true
+      }
+    ],
+    "repeatable": true
+  },
+  {
+    "id": "fiend-sight",
+    "name": {
+      "en": "Fiend Sight",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "tiefling"
+      ],
+      "racialTraits": [
+        "darkvision"
+      ]
+    },
+    "benefit": "You gain low-light vision and your darkvision reaches 24 hexes (120 ft).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "low-light-vision"
+      },
+      {
+        "type": "rule",
+        "id": "darkvision",
+        "rangeHexes": 24
+      }
+    ]
+  },
+  {
+    "id": "grasping-tail",
+    "name": {
+      "en": "Grasping Tail",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "tiefling"
+      ]
+    },
+    "benefit": "Swift action: your tail retrieves a small stowed object you carry (it cannot wield weapons).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "retrieve-stowed-item",
+        "action": "swift"
+      }
+    ]
+  },
+  {
+    "id": "burn-burn-burn",
+    "name": {
+      "en": "Burn! Burn! Burn!",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "goblin"
+      ],
+      "ranks": {
+        "disable-device": 1
+      }
+    },
+    "benefit": "+1d4 fire damage on attacks with nonmagical fire (alchemist's fire, torches; not bombs or splash); +4 competence on Reflex saves to avoid catching fire or to put yourself out.",
+    "effects": [
+      {
+        "type": "damage",
+        "dice": "1d4",
+        "damageType": "fire",
+        "when": "nonmagical-fire-attack-direct-hit"
+      },
+      {
+        "type": "modifier",
+        "stat": "reflex",
+        "value": 4,
+        "bonusType": "competence",
+        "when": "catching-fire"
+      }
+    ]
+  },
+  {
+    "id": "fire-hand",
+    "name": {
+      "en": "Fire Hand",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "goblin"
+      ]
+    },
+    "benefit": "No nonproficiency penalty with a torch as a weapon; +1 on attacks with melee weapons that deal fire damage.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "proficient-with",
+        "item": "torch"
+      },
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 1,
+        "bonusType": "untyped",
+        "when": "melee-weapon-dealing-fire"
+      }
+    ]
+  },
+  {
+    "id": "fire-tamer",
+    "name": {
+      "en": "Fire Tamer",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "goblin"
+      ]
+    },
+    "benefit": "+2 on saves against fire spells; +2 circumstance on Diplomacy and Intimidate with goblins.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "vs-fire-spells"
+      },
+      {
+        "type": "modifier",
+        "stat": "diplomacy",
+        "value": 2,
+        "bonusType": "circumstance",
+        "when": "with-goblins"
+      },
+      {
+        "type": "modifier",
+        "stat": "intimidate",
+        "value": 2,
+        "bonusType": "circumstance",
+        "when": "with-goblins"
+      }
+    ]
+  },
+  {
+    "id": "deafening-explosion",
+    "name": {
+      "en": "Deafening Explosion",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "hobgoblin"
+      ],
+      "features": [
+        "bomb"
+      ]
+    },
+    "benefit": "A fire, force or sonic bomb can deal one die less to deafen the creature it hits directly for 1 minute (save against the bomb's DC negates).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "bomb-option",
+        "diceCost": 1,
+        "condition": "deafened",
+        "durationRounds": 10,
+        "energies": [
+          "fire",
+          "force",
+          "sonic"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hobgoblin-discipline",
+    "name": {
+      "en": "Hobgoblin Discipline",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "hobgoblin"
+      ],
+      "bab": 1
+    },
+    "benefit": "+1 morale bonus on saves within 6 hexes of at least two other hobgoblins.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 1,
+        "bonusType": "morale",
+        "when": "two-hobgoblins-within-6-hexes"
+      }
+    ]
+  },
+  {
+    "id": "focusing-blow",
+    "name": {
+      "en": "Focusing Blow",
+      "it": null
+    },
+    "types": [
+      "teamwork"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "hobgoblin"
+      ],
+      "feats": [
+        "hobgoblin-discipline"
+      ],
+      "ally": "any"
+    },
+    "benefit": "An ally with the feat who deals you at least 5 damage lets you reroll the save against an ongoing mind-affecting effect, +1 per 5 damage beyond; success ends it.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "damage-grants-save",
+        "minDamage": 5,
+        "bonusPer5": 1,
+        "vs": "mind-affecting"
+      }
+    ]
+  },
+  {
+    "id": "draconic-aspect",
+    "name": {
+      "en": "Draconic Aspect",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "kobold"
+      ]
+    },
+    "benefit": "Your scales take the color of a chromatic dragon: resistance 5 to its energy (black or green acid, blue electricity, red fire, white cold).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "energy-resistance",
+        "byColor": {
+          "black": "acid",
+          "blue": "electricity",
+          "green": "acid",
+          "red": "fire",
+          "white": "cold"
+        },
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "draconic-breath",
+    "name": {
+      "en": "Draconic Breath",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "kobold"
+      ],
+      "feats": [
+        "draconic-aspect"
+      ]
+    },
+    "benefit": "+2 on saves against sleep and paralysis. Once per day, standard action without attacks of opportunity: a 2d6 breath of your color's energy (black or blue a 6-hex line, green, red or white a 3-hex cone), Reflex half, DC 10 + level + Constitution modifier (Charisma for a sorcerer of the draconic bloodline).",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "vs-sleep-or-paralysis"
+      },
+      {
+        "type": "rule",
+        "id": "breath-weapon",
+        "dice": "2d6",
+        "energy": "dragon-color",
+        "uses": "1/day",
+        "save": "reflex-half",
+        "dc": "10 + level + conMod",
+        "shapes": {
+          "black": {
+            "line": 6
+          },
+          "blue": {
+            "line": 6
+          },
+          "green": {
+            "cone": 3
+          },
+          "red": {
+            "cone": 3
+          },
+          "white": {
+            "cone": 3
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "draconic-glide",
+    "name": {
+      "en": "Draconic Glide",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "kobold"
+      ],
+      "feats": [
+        "draconic-aspect"
+      ]
+    },
+    "benefit": "+2 on saves against sleep and paralysis; a DC 15 Fly check lets you fall from any height without damage, and another DC 15 check lets you glide 1 hex sideways per 4 hexes fallen.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "vs-sleep-or-paralysis"
+      },
+      {
+        "type": "rule",
+        "id": "glide",
+        "flyDc": 15,
+        "hexesPer4Fallen": 1
+      }
+    ]
+  },
+  {
+    "id": "kobold-ambusher",
+    "name": {
+      "en": "Kobold Ambusher",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "kobold"
+      ],
+      "ranks": {
+        "stealth": 4
+      }
+    },
+    "benefit": "No Stealth penalty for moving at full speed; you can run or charge hidden at -10 (instead of -5 and -20).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "stealth-movement-penalty",
+        "fullSpeed": 0,
+        "runOrCharge": -10
+      }
+    ]
+  },
+  {
+    "id": "kobold-sniper",
+    "name": {
+      "en": "Kobold Sniper",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "kobold"
+      ],
+      "ranks": {
+        "stealth": 1
+      }
+    },
+    "benefit": "Sniping, your Stealth check to stay hidden takes -10 instead of -20.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "sniping-penalty",
+        "value": -10
+      }
+    ]
+  },
+  {
+    "id": "tail-terror",
+    "name": {
+      "en": "Tail Terror",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "kobold"
+      ],
+      "bab": 1
+    },
+    "benefit": "You gain a tail slap: secondary natural attack, 1d4 bludgeoning.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "natural-attack",
+        "attack": {
+          "name": "tail slap",
+          "damage": "1d4",
+          "damageTypes": [
+            "bludgeoning"
+          ],
+          "secondary": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "black-cat",
+    "name": {
+      "en": "Black Cat",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "catfolk"
+      ]
+    },
+    "benefit": "Once per day (supernatural, immediate action), when a melee attack hits you, the attacker rerolls it at -4 and takes the second result.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "force-reroll",
+        "attack": "melee",
+        "penalty": -4,
+        "uses": "1/day",
+        "action": "immediate"
+      }
+    ]
+  },
+  {
+    "id": "catfolk-exemplar",
+    "name": {
+      "en": "Catfolk Exemplar",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "catfolk"
+      ]
+    },
+    "benefit": "Choose one manifestation, fixed: enhanced senses (switch at will between low-light vision and scent), fast sprinter (+2 hexes of speed when charging, running or withdrawing, +4 with the sprinter trait) or sharp claws (two claws, 1d4). Repeatable for another manifestation.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "choice",
+        "options": {
+          "enhanced-senses": [
+            {
+              "type": "rule",
+              "id": "swap-senses",
+              "senses": [
+                "low-light-vision",
+                "scent"
+              ]
+            }
+          ],
+          "fast-sprinter": [
+            {
+              "type": "modifier",
+              "stat": "speed",
+              "value": 2,
+              "bonusType": "untyped",
+              "when": "charge-run-or-withdraw"
+            }
+          ],
+          "sharp-claws": [
+            {
+              "type": "rule",
+              "id": "natural-attack",
+              "attack": {
+                "name": "claw",
+                "count": 2,
+                "damage": "1d4",
+                "damageTypes": [
+                  "slashing"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "repeatable": true
+  },
+  {
+    "id": "feline-grace",
+    "name": {
+      "en": "Feline Grace",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "catfolk"
+      ],
+      "abilityScores": {
+        "dex": 13
+      }
+    },
+    "benefit": "+2 to CMD against bull rush, grapple, overrun, reposition and trip.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "cmd",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "vs-bull-rush-grapple-overrun-reposition-trip"
+      }
+    ]
+  },
+  {
+    "id": "nimble-striker",
+    "name": {
+      "en": "Nimble Striker",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "catfolk"
+      ],
+      "abilityScores": {
+        "dex": 13
+      },
+      "bab": 1,
+      "racialTraits": [
+        "sprinter"
+      ]
+    },
+    "benefit": "No -2 penalty to AC when you use Cleave or Lunge or charge.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "no-ac-penalty",
+        "actions": [
+          "cleave",
+          "lunge",
+          "charge"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sharpclaw",
+    "name": {
+      "en": "Sharpclaw",
+      "it": null
+    },
+    "types": [
+      "combat"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "ratfolk"
+      ]
+    },
+    "benefit": "Two claws: primary natural attacks, 1d4 each.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "natural-attack",
+        "attack": {
+          "name": "claw",
+          "count": 2,
+          "damage": "1d4",
+          "damageTypes": [
+            "slashing"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "tunnel-rat",
+    "name": {
+      "en": "Tunnel Rat",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "ratfolk"
+      ],
+      "racialTraits": [
+        "swarming"
+      ]
+    },
+    "benefit": "You squeeze as a creature one size smaller (Tiny).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "squeeze-as-smaller",
+        "sizes": 1
+      }
+    ]
+  },
+  {
+    "id": "carrion-feeder",
+    "name": {
+      "en": "Carrion Feeder",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "tengu"
+      ]
+    },
+    "benefit": "+2 racial bonus on saves against disease and ingested poison; +2 on Survival to find food for yourself.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "saves",
+        "value": 2,
+        "bonusType": "racial",
+        "when": "vs-disease-or-ingested-poison"
+      },
+      {
+        "type": "modifier",
+        "stat": "survival",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "find-food-for-self"
+      }
+    ]
+  },
+  {
+    "id": "long-nose-form",
+    "name": {
+      "en": "Long-Nose Form",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "tengu"
+      ],
+      "characterLevel": 3
+    },
+    "benefit": "Once per day, alter self (caster level = your level) into a long-nosed human: scent and +2 size bonus to Strength, but no Disguise bonus from the polymorph.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "spell-like-abilities",
+        "uses": "1/day",
+        "spells": [
+          "alter-self"
+        ],
+        "casterLevel": "level",
+        "form": {
+          "race": "human",
+          "specialAbilities": [
+            "scent"
+          ],
+          "str": 2,
+          "disguiseBonus": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "scavengers-eye",
+    "name": {
+      "en": "Scavenger's Eye",
+      "it": null
+    },
+    "types": [
+      "general"
+    ],
+    "source": "pf1-arg",
+    "prerequisites": {
+      "races": [
+        "tengu"
+      ]
+    },
+    "benefit": "+2 on Appraise; finding the most valuable item of a hoard is a standard action with +2 more; failing an Appraise check by 5 or more counts as failing by less.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "appraise",
+        "value": 2,
+        "bonusType": "untyped"
+      },
+      {
+        "type": "modifier",
+        "stat": "appraise",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "most-valuable-item"
+      },
+      {
+        "type": "rule",
+        "id": "appraise-fail-softened"
+      }
+    ]
+  },
+  {
+    "id": "back-to-back",
+    "name": {
+      "en": "Back to Back",
+      "it": null
+    },
+    "types": [
+      "teamwork"
+    ],
+    "source": "pf1-uc",
+    "prerequisites": {
+      "ranks": {
+        "perception": 3
+      },
+      "ally": "adjacent"
+    },
+    "benefit": "Flanked and adjacent to an ally with the feat: +2 circumstance to AC against the foes flanking you.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "ac",
+        "value": 2,
+        "bonusType": "circumstance",
+        "when": "flanked-ally-adjacent-vs-flankers"
+      }
+    ]
+  },
+  {
+    "id": "enfilading-fire",
+    "name": {
+      "en": "Enfilading Fire",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-uc",
+    "prerequisites": {
+      "feats": [
+        "point-blank-shot",
+        "precise-shot"
+      ],
+      "teamworkFeats": 1,
+      "ally": "ally-flanking"
+    },
+    "benefit": "+2 on ranged attacks against a foe flanked by one or more allies with the feat.",
+    "effects": [
+      {
+        "type": "modifier",
+        "stat": "attack",
+        "value": 2,
+        "bonusType": "untyped",
+        "when": "ranged-vs-foe-flanked-by-ally"
+      }
+    ]
+  },
+  {
+    "id": "escape-route",
+    "name": {
+      "en": "Escape Route",
+      "it": null
+    },
+    "types": [
+      "teamwork"
+    ],
+    "source": "pf1-uc",
+    "prerequisites": {
+      "ally": "adjacent"
+    },
+    "benefit": "An ally with the feat provokes no attacks of opportunity for moving through hexes adjacent to you or through your hex.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ally-moves-without-provoking",
+        "where": "adjacent-or-own-hex"
+      }
+    ]
+  },
+  {
+    "id": "feint-partner",
+    "name": {
+      "en": "Feint Partner",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-uc",
+    "prerequisites": {
+      "ranks": {
+        "bluff": 1
+      },
+      "ally": "any"
+    },
+    "benefit": "When an ally with the feat feints a foe, it also loses its Dexterity bonus to AC against your next attack before the end of the ally's next turn.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ally-feint-applies",
+        "attacks": 1
+      }
+    ]
+  },
+  {
+    "id": "pack-attack",
+    "name": {
+      "en": "Pack Attack",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-uc",
+    "prerequisites": {
+      "bab": 1,
+      "ally": "adjacent"
+    },
+    "benefit": "Adjacent to an ally with the feat, the first time you make a melee attack on a foe you can take a 5-foot step as an immediate action, even if you already moved.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "step-after-attack",
+        "action": "immediate",
+        "hexes": 1
+      }
+    ]
+  },
+  {
+    "id": "shake-it-off",
+    "name": {
+      "en": "Shake It Off",
+      "it": null
+    },
+    "types": [
+      "teamwork"
+    ],
+    "source": "pf1-uc",
+    "prerequisites": {
+      "ally": "adjacent"
+    },
+    "benefit": "+1 on saves for each adjacent ally with the feat (maximum +4).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "save-bonus-per-ally-with-feat",
+        "value": 1,
+        "max": 4,
+        "where": "adjacent"
+      }
+    ]
+  },
+  {
+    "id": "stealth-synergy",
+    "name": {
+      "en": "Stealth Synergy",
+      "it": null
+    },
+    "types": [
+      "teamwork"
+    ],
+    "source": "pf1-uc",
+    "prerequisites": {
+      "ally": "in-sight"
+    },
+    "benefit": "While you see an ally with the feat, all of you use the highest d20 roll of the group on Stealth, each with your own modifiers.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "group-uses-best-roll",
+        "skill": "stealth"
+      }
+    ]
+  },
+  {
+    "id": "tandem-trip",
+    "name": {
+      "en": "Tandem Trip",
+      "it": null
+    },
+    "types": [
+      "combat",
+      "teamwork"
+    ],
+    "source": "pf1-uc",
+    "prerequisites": {
+      "ally": "threatening"
+    },
+    "benefit": "Tripping a foe threatened by an ally with the feat, roll twice and take the better result.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "roll-twice",
+        "what": "trip",
+        "when": "ally-threatens-target"
+      }
+    ]
+  },
+  {
+    "id": "team-pickpocketing",
+    "name": {
+      "en": "Team Pickpocketing",
+      "it": null
+    },
+    "types": [
+      "teamwork"
+    ],
+    "source": "pf1-uc",
+    "prerequisites": {
+      "ranks": {
+        "bluff": 1,
+        "sleight-of-hand": 1
+      },
+      "ally": "any"
+    },
+    "benefit": "When an ally with the feat feints a foe adjacent to you, you can try to pick its pocket with Sleight of Hand at +4 (immediate action).",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "ally-feint-pickpocket",
+        "bonus": 4,
+        "action": "immediate"
+      }
+    ]
   }
 ]

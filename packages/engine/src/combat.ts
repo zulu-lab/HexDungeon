@@ -1170,6 +1170,9 @@ export interface SpellSupport {
   missing: string[];
 }
 
+/** Situations of a spell effect that castSpell plays: the outcome of the target's save. */
+const SAVE_WHEN = new Set(['successful-save', 'failed-save']);
+
 /** Which parts of a spell the combat screen applies, read from its effect primitives. */
 export function spellSupport(s: Spell): SpellSupport {
   const ignored: string[] = [];
@@ -1179,6 +1182,8 @@ export function spellSupport(s: Spell): SpellSupport {
   if (!['self', 'creature', 'creatures', 'area', 'effect', 'area-or-object', 'creature-or-object'].includes(t)) missing.push(`targets ${t}`);
   if (s.targets?.who === 'allies' && s.effects?.some((e) => e.type === 'damage')) missing.push('allies');
   for (const e of s.effects ?? []) {
+    if (e.type !== 'modifier' && e.type !== 'rule' && e.when && !SAVE_WHEN.has(String(e.when))) { missing.push(`${e.type} ${String(e.when)}`); continue; }
+    if (e.uses !== undefined || e.byUse) { missing.push('charges held over rounds'); continue; }
     if (e.type === 'damage') {
       if (e.repeats) missing.push('damage every round');
       else if (e.attack === 'melee') missing.push('weapon-like attack');
@@ -1226,6 +1231,8 @@ function passesFilter(filter: string | undefined, f: Fighter, level = 0): boolea
   if (filter.startsWith('humanoid') && m.type !== 'humanoid') return false;
   const upTo = /up-to-(\d+)-hd/.exec(filter);
   if (upTo && hd > Number(upTo[1])) return false;
+  const orFewer = /(\d+) HD or fewer/i.exec(filter);
+  if (orFewer && hd > Number(orFewer[1])) return false;
   const below = /below-(\d+)-hd/.exec(filter);
   if (below && hd >= Number(below[1])) return false;
   // powers: no more Hit Dice than the user's level (dazing touch), or fewer
@@ -1273,9 +1280,10 @@ function spellTargets(c: Combat, h: Fighter, s: Spell, level: number): Fighter[]
     && !(negative && mon(f)?.type === 'undead'));
 }
 
-function durationRounds(d: Spell['duration'] | undefined, level: number, vars: Record<string, number> = {}): number | null {
+function durationRounds(d: Spell['duration'] | undefined, level: number, vars: Record<string, number> = {}, rng?: () => number): number | null {
   if (!d) return null;
-  const value = d.value === undefined ? 1 : evaluateFormula(d.value, { ...vars, level }).value;
+  // a duration with dice (1d4 rounds) is rolled; without a roller it counts its average, rounded down
+  const value = d.value === undefined ? 1 : Math.floor(evaluateFormula(d.value, { ...vars, level }, rng).value);
   switch (d.unit) {
     case 'rounds': return value;
     case 'minutes': return value * 10;
@@ -1358,7 +1366,10 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
   if (!primary) { log(c, 'No target in reach: the spell fizzles'); return; }
   const t = s.targets ?? { type: 'creature' };
   let count = 1;
-  if (t.type === 'area' || t.type === 'area-or-object') count = t.count === 'all' ? 99 : evaluateFormula(t.count ?? 1, vars).value;
+  if (t.type === 'area' || t.type === 'area-or-object') {
+    const form = String((t as { originalForm?: string }).originalForm ?? '');
+    count = t.count === 'all' ? 99 : t.count === undefined ? (/cone/.test(form) ? 2 : 3) : evaluateFormula(t.count, vars).value;
+  }
   if (t.type === 'creatures') count = evaluateFormula(t.max ?? 1, vars).value;
   if (s.id === 'chill-touch') count = 1; // one touch per round on the line
   let targets = [primary, ...all.filter((f) => f !== primary).sort((a, b) => dist(primary, a) - dist(primary, b))].slice(0, count);
@@ -1392,6 +1403,7 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
       log(c, `${target.name}: ${save.type} save ${r.total}${signed(bonus)} = ${r.total + bonus} vs DC ${dc}${saved ? ', success' : ', failure'}`, [r]);
     };
     let hitOnce = false;
+    let missed = false;
     let intense = !item && s.school === 'evocation' ? powerRuleValue(hero, 'intense-spells') : 0;
     for (const e of s.effects ?? []) {
       if (!alive(target)) break;
@@ -1413,12 +1425,13 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
             const kind = String(e.attack).startsWith('melee') ? 'melee' : 'ranged';
             const bonus = sheet.bab[0]! + (kind === 'melee' ? sheet.modifiers.str : sheet.modifiers.dex);
             const ok = attack(c, party, h, target, { name: s.name.en, bonus, damage: null, damageTypes: [], critical: { from: 20, x: 2 }, kind, touch: true, weapon: false }, rng);
-            if (!ok) continue;
+            if (!ok) { if (!hitOnce) missed = true; continue; }
           }
           hitOnce = true;
-          const n = e.diceCount === undefined ? 1 : Math.max(1, evaluateFormula(e.diceCount as string, vars).value);
+          missed = false;
+          const n = e.diceCount === undefined ? null : Math.max(1, evaluateFormula(e.diceCount as string, vars).value);
           const sides = /^\d*d(\d+)(.*)$/.exec(String(e.dice));
-          const expr = sides ? `${n}d${sides[1]}${sides[2]}` : String(e.dice);
+          const expr = sides && n !== null ? `${n}d${sides[1]}${sides[2]}` : String(e.dice);
           const bonus = (e.bonus === undefined ? 0 : evaluateFormula(e.bonus as string, vars).value) + intense;
           intense = 0;
           const r = rollExpr(expr, rng);
@@ -1431,6 +1444,7 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
         }
       } else if (e.type === 'condition') {
         const id = String(e.id);
+        if (missed && !e.attack) continue;
         if (e.attack && !hitOnce) {
           const kind = String(e.attack).startsWith('melee') ? 'melee' : 'ranged';
           const bonus = sheet.bab[0]! + (kind === 'melee' ? sheet.modifiers.str : sheet.modifiers.dex);
@@ -1439,15 +1453,18 @@ function castSpell(c: Combat, party: Party, casterId: string, s: Spell, spellLev
         }
         if (CONDITION_IMMUNITY[id] && imm.has(CONDITION_IMMUNITY[id]!)) { log(c, `${target.name} is immune to being ${id}`); continue; }
         rollSave();
-        if (e.onlyOnFailedSave && saved) continue;
-        if (e.onlyOnSuccessfulSave && !saved) continue;
-        if (!e.onlyOnFailedSave && !e.onlyOnSuccessfulSave && saved && save) continue;
-        const rounds = durationRounds((e.duration as Spell['duration']) ?? s.duration, casterLevel, vars);
+        const onFail = e.onlyOnFailedSave || e.when === 'failed-save';
+        const onSuccess = e.onlyOnSuccessfulSave || e.when === 'successful-save';
+        if (onFail && saved) continue;
+        if (onSuccess && !saved) continue;
+        if (!onFail && !onSuccess && saved && save) continue;
+        const rounds = durationRounds((e.duration as Spell['duration']) ?? s.duration, casterLevel, vars, rng);
         const again = (s.effects ?? []).some((x) => x.type === 'rule' && x.id === 'new-save-each-round') || e.newSaveEachRound;
         target.conditions = target.conditions.filter((x) => x.id !== id);
         target.conditions.push({ id, rounds, ...(again && save ? { save: { type: save.type, dc } } : {}) });
         log(c, `${target.name} is ${id}${rounds ? ` for ${rounds} rounds` : ''}`);
       } else if (e.type === 'modifier' && !e.when && MODIFIER_STATS.has(String(e.stat))) {
+        if (missed && !e.attack) continue;
         if (e.attack && !hitOnce) {
           const kind = String(e.attack).startsWith('melee') ? 'melee' : 'ranged';
           const bonus = sheet.bab[0]! + (kind === 'melee' ? sheet.modifiers.str : sheet.modifiers.dex);

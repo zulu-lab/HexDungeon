@@ -184,3 +184,16 @@ test("the wizard's own spellbook of the kit stays gear; a found one lists its sp
   assert.ok(createHero(pregen('wizard')).items.every((i) => itemInfo(i)));
   assert.equal(itemInfo(spellbookId(['grease'])).kind, 'spellbook');
 });
+
+test('racial feats: only the races they name (a half-orc counts as an orc), and racial traits', () => {
+  const unmetFor = (race: string, id: string) => {
+    const b = { ...pregen('fighter'), race };
+    const c = deriveCharacter(b);
+    const opt = featOptions(c, c.featSlots.find((s) => s.id === 'general-1')!).find((o) => o.id === id)!;
+    return opt.unmet;
+  };
+  assert.deepEqual(unmetFor('dwarf', 'stone-faced'), []);
+  assert.deepEqual(unmetFor('human', 'stone-faced'), ['dwarf']);
+  assert.deepEqual(unmetFor('half-orc', 'resilient-brute'), []);
+  assert.deepEqual(unmetFor('human', 'improved-stonecunning').filter((x) => x.startsWith('racial trait')), ['racial trait stonecunning']);
+});

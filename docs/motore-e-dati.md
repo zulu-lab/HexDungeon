@@ -153,6 +153,11 @@ seme dà gli stessi tiri nel browser e sul server.
   valori della classe, occultamento se accecati, −2 per ogni incremento di gittata.
 - **Condizioni:** si leggono le primitive di `data/conditions.json` (modificatori per tipo di bonus, niente azioni,
   indifeso…); quelle applicate fino in fondo sono in `COMBAT_CONDITIONS`.
+  Effetti di un incantesimo: `when: "successful-save"` o `"failed-save"` vale solo con quell'esito del tiro salvezza; un
+  altro `when` su danni o condizioni rende l'incantesimo non lanciabile (`spellSupport`), come le cariche tenute per
+  più round (`uses`, `byUse`). Se il tocco o il raggio manca, il resto dell'incantesimo non raggiunge il bersaglio. I
+  dadi senza `diceCount` restano come sono scritti (4d6); le durate con dadi si tirano. Un'area senza `count` colpisce
+  2 bersagli se è un cono, 3 altrimenti (regola dell'MVP).
   Una condizione di N round dura N turni di chi la porta: a inizio turno si fa il tiro salvezza ripetuto, si tolgono
   quelle finite e poi si scala di un round; chi la mette su un altro gli dà un round in più, perché il round in corso
   non conti.

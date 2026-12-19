@@ -15,7 +15,20 @@
           "it": "Resistenza"
         },
         "level": 1,
-        "text": "Resist 5 to one energy type (10 at 11th, immunity at 20th)."
+        "text": "Resist 5 to one energy type (10 at 11th, immunity at 20th).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "choose": 1,
+            "value": 5,
+            "byLevel": {
+              "11": 10,
+              "20": "immunity"
+            },
+            "swapAction": "prepare-spells"
+          }
+        ]
       },
       {
         "id": "protective-ward",
@@ -77,7 +90,14 @@
           "it": "Fascino dell'evocatore"
         },
         "level": 1,
-        "text": "Summoning spells last half wizard level more rounds."
+        "text": "Summoning spells last half wizard level more rounds.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "summon-duration-bonus",
+            "rounds": "max(1, floor(level / 2))"
+          }
+        ]
       },
       {
         "id": "acid-dart",
@@ -373,7 +393,14 @@
           "it": "Illusioni estese"
         },
         "level": 1,
-        "text": "Concentration illusions last half wizard level rounds longer."
+        "text": "Concentration illusions last half wizard level rounds longer.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "concentration-illusion-extra-rounds",
+            "rounds": "max(1, floor(level / 2))"
+          }
+        ]
       },
       {
         "id": "blinding-ray",
@@ -435,7 +462,22 @@
           "it": "Potere sui non morti"
         },
         "level": 1,
-        "text": "Gain Command Undead or Turn Undead, channeling 3 + Int modifier times per day."
+        "text": "Gain Command Undead or Turn Undead, channeling 3 + Int modifier times per day.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "bonus-feat",
+            "choose": [
+              "command-undead",
+              "turn-undead"
+            ]
+          },
+          {
+            "type": "rule",
+            "id": "channel-for-feat-only",
+            "uses": "3 + intMod"
+          }
+        ]
       },
       {
         "id": "grave-touch",
@@ -497,7 +539,19 @@
           "it": "Potenziamento fisico"
         },
         "level": 1,
-        "text": "+1 to one physical ability score (+1 every 5 levels)."
+        "text": "+1 to one physical ability score (+1 every 5 levels).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "ability-enhancement",
+            "choose": [
+              "str",
+              "dex",
+              "con"
+            ],
+            "value": "1 + floor(level / 5)"
+          }
+        ]
       },
       {
         "id": "telekinetic-fist",
@@ -560,7 +614,17 @@
           "it": "Mano dell'apprendista"
         },
         "level": 1,
-        "text": "Throw a melee weapon up to 6 hexes using Int for the attack roll; it returns, 3 + Int modifier times per day."
+        "text": "Throw a melee weapon up to 6 hexes using Int for the attack roll; it returns, 3 + Int modifier times per day.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "throw-melee-weapon",
+            "rangeHexes": 6,
+            "attackAbility": "int",
+            "returns": true,
+            "uses": "3 + intMod"
+          }
+        ]
       },
       {
         "id": "metamagic-mastery",

@@ -100,9 +100,9 @@ test('a condition of 1 round counts in the next turn of the one who bears it', (
   assert.ok(f.combat.log.some((x) => x.text === 'Goblin is no longer dazed'));
 });
 
-test('every power with effects is played by the engine (no power with effects stays grey)', () => {
+test('every power written for the engine (with an activation) is played by it (none stays grey)', () => {
   const all = [...domains.flatMap((d) => d.powers as Power[]), ...arcaneSchools.flatMap((s) => (s as unknown as { powers?: Power[] }).powers ?? [])];
-  const withEffects = all.filter((p) => p.effects?.length);
+  const withEffects = all.filter((p) => p.effects?.length && p.activation);
   assert.ok(withEffects.length >= 29);
   for (const p of withEffects) assert.ok(powerSupport(p).works, p.id);
 });

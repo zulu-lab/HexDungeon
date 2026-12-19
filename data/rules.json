@@ -123,7 +123,19 @@
   "skills": {
     "ranksPerLevel": "max(1, classRanks + intMod)",
     "maxRanks": "hitDice",
-    "classSkillBonus": 3
+    "classSkillBonus": 3,
+    "untrainedCheck": "1d20 + ability modifier + racial modifier (only skills that can be used untrained)",
+    "takeTen": "Use 10 instead of the d20 when not in danger or distracted; never on aid another.",
+    "takeTwenty": {
+      "timeMultiplier": 20,
+      "text": "Use 20 with plenty of time and no penalty for failing; takes 20 times as long (2 minutes for a 1-round check)."
+    },
+    "aidAnother": {
+      "dc": 10,
+      "bonus": 2,
+      "text": "A check result of 10 or more gives +2 to the helped character; no taking 10."
+    },
+    "armorCheckPenalty": "Applies to the skills marked armorCheckPenalty."
   },
   "progressions": {
     "bab": {
@@ -563,7 +575,86 @@
         "en": "Undercommon",
         "it": "Sottocomune"
       }
+    },
+    {
+      "id": "catfolk",
+      "name": {
+        "en": "Catfolk",
+        "it": null
+      }
+    },
+    {
+      "id": "tengu",
+      "name": {
+        "en": "Tengu",
+        "it": null
+      }
     }
   ],
-  "startingEquipment": "fixed kit per class; leftover gold stays with the hero"
+  "startingEquipment": "fixed kit per class; leftover gold stays with the hero",
+  "polymorph": {
+    "source": "pf1-core",
+    "oneAtATime": true,
+    "newPolymorph": "replaces the current one if you allow it; wild shape counts as a polymorph",
+    "sizeSpellsIgnored": true,
+    "disguiseBonus": 10,
+    "appearance": "a generic member of the form's kind: no specific individual, template or advanced creature",
+    "gains": {
+      "abilityScoresAndNaturalArmor": "the spell's bonuses for the form's size",
+      "speedsSensesResistances": "only the ones the spell lists and the form has; the lower of the two values",
+      "baseSpeed": "the form's land speed",
+      "breathesWhileSwimmingOrBurrowing": true,
+      "abilityDc": "the polymorph spell's DC",
+      "naturalAttacks": "the form's natural attacks with proficiency: its damage dice; attack bab + strMod (dexMod with Weapon Finesse), damage strMod"
+    },
+    "losses": [
+      "extraordinary and supernatural abilities that depend on your original form",
+      "natural attacks and movement types of your original form",
+      "class features that depend on your form (those that only add abilities still work)"
+    ],
+    "size": "the new size's modifiers to AC, attack, CMB, CMD and Stealth; ability scores change only by the spell's size bonuses",
+    "equipmentMelding": {
+      "forms": [
+        "animal",
+        "dragon",
+        "elemental",
+        "magical-beast",
+        "plant",
+        "vermin"
+      ],
+      "constantItemsWork": true,
+      "armorAndShieldBonusesStop": true,
+      "activatedItemsUnusable": true,
+      "spellcasting": "no material components without Eschew Materials or Natural Spell; verbal and somatic components only if the form can speak and move that way",
+      "otherForms": "equipment resizes to fit"
+    },
+    "hitPoints": "unchanged"
+  },
+  "specialAbilities": {
+    "blindsense": {
+      "kind": "sense",
+      "text": "Notices and pinpoints creatures within range with line of effect without Perception checks; ones it cannot see still have total concealment against it."
+    },
+    "blindsight": {
+      "kind": "sense",
+      "text": "Fights as well as a sighted creature within range: invisibility, darkness and most concealment do not matter; needs line of effect."
+    },
+    "scent": {
+      "kind": "sense",
+      "text": "Detects opponents within 6 hexes (12 upwind, 3 downwind) without pinpointing them; a move action shows the direction; pinpoints a source within 1 hex.",
+      "rangeHexes": {
+        "normal": 6,
+        "upwind": 12,
+        "downwind": 3
+      }
+    },
+    "tremorsense": {
+      "kind": "sense",
+      "text": "Automatically pinpoints anything within range in contact with the ground (in water, if aquatic)."
+    },
+    "fast-healing": {
+      "kind": "healing",
+      "text": "Regains the given hit points every round, even below 0 until dead; not damage from starvation, thirst or suffocation, nor lost body parts."
+    }
+  }
 }

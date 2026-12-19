@@ -61,6 +61,42 @@
       "title": "Nethrune house rules",
       "section15": null,
       "note": "They become Open Game Content when derived from OGL rules"
+    },
+    {
+      "id": "pf1-arg",
+      "title": "Pathfinder Roleplaying Game Advanced Race Guide",
+      "section15": "Pathfinder Roleplaying Game Advanced Race Guide. © 2012, Paizo Publishing, LLC; Authors: Dennis Baker, Jesse Benner, Benjamin Bruck, Jason Bulmahn, Adam Daigle, Jim Groves, Tim Hitchcock, Hal MacLean, Jason Nelson, Stephen Radney-MacFarland, Owen K.C. Stephens, Todd Stewart, and Russ Taylor.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-19"
+    },
+    {
+      "id": "pf1-apg",
+      "title": "Pathfinder Roleplaying Game Advanced Player's Guide",
+      "section15": "Pathfinder Roleplaying Game Advanced Player's Guide. © 2010, Paizo Publishing, LLC; Author: Jason Bulmahn.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-19"
+    },
+    {
+      "id": "pf1-um",
+      "title": "Pathfinder Roleplaying Game Ultimate Magic",
+      "section15": "Pathfinder Roleplaying Game Ultimate Magic. © 2011, Paizo Publishing, LLC; Authors: Jason Bulmahn, Tim Hitchcock, Colin McComb, Rob McCreary, Jason Nelson, Stephen Radney-MacFarland, Sean K Reynolds, Owen K.C. Stephens, and Russ Taylor.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-19"
+    },
+    {
+      "id": "pf1-uc",
+      "title": "Pathfinder Roleplaying Game Ultimate Combat",
+      "section15": "Pathfinder Roleplaying Game Ultimate Combat. © 2011, Paizo Publishing, LLC; Authors: Dennis Baker, Jesse Benner, Benjamin Bruck, Jason Bulmahn, Brian J. Cortijo, Jim Groves, Tim Hitchcock, Richard A. Hunt, Colin McComb, Jason Nelson, Tom Phillips, Patrick Renie, Sean K Reynolds, and Russ Taylor.",
+      "readFrom": [
+        "legacy.aonprd.com (official Paizo PRD)"
+      ],
+      "readDate": "2026-12-19"
     }
   ],
   "excluded": [
@@ -147,8 +183,8 @@
     },
     {
       "n": "M-B",
-      "content": "Full monster records up to CR 5, verified page by page (200, young dragons included); summons",
-      "status": "done"
+      "content": "Full monster records up to CR 5, verified page by page (190 done); young dragons; summons (done)",
+      "status": "in-progress"
     },
     {
       "n": "I-C",

@@ -191,7 +191,21 @@
       "wooden-holy-symbol": "very-simple-item",
       "thieves-tools": "complex-item",
       "musical-instrument": "high-quality-item",
-      "spellbook": "typical-item"
+      "spellbook": "typical-item",
+      "battleaxe": "martial-weapon",
+      "bastard-sword": "exotic-weapon",
+      "composite-longbow": "composite-bow",
+      "composite-shortbow": "composite-bow",
+      "elven-curve-blade": "exotic-weapon",
+      "falchion": "martial-weapon",
+      "greatsword": "martial-weapon",
+      "heavy-pick": "martial-weapon",
+      "kukri": "martial-weapon",
+      "punching-dagger": "simple-weapon",
+      "two-bladed-sword": "exotic-weapon",
+      "warhammer": "martial-weapon",
+      "acid": "acid",
+      "alchemists-fire": "alchemists-fire"
     },
     "notCraftable": {
       "trail-rations": "food",

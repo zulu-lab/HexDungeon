@@ -1,0 +1,649 @@
+{
+  "note": "Alchemist discoveries (Advanced Player's Guide). A discovery can be taken from its minLevel once its requires are known; bomb modifiers (bombModifier) do not stack on one bomb. Left out: concentrate poison, sticky poison, eternal youth, philosopher's stone.",
+  "discoveries": [
+    {
+      "id": "acid-bomb",
+      "name": {
+        "en": "Acid Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": true,
+      "text": "Bombs deal acid damage; a direct hit takes 1d6 acid more the next round.",
+      "values": {
+        "damageType": "acid"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "bomb-damage-type",
+          "damageType": "acid"
+        },
+        {
+          "type": "damage",
+          "dice": "1d6",
+          "damageType": "acid",
+          "when": "direct-hit-next-round"
+        }
+      ]
+    },
+    {
+      "id": "combine-extracts",
+      "name": {
+        "en": "Combine Extracts",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 8,
+      "requires": [],
+      "bombModifier": false,
+      "text": "Two formulae in one extract, which takes a slot two levels higher than the higher one."
+    },
+    {
+      "id": "concussive-bomb",
+      "name": {
+        "en": "Concussive Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 6,
+      "requires": [],
+      "bombModifier": true,
+      "text": "Bombs deal 1d4 sonic per die instead of 1d6; a direct hit deafens for 1 minute (Fortitude negates).",
+      "values": {
+        "damageType": "sonic",
+        "damage": "1d4",
+        "conditions": [
+          "deafened"
+        ]
+      }
+    },
+    {
+      "id": "delayed-bomb",
+      "name": {
+        "en": "Delayed Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 8,
+      "requires": [],
+      "bombModifier": false,
+      "text": "A bomb set down explodes after up to alchemist level rounds; one at a time; Disable Device DC 10 + level + Int modifier."
+    },
+    {
+      "id": "dilution",
+      "name": {
+        "en": "Dilution",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 12,
+      "requires": [],
+      "bombModifier": false,
+      "text": "Once a day, turns one potion into two by spending a quarter of its price (not extracts or mutagens)."
+    },
+    {
+      "id": "dispelling-bomb",
+      "name": {
+        "en": "Dispelling Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 6,
+      "requires": [],
+      "bombModifier": true,
+      "text": "A direct hit makes a targeted dispel magic at alchemist level instead of damage.",
+      "values": {
+        "spells": [
+          "dispel-magic"
+        ]
+      }
+    },
+    {
+      "id": "elixir-of-life",
+      "name": {
+        "en": "Elixir of Life",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 16,
+      "requires": [],
+      "bombModifier": false,
+      "text": "Once a day, 1 hour and 25,000 gp: an elixir that brings a creature back as true resurrection, or saves him if he dies within Int modifier days.",
+      "values": {
+        "costCp": 2500000,
+        "spells": [
+          "true-resurrection"
+        ]
+      }
+    },
+    {
+      "id": "enhance-potion",
+      "name": {
+        "en": "Enhance Potion",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": false,
+      "text": "Int modifier times a day, a potion he drinks works at his alchemist level.",
+      "values": {
+        "uses": "intMod"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "potion-caster-level",
+          "value": "level",
+          "uses": "intMod"
+        }
+      ]
+    },
+    {
+      "id": "eternal-potion",
+      "name": {
+        "en": "Eternal Potion",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 16,
+      "requires": [
+        "extend-potion"
+      ],
+      "bombModifier": false,
+      "text": "An extended potion on himself lasts until he makes another eternal."
+    },
+    {
+      "id": "explosive-bomb",
+      "name": {
+        "en": "Explosive Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": true,
+      "text": "Splash radius 2 hexes; a direct hit sets the target on fire (1d6 fire a round until put out).",
+      "values": {
+        "splashHexes": 2
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "bomb-splash-radius",
+          "hexes": 2
+        },
+        {
+          "type": "damage",
+          "dice": "1d6",
+          "damageType": "fire",
+          "repeats": "every-round",
+          "when": "direct-hit-until-extinguished"
+        }
+      ]
+    },
+    {
+      "id": "extend-potion",
+      "name": {
+        "en": "Extend Potion",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": false,
+      "text": "Int modifier times a day, a potion he drinks lasts twice as long (not extracts).",
+      "values": {
+        "uses": "intMod"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "potion-duration-multiplier",
+          "value": 2,
+          "uses": "intMod"
+        }
+      ]
+    },
+    {
+      "id": "fast-bombs",
+      "name": {
+        "en": "Fast Bombs",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 8,
+      "requires": [],
+      "bombModifier": false,
+      "text": "As a full-round action he throws as many bombs as his base attack allows attacks."
+    },
+    {
+      "id": "feral-mutagen",
+      "name": {
+        "en": "Feral Mutagen",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": false,
+      "text": "With his mutagen: two claws (1d6) and a bite (1d8), all primary at full base attack (1d4 and 1d6 if Small), and +2 on Intimidate.",
+      "values": {
+        "attacks": {
+          "medium": {
+            "claw": "1d6",
+            "bite": "1d8"
+          },
+          "small": {
+            "claw": "1d4",
+            "bite": "1d6"
+          }
+        }
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "natural-attack",
+          "attack": {
+            "name": "claw",
+            "count": 2,
+            "damage": "1d6",
+            "damageSmall": "1d4",
+            "damageTypes": [
+              "slashing"
+            ],
+            "primary": true
+          },
+          "when": "mutagen-active"
+        },
+        {
+          "type": "rule",
+          "id": "natural-attack",
+          "attack": {
+            "name": "bite",
+            "damage": "1d8",
+            "damageSmall": "1d6",
+            "damageTypes": [
+              "piercing",
+              "slashing",
+              "bludgeoning"
+            ],
+            "primary": true
+          },
+          "when": "mutagen-active"
+        },
+        {
+          "type": "modifier",
+          "stat": "intimidate",
+          "value": 2,
+          "bonusType": "untyped",
+          "when": "mutagen-active"
+        }
+      ]
+    },
+    {
+      "id": "force-bomb",
+      "name": {
+        "en": "Force Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 8,
+      "requires": [],
+      "bombModifier": true,
+      "text": "Bombs deal 1d4 force per die; a direct hit knocks prone (Reflex negates).",
+      "values": {
+        "damageType": "force",
+        "damage": "1d4",
+        "conditions": [
+          "prone"
+        ]
+      }
+    },
+    {
+      "id": "frost-bomb",
+      "name": {
+        "en": "Frost Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": true,
+      "text": "Bombs deal cold damage; a direct hit is staggered on its next turn (Fortitude negates).",
+      "values": {
+        "damageType": "cold",
+        "conditions": [
+          "staggered"
+        ]
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "bomb-damage-type",
+          "damageType": "cold"
+        },
+        {
+          "type": "condition",
+          "id": "staggered",
+          "duration": {
+            "unit": "rounds",
+            "value": 1
+          },
+          "when": "direct-hit",
+          "save": "fortitude-negates"
+        }
+      ]
+    },
+    {
+      "id": "grand-mutagen",
+      "name": {
+        "en": "Grand Mutagen",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 16,
+      "requires": [
+        "greater-mutagen"
+      ],
+      "bombModifier": false,
+      "text": "Mutagen: +6 natural armor, +8/+6/+4 alchemical to Str, Dex and Con as he chooses, -2 to Int, Wis and Cha."
+    },
+    {
+      "id": "greater-mutagen",
+      "name": {
+        "en": "Greater Mutagen",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 12,
+      "requires": [],
+      "bombModifier": false,
+      "text": "Mutagen: +4 natural armor, +6 and +4 alchemical to two physical scores, -2 to both matching mental scores."
+    },
+    {
+      "id": "infuse-mutagen",
+      "name": {
+        "en": "Infuse Mutagen",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": false,
+      "text": "For 2 Int damage and 1,000 gp, a mutagen stays potent after a new one is made (only the newest works).",
+      "values": {
+        "costCp": 100000
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "keep-mutagen",
+          "costCp": 100000,
+          "intDamage": 2
+        }
+      ]
+    },
+    {
+      "id": "inferno-bomb",
+      "name": {
+        "en": "Inferno Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 16,
+      "requires": [
+        "smoke-bomb"
+      ],
+      "bombModifier": true,
+      "text": "The smoke of a smoke bomb acts as incendiary cloud over twice the splash radius for 1 round per level.",
+      "values": {
+        "spells": [
+          "incendiary-cloud"
+        ]
+      }
+    },
+    {
+      "id": "infusion",
+      "name": {
+        "en": "Infusion",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": false,
+      "text": "His extracts stay potent when set down (still using his slots) and others can drink them.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "extracts-usable-by-others"
+        }
+      ]
+    },
+    {
+      "id": "madness-bomb",
+      "name": {
+        "en": "Madness Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 12,
+      "requires": [],
+      "bombModifier": false,
+      "text": "A direct hit also deals 1d4 Wis damage, but the bomb deals 2d6 less; less Wis damage on further hits within a day."
+    },
+    {
+      "id": "poison-bomb",
+      "name": {
+        "en": "Poison Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 12,
+      "requires": [
+        "smoke-bomb"
+      ],
+      "bombModifier": true,
+      "text": "The smoke of a smoke bomb acts as cloudkill over twice the splash radius for 1 round per level.",
+      "values": {
+        "spells": [
+          "cloudkill"
+        ]
+      }
+    },
+    {
+      "id": "precise-bombs",
+      "name": {
+        "en": "Precise Bombs",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": false,
+      "text": "Int modifier hexes in the splash are left out of it.",
+      "values": {
+        "hexes": "intMod"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "splash-exclusions",
+          "hexes": "intMod"
+        }
+      ]
+    },
+    {
+      "id": "shock-bomb",
+      "name": {
+        "en": "Shock Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": true,
+      "text": "Bombs deal electricity damage; a direct hit is dazzled for 1d4 rounds.",
+      "values": {
+        "damageType": "electricity",
+        "conditions": [
+          "dazzled"
+        ]
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "bomb-damage-type",
+          "damageType": "electricity"
+        },
+        {
+          "type": "condition",
+          "id": "dazzled",
+          "duration": {
+            "unit": "rounds",
+            "value": "1d4"
+          },
+          "when": "direct-hit"
+        }
+      ]
+    },
+    {
+      "id": "smoke-bomb",
+      "name": {
+        "en": "Smoke Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [],
+      "bombModifier": true,
+      "text": "The bomb also makes smoke as fog cloud over twice the splash radius for 1 round per level.",
+      "values": {
+        "spells": [
+          "fog-cloud"
+        ]
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "bomb-spell-effect",
+          "spell": "fog-cloud",
+          "radius": "2x-splash",
+          "duration": {
+            "unit": "rounds",
+            "value": "level"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sticky-bomb",
+      "name": {
+        "en": "Sticky Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 10,
+      "requires": [],
+      "bombModifier": false,
+      "text": "A direct hit takes the splash damage again the next round; delayed effects of the bomb come a round later."
+    },
+    {
+      "id": "stink-bomb",
+      "name": {
+        "en": "Stink Bomb",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 1,
+      "requires": [
+        "smoke-bomb"
+      ],
+      "bombModifier": true,
+      "text": "The smoke of a smoke bomb can act as stinking cloud over twice the splash radius for 1 round.",
+      "values": {
+        "spells": [
+          "stinking-cloud"
+        ]
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "bomb-spell-effect",
+          "spell": "stinking-cloud",
+          "radius": "2x-splash",
+          "duration": {
+            "unit": "rounds",
+            "value": 1
+          }
+        }
+      ]
+    }
+  ],
+  "grandDiscoveries": [
+    {
+      "id": "awakened-intellect",
+      "name": {
+        "en": "Awakened Intellect",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 20,
+      "requires": [],
+      "bombModifier": false,
+      "text": "+2 Intelligence, permanent."
+    },
+    {
+      "id": "fast-healing",
+      "name": {
+        "en": "Fast Healing",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 20,
+      "requires": [],
+      "bombModifier": false,
+      "text": "Fast healing 5.",
+      "values": {
+        "specialAbility": "fast-healing",
+        "value": 5
+      }
+    },
+    {
+      "id": "poison-touch",
+      "name": {
+        "en": "Poison Touch",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 20,
+      "requires": [],
+      "bombModifier": false,
+      "text": "A touch that acts as the poison spell; turned on or off as a free action.",
+      "values": {
+        "spells": [
+          "poison"
+        ]
+      }
+    },
+    {
+      "id": "true-mutagen",
+      "name": {
+        "en": "True Mutagen",
+        "it": null
+      },
+      "source": "pf1-apg",
+      "minLevel": 20,
+      "requires": [
+        "grand-mutagen"
+      ],
+      "bombModifier": false,
+      "text": "Mutagen: +8 natural armor and +8 alchemical to Str, Dex and Con, -2 to Int, Wis and Cha."
+    }
+  ],
+  "formulaeNotInIndex": []
+}

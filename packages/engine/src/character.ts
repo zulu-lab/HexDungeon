@@ -420,6 +420,21 @@ export function unmetPrerequisites(f: Feat, c: CharacterSheet): string[] {
   for (const [k, v] of Object.entries(p.ranks ?? {})) if ((c.build.ranks[k] ?? 0) < v) out.push(`${v} ranks in ${k}`);
   const features = new Set(c.cls.table.slice(0, c.level).flatMap((r) => r.special));
   for (const x of p.features ?? []) if (!features.has(x)) out.push(x);
+  if (p.featuresOneOf && !p.featuresOneOf.some((x) => features.has(x))) out.push(`one of ${p.featuresOneOf.join(', ')}`);
+  // races: a half-orc counts as an orc and a half-elf as an elf
+  const raceIds = [c.race.id, ...(c.race.id.startsWith('half-') ? [c.race.id.slice(5)] : [])];
+  if (p.races && !p.races.some((r) => raceIds.includes(r))) out.push(p.races.join(' or '));
+  const traits = new Set((c.race.traits ?? []).map((t) => t.id));
+  if (p.racialTraits && !p.racialTraits.some((t) => traits.has(t))) out.push(`racial trait ${p.racialTraits.join(' or ')}`);
+  if (p.characterLevel && c.level < p.characterLevel) out.push(`character level ${p.characterLevel}`);
+  const row = c.cls.table[c.level - 1] as unknown as Record<string, number> | undefined;
+  for (const [k, v] of Object.entries(p.baseSave ?? {})) if ((row?.[k] ?? 0) < v!) out.push(`base ${k} save +${v}`);
+  if (p.channelDice && !(features.has('channel-energy') && Math.floor((c.level + 1) / 2) >= p.channelDice)) out.push(`channel energy ${p.channelDice}d6`);
+  if (p.alignment === 'nonlawful' && c.build.alignment.startsWith('l')) out.push('a nonlawful alignment');
+  if (p.ranksOneOf && !Object.entries(p.ranksOneOf).some(([k, v]) => Object.entries(c.build.ranks).some(([s, n]) => (s === k || s.startsWith(`${k}:`)) && n >= v))) {
+    out.push(`ranks in ${Object.keys(p.ranksOneOf).join(' or ')}`);
+  }
+  if (p.teamworkFeats && allFeats.filter((x) => x.types.includes('teamwork') && c.featIds.includes(x.id)).length < p.teamworkFeats) out.push(`${p.teamworkFeats} other teamwork feat`);
   return out;
 }
 

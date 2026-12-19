@@ -12,7 +12,8 @@ test('cleric and wizard have playable spells at MVP levels 0-2', () => {
 
 test('full records use only known primitives and valid dice', () => {
   const full = spells.filter((s) => s.detail === 'full');
-  assert.equal(full.length, 66);
+  // every spell up to 3rd level is full (block I-C and I-D of the data agent)
+  assert.ok(full.length >= 300);
   for (const s of full) {
     assert.ok(s.effects && s.effects.length > 0, s.id);
     for (const e of s.effects) {

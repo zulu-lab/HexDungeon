@@ -57,7 +57,14 @@
           "it": "Scurovisione"
         },
         "category": "sense",
-        "text": "Sees in the dark up to 12 hexes (60 ft)."
+        "text": "Sees in the dark up to 12 hexes (60 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "darkvision",
+            "rangeHexes": 12
+          }
+        ]
       },
       {
         "id": "defensive-training",
@@ -178,7 +185,14 @@
           "it": "Familiarità con le armi"
         },
         "category": "weapons",
-        "text": "Proficient with battleaxes, heavy picks and warhammers; weapons with 'dwarven' in the name count as martial."
+        "text": "Proficient with battleaxes, heavy picks and warhammers; weapons with 'dwarven' in the name count as martial.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "weapon-familiarity",
+            "list": "weaponFamiliarity"
+          }
+        ]
       }
     ],
     "weaponFamiliarity": {
@@ -234,7 +248,13 @@
           "it": "Visione crepuscolare"
         },
         "category": "sense",
-        "text": "Sees twice as far as a human in dim light."
+        "text": "Sees twice as far as a human in dim light.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "low-light-vision"
+          }
+        ]
       },
       {
         "id": "elven-immunities",
@@ -307,7 +327,14 @@
           "it": "Familiarità con le armi"
         },
         "category": "weapons",
-        "text": "Proficient with longbows, longswords, rapiers and shortbows (composite included); weapons with 'elven' in the name count as martial."
+        "text": "Proficient with longbows, longswords, rapiers and shortbows (composite included); weapons with 'elven' in the name count as martial.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "weapon-familiarity",
+            "list": "weaponFamiliarity"
+          }
+        ]
       }
     ],
     "weaponFamiliarity": {
@@ -366,7 +393,13 @@
           "it": "Visione crepuscolare"
         },
         "category": "sense",
-        "text": "Sees twice as far as a human in dim light."
+        "text": "Sees twice as far as a human in dim light.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "low-light-vision"
+          }
+        ]
       },
       {
         "id": "defensive-training",
@@ -499,7 +532,14 @@
           "it": "Familiarità con le armi"
         },
         "category": "weapons",
-        "text": "Weapons with 'gnome' in the name count as martial."
+        "text": "Weapons with 'gnome' in the name count as martial.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "weapon-familiarity",
+            "list": "weaponFamiliarity"
+          }
+        ]
       }
     ],
     "weaponFamiliarity": {
@@ -542,7 +582,13 @@
           "it": "Visione crepuscolare"
         },
         "category": "sense",
-        "text": "Sees twice as far as a human in dim light."
+        "text": "Sees twice as far as a human in dim light.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "low-light-vision"
+          }
+        ]
       },
       {
         "id": "adaptability",
@@ -568,7 +614,17 @@
           "it": "Sangue elfico"
         },
         "category": "race",
-        "text": "Counts as both elf and human for any effect related to race."
+        "text": "Counts as both elf and human for any effect related to race.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "counts-as-race",
+            "races": [
+              "elf",
+              "human"
+            ]
+          }
+        ]
       },
       {
         "id": "elven-immunities",
@@ -667,7 +723,14 @@
           "it": "Scurovisione"
         },
         "category": "sense",
-        "text": "Sees in the dark up to 12 hexes (60 ft)."
+        "text": "Sees in the dark up to 12 hexes (60 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "darkvision",
+            "rangeHexes": 12
+          }
+        ]
       },
       {
         "id": "intimidating",
@@ -709,7 +772,14 @@
           "it": "Familiarità con le armi"
         },
         "category": "weapons",
-        "text": "Proficient with greataxes and falchions; weapons with 'orc' in the name count as martial."
+        "text": "Proficient with greataxes and falchions; weapons with 'orc' in the name count as martial.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "weapon-familiarity",
+            "list": "weaponFamiliarity"
+          }
+        ]
       },
       {
         "id": "orc-blood",
@@ -718,7 +788,17 @@
           "it": "Sangue orchesco"
         },
         "category": "race",
-        "text": "Counts as both human and orc for any effect related to race."
+        "text": "Counts as both human and orc for any effect related to race.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "counts-as-race",
+            "races": [
+              "orc",
+              "human"
+            ]
+          }
+        ]
       }
     ],
     "weaponFamiliarity": {
@@ -826,7 +906,14 @@
           "it": "Familiarità con le armi"
         },
         "category": "weapons",
-        "text": "Proficient with slings; weapons with 'halfling' in the name count as martial."
+        "text": "Proficient with slings; weapons with 'halfling' in the name count as martial.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "weapon-familiarity",
+            "list": "weaponFamiliarity"
+          }
+        ]
       },
       {
         "id": "keen-senses",
@@ -911,5 +998,1099 @@
         ]
       }
     ]
+  },
+  {
+    "id": "aasimar",
+    "name": {
+      "en": "Aasimar",
+      "it": null
+    },
+    "source": "pf1-arg",
+    "abilityScores": {
+      "wis": 2,
+      "cha": 2
+    },
+    "type": "outsider",
+    "subtypes": [
+      "native"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {
+      "darkvision": 12
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "celestial"
+      ],
+      "bonus": [
+        "draconic",
+        "dwarven",
+        "elven",
+        "gnome",
+        "halfling",
+        "sylvan"
+      ]
+    },
+    "traits": [
+      {
+        "id": "native-outsider",
+        "name": {
+          "en": "Native Outsider",
+          "it": null
+        },
+        "category": "race",
+        "text": "Outsider native to the Material Plane: spells that affect only humanoids do not affect it; it eats and sleeps and can be raised normally.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "creature-type",
+            "creatureType": "outsider",
+            "subtype": "native"
+          }
+        ]
+      },
+      {
+        "id": "darkvision",
+        "name": {
+          "en": "Darkvision",
+          "it": null
+        },
+        "category": "sense",
+        "text": "Sees in the dark up to 12 hexes (60 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "darkvision",
+            "rangeHexes": 12
+          }
+        ]
+      },
+      {
+        "id": "celestial-resistance",
+        "name": {
+          "en": "Celestial Resistance",
+          "it": null
+        },
+        "category": "defense",
+        "text": "Resistance 5 to acid, cold and electricity.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "resistances": {
+              "acid": 5,
+              "cold": 5,
+              "electricity": 5
+            }
+          }
+        ]
+      },
+      {
+        "id": "skilled",
+        "name": {
+          "en": "Skilled",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on Diplomacy and Perception checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "diplomacy",
+            "value": 2,
+            "bonusType": "racial"
+          },
+          {
+            "type": "modifier",
+            "stat": "perception",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "spell-like-ability",
+        "name": {
+          "en": "Spell-Like Ability",
+          "it": null
+        },
+        "category": "magic",
+        "text": "Daylight once per day as a spell-like ability (caster level = your level).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "spell-like-abilities",
+            "uses": "1/day",
+            "each": true,
+            "spells": [
+              "daylight"
+            ],
+            "casterLevel": "level"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiefling",
+    "name": {
+      "en": "Tiefling",
+      "it": null
+    },
+    "source": "pf1-arg",
+    "abilityScores": {
+      "dex": 2,
+      "int": 2,
+      "cha": -2
+    },
+    "type": "outsider",
+    "subtypes": [
+      "native"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {
+      "darkvision": 12
+    },
+    "languages": {
+      "starting": [
+        "common"
+      ],
+      "bonus": [
+        "abyssal",
+        "draconic",
+        "dwarven",
+        "elven",
+        "gnome",
+        "goblin",
+        "halfling",
+        "infernal",
+        "orc"
+      ],
+      "startingChooseOne": [
+        "abyssal",
+        "infernal"
+      ]
+    },
+    "traits": [
+      {
+        "id": "native-outsider",
+        "name": {
+          "en": "Native Outsider",
+          "it": null
+        },
+        "category": "race",
+        "text": "Outsider native to the Material Plane: spells that affect only humanoids do not affect it; it eats and sleeps and can be raised normally.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "creature-type",
+            "creatureType": "outsider",
+            "subtype": "native"
+          }
+        ]
+      },
+      {
+        "id": "darkvision",
+        "name": {
+          "en": "Darkvision",
+          "it": null
+        },
+        "category": "sense",
+        "text": "Sees in the dark up to 12 hexes (60 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "darkvision",
+            "rangeHexes": 12
+          }
+        ]
+      },
+      {
+        "id": "fiendish-resistance",
+        "name": {
+          "en": "Fiendish Resistance",
+          "it": null
+        },
+        "category": "defense",
+        "text": "Resistance 5 to cold, electricity and fire.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "resistances": {
+              "cold": 5,
+              "electricity": 5,
+              "fire": 5
+            }
+          }
+        ]
+      },
+      {
+        "id": "skilled",
+        "name": {
+          "en": "Skilled",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on Bluff and Stealth checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "bluff",
+            "value": 2,
+            "bonusType": "racial"
+          },
+          {
+            "type": "modifier",
+            "stat": "stealth",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "spell-like-ability",
+        "name": {
+          "en": "Spell-Like Ability",
+          "it": null
+        },
+        "category": "magic",
+        "text": "Darkness once per day as a spell-like ability (caster level = your level).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "spell-like-abilities",
+            "uses": "1/day",
+            "each": true,
+            "spells": [
+              "darkness"
+            ],
+            "casterLevel": "level"
+          }
+        ]
+      },
+      {
+        "id": "fiendish-sorcery",
+        "name": {
+          "en": "Fiendish Sorcery",
+          "it": null
+        },
+        "category": "class",
+        "text": "A sorcerer with the Abyssal or Infernal bloodline treats her Charisma as 2 points higher for all sorcerer class abilities.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "bloodline-charisma-bonus",
+            "bloodlines": [
+              "abyssal",
+              "infernal"
+            ],
+            "value": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "goblin",
+    "name": {
+      "en": "Goblin",
+      "it": null
+    },
+    "source": "pf1-arg",
+    "abilityScores": {
+      "dex": 4,
+      "str": -2,
+      "cha": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "goblinoid"
+    ],
+    "size": "small",
+    "speed": 6,
+    "senses": {
+      "darkvision": 12
+    },
+    "languages": {
+      "starting": [
+        "goblin"
+      ],
+      "bonus": [
+        "common",
+        "draconic",
+        "dwarven",
+        "gnoll",
+        "gnome",
+        "halfling",
+        "orc"
+      ]
+    },
+    "traits": [
+      {
+        "id": "fast",
+        "name": {
+          "en": "Fast",
+          "it": null
+        },
+        "category": "movement",
+        "text": "Base speed 6 hexes (30 ft) despite being Small.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "base-speed",
+            "hexes": 6
+          }
+        ]
+      },
+      {
+        "id": "darkvision",
+        "name": {
+          "en": "Darkvision",
+          "it": null
+        },
+        "category": "sense",
+        "text": "Sees in the dark up to 12 hexes (60 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "darkvision",
+            "rangeHexes": 12
+          }
+        ]
+      },
+      {
+        "id": "skilled",
+        "name": {
+          "en": "Skilled",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+4 racial bonus on Ride and Stealth checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "ride",
+            "value": 4,
+            "bonusType": "racial"
+          },
+          {
+            "type": "modifier",
+            "stat": "stealth",
+            "value": 4,
+            "bonusType": "racial"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hobgoblin",
+    "name": {
+      "en": "Hobgoblin",
+      "it": null
+    },
+    "source": "pf1-arg",
+    "abilityScores": {
+      "dex": 2,
+      "con": 2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "goblinoid"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {
+      "darkvision": 12
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "goblin"
+      ],
+      "bonus": [
+        "draconic",
+        "dwarven",
+        "infernal",
+        "giant",
+        "orc"
+      ]
+    },
+    "traits": [
+      {
+        "id": "darkvision",
+        "name": {
+          "en": "Darkvision",
+          "it": null
+        },
+        "category": "sense",
+        "text": "Sees in the dark up to 12 hexes (60 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "darkvision",
+            "rangeHexes": 12
+          }
+        ]
+      },
+      {
+        "id": "sneaky",
+        "name": {
+          "en": "Sneaky",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+4 racial bonus on Stealth checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "stealth",
+            "value": 4,
+            "bonusType": "racial"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kobold",
+    "name": {
+      "en": "Kobold",
+      "it": null
+    },
+    "source": "pf1-arg",
+    "abilityScores": {
+      "dex": 2,
+      "str": -4,
+      "con": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "reptilian"
+    ],
+    "size": "small",
+    "speed": 6,
+    "senses": {
+      "darkvision": 12
+    },
+    "languages": {
+      "starting": [
+        "draconic"
+      ],
+      "bonus": [
+        "common",
+        "dwarven",
+        "gnome",
+        "undercommon"
+      ]
+    },
+    "traits": [
+      {
+        "id": "darkvision",
+        "name": {
+          "en": "Darkvision",
+          "it": null
+        },
+        "category": "sense",
+        "text": "Sees in the dark up to 12 hexes (60 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "darkvision",
+            "rangeHexes": 12
+          }
+        ]
+      },
+      {
+        "id": "armor",
+        "name": {
+          "en": "Armor",
+          "it": null
+        },
+        "category": "defense",
+        "text": "+1 natural armor bonus to AC.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "ac",
+            "value": 1,
+            "bonusType": "natural-armor"
+          }
+        ]
+      },
+      {
+        "id": "crafty",
+        "name": {
+          "en": "Crafty",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on Craft (trapmaking), Perception and Profession (miner); Craft (trapmaking) and Stealth are always class skills.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "craft",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "trapmaking"
+          },
+          {
+            "type": "modifier",
+            "stat": "perception",
+            "value": 2,
+            "bonusType": "racial"
+          },
+          {
+            "type": "modifier",
+            "stat": "profession",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "miner"
+          },
+          {
+            "type": "rule",
+            "id": "always-class-skills",
+            "skills": [
+              "craft",
+              "stealth"
+            ],
+            "note": "craft: trapmaking only"
+          }
+        ]
+      },
+      {
+        "id": "light-sensitivity",
+        "name": {
+          "en": "Light Sensitivity",
+          "it": null
+        },
+        "category": "weakness",
+        "text": "Dazzled in bright sunlight or within the radius of a daylight spell.",
+        "effects": [
+          {
+            "type": "condition",
+            "id": "dazzled",
+            "when": "in-bright-light"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "orc",
+    "name": {
+      "en": "Orc",
+      "it": null
+    },
+    "source": "pf1-arg",
+    "abilityScores": {
+      "str": 4,
+      "int": -2,
+      "wis": -2,
+      "cha": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "orc"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {
+      "darkvision": 12
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "orc"
+      ],
+      "bonus": [
+        "dwarven",
+        "giant",
+        "gnoll",
+        "goblin",
+        "undercommon"
+      ]
+    },
+    "traits": [
+      {
+        "id": "darkvision",
+        "name": {
+          "en": "Darkvision",
+          "it": null
+        },
+        "category": "sense",
+        "text": "Sees in the dark up to 12 hexes (60 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "darkvision",
+            "rangeHexes": 12
+          }
+        ]
+      },
+      {
+        "id": "ferocity",
+        "name": {
+          "en": "Ferocity",
+          "it": null
+        },
+        "category": "defense",
+        "text": "Stays conscious and keeps fighting below 0 hit points; still staggered and loses 1 hit point each round.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "ferocity",
+            "condition": "staggered",
+            "hpLossPerRound": 1
+          }
+        ]
+      },
+      {
+        "id": "weapon-familiarity",
+        "name": {
+          "en": "Weapon Familiarity",
+          "it": null
+        },
+        "category": "weapons",
+        "text": "Proficient with greataxes and falchions; weapons with 'orc' in the name count as martial.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "weapon-familiarity",
+            "list": "weaponFamiliarity"
+          }
+        ]
+      },
+      {
+        "id": "light-sensitivity",
+        "name": {
+          "en": "Light Sensitivity",
+          "it": null
+        },
+        "category": "weakness",
+        "text": "Dazzled in bright sunlight or within the radius of a daylight spell.",
+        "effects": [
+          {
+            "type": "condition",
+            "id": "dazzled",
+            "when": "in-bright-light"
+          }
+        ]
+      }
+    ],
+    "weaponFamiliarity": {
+      "proficiencies": [
+        "greataxe",
+        "falchion"
+      ],
+      "treatedAsMartial": "orc"
+    }
+  },
+  {
+    "id": "catfolk",
+    "name": {
+      "en": "Catfolk",
+      "it": null
+    },
+    "source": "pf1-arg",
+    "abilityScores": {
+      "dex": 2,
+      "cha": 2,
+      "wis": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "catfolk"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {
+      "lowLightVision": true
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "catfolk"
+      ],
+      "bonus": [
+        "elven",
+        "gnoll",
+        "gnome",
+        "goblin",
+        "halfling",
+        "orc",
+        "sylvan"
+      ]
+    },
+    "traits": [
+      {
+        "id": "low-light-vision",
+        "name": {
+          "en": "Low-Light Vision",
+          "it": null
+        },
+        "category": "sense",
+        "text": "Sees twice as far as a human in dim light.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "low-light-vision"
+          }
+        ]
+      },
+      {
+        "id": "cats-luck",
+        "name": {
+          "en": "Cat's Luck",
+          "it": null
+        },
+        "category": "defense",
+        "text": "Once per day, before rolling a Reflex save, roll it twice and take the better result.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "roll-twice-take-better",
+            "roll": "reflex",
+            "uses": "1/day"
+          }
+        ]
+      },
+      {
+        "id": "natural-hunter",
+        "name": {
+          "en": "Natural Hunter",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on Perception, Stealth and Survival checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "perception",
+            "value": 2,
+            "bonusType": "racial"
+          },
+          {
+            "type": "modifier",
+            "stat": "stealth",
+            "value": 2,
+            "bonusType": "racial"
+          },
+          {
+            "type": "modifier",
+            "stat": "survival",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "sprinter",
+        "name": {
+          "en": "Sprinter",
+          "it": null
+        },
+        "category": "movement",
+        "text": "+2 hexes (10 ft) of speed when charging, running or withdrawing.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "speed",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "charge-run-or-withdraw"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ratfolk",
+    "name": {
+      "en": "Ratfolk",
+      "it": null
+    },
+    "source": "pf1-arg",
+    "abilityScores": {
+      "dex": 2,
+      "int": 2,
+      "str": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "ratfolk"
+    ],
+    "size": "small",
+    "speed": 4,
+    "senses": {
+      "darkvision": 12
+    },
+    "languages": {
+      "starting": [
+        "common"
+      ],
+      "bonus": [
+        "aklo",
+        "draconic",
+        "dwarven",
+        "gnoll",
+        "gnome",
+        "goblin",
+        "halfling",
+        "orc",
+        "undercommon"
+      ]
+    },
+    "traits": [
+      {
+        "id": "slow-speed",
+        "name": {
+          "en": "Slow Speed",
+          "it": null
+        },
+        "category": "movement",
+        "text": "Base speed 4 hexes (20 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "base-speed",
+            "hexes": 4
+          }
+        ]
+      },
+      {
+        "id": "darkvision",
+        "name": {
+          "en": "Darkvision",
+          "it": null
+        },
+        "category": "sense",
+        "text": "Sees in the dark up to 12 hexes (60 ft).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "darkvision",
+            "rangeHexes": 12
+          }
+        ]
+      },
+      {
+        "id": "rodent-empathy",
+        "name": {
+          "en": "Rodent Empathy",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+4 racial bonus on Handle Animal checks to influence rodents.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "handle-animal",
+            "value": 4,
+            "bonusType": "racial",
+            "when": "influence-rodents"
+          }
+        ]
+      },
+      {
+        "id": "swarming",
+        "name": {
+          "en": "Swarming",
+          "it": null
+        },
+        "category": "attack",
+        "text": "Two ratfolk can share one hex; if both attack the same foe, they flank it as if on opposite sides.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "share-hex-with-same-race",
+            "max": 2,
+            "flanking": true
+          }
+        ]
+      },
+      {
+        "id": "tinker",
+        "name": {
+          "en": "Tinker",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on Craft (alchemy), Perception and Use Magic Device checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "craft",
+            "value": 2,
+            "bonusType": "racial",
+            "when": "alchemy"
+          },
+          {
+            "type": "modifier",
+            "stat": "perception",
+            "value": 2,
+            "bonusType": "racial"
+          },
+          {
+            "type": "modifier",
+            "stat": "use-magic-device",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tengu",
+    "name": {
+      "en": "Tengu",
+      "it": null
+    },
+    "source": "pf1-arg",
+    "abilityScores": {
+      "dex": 2,
+      "wis": 2,
+      "con": -2
+    },
+    "type": "humanoid",
+    "subtypes": [
+      "tengu"
+    ],
+    "size": "medium",
+    "speed": 6,
+    "senses": {
+      "lowLightVision": true
+    },
+    "languages": {
+      "starting": [
+        "common",
+        "tengu"
+      ],
+      "bonus": "any-except-secret"
+    },
+    "traits": [
+      {
+        "id": "low-light-vision",
+        "name": {
+          "en": "Low-Light Vision",
+          "it": null
+        },
+        "category": "sense",
+        "text": "Sees twice as far as a human in dim light.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "low-light-vision"
+          }
+        ]
+      },
+      {
+        "id": "sneaky",
+        "name": {
+          "en": "Sneaky",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+2 racial bonus on Perception and Stealth checks.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "perception",
+            "value": 2,
+            "bonusType": "racial"
+          },
+          {
+            "type": "modifier",
+            "stat": "stealth",
+            "value": 2,
+            "bonusType": "racial"
+          }
+        ]
+      },
+      {
+        "id": "gifted-linguist",
+        "name": {
+          "en": "Gifted Linguist",
+          "it": null
+        },
+        "category": "skill",
+        "text": "+4 racial bonus on Linguistics checks; learns 2 languages for each rank in Linguistics.",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "linguistics",
+            "value": 4,
+            "bonusType": "racial"
+          },
+          {
+            "type": "rule",
+            "id": "languages-per-linguistics-rank",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "swordtrained",
+        "name": {
+          "en": "Swordtrained",
+          "it": null
+        },
+        "category": "weapons",
+        "text": "Proficient with sword-like weapons (see weaponFamiliarity).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "weapon-familiarity",
+            "list": "weaponFamiliarity"
+          }
+        ]
+      },
+      {
+        "id": "natural-weapon",
+        "name": {
+          "en": "Natural Weapon",
+          "it": null
+        },
+        "category": "attack",
+        "text": "A bite that deals 1d3 damage (primary when used alone, secondary alongside weapons).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "natural-attack",
+            "attack": {
+              "name": "bite",
+              "damage": "1d3",
+              "damageTypes": [
+                "bludgeoning",
+                "piercing",
+                "slashing"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "weaponFamiliarity": {
+      "proficiencies": [
+        "bastard-sword",
+        "dagger",
+        "elven-curve-blade",
+        "falchion",
+        "greatsword",
+        "kukri",
+        "longsword",
+        "punching-dagger",
+        "rapier",
+        "scimitar",
+        "short-sword",
+        "two-bladed-sword"
+      ],
+      "treatedAsMartial": null
+    }
   }
 ]

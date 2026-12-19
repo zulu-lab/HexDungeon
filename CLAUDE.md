@@ -100,7 +100,7 @@ non concordano, si chiede a Federico prima di agire.
 ```
 docs/                    piano, roadmap, motore-e-dati, narratore (in italiano)
 data/                    dati di gioco in inglese, un file JSON per tipo: regole, abilità, razze, classi, kit,
-                         talenti, opzioni di classe, incantesimi (623 + 66 schede), condizioni, mostri, modelli, tattiche, fonti,
+                         talenti, opzioni di classe, incantesimi (731 + 323 schede), condizioni, mostri, modelli, tattiche, fonti,
                          crafting e materiali
 tools/data/              validate.py, monster_kit.py e batches/ (uno script per lotto di schede o per file generato)
 narrator/                prompt di sistema versionato, casi di prova

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { autoFight, beginFight, createHero, pregeneratedBuild, startCombat, type CharacterBuild, type Hero } from '../src/index.ts';
+import { autoFight, beginFight, createHero, heroAct, memberActions, pregeneratedBuild, spell, spellSupport, startCombat, type CharacterBuild, type Hero } from '../src/index.ts';
 
 /** A sturdy hero, so that the monster lives long enough to show what it does. */
 const sturdy = (build: Partial<CharacterBuild> = {}): Hero => {
@@ -71,4 +71,29 @@ test('racial traits in a fight: defensive training against giants, hatred agains
   // 20 while it charges (-2), 22 against an attack of opportunity; nothing against the orc
   assert.deepEqual(acs('ogre'), [17, 20, 22]);
   assert.deepEqual(acs('orc'), [17]);
+});
+
+test('spell records of the new data: dice counts, save outcomes, touches that miss, held charges', () => {
+  const castFrom = (cls: string, sp: string, seed: number) => {
+    const h = createHero(pregeneratedBuild(cls, 'T'));
+    let f = beginFight(seed, { ...h, items: [...h.items, `scroll:${sp}`], hp: 40, maxHp: 40 }, [{ creature: 'orc', count: 1 }]);
+    for (let i = 0; i < 10 && f.combat.status === 'active'; i++) {
+      const acts = memberActions(f, 'hero');
+      const a = acts.find((x) => x.action.type === 'cast' && x.action.spell === sp);
+      if (a) return heroAct(f, a.action).combat.log.map((x) => x.text);
+      f = heroAct(f, acts.find((x) => x.action.type === 'advance' || x.action.type === 'end-turn')!.action);
+    }
+    return [];
+  };
+  for (let seed = 1; seed <= 12; seed++) {
+    const lines = castFrom('wizard', 'frigid-touch', seed);
+    // 4d6 cold on a hit (the count of the dice stays), staggered only after a hit
+    const dmg = lines.map((t) => /Frigid Touch deals (\d+) cold/.exec(t)).find(Boolean);
+    if (dmg) assert.ok(Number(dmg[1]) >= 4 || lines.some((t) => t.includes('falls')));
+    if (lines.some((t) => /Frigid Touch misses/.test(t))) assert.ok(!lines.some((t) => /is staggered/.test(t)));
+    // cause fear: frightened on a failed save, shaken for 1 round on a successful one, never both
+    const fear = castFrom('cleric', 'cause-fear', seed);
+    assert.ok(!(fear.some((t) => /is frightened/.test(t)) && fear.some((t) => /is shaken/.test(t))));
+  }
+  assert.equal(spellSupport(spell('fire-breath')).castable, false);
 });

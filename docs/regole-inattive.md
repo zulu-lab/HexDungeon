@@ -66,13 +66,16 @@ quindi in partita non si vede ancora.
 
 ### Talenti
 
-134 su 178 senza effetto nel dungeon: le manovre (Sbilanciare, Disarmare, Spingere, Lottare…), due armi, i
+265 su 311 senza effetto nel dungeon (134 su 178 prima del pacchetto del 19 dicembre sera; i talenti di squadra e
+razziali nuovi hanno effetti nei dati ma regole che il motore non gioca ancora): le manovre (Sbilanciare, Disarmare, Spingere, Lottare…), due armi, i
 metamagici, i talenti di creazione oltre Scrivere pergamene e Mescere pozioni, quelli legati a regole che il motore non
 ha (Combattere alla cieca, Tiro ravvicinato in mischia, Schivare in movimento…).
 
 ### Incantesimi completi
 
-36 su 66 lanciabili. I 30 che mancano, con la regola che serve:
+Con il pacchetto del 19 dicembre sera le schede complete sono 323 (tutto il Core fino al 3° livello). Per chierico e
+mago fino al 2° livello sono 181, di cui 40 lanciabili; le altre restano in grigio. Prima erano 36 su 66; i 30 che
+mancavano, con la regola che serve:
 
 | Regola che manca | Incantesimi |
 | --- | --- |

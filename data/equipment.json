@@ -656,5 +656,373 @@
         "dice": "1d8+1"
       }
     ]
+  },
+  {
+    "id": "battleaxe",
+    "name": {
+      "en": "Battleaxe",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "one-handed",
+    "costCp": 1000,
+    "damage": "1d8",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 6,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "axes"
+    ]
+  },
+  {
+    "id": "bastard-sword",
+    "name": {
+      "en": "Bastard sword",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "exotic",
+    "handling": "one-handed",
+    "costCp": 3500,
+    "damage": "1d10",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 6,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ],
+    "martialTwoHanded": true
+  },
+  {
+    "id": "composite-longbow",
+    "name": {
+      "en": "Composite longbow",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "ranged",
+    "costCp": 10000,
+    "damage": "1d8",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 3,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "bows"
+    ],
+    "rangeIncrement": 22,
+    "strengthRating": 0,
+    "strengthRatingCostCp": 10000
+  },
+  {
+    "id": "composite-shortbow",
+    "name": {
+      "en": "Composite shortbow",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "ranged",
+    "costCp": 7500,
+    "damage": "1d6",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 2,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "bows"
+    ],
+    "rangeIncrement": 14,
+    "strengthRating": 0,
+    "strengthRatingCostCp": 7500
+  },
+  {
+    "id": "elven-curve-blade",
+    "name": {
+      "en": "Elven curve blade",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "exotic",
+    "handling": "two-handed",
+    "costCp": 8000,
+    "damage": "1d10",
+    "critical": {
+      "from": 18,
+      "x": 2
+    },
+    "weightLb": 7,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ]
+  },
+  {
+    "id": "falchion",
+    "name": {
+      "en": "Falchion",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "two-handed",
+    "costCp": 7500,
+    "damage": "2d4",
+    "critical": {
+      "from": 18,
+      "x": 2
+    },
+    "weightLb": 8,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ]
+  },
+  {
+    "id": "greatsword",
+    "name": {
+      "en": "Greatsword",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "two-handed",
+    "costCp": 5000,
+    "damage": "2d6",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 8,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades"
+    ]
+  },
+  {
+    "id": "heavy-pick",
+    "name": {
+      "en": "Heavy pick",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "one-handed",
+    "costCp": 800,
+    "damage": "1d6",
+    "critical": {
+      "from": 20,
+      "x": 4
+    },
+    "weightLb": 6,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "axes"
+    ]
+  },
+  {
+    "id": "kukri",
+    "name": {
+      "en": "Kukri",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "light",
+    "costCp": 800,
+    "damage": "1d4",
+    "critical": {
+      "from": 18,
+      "x": 2
+    },
+    "weightLb": 2,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "light-blades"
+    ]
+  },
+  {
+    "id": "punching-dagger",
+    "name": {
+      "en": "Punching dagger",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "simple",
+    "handling": "light",
+    "costCp": 200,
+    "damage": "1d4",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 1,
+    "damageType": [
+      "piercing"
+    ],
+    "groups": [
+      "close"
+    ]
+  },
+  {
+    "id": "two-bladed-sword",
+    "name": {
+      "en": "Two-bladed sword",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "exotic",
+    "handling": "two-handed",
+    "costCp": 10000,
+    "damage": "1d8/1d8",
+    "critical": {
+      "from": 19,
+      "x": 2
+    },
+    "weightLb": 10,
+    "damageType": [
+      "slashing"
+    ],
+    "groups": [
+      "heavy-blades",
+      "double"
+    ],
+    "special": [
+      "double"
+    ]
+  },
+  {
+    "id": "warhammer",
+    "name": {
+      "en": "Warhammer",
+      "it": null
+    },
+    "category": "weapon",
+    "source": "pf1-core",
+    "type": "martial",
+    "handling": "one-handed",
+    "costCp": 1200,
+    "damage": "1d8",
+    "critical": {
+      "from": 20,
+      "x": 3
+    },
+    "weightLb": 5,
+    "damageType": [
+      "bludgeoning"
+    ],
+    "groups": [
+      "hammers"
+    ]
+  },
+  {
+    "id": "acid",
+    "name": {
+      "en": "Acid (flask)",
+      "it": null
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 1000,
+    "weightLb": 1,
+    "text": "Thrown splash weapon: 1d6 acid on a direct hit, 1 acid to creatures within 1 hex.",
+    "splashWeapon": {
+      "attack": "ranged-touch",
+      "rangeIncrement": 2,
+      "splashRadius": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "dice": "1d6",
+        "damageType": "acid",
+        "appliesTo": "direct-hit"
+      },
+      {
+        "type": "damage",
+        "bonus": 1,
+        "damageType": "acid",
+        "appliesTo": "splash"
+      }
+    ]
+  },
+  {
+    "id": "alchemists-fire",
+    "name": {
+      "en": "Alchemist's fire (flask)",
+      "it": null
+    },
+    "category": "item",
+    "source": "pf1-core",
+    "costCp": 2000,
+    "weightLb": 1,
+    "text": "Thrown splash weapon: 1d6 fire on a direct hit, 1 fire within 1 hex; the target burns for 1d6 more the next round unless it spends a full-round action and makes a DC 15 Reflex save (+2 rolling on the ground).",
+    "splashWeapon": {
+      "attack": "ranged-touch",
+      "rangeIncrement": 2,
+      "splashRadius": 1
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "dice": "1d6",
+        "damageType": "fire",
+        "appliesTo": "direct-hit"
+      },
+      {
+        "type": "damage",
+        "bonus": 1,
+        "damageType": "fire",
+        "appliesTo": "splash"
+      },
+      {
+        "type": "rule",
+        "id": "burning",
+        "dice": "1d6",
+        "rounds": 1,
+        "dc": 15
+      }
+    ]
   }
 ]

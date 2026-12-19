@@ -57,7 +57,19 @@
           "it": "Raggio acido"
         },
         "level": 1,
-        "text": "Ranged touch within 6 hexes: 1d6 acid + 1 per two levels, 3 + Cha modifier times per day."
+        "text": "Ranged touch within 6 hexes: 1d6 acid + 1 per two levels, 3 + Cha modifier times per day.",
+        "effects": [
+          {
+            "type": "damage",
+            "dice": "1d6",
+            "bonus": "floor(level / 2)",
+            "attack": "ranged-touch",
+            "uses": "3 + chaMod",
+            "action": "standard",
+            "damageType": "acid",
+            "rangeHexes": 6
+          }
+        ]
       },
       {
         "id": "long-limbs",
@@ -66,7 +78,18 @@
           "it": "Arti lunghi"
         },
         "level": 3,
-        "text": "Reach for melee touch attacks +1 hex (2 at 11th, 3 at 17th)."
+        "text": "Reach for melee touch attacks +1 hex (2 at 11th, 3 at 17th).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "melee-touch-reach-bonus",
+            "byLevel": {
+              "3": 1,
+              "11": 2,
+              "17": 3
+            }
+          }
+        ]
       },
       {
         "id": "unusual-anatomy",
@@ -94,6 +117,13 @@
         },
         "level": 20,
         "text": "Immune to critical hits and sneak attacks, blindsight 12 hexes, DR 5/-."
+      }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "polymorph-duration-multiplier",
+        "value": 1.5
       }
     ]
   },
@@ -155,7 +185,30 @@
           "it": "Artigli"
         },
         "level": 1,
-        "text": "Two claw attacks of 1d4 (1d3 if Small), 1d6 at 7th, +1d6 fire at 11th, for 3 + Cha modifier rounds per day."
+        "text": "Two claw attacks of 1d4 (1d3 if Small), 1d6 at 7th, +1d6 fire at 11th, for 3 + Cha modifier rounds per day.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "natural-attack",
+            "attack": {
+              "name": "claw",
+              "count": 2,
+              "damageByLevel": {
+                "1": "1d4",
+                "7": "1d6",
+                "11": "1d6 + 1d6 fire"
+              },
+              "damageTypes": [
+                "slashing"
+              ]
+            },
+            "rounds": "3 + chaMod",
+            "small": {
+              "1": "1d3",
+              "7": "1d4"
+            }
+          }
+        ]
       },
       {
         "id": "demon-resistances",
@@ -164,7 +217,28 @@
           "it": "Resistenze demoniache"
         },
         "level": 3,
-        "text": "Resist electricity 5 and +2 on saves against poison (10 and +4 at 9th)."
+        "text": "Resist electricity 5 and +2 on saves against poison (10 and +4 at 9th).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "resistances": {
+              "electricity": 5
+            },
+            "byLevel": {
+              "9": {
+                "electricity": 10
+              }
+            }
+          },
+          {
+            "type": "modifier",
+            "stat": "saves",
+            "value": "2 + 2 * min(1, floor(level / 9))",
+            "bonusType": "untyped",
+            "when": "vs-poison"
+          }
+        ]
       },
       {
         "id": "strength-of-the-abyss",
@@ -192,6 +266,14 @@
         },
         "level": 20,
         "text": "Immune to electricity and poison, resist acid, cold and fire 10, telepathy 12 hexes."
+      }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "summoned-creatures-dr",
+        "bypass": "good",
+        "value": "max(1, floor(level / 2))"
       }
     ]
   },
@@ -253,7 +335,14 @@
           "it": "Legame arcano"
         },
         "level": 1,
-        "text": "An arcane bond as a wizard of your sorcerer level."
+        "text": "An arcane bond as a wizard of your sorcerer level.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "arcane-bond",
+            "wizardLevel": "level"
+          }
+        ]
       },
       {
         "id": "metamagic-adept",
@@ -262,7 +351,14 @@
           "it": "Adepto della metamagia"
         },
         "level": 3,
-        "text": "Apply a metamagic feat without extra casting time, 1/day (+1 every 4 levels beyond 3rd)."
+        "text": "Apply a metamagic feat without extra casting time, 1/day (+1 every 4 levels beyond 3rd).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "metamagic-without-extra-time",
+            "uses": "1 + floor((level - 3) / 4)"
+          }
+        ]
       },
       {
         "id": "new-arcana",
@@ -290,6 +386,14 @@
         },
         "level": 20,
         "text": "Metamagic never increases casting time; spell slots can power charged items."
+      }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "metamagic-dc-bonus",
+        "value": 1,
+        "when": "slot-raised"
       }
     ]
   },
@@ -351,7 +455,26 @@
           "it": "Fuoco celeste"
         },
         "level": 1,
-        "text": "Ranged touch within 6 hexes: 1d4 + 1 per two levels to evil creatures, or healing to good ones, 3 + Cha modifier times per day."
+        "text": "Ranged touch within 6 hexes: 1d4 + 1 per two levels to evil creatures, or healing to good ones, 3 + Cha modifier times per day.",
+        "effects": [
+          {
+            "type": "damage",
+            "dice": "1d4",
+            "bonus": "floor(level / 2)",
+            "attack": "ranged-touch",
+            "rangeHexes": 6,
+            "targets": "evil",
+            "uses": "3 + chaMod",
+            "action": "standard"
+          },
+          {
+            "type": "heal",
+            "dice": "1d4",
+            "bonus": "floor(level / 2)",
+            "targets": "good",
+            "oncePerDayPerTarget": true
+          }
+        ]
       },
       {
         "id": "celestial-resistances",
@@ -360,7 +483,23 @@
           "it": "Resistenze celestiali"
         },
         "level": 3,
-        "text": "Resist acid 5 and cold 5 (10 at 9th)."
+        "text": "Resist acid 5 and cold 5 (10 at 9th).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "resistances": {
+              "acid": 5,
+              "cold": 5
+            },
+            "byLevel": {
+              "9": {
+                "acid": 10,
+                "cold": 10
+              }
+            }
+          }
+        ]
       },
       {
         "id": "wings-of-heaven",
@@ -388,6 +527,14 @@
         },
         "level": 20,
         "text": "Immune to acid, cold and petrification, resist electricity and fire 10, +4 against poison, unlimited flight."
+      }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "summoned-creatures-dr",
+        "bypass": "evil",
+        "value": "max(1, floor(level / 2))"
       }
     ]
   },
@@ -449,7 +596,25 @@
           "it": "Tocco del destino"
         },
         "level": 1,
-        "text": "A touch grants an insight bonus on attacks, checks and saves equal to half sorcerer level for 1 round, 3 + Cha modifier times per day."
+        "text": "A touch grants an insight bonus on attacks, checks and saves equal to half sorcerer level for 1 round, 3 + Cha modifier times per day.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "granted-bonus",
+            "stats": [
+              "attack",
+              "skill-checks",
+              "ability-checks",
+              "saves"
+            ],
+            "value": "max(1, floor(level / 2))",
+            "bonusType": "insight",
+            "rounds": 1,
+            "attack": "melee-touch",
+            "uses": "3 + chaMod",
+            "action": "standard"
+          }
+        ]
       },
       {
         "id": "fated",
@@ -458,7 +623,23 @@
           "it": "Fato"
         },
         "level": 3,
-        "text": "+1 luck bonus on saves and AC during surprise rounds (+1 every 4 levels beyond 3rd)."
+        "text": "+1 luck bonus on saves and AC during surprise rounds (+1 every 4 levels beyond 3rd).",
+        "effects": [
+          {
+            "type": "modifier",
+            "stat": "saves",
+            "value": "1 + floor((level - 3) / 4)",
+            "bonusType": "luck",
+            "when": "surprise-round"
+          },
+          {
+            "type": "modifier",
+            "stat": "ac",
+            "value": "1 + floor((level - 3) / 4)",
+            "bonusType": "luck",
+            "when": "surprise-round"
+          }
+        ]
       },
       {
         "id": "it-was-meant-to-be",
@@ -486,6 +667,15 @@
         },
         "level": 20,
         "text": "Critical hits against you need a natural 20 to confirm; your spell criticals confirm automatically."
+      }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "personal-spell-save-bonus",
+        "value": "spellLevel",
+        "bonusType": "luck",
+        "rounds": 1
       }
     ]
   },
@@ -547,7 +737,30 @@
           "it": "Artigli"
         },
         "level": 1,
-        "text": "Two claw attacks of 1d4 (1d6 at 7th) for 3 + Cha modifier rounds per day."
+        "text": "Two claw attacks of 1d4 (1d6 at 7th) for 3 + Cha modifier rounds per day.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "natural-attack",
+            "attack": {
+              "name": "claw",
+              "count": 2,
+              "damageByLevel": {
+                "1": "1d4",
+                "7": "1d6",
+                "11": "1d6 + 1d6 energy"
+              },
+              "damageTypes": [
+                "slashing"
+              ]
+            },
+            "rounds": "3 + chaMod",
+            "small": {
+              "1": "1d3",
+              "7": "1d4"
+            }
+          }
+        ]
       },
       {
         "id": "dragon-resistances",
@@ -556,7 +769,24 @@
           "it": "Resistenze draconiche"
         },
         "level": 3,
-        "text": "Resist 5 to your energy type and +1 natural armor (more at 9th and 15th)."
+        "text": "Resist 5 to your energy type and +1 natural armor (more at 9th and 15th).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "energy": "dragon-type",
+            "value": 5,
+            "byLevel": {
+              "9": 10
+            }
+          },
+          {
+            "type": "modifier",
+            "stat": "ac",
+            "value": "1 + min(1, floor(level / 9)) + 2 * min(1, floor(level / 15))",
+            "bonusType": "natural-armor"
+          }
+        ]
       },
       {
         "id": "breath-weapon",
@@ -637,6 +867,14 @@
         "energy": "cold",
         "breath": "6-hex cone"
       }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "energy-spell-damage-per-die",
+        "value": 1,
+        "energy": "dragon-type"
+      }
     ]
   },
   {
@@ -698,7 +936,19 @@
           "it": "Raggio elementale"
         },
         "level": 1,
-        "text": "Ranged touch within 6 hexes: 1d6 energy + 1 per two levels, 3 + Cha modifier times per day."
+        "text": "Ranged touch within 6 hexes: 1d6 energy + 1 per two levels, 3 + Cha modifier times per day.",
+        "effects": [
+          {
+            "type": "damage",
+            "dice": "1d6",
+            "bonus": "floor(level / 2)",
+            "attack": "ranged-touch",
+            "uses": "3 + chaMod",
+            "action": "standard",
+            "rangeHexes": 6,
+            "damageTypeFrom": "bloodline-element"
+          }
+        ]
       },
       {
         "id": "elemental-resistance",
@@ -707,7 +957,18 @@
           "it": "Resistenza elementale"
         },
         "level": 3,
-        "text": "Resist 10 to your energy type (20 at 9th)."
+        "text": "Resist 10 to your energy type (20 at 9th).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "energy": "bloodline-element",
+            "value": 10,
+            "byLevel": {
+              "9": 20
+            }
+          }
+        ]
       },
       {
         "id": "elemental-blast",
@@ -757,6 +1018,13 @@
         "id": "water",
         "energy": "cold",
         "movement": "swim 12 hexes"
+      }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "change-energy-type",
+        "to": "bloodline-element"
       }
     ]
   },
@@ -818,7 +1086,20 @@
           "it": "Tocco ridente"
         },
         "level": 1,
-        "text": "A melee touch makes a creature laugh for 1 round: only move actions. 3 + Cha modifier times per day."
+        "text": "A melee touch makes a creature laugh for 1 round: only move actions. 3 + Cha modifier times per day.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "only-move-actions",
+            "rounds": 1,
+            "attack": "melee-touch",
+            "uses": "3 + chaMod",
+            "immuneAfter": {
+              "unit": "hours",
+              "value": 24
+            }
+          }
+        ]
       },
       {
         "id": "woodland-stride",
@@ -827,7 +1108,17 @@
           "it": "Andatura nel bosco"
         },
         "level": 3,
-        "text": "Move through natural undergrowth at normal speed and without damage."
+        "text": "Move through natural undergrowth at normal speed and without damage.",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "ignore-natural-undergrowth"
+          },
+          {
+            "type": "rule",
+            "id": "immune-to-thorns-and-briars"
+          }
+        ]
       },
       {
         "id": "fleeting-glance",
@@ -855,6 +1146,14 @@
         },
         "level": 20,
         "text": "Immune to poison, DR 10/cold iron, animals will not attack you, shadow walk 1/day."
+      }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "spell-dc-bonus",
+        "subschool": "compulsion",
+        "value": 2
       }
     ]
   },
@@ -917,7 +1216,20 @@
           "it": "Tocco corruttore"
         },
         "level": 1,
-        "text": "A melee touch makes the target shaken for half sorcerer level rounds, 3 + Cha modifier times per day."
+        "text": "A melee touch makes the target shaken for half sorcerer level rounds, 3 + Cha modifier times per day.",
+        "effects": [
+          {
+            "type": "condition",
+            "id": "shaken",
+            "duration": {
+              "unit": "rounds",
+              "value": "max(1, floor(level / 2))"
+            },
+            "attack": "melee-touch",
+            "uses": "3 + chaMod",
+            "action": "standard"
+          }
+        ]
       },
       {
         "id": "infernal-resistances",
@@ -926,7 +1238,28 @@
           "it": "Resistenze infernali"
         },
         "level": 3,
-        "text": "Resist fire 5 and +2 on saves against poison (10 and +4 at 9th)."
+        "text": "Resist fire 5 and +2 on saves against poison (10 and +4 at 9th).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "resistances": {
+              "fire": 5
+            },
+            "byLevel": {
+              "9": {
+                "fire": 10
+              }
+            }
+          },
+          {
+            "type": "modifier",
+            "stat": "saves",
+            "value": "2 + 2 * min(1, floor(level / 9))",
+            "bonusType": "untyped",
+            "when": "vs-poison"
+          }
+        ]
       },
       {
         "id": "hellfire",
@@ -954,6 +1287,14 @@
         },
         "level": 20,
         "text": "Immune to fire and poison, resist acid and cold 10, see in magical darkness 12 hexes."
+      }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "spell-dc-bonus",
+        "subschool": "charm",
+        "value": 2
       }
     ]
   },
@@ -1015,7 +1356,21 @@
           "it": "Tocco del sepolcro"
         },
         "level": 1,
-        "text": "A melee touch makes a living creature shaken for half sorcerer level rounds, 3 + Cha modifier times per day."
+        "text": "A melee touch makes a living creature shaken for half sorcerer level rounds, 3 + Cha modifier times per day.",
+        "effects": [
+          {
+            "type": "condition",
+            "id": "shaken",
+            "duration": {
+              "unit": "rounds",
+              "value": "max(1, floor(level / 2))"
+            },
+            "attack": "melee-touch",
+            "uses": "3 + chaMod",
+            "action": "standard",
+            "targets": "living"
+          }
+        ]
       },
       {
         "id": "deaths-gift",
@@ -1024,7 +1379,26 @@
           "it": "Dono della morte"
         },
         "level": 3,
-        "text": "Resist cold 5 and DR 5/- against nonlethal damage (10 at 9th)."
+        "text": "Resist cold 5 and DR 5/- against nonlethal damage (10 at 9th).",
+        "effects": [
+          {
+            "type": "rule",
+            "id": "energy-resistance",
+            "resistances": {
+              "cold": 5
+            },
+            "byLevel": {
+              "9": {
+                "cold": 10
+              }
+            }
+          },
+          {
+            "type": "rule",
+            "id": "damage-reduction-vs-nonlethal",
+            "value": "5 + 5 * min(1, floor(level / 9))"
+          }
+        ]
       },
       {
         "id": "grasp-of-the-dead",
@@ -1052,6 +1426,16 @@
         },
         "level": 20,
         "text": "Immune to cold, nonlethal damage, paralysis and sleep; DR 5/-; mindless undead ignore you."
+      }
+    ],
+    "arcanaEffects": [
+      {
+        "type": "rule",
+        "id": "mind-affecting-affects-undead",
+        "maxHitDice": "level",
+        "excluded": [
+          "mindless"
+        ]
       }
     ]
   }

@@ -308,6 +308,20 @@ export interface Feat {
     casterLevel?: number;
     ranks?: Record<string, number>;
     features?: string[];
+    featuresOneOf?: string[];
+    /** Any of these races (a half-orc counts as an orc, a half-elf as an elf). */
+    races?: string[];
+    /** One of these racial traits. */
+    racialTraits?: string[];
+    characterLevel?: number;
+    baseSave?: Partial<Record<'fortitude' | 'reflex' | 'will', number>>;
+    channelDice?: number;
+    /** nonlawful, nongood...: an alignment the character must not have. */
+    alignment?: string;
+    ranksOneOf?: Record<string, number>;
+    /** Teamwork feats: where the ally with the same feat must be, and how many other teamwork feats are needed. */
+    ally?: string;
+    teamworkFeats?: number;
     other?: string;
   };
   effects?: Effect[];

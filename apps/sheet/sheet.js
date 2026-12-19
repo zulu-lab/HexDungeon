@@ -91,6 +91,7 @@ import { DEV } from '../shared/dev.js';
   /** The player's start: a level-1 build of an MVP class (developer mode keeps any class and level). */
   function playerBuild() {
     if (!D.racesById[S.race] || !D.classesById[S.classId]) S = blank();
+    if (!DEV && D.racesById[S.race].source !== 'pf1-core') S = { ...S, race: 'human', raceChoice: 'str', feats: {} };
     if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null, cantrips: [], spellbook: [], spellsKnown: {}, energy: null, opposition: [] };
     if (!DEV) S.level = 1;
     // feats that need a choice and were saved without one leave their slot open
@@ -130,7 +131,11 @@ import { DEV } from '../shared/dev.js';
     const c = derive();
     save();
     $('name').value = S.name;
-    options($('race'), D.races.map((r) => ({ v: r.id, t: r.name.en })), S.race);
+    const coreRace = (r) => r.source === 'pf1-core';
+    options($('race'), DEV ? [
+      { group: 'Core races', items: D.races.filter(coreRace).map((r) => ({ v: r.id, t: r.name.en })) },
+      { group: 'Other races (after the MVP)', items: D.races.filter((r) => !coreRace(r)).map((r) => ({ v: r.id, t: r.name.en })) },
+    ] : D.races.filter(coreRace).map((r) => ({ v: r.id, t: r.name.en })), S.race);
     options($('cls'), DEV ? [
       { group: 'MVP classes', items: D.classes.filter((x) => MVP.includes(x.id)).map((x) => ({ v: x.id, t: x.name.en })) },
       { group: 'Other classes (after the MVP)', items: D.classes.filter((x) => !MVP.includes(x.id)).map((x) => ({ v: x.id, t: x.name.en })) },
@@ -588,7 +593,8 @@ import { DEV } from '../shared/dev.js';
     const casters = D.classes.filter((c) => c.spells);
     const shown = DEV ? casters : casters.filter((c) => MVP.includes(c.id));
     options($('scls'), [{ v: '', t: 'Any class' }, ...shown.map((c) => ({ v: c.id, t: c.name.en }))], '');
-    const levels = DEV ? 10 : 1 + Math.max(...D.spells.spells.filter((s) => s.detail === 'full').flatMap((s) => Object.values(s.levels)));
+    // the MVP casts spells up to 2nd level: the player sees levels 0-2
+    const levels = DEV ? 10 : 3;
     options($('slvl'), [{ v: '', t: 'Any level' }, ...Array.from({ length: levels }, (_, i) => ({ v: i, t: `Level ${i}` }))], '');
     const crs = [...new Set(D.monsters.monsters.map((m) => m.cr))].sort((a, b) => crValue(a) - crValue(b));
     options($('mcr'), [{ v: '', t: 'Any CR' }, ...crs.map((c) => ({ v: c, t: `CR ${c}` }))], '');

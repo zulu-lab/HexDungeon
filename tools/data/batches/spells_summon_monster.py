@@ -2,7 +2,8 @@
 Verified on legacy.aonprd.com/coreRulebook/spells/summonMonster.html (18-12-2026).
 New effect primitive "summon": a list of options; each option summons `count` creatures of one kind chosen from
 `creatures`. A creature with `templates` gets one of them (templates.json): celestial if the caster is good, fiendish
-if evil, the caster's choice if neutral (the summon-template rule)."""
+if evil, the caster's choice if neutral (the summon-template rule). The 2nd-level "giant ant" is the worker
+(giant-ant-worker, added by monsters_giant_ant_worker.py); the giant-ant record is the soldier of the 3rd level."""
 import json
 import os
 
@@ -10,7 +11,7 @@ PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."
 TEMPLATE = ["celestial", "fiendish"]
 
 LEVEL_1 = ["dire-rat", "dog", "dolphin", "eagle", "fire-beetle", "poison-frog", "pony", "venomous-snake"]
-LEVEL_2 = [("giant-ant", TEMPLATE), ("small-air-elemental", None), ("small-earth-elemental", None),
+LEVEL_2 = [("giant-ant-worker", TEMPLATE), ("small-air-elemental", None), ("small-earth-elemental", None),
            ("small-fire-elemental", None), ("small-water-elemental", None), ("giant-centipede", TEMPLATE),
            ("giant-frog", TEMPLATE), ("giant-spider", TEMPLATE), ("goblin-dog", TEMPLATE), ("horse", TEMPLATE),
            ("hyena", TEMPLATE), ("lemure", None), ("octopus", TEMPLATE), ("squid", TEMPLATE), ("wolf", TEMPLATE)]

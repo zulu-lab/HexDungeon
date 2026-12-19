@@ -1,0 +1,382 @@
+{
+  "note": "Magus arcana (Ultimate Magic). An arcana can be taken from its minLevel; poolCost is the arcane pool cost (1 or more where it says so).",
+  "arcana": [
+    {
+      "id": "arcane-accuracy",
+      "name": {
+        "en": "Arcane Accuracy",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "Swift action, 1 point: insight bonus equal to Int bonus on attack rolls until the end of the turn.",
+      "values": {
+        "poolCost": 1
+      },
+      "effects": [
+        {
+          "type": "modifier",
+          "stat": "attack",
+          "value": "max(0, intMod)",
+          "bonusType": "insight",
+          "when": "until-end-of-turn"
+        },
+        {
+          "type": "rule",
+          "id": "pool-cost",
+          "points": 1,
+          "action": "swift"
+        }
+      ]
+    },
+    {
+      "id": "broad-study",
+      "name": {
+        "en": "Broad Study",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 6,
+      "text": "Spell combat and spellstrike also work with the spells of another spellcasting class he has (needs levels in one)."
+    },
+    {
+      "id": "close-range",
+      "name": {
+        "en": "Close Range",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "A ray spell can be delivered as a melee touch attack, also with spellstrike.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "ray-as-melee-touch",
+          "withSpellstrike": true
+        }
+      ]
+    },
+    {
+      "id": "concentrate",
+      "name": {
+        "en": "Concentrate",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "1/day, reroll a concentration check with +4 and keep the second roll.",
+      "values": {
+        "uses": "1"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "reroll-concentration",
+          "bonus": 4,
+          "uses": "1/day"
+        }
+      ]
+    },
+    {
+      "id": "critical-strike",
+      "name": {
+        "en": "Critical Strike",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 12,
+      "text": "1/day, after a melee critical hit, cast a touch spell as a swift action and make a free touch attack against the same foe.",
+      "values": {
+        "uses": "1"
+      }
+    },
+    {
+      "id": "dispelling-strike",
+      "name": {
+        "en": "Dispelling Strike",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 9,
+      "text": "Swift action, 1 or more points: the next hit within 1 minute is a targeted dispel magic (caster level = magus level) that cannot dispel spells above the points spent.",
+      "values": {
+        "poolCost": 1
+      }
+    },
+    {
+      "id": "empowered-magic",
+      "name": {
+        "en": "Empowered Magic",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 6,
+      "text": "1/day, a magus spell as if with Empower Spell, same level and casting time.",
+      "values": {
+        "uses": "1",
+        "metamagic": "empower-spell"
+      }
+    },
+    {
+      "id": "familiar",
+      "name": {
+        "en": "Familiar",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "A familiar (familiars.json) as a wizard of his magus level.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "familiar",
+          "file": "familiars.json",
+          "masterLevel": "level"
+        }
+      ]
+    },
+    {
+      "id": "hasted-assault",
+      "name": {
+        "en": "Hasted Assault",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 9,
+      "text": "Swift action, 1 point: haste on himself for Int bonus rounds.",
+      "values": {
+        "poolCost": 1
+      }
+    },
+    {
+      "id": "maneuver-mastery",
+      "name": {
+        "en": "Maneuver Mastery",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "One combat maneuver uses magus level instead of base attack bonus; can be taken again for another maneuver.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "cmb-uses-level-as-bab",
+          "maneuver": "chosen"
+        },
+        {
+          "type": "rule",
+          "id": "repeatable"
+        }
+      ]
+    },
+    {
+      "id": "maximized-magic",
+      "name": {
+        "en": "Maximized Magic",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 12,
+      "text": "1/day, a magus spell as if with Maximize Spell, same level and casting time.",
+      "values": {
+        "uses": "1",
+        "metamagic": "maximize-spell"
+      }
+    },
+    {
+      "id": "pool-strike",
+      "name": {
+        "en": "Pool Strike",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "Standard action, 1 point: the free hand holds a charge for 1 minute; a melee touch deals 2d6 acid, cold, electricity or fire (+1d6 at 6th and every 3 levels).",
+      "values": {
+        "poolCost": 1,
+        "damage": "1d6",
+        "diceCount": "2 + max(0, floor(level / 3) - 1)"
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "dice": "1d6",
+          "diceCount": "2 + max(0, floor(level / 3) - 1)",
+          "damageTypeChoice": [
+            "acid",
+            "cold",
+            "electricity",
+            "fire"
+          ],
+          "attack": "melee-touch",
+          "holdCharge": {
+            "unit": "minutes",
+            "value": 1
+          },
+          "action": "standard"
+        },
+        {
+          "type": "rule",
+          "id": "pool-cost",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "quickened-magic",
+      "name": {
+        "en": "Quickened Magic",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 15,
+      "text": "1/day, a magus spell as if with Quicken Spell, same level.",
+      "values": {
+        "uses": "1",
+        "metamagic": "quicken-spell"
+      }
+    },
+    {
+      "id": "reflection",
+      "name": {
+        "en": "Reflection",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 15,
+      "text": "Immediate action, 1 or more points: spell turning against a spell of a level up to the points spent; otherwise a save bonus equal to the points.",
+      "values": {
+        "poolCost": 1
+      }
+    },
+    {
+      "id": "silent-magic",
+      "name": {
+        "en": "Silent Magic",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "1/day, a magus spell as if with Silent Spell, same level and casting time.",
+      "values": {
+        "uses": "1",
+        "metamagic": "silent-spell"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "free-metamagic",
+          "feat": "silent-spell",
+          "uses": "1/day"
+        }
+      ]
+    },
+    {
+      "id": "spell-blending",
+      "name": {
+        "en": "Spell Blending",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "Adds one sorcerer/wizard spell he can cast to his spellbook as a magus spell, or two spells each at least one level below his highest; can be taken again.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "add-spells-to-spellbook",
+          "fromList": "sorcerer-wizard",
+          "count": 1,
+          "orTwoLower": true
+        },
+        {
+          "type": "rule",
+          "id": "repeatable"
+        }
+      ]
+    },
+    {
+      "id": "spell-shield",
+      "name": {
+        "en": "Spell Shield",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "Immediate action, 1 point: shield bonus to AC equal to Int bonus until the end of his next turn.",
+      "values": {
+        "poolCost": 1
+      },
+      "effects": [
+        {
+          "type": "modifier",
+          "stat": "ac",
+          "value": "max(0, intMod)",
+          "bonusType": "shield",
+          "when": "until-end-of-next-turn"
+        },
+        {
+          "type": "rule",
+          "id": "pool-cost",
+          "points": 1,
+          "action": "immediate"
+        }
+      ]
+    },
+    {
+      "id": "still-magic",
+      "name": {
+        "en": "Still Magic",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "1/day, a magus spell as if with Still Spell, same level and casting time.",
+      "values": {
+        "uses": "1",
+        "metamagic": "still-spell"
+      },
+      "effects": [
+        {
+          "type": "rule",
+          "id": "free-metamagic",
+          "feat": "still-spell",
+          "uses": "1/day"
+        }
+      ]
+    },
+    {
+      "id": "wand-mastery",
+      "name": {
+        "en": "Wand Mastery",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "A wand's save DC uses his Int modifier instead of the minimum for the spell's level.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "wand-dc-ability",
+          "ability": "int"
+        }
+      ]
+    },
+    {
+      "id": "wand-wielder",
+      "name": {
+        "en": "Wand Wielder",
+        "it": null
+      },
+      "source": "pf1-um",
+      "minLevel": 1,
+      "text": "Spell combat can activate a wand or staff instead of casting a spell.",
+      "effects": [
+        {
+          "type": "rule",
+          "id": "spell-combat-with-wand-or-staff"
+        }
+      ]
+    }
+  ],
+  "magusListNotInIndex": []
+}

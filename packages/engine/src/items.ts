@@ -43,6 +43,10 @@ function spellItem(kind: 'potion' | 'scroll', id: string, spellId: string): Item
   if (!s || !MVP_CLASSES.some((c) => s.levels[c] !== undefined)) throw new Error(`Unknown item: ${id}`);
   const type = crafting.magic.itemTypes.find((t) => t.id === kind)!;
   const spellLevel = spellItemLevel(s);
+  // a potion holds a spell of the levels of crafting.json, not of personal range, cast on a creature (not an area)
+  const levels = (type as { spellLevels?: number[] }).spellLevels;
+  if (kind === 'potion' && ((levels && (spellLevel < levels[0]! || spellLevel > levels[1]!))
+    || s.range?.type === (type as { excludedRange?: string }).excludedRange || s.targets?.type === 'area')) throw new Error(`Unknown item: ${id}`);
   const casterLevel = evaluateFormula(dungeonRules.lobby.spellItems.casterLevel, { spellLevel }).value;
   // a 0-level spell counts as half a level for prices (crafting.json zeroLevelSpellValue)
   const priceLevel = spellLevel === 0 ? crafting.magic.zeroLevelSpellValue : spellLevel;

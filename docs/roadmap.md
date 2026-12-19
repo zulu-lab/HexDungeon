@@ -39,6 +39,10 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
 - [x] Section 15 completa in `data/sources.json`: OGL, System Reference Document, PRD, Core Rulebook, Bestiary e le righe
   delle 9 creature del Tome of Horrors presenti nei dati (mite, vegepygmy, cave fisher, dark creeper, dark stalker,
   iron cobra, yellow musk creeper, yeti, basidirond); `validate.py` le richiede
+- [x] Pacchetto dati del 19 dicembre (sera): tutti gli incantesimi del Core fino al 3° livello completi (323), 4 classi
+      dell'APG e di Ultimate Magic con le loro opzioni, 15 archetipi, 9 razze dell'Advanced Race Guide, 311 talenti con
+      prerequisiti strutturati, effetti per privilegi, tratti e opzioni fino al 4° livello, modelli acquisiti. Classi e
+      razze oltre l'MVP solo in modalità sviluppo
 - [ ] Testo completo dell'OGL 1.0a e schermata Licenze
 - [ ] Dominio e marchio
 

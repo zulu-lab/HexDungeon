@@ -8,7 +8,14 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Sneak attacks also cause bleed equal to the sneak attack dice.",
-    "modifiesSneakAttack": true
+    "modifiesSneakAttack": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "sneak-attack-bleed",
+        "value": "floor((level + 1) / 2)"
+      }
+    ]
   },
   {
     "id": "combat-trick",
@@ -19,7 +26,16 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Gain a bonus combat feat.",
-    "feat": "any-combat"
+    "feat": "any-combat",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "bonus-feat",
+        "types": [
+          "combat"
+        ]
+      }
+    ]
   },
   {
     "id": "fast-stealth",
@@ -29,7 +45,13 @@
     },
     "source": "pf1-core",
     "advanced": false,
-    "text": "Move at full speed with Stealth without penalty."
+    "text": "Move at full speed with Stealth without penalty.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "stealth-full-speed"
+      }
+    ]
   },
   {
     "id": "finesse-rogue",
@@ -40,7 +62,14 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Gain Weapon Finesse as a bonus feat.",
-    "feat": "weapon-finesse"
+    "feat": "weapon-finesse",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "bonus-feat",
+        "feat": "weapon-finesse"
+      }
+    ]
   },
   {
     "id": "ledge-walker",
@@ -50,7 +79,17 @@
     },
     "source": "pf1-core",
     "advanced": false,
-    "text": "Move at full speed on narrow surfaces with Acrobatics and stay ready to defend."
+    "text": "Move at full speed on narrow surfaces with Acrobatics and stay ready to defend.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "balance-at-full-speed"
+      },
+      {
+        "type": "rule",
+        "id": "not-flat-footed-while-balancing"
+      }
+    ]
   },
   {
     "id": "major-magic",
@@ -68,7 +107,18 @@
       "rogueTalents": [
         "minor-magic"
       ]
-    }
+    },
+    "effects": [
+      {
+        "type": "rule",
+        "id": "chosen-spell-like",
+        "spellList": "sorcerer-wizard",
+        "spellLevel": 1,
+        "uses": "2/day",
+        "casterLevel": "level",
+        "dc": "11 + intMod"
+      }
+    ]
   },
   {
     "id": "minor-magic",
@@ -83,7 +133,18 @@
       "abilityScores": {
         "int": 10
       }
-    }
+    },
+    "effects": [
+      {
+        "type": "rule",
+        "id": "chosen-spell-like",
+        "spellList": "sorcerer-wizard",
+        "spellLevel": 0,
+        "uses": "3/day",
+        "casterLevel": "level",
+        "dc": "10 + intMod"
+      }
+    ]
   },
   {
     "id": "quick-disable",
@@ -93,7 +154,14 @@
     },
     "source": "pf1-core",
     "advanced": false,
-    "text": "Disable Device takes half the normal time."
+    "text": "Disable Device takes half the normal time.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "disable-device-time",
+        "multiplier": 0.5
+      }
+    ]
   },
   {
     "id": "resiliency",
@@ -103,7 +171,19 @@
     },
     "source": "pf1-core",
     "advanced": false,
-    "text": "Once per day, when brought below 0 hp, gain temporary hp equal to rogue level for 1 minute."
+    "text": "Once per day, when brought below 0 hp, gain temporary hp equal to rogue level for 1 minute.",
+    "effects": [
+      {
+        "type": "temp-hp",
+        "value": "level",
+        "uses": "1/day",
+        "when": "brought-below-0-hp",
+        "duration": {
+          "unit": "minutes",
+          "value": 1
+        }
+      }
+    ]
   },
   {
     "id": "rogue-crawl",
@@ -113,7 +193,15 @@
     },
     "source": "pf1-core",
     "advanced": false,
-    "text": "While prone, crawl at half speed and take a 1-hex step."
+    "text": "While prone, crawl at half speed and take a 1-hex step.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "crawl",
+        "speedMultiplier": 0.5,
+        "stepWhileProne": true
+      }
+    ]
   },
   {
     "id": "slow-reactions",
@@ -124,7 +212,14 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Foes hit by a sneak attack cannot make attacks of opportunity for 1 round.",
-    "modifiesSneakAttack": true
+    "modifiesSneakAttack": true,
+    "effects": [
+      {
+        "type": "rule",
+        "id": "no-attacks-of-opportunity-after-sneak-attack",
+        "rounds": 1
+      }
+    ]
   },
   {
     "id": "stand-up",
@@ -134,7 +229,14 @@
     },
     "source": "pf1-core",
     "advanced": false,
-    "text": "Stand up from prone as a free action."
+    "text": "Stand up from prone as a free action.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "stand-up",
+        "action": "free"
+      }
+    ]
   },
   {
     "id": "surprise-attack",
@@ -144,7 +246,13 @@
     },
     "source": "pf1-core",
     "advanced": false,
-    "text": "During the surprise round, foes are always flat-footed against you."
+    "text": "During the surprise round, foes are always flat-footed against you.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "foes-flat-footed-in-surprise-round"
+      }
+    ]
   },
   {
     "id": "trap-spotter",
@@ -154,7 +262,15 @@
     },
     "source": "pf1-core",
     "advanced": false,
-    "text": "Within 2 hexes of a trap, an automatic Perception check to notice it."
+    "text": "Within 2 hexes of a trap, an automatic Perception check to notice it.",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "automatic-perception-check",
+        "vs": "traps",
+        "withinHexes": 2
+      }
+    ]
   },
   {
     "id": "weapon-training",
@@ -165,7 +281,14 @@
     "source": "pf1-core",
     "advanced": false,
     "text": "Gain Weapon Focus as a bonus feat.",
-    "feat": "weapon-focus"
+    "feat": "weapon-focus",
+    "effects": [
+      {
+        "type": "rule",
+        "id": "bonus-feat",
+        "feat": "weapon-focus"
+      }
+    ]
   },
   {
     "id": "crippling-strike",
