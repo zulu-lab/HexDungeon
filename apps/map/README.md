@@ -56,7 +56,7 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
   senza compagno, contro
   1–4 creature di qualsiasi scheda completa, ordinate per GS. Ha un suo salvataggio e non tocca la partita.
 - Gli sprite pixel stanno in `apps/shared/sprites.js`, in comune con la scheda: ogni sprite è fatto di livelli di
-  righe di testo (una lettera per pixel) e riceve un contorno scuro e un'ombra. L'eroe si compone dalla classe e
+  righe di testo (una lettera per pixel) e riceve la stessa rifinitura: luce dall'alto a sinistra (bordi illuminati e bordi in ombra, tre toni da un colore) e contorno selettivo, cioè un tono profondo del colore che tocca, più scuro dal lato dell'ombra, invece del nero uniforme. L'eroe si compone dalla classe e
   dall'equipaggiamento (`sprite(classe, gearOf(eroe))`): armatura (cuoio, cuoio borchiato, pelle, scaglie con
   elmo), arma o bastone in mano, scudo al braccio, e mantello, cintura o amuleto comprati nella lobby; un'arma o
   un'armatura +1 brilla. Lo stesso eroe sta sulla casella della mappa, nel riquadro del gruppo, nello scontro e nella

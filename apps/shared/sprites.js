@@ -21,13 +21,48 @@ function compose(w, h, layers) {
   return px;
 }
 
-/** The outline: every empty pixel next to a painted one (up, down, left, right) turns dark. */
-function outline(px) {
+/** A colour a step lighter (f > 1) or darker (f < 1); translucent colours keep their alpha. */
+function tint(hex, f) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(f > 1 ? v + (255 - v) * (f - 1) : v * f))).toString(16).padStart(2, '0'));
+  return `#${c.join('')}${hex.slice(7)}`;
+}
+// a warm purple-brown for the deepest shadows, as pixel artists mix in instead of plain black
+const DEEP = [0x1b, 0x10, 0x18];
+/** A dark outline colour drawn from the colour it borders (a selective outline): never flat black. */
+function inkOf(hex, f) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(DEEP[i] + (v - DEEP[i]) * f).toString(16).padStart(2, '0'));
+  return `#${c.join('')}`;
+}
+
+/**
+ * Light and outline, the finish every sprite gets. The light comes from the top left: a painted pixel on the top or
+ * left edge of its shape gets a highlight, one on the bottom or right edge a shade, so flat shapes gain volume (three
+ * tones from one colour). Then the selective outline: each empty pixel next to the shape takes a deep tone of the
+ * colour it touches, darker below and to the right, where the shadow falls.
+ */
+function outline(px, { light = true } = {}) {
   const h = px.length, w = px[0].length;
-  const out = px.map((r) => [...r]);
+  const at = (x, y) => px[y]?.[x] ?? null;
+  const lit = px.map((r) => [...r]);
+  if (light) {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const c = px[y][x];
+      if (!c || c === OUTLINE || c.length > 7) continue; // the eyes' ink and translucent pixels stay as drawn
+      const top = !at(x, y - 1), left = !at(x - 1, y), bottom = !at(x, y + 1), right = !at(x + 1, y);
+      if ((top || left) && !(bottom && right)) lit[y][x] = tint(c, top && left ? 1.28 : 1.16);
+      else if (bottom || right) lit[y][x] = tint(c, bottom && right ? 0.7 : 0.82);
+    }
+  }
+  const out = lit.map((r) => [...r]);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (px[y][x]) continue;
-    if ([[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => px[y + dy]?.[x + dx])) out[y][x] = OUTLINE;
+    // the neighbour it borders: above or left means the outline is on the shadow side
+    const above = at(x, y - 1), leftN = at(x - 1, y), below = at(x, y + 1), rightN = at(x + 1, y);
+    const shadowSide = above || leftN;
+    const n = above || leftN || below || rightN;
+    if (n) out[y][x] = n === OUTLINE ? OUTLINE : inkOf(n, shadowSide ? 0.18 : 0.32);
   }
   return out;
 }
@@ -53,7 +88,7 @@ const shadow = (px) => rects(px.map((r) => r.map((c) => (c ? '#0007' : null))), 
 // ---------------------------------------------------------------- heroes: a body dressed in its gear (18 x 20)
 
 const W = 18, H = 20;
-const SKIN = { s: '#e8b98f', S: '#c98f68', e: '#1b1410' };
+const SKIN = { s: '#e8b98f', S: '#c98f68', e: '#1b1410', m: '#a8604a' };
 const HAIR = { h: '#5a3a22', H: '#3f2816' };
 const BOOTS = { b: '#5a3a22', B: '#3a2614' };
 
@@ -63,7 +98,7 @@ const HEAD = [
   '.....hhhhhhhh.....',
   '.....hsssssSh.....',
   '.....hsessesh.....',
-  '......ssssSS......',
+  '......ssmsSS......',
   '.......sSSs.......',
 ];
 const BODY = [
@@ -235,8 +270,7 @@ const FOE_DESIGNS = {
     '....llllllll..M.', '...BlllDllllB.M.', '...BlllDllllBMM.', '...BllllllllB.g.', '....KKKKKKKK....', '....bbb..bbb....', '....bbb..bbb....', '...BBB....BBB...'],
   undead: ['', '.....BBBBBB.....', '....BBBBBBBB....', '....BkkBBkkB....', '....BkEBBkEB....', '....BBBbbBBB....', '.....bBbBbB.....', '......BBBB......',
     '....B.bBBb.B....', '...B.BbBBbB.B...', '...B.bBBBBb.B...', '..B...BbbB...B..', '......B..B......', '.....BB..BB.....', '.....B....B.....', '....BB....BB....'],
-  animal: ['', '', '', '', '', '...BB...........', '..BBBB..........', '.BEBBBB.........', 'BBBBBBBBBBBBB..b', 'TBBBBBBBBBBBBBb.', '.BBLLBBBBBBBBB..',
-    '..BLLLLLBBBBBB..', '..BB.LLLLLLBBB..', '..BB...BB..BB...', '..BB...BB..BB...', '..bb...bb..bb...'],
+  animal: ['', '', '', '', '..B.B...........', '..BBBB..........', '.BEBBBB.........', 'kBBBBBBB......bb', '.BBLBBBBBBBBBBb.', '..LLBBBBBBBBBBB.', '..LLLBBBBBBBBB..', '...LLLLLLBBBBB..', '...BB.....BBBB..', '...BB.....BB.BB.', '...BB.....BB.BB.', '..kk.....kk.kk..'],
   bird: ['', '', '', '', 'B..............B', 'BB....BBBB....BB', 'BBB..BBBBBB..BBB', '.BBBBBEBBEBBBBB.', '..BBBBBYYBBBBB..', '...BBBBBBBBBB...', '....BBLLLLBB....',
     '.....BLLLLB.....', '......BBBB......', '......Y..Y......'],
   fish: ['', '', '', '', '', '', '.....BBBBB....BB', '...BBBBBBBBB.BBB', '.BBEBBBBBBBBBBB.', 'BBBBBLLLLBBBBB..', '.TBBLLLLLLBBBBB.', '...BBLLLLBBB.BBB', '.....BBBB.....BB'],
@@ -248,10 +282,8 @@ const FOE_DESIGNS = {
     'WWW.BBBBBBBB.WWW', '.WWBBBBBBBBBBWW.', '..WBBBbBBbBBBW..', '....BBBBBBBB....', '.....BB..BB...BB', '.....BB..BB..BB.', '....HHH..HHHBB..'],
   elemental: ['', '.......LL.......', '......LBBL......', '.....LBBBBL.....', '....LBEBBEBL....', '....BBBBBBBB....', '...LBBbBBbBBL...', '..LBBBBBBBBBBL..',
     '.LBBB.BBBB.BBBL.', '.BBB..BBBB..BBB.', '.LB...BBBB...BL.', '......BbbB......', '.....LBBBBL.....', '....LBB..BBL....', '...LLL....LLL...'],
-  'magical-beast': ['', '', '', '..........WW....', '.BB......WWWW...', 'BEBB....WWWWW...', 'YBBBBBBBWWWWBBb.', '.BBBBBBBBBBBBBb.', '..BBLLLLBBBBBB..',
-    '..BBLLLLLBBBBB..', '..BB..BB..BB.BB.', '..BB..BB..BB.BB.', '.CCC.CCC.CCC.CC.'],
-  dragon: ['', '', '........WW......', '.......WWWW.....', '.BB...WWWWWW....', 'BEBB.WWWWWWW....', 'TBBBBBWWWWW.....', '.HBBBBBBBBBB....', '...BBLLLLBBBB...',
-    '...BBLLLLLBBBB..', '...BB.LLLBBBBBB.', '...BB..BB...BBBB', '..CCC.CCC.....BB'],
+  'magical-beast': ['', '', '.........W......', '........WWW.....', '.BB....WWwWW....', 'BBBB..WWwWWW....', 'YEBBB.WwWWW.....', 'YBBBBBBWWBBBB...', '.BBLLBBBBBBBBB.b', '..BLLLBBBBBBBBbb', '..BLLLBBBBBBBB..', '..BB.BB...BB.BB.', '..BB.BB...BB.BB.', '.CCC.CCC..CC.CC.'],
+  dragon: ['..........W.....', '.........WWW....', '..H.....WWwW....', '..HH...WWwWW....', '.BBBB.WWwWWW....', 'BEBBBBWwWWW.....', 'TTBBBBBWWW......', '.kBBBBBBBB......', '...BBBLLBBB.....', '...BBLLLLBBB....', '...BBLLLLBBBB..B', '...BBBLLBBBBB.BB', '....BBBBBBBBBBB.', '....BB..BB..BB..', '...BBB..BBB.....', '..CCC..CCC......'],
   'monstrous-humanoid': ['', '..H..........H..', '..HH.BBBBBB.HH..', '...HHBBBBBBHH...', '.....BEBBEBB....', '.....BBBBBBB....', '.....BBNNBBB....', '...BBBBBBBBBBB..',
     '..BBBBBBBBBBBBB.', '..BB.BBBBBBB.BBM', '..BB.BBBBBBB.BBM', '..LL.KKKKKKK.LLM', '.....FFFFFFF..g.', '.....BBB.BBB..g.', '.....BBB.BBB....', '.....HHH.HHH....'],
   aberration: ['', '', '.....BBBBBB.....', '...BBBBBBBBBB...', '..BBBBWWWWBBBB..', '.BBBBWWEEWWBBBB.', '.BBBBWWEEWWBBBB.', '.BBBBBWWWWBBBBB.', '.BBBBBBBBBBBBBB.',
@@ -293,7 +325,9 @@ const FOE_VARIANTS = {
     [/archon/, 'elemental', { B: '#e8c060', L: '#fff6c0', E: '#ffffff' }], [/aasimar/, null, { B: '#e8d8b8', W: '#e9e3d3', H: '#e8c060' }],
     [/fire-mephit|magma/, null, { B: '#e8702a', E: '#fff6c0' }], [/water-mephit|ooze-mephit/, null, { B: '#3a7ac8' }], [/air-mephit|ice|steam/, null, { B: '#b8c8d8', E: '#3a6ac8' }],
     [/earth-mephit|dust|salt/, null, { B: '#9a7a5a' }], [/lemure/, null, { B: '#c87a7a' }], [/quasit|dretch/, null, { B: '#6a8a4a' }], [/hound/, null, { B: '#6a1a1a', E: '#ff8a2a' }]],
-  'magical-beast': [[/stirge/, 'bird', { B: '#9a3a3a' }], [/worg/, 'animal', { B: '#5a5a5a', E: '#e85a5a' }], [/owlbear/, null, { B: '#7a5a3a' }],
+  'magical-beast': [[/stirge/, 'bird', { B: '#9a3a3a' }], [/phase-spider/, 'vermin', { B: '#5a4a9a', E: '#9ad8ff' }], [/ankheg/, 'vermin', { B: '#8a6a3a' }],
+    [/winter-wolf/, 'animal', { B: '#d8e0e8', E: '#5ac8e8' }], [/shocker-lizard/, 'animal', { B: '#4a7ac8', E: '#fff6c0' }], [/darkmantle/, 'aberration', { B: '#3a3040' }],
+    [/manticore/, null, { B: '#b0703a' }], [/worg/, 'animal', { B: '#5a5a5a', E: '#e85a5a' }], [/owlbear/, null, { B: '#7a5a3a' }],
     [/hydra|basilisk|cockatrice/, null, { B: '#4a8a4a' }], [/griffon|giant-eagle/, null, { B: '#c8963a' }], [/unicorn|pegasus/, null, { B: '#e9e3d3', W: '#d8e0e8' }]],
   dragon: [[/black/, null, { B: '#3a3a44' }], [/blue/, null, { B: '#3a6ac8' }], [/green/, null, { B: '#3a8a4a' }], [/white/, null, { B: '#d8e0e8', W: '#a8b8c8' }],
     [/brass/, null, { B: '#c8a040' }], [/bronze/, null, { B: '#a8743a' }], [/copper/, null, { B: '#c86a3a' }], [/pseudo/, null, { B: '#8a5ac8' }]],
@@ -304,12 +338,6 @@ const FOE_VARIANTS = {
   ooze: [[/gelatinous/, 'cube', { B: '#7cd8c888', L: '#b8f0e8', b: '#3a8a7a' }], [/gray/, null, { B: '#8a8a8a' }], [/ochre/, null, { B: '#c8902a' }]],
   construct: [[/iron/, null, { B: '#6a6a74' }], [/homunculus/, null, { B: '#8a6a5a' }], [/animated/, null, { B: '#a8733f' }]],
 };
-/** A colour a step lighter (f > 1) or darker (f < 1); translucent colours keep their alpha. */
-function tint(hex, f) {
-  const n = parseInt(hex.slice(1, 7), 16);
-  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(f > 1 ? v + (255 - v) * (f - 1) : v * f))).toString(16).padStart(2, '0'));
-  return `#${c.join('')}${hex.slice(7)}`;
-}
 /** The design and the colours of a creature: its type's sprite, or the variant its id names. */
 export function foeLook(type, id = '') {
   const variant = (FOE_VARIANTS[type] ?? []).find(([re]) => re.test(id));
@@ -317,6 +345,8 @@ export function foeLook(type, id = '') {
   const colours = { ...FOE_FIXED, B: TYPE_BODY[type] ?? '#9a7a5a', ...(variant?.[2] ?? {}) };
   colours.b ??= tint(colours.B, 0.7);
   colours.L ??= tint(colours.B, 1.35);
+  // wings follow the body: a dragon's membrane is a darker tone of its scales, a beast's feathers a lighter one
+  if (!variant?.[2]?.W && (design === 'dragon' || design === 'magical-beast')) colours.W = tint(colours.B, design === 'dragon' ? 0.62 : 1.3);
   colours.w ??= tint(colours.W, 0.7);
   return { design, colours };
 }
