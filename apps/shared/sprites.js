@@ -262,26 +262,14 @@ export const gearOf = (h) => ({ weapon: h.weapon ?? null, armor: h.armor ?? null
 
 // ---------------------------------------------------------------- foes
 
-// A 16 x 16 or 24 x 24 pixel sprite for each type of creature, with variants of shape and colour by creature (the id names
+// A 16 x 16 pixel sprite for each type of creature, with variants of shape and colour by creature (the id names
 // them: a black dragon, a fire elemental, a goblin). B is the body colour of the variant; b (shade) and L (light)
 // follow from it unless the variant gives them.
 const FOE_DESIGNS = {
-  humanoid: [
-    '........................', '........BBBBBBB.........', '.......BBBBBBBBB........', 'BB....BBBBBBBBBBB....BB.',
-    '.BBB.BBBBBBBBBBBBB.BBB..', '..BBBBBEEBBBBBEEBBBBB...', '...BBBBEkBBBBBEkBBBB....', '....BBBBBBBbbBBBBBB.....',
-    '.....BBTBBBBBBBTBBB.....', '......BBkkkkkkkBB.......', '.......BBBBBBBBB........', '.....lllllllllllll......',
-    '....BlllllDDlllllB...M..', '...BBlllllDDllllllB..M..', '...BB.lllllllllll.BB.M..', '...BB.KKKKKKKKKKK..BBgg.',
-    '..BBB.lllllllllll...gB..', '......llll...llll.......', '......BBB.....BBB.......', '......BBB.....BBB.......',
-    '......BBB.....BBB.......', '.....bbbb.....bbbb......', '....bbbbb.....bbbbb.....'],
+  humanoid: ['', '.....BBBBBB.....', 'BB..BBBBBBBB..BB', '.BBBBEBBBBEBBBB.', '..BBBBBBBBBBBB..', '....BTkkkkTB....', '.....BBBBBB.....', '....llllllll..M.', '...BlllDDlllB.M.', '...BllllllllBgg.', '...B.KKKKKK..g..', '....llllllll....', '....lll..lll....', '....BBB..BBB....', '....BBB..BBB....', '...bbbb..bbbb...'],
   undead: ['', '.....BBBBBB.....', '....BBBBBBBB....', '....BkkBBkkB....', '....BkEBBkEB....', '....BBBbbBBB....', '.....bBbBbB.....', '......BBBB......',
     '....B.bBBb.B....', '...B.BbBBbB.B...', '...B.bBBBBb.B...', '..B...BbbB...B..', '......B..B......', '.....BB..BB.....', '.....B....B.....', '....BB....BB....'],
-  skeleton: [
-    '........................', '........BBBBBBB.........', '.......BBBBBBBBB........', '......BBBBBBBBBBB.......',
-    '......BkkkBBBkkkB.......', '......BkEkBBBkEkB.......', '......BBBBBkBBBBB.......', '.......BBBBBBBBB........',
-    '.......BkBkBkBkB.....M..', '........BBBBBBB......M..', '..........BBB........M..', '......BBBBBBBBBBB....M..',
-    '.....B..BBBBBBB..B...M..', '.....B.BkkkBkkkB.B...M..', '....B...BBBBBBB...B..M..', '....B..BkkkBkkkB..B.DDD.',
-    '...BB...BBBBBBB...BB.g..', '..........BBB...........', '........BBBBBBB.........', '........BB...BB.........',
-    '........B.....B.........', '........B.....B.........', '.......BB.....BB........', '......BBB.....BBB.......'],
+  skeleton: ['', '.....BBBBBB.....', '....BBBBBBBB....', '....BkkBBkkB....', '....BkEBBkEB....', '....BBBBkBBB....', '.....BkBkBkB....', '......BBBB....M.', '....BBBBBBBB..M.', '...B.BkBBkB.B.M.', '...B.BBBBBB.BDDD', '..B..BkBBkB..Bg.', '......BBBB......', '.....BB..BB.....', '.....B....B.....', '....BB....BB....'],
   // four-footed: a dog or wolf (the default), and the other body shapes of beasts
   animal: ['', '', '', '..B.B...........', '..BBBB..........', '.BBEBB.......b..', 'kBBBBBB......bb.', '..LLBBBBBBBBBBb.', '...LBBBBBBBBBB..', '...LBBBBBBBBBB..', '....LLLLBBBBBB..', '....bB.....bB...', '....bB.....bB...', '....bB.....bB...', '....bB.....bB...', '....kk.....kk...'],
   feline: ['', '', '', '', '..B.B.........B.', '.BBBBB........B.', '.BBEBB.......B..', '.kBBBB.......B..', '..LBBBBBBBBBBB..', '..LLBBBBBBBBBB..', '...LLLLLLBBBBB..', '...bB.....bB....', '...bB.....bB....', '...bB.....bB....', '..kk.....kk.....'],
@@ -311,13 +299,7 @@ const FOE_DESIGNS = {
   elemental: ['', '.......LL.......', '......LBBL......', '.....LBBBBL.....', '....LBEBBEBL....', '....BBBBBBBB....', '...LBBbBBbBBL...', '..LBBBBBBBBBBL..',
     '.LBBB.BBBB.BBBL.', '.BBB..BBBB..BBB.', '.LB...BBBB...BL.', '......BbbB......', '.....LBBBBL.....', '....LBB..BBL....', '...LLL....LLL...'],
   'magical-beast': ['', '', '.........W......', '........WWW.....', '.BB....WWwWW....', 'BBBB..WWwWWW....', 'YEBBB.WwWWW.....', 'YBBBBBBWWBBBB...', '.BBLLBBBBBBBBB.b', '..BLLLBBBBBBBBbb', '..BLLLBBBBBBBB..', '..BB.BB...BB.BB.', '..BB.BB...BB.BB.', '.CCC.CCC..CC.CC.'],
-  dragon: [
-    '...............w........', '...............ww.......', '..H...........wwwwwwww..', '..HH..........wwWwWWWWww',
-    '...HHBB......WwWwWwWW...', '...BBBBBB....wWWwWWw....', '..BBBBEBBB..wWWWwWWWw...', 'BBBBBBBBBB..wWWWwWWWWw..',
-    'kTkTkkBBBB.WwWWWwWWWWWw.', '.BBBBBBBB..wWWWWwWWW...w', '......BBBBwWWWWWwW......', '......BBBBB.WWWWWw......',
-    '.....BLLLBBB...WWw......', '....BBllllBBB....w......', '...BBBLLLLLBBB..........', '..CBB.lllllBBBB.........',
-    '..C...BLLLLLBBBB........', '......BlllllBBBBB...BBB.', '.......BBBBBBBBBBB.BB..B', '......BBBBB..BBBBBBB....',
-    '......BBBB....BBBBB.....', '.....BBBB.....BBB.......', '.....BBB......BBBB......', '....CCCC.....CCCCC......'],
+  dragon: ['..........ww....', '.H.......Wwwww..', '.HHBB....wwWwWww', '..BBBBB..wwWw...', '.BBBEBB.wWwWWw..', 'BBBBBBB.wWWwWWw.', 'kTkTBBB.wWWwW..w', '....BBBBWWWw....', '...BLLLBBWWw....', '..CBllllBB.w....', '....LLLLLBB.....', '....BllllBBB.BB.', '.....BBBBBBBBB.B', '....BBB..BBBB...', '....BB....BB....', '...CCC...CCC....'],
   'monstrous-humanoid': ['', '..H..........H..', '..HH.BBBBBB.HH..', '...HHBBBBBBHH...', '.....BEBBEBB....', '.....BBBBBBB....', '.....BBNNBBB....', '...BBBBBBBBBBB..',
     '..BBBBBBBBBBBBB.', '..BB.BBBBBBB.BBM', '..BB.BBBBBBB.BBM', '..LL.KKKKKKK.LLM', '.....FFFFFFF..g.', '.....BBB.BBB..g.', '.....BBB.BBB....', '.....HHH.HHH....'],
   aberration: ['', '', '.....BBBBBB.....', '...BBBBBBBBBB...', '..BBBBWWWWBBBB..', '.BBBBWWEEWWBBBB.', '.BBBBWWEEWWBBBB.', '.BBBBBWWWWBBBBB.', '.BBBBBBBBBBBBBB.',
@@ -389,17 +371,17 @@ export function foeLook(type, id = '') {
   if (design === 'dragon' && !variant?.[2]?.l) colours.l = tint(colours.L, 0.82);
   return { design, colours };
 }
-/** A creature's pixel sprite (16 or 24 pixels square, outlined): one design per type, with shapes and colours by creature. */
+/** A creature's pixel sprite (16 x 16, outlined): one design per type, with shapes and colours by creature. */
 export function monsterSprite(type, label, id = '') {
   const { design, colours } = foeLook(type, id);
   const rows = FOE_DESIGNS[design];
-  // a design is 16 or 24 pixels square (the detailed ones); the feet stand on the bottom row
+  // a design is 16 pixels square (a wider one gets a larger canvas); the feet stand on the bottom row
   const n = Math.max(16, ...rows.map((r) => r.length));
   const top = n - rows.length;
   const px = outline(compose(n + 2, n + 2, [{ rows, pal: colours, x: 1, y: 1 + top }]));
   return `<svg viewBox="-1 -1 ${n + 4} ${n + 4}" role="img" aria-label="${esc(label)}" shape-rendering="crispEdges"><ellipse cx="${n / 2 + 1}" cy="${n + 1.4}" rx="${n * 0.44}" ry="${n / 16 + 0.1}" fill="#0006"/>${rects(px)}</svg>`;
 }
-/** The designs, for checks on the art: all the rows of a design have one width (16 or 24), and it is no taller. */
+/** The designs, for checks on the art: all the rows of a design have one width (16), and it is no taller. */
 export const FOE_DESIGN_ROWS = FOE_DESIGNS;
 
 // ---------------------------------------------------------------- map icons (12 x 12, outlined, with a shadow)
