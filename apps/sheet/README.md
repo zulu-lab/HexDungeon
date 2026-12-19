@@ -26,6 +26,8 @@ npm run sheet        # compila il motore e apre http://localhost:8765/apps/sheet
   ancora effetto nel dungeon. Gli elenchi dei talenti mettono prima quelli che funzionano; accanto al talento scelto
   un'etichetta dice se gioca nella schermata di scontro o se crea oggetti nella lobby.
 - **Salvataggi vecchi:** la versione 1 (`nethrune-sheet-v1`) si converte da sola; un talento salvato senza la sua
-  scelta (Arma focalizzata senza l'arma) lascia la casella libera.
+  scelta (Arma focalizzata senza l'arma) lascia la casella libera. Un chierico neutrale salvato prima della scelta
+  dell'energia la riceve positiva, un mago specialista le due scuole opposte con meno incantesimi nel suo libro
+  (`migrateBuild`); scegliere una scuola opposta toglie i trucchetti di quella scuola.
 
 Quando il client Phaser avrà la sua scheda, questa cartella si può togliere.

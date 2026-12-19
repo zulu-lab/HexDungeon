@@ -6,10 +6,10 @@
  */
 import { createRng, roll, type Roll } from './dice.ts';
 import { applyLevelChoices, gainXp, heroCondition, heroSheet, heroStats, skillBonus, type Companion, type Hero, type LevelChoices } from './hero.ts';
-import { featureValue } from './character.ts';
+import { featureValue, normalizeBuild } from './character.ts';
 import { autoHeroAction, beginFight, castBetweenFights, heroAct, type Combat, type Fight, type FoeGroup, type HeroAction } from './combat.ts';
 import { tickEffects } from './effects.ts';
-import { prepareSpells, restSpells, type SpellPlan } from './spellcasting.ts';
+import { defaultPlan, preparationProblems, prepareSpells, restSpells, type SpellPlan } from './spellcasting.ts';
 import type { LogEntry } from './log.ts';
 import { dungeonRules, item, monster, skills, spells, type DungeonSave, type Effect, type SkillCheck } from './data.ts';
 import { itemInfo, spellbookId } from './items.ts';
@@ -564,6 +564,19 @@ function baseFacts(e: CellEvent, outcome: Outcome): Record<string, unknown> {
       return { type: 'mishap', name: m.name.en, description: m.text, avoided: outcome.result === 'avoided' };
     }
   }
+}
+
+/**
+ * A saved run read back: the builds get the fields added since (migrateBuild), and a preparation that no longer fits
+ * (a cantrip of a school now opposed) is redone by the game. Throws on a state that is not a run of version 6.
+ */
+export function migrateRun(raw: RunState): RunState {
+  if (!raw || raw.version !== 6 || !raw.hero) throw new Error('Not a run of version 6');
+  const fix = <H extends Hero>(h: H): H => {
+    const m = { ...h, build: normalizeBuild(h.build) };
+    return m.prepared && preparationProblems(m, m.prepared).length ? { ...m, prepared: defaultPlan(m, m.prepared) } : m;
+  };
+  return { ...raw, hero: fix(raw.hero), companion: raw.companion && fix(raw.companion) };
 }
 
 /** Who acts outside a fight: the hero or the companion. */

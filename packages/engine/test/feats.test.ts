@@ -4,7 +4,7 @@ import {
   beginFight, buildProblems, castSpellBetweenFights, channelOf, conversionSpell, craftableItems, craftItem, createHero, deriveCharacter,
   energyOf, enterLobby, feat, featOptions, featSupport, featureWorks, heroActions, heroAct, itemInfo, learnableSpells, learnSpell,
   pregeneratedBuild, preparationProblems, prepareRunSpells, restInLobby, skillWorks, spellbookId, spellsBetweenFights, startRun,
-  cantripOptions, type CharacterBuild, type Fight,
+  cantripOptions, migrateBuild, migrateRun, normalizeBuild, createCompanion, type CharacterBuild, type Fight, type RunState,
 } from '../src/index.ts';
 
 const pregen = (cls: string): CharacterBuild => pregeneratedBuild(cls, 'Test');
@@ -151,4 +151,36 @@ test('a spellbook found in a chest: its spells can be copied in the lobby, and t
     return;
   }
   assert.fail('no success in 40 tries');
+});
+
+test('old saves: builds without energy or opposition keep playing as they did', () => {
+  // a neutral cleric saved before the choice: positive energy, the old house rule
+  const { energy: _e, opposition: _o, ...oldCleric } = { ...pregen('cleric'), alignment: 'n' };
+  const cleric = normalizeBuild(oldCleric);
+  assert.equal(cleric.energy, 'positive');
+  assert.deepEqual(buildProblems(cleric), []);
+  // a build that has the field, even empty, still has to choose
+  assert.equal(normalizeBuild({ ...oldCleric, energy: null }).energy, null);
+  // a specialist wizard saved before opposition schools: the two with the fewest of its spells, never its own school
+  const { energy: _w, opposition: _p, ...oldWizard } = pregen('wizard');
+  const wizard = normalizeBuild(oldWizard);
+  assert.equal(wizard.opposition.length, 2);
+  assert.ok(!wizard.opposition.includes('evocation'));
+  assert.deepEqual(buildProblems(wizard), []);
+  assert.deepEqual((migrateBuild({ ...oldWizard, school: 'universalist' }) as Partial<CharacterBuild>).opposition, []);
+  // a saved run: the builds are filled and the preparation still fits
+  const run = startRun(3, createHero(wizard), createCompanion(cleric));
+  const old = JSON.parse(JSON.stringify(run)) as RunState;
+  delete (old.hero.build as Partial<CharacterBuild>).opposition;
+  delete (old.companion!.build as Partial<CharacterBuild>).energy;
+  const back = migrateRun(old);
+  assert.deepEqual(back.hero.build.opposition, wizard.opposition);
+  assert.equal(back.companion!.build.energy, 'positive');
+  assert.throws(() => migrateRun({ ...old, version: 5 } as unknown as RunState));
+});
+
+test("the wizard's own spellbook of the kit stays gear; a found one lists its spells", () => {
+  assert.equal(itemInfo('spellbook').kind, 'gear');
+  assert.ok(createHero(pregen('wizard')).items.every((i) => itemInfo(i)));
+  assert.equal(itemInfo(spellbookId(['grease'])).kind, 'spellbook');
 });

@@ -188,6 +188,10 @@ seme dà gli stessi tiri nel browser e sul server.
     `preparationProblems` conta gli slot), la preparazione del gioco le lascia per ultime, e i trucchetti di quelle
     scuole non sono nel grimorio (`cantripOptions(classe, opposte)`, dati `book.starting.cantrips`). Il mago
     universalista non ne ha.
+  - *Salvataggi vecchi* (`migrateBuild`, `migrateRun`): una build salvata prima di queste scelte gioca come prima. Il
+    chierico neutrale senza `energy` incanala energia positiva (la vecchia regola della casa); il mago specialista senza
+    `opposition` riceve le due scuole con meno incantesimi nel suo libro. Una build che ha il campo, anche vuoto,
+    deve scegliere. Una partita salvata ricalcola la preparazione se non è più valida (un trucchetto ora opposto).
   - *Chi lancia spontaneamente* (stregone, bardo) sceglie gli **incantesimi conosciuti** a ogni livello nuovo
     (`build.spellsKnown`, quanti dice la tabella dei conosciuti, `knownCount`) e li lancia con gli slot del giorno.
   - Lasciato per dopo: il druido (fuori dall'MVP), i poteri dei domini e delle scuole (in grigio nella scheda).

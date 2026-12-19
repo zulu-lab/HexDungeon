@@ -4,7 +4,7 @@
  * The temporary sheet (apps/sheet) and the dungeon run (run.ts) both read these numbers: one rule, one place.
  */
 import {
-  arcaneSchools, characterClass, feat, feats as allFeats, item, kit as classKit, MVP_CLASSES, MVP_MAX_LEVEL, race as raceById, rules, skills, spells as allSpells,
+  arcaneSchools, characterClass, classes, feat, feats as allFeats, item, kit as classKit, MVP_CLASSES, MVP_MAX_LEVEL, race as raceById, rules, skills, spells as allSpells,
   type AbilityId, type CharacterClass, type Effect, type Feat, type Item, type Kit, type Race,
 } from './data.ts';
 import { evaluateFormula } from './formula.ts';
@@ -503,7 +503,11 @@ export function buildProblems(b: CharacterBuild): string[] {
   if (c.ranksSpent > c.skillBudget) out.push(`Skill ranks: ${c.ranksSpent} of ${c.skillBudget} spent`);
   const chosen = b.cantrips ?? [];
   const options = cantripOptions(b.classId, b.opposition ?? []);
-  for (const id of chosen) if (!options.includes(id)) out.push(`${id} is not a cantrip of the ${b.classId}`);
+  for (const id of chosen) {
+    if (options.includes(id)) continue;
+    const opposed = cantripOptions(b.classId).includes(id) ? allSpells.find((x) => x.id === id) : undefined;
+    out.push(opposed ? `${opposed.name.en} is of an opposition school (${opposed.school}): it is not in the spellbook` : `${id} is not a cantrip of the ${b.classId}`);
+  }
   if (new Set(chosen).size < chosen.length) out.push('A cantrip is chosen twice');
   if (chosen.length > c.cantripSlots) out.push(`Cantrips: ${chosen.length} chosen, ${c.cantripSlots} at this level`);
   // the wizard's spellbook
@@ -646,9 +650,34 @@ export function decodeBuild(code: string): CharacterBuild {
   return normalizeBuild(raw);
 }
 
+/**
+ * Builds saved before a choice existed keep playing as they did (docs/motore-e-dati.md, «Salvataggi vecchi»): a
+ * neutral cleric saved without `energy` channels positive energy, the old house rule; a specialist wizard saved
+ * without `opposition` gets the two opposition schools with the fewest of its spells. A build that has the field, even
+ * empty, is left as it is: the sheet asks for the choice.
+ */
+export function migrateBuild<T>(raw: T): T {
+  if (!raw || typeof raw !== 'object') return raw;
+  const o = raw as Partial<CharacterBuild>;
+  if (typeof o.classId !== 'string' || !classes.some((c) => c.id === o.classId)) return raw;
+  const out: Partial<CharacterBuild> = { ...o };
+  if (o.energy === undefined) out.energy = choosesEnergy({ classId: o.classId, alignment: String(o.alignment ?? 'n') }) ? 'positive' : null;
+  if (o.opposition === undefined) {
+    out.opposition = hasOpposition({ classId: o.classId, school: o.school ?? null }) ? defaultOpposition(o.school!, [...(o.spellbook ?? []), ...(o.cantrips ?? [])]) : [];
+  }
+  return out as T;
+}
+
+/** Two opposition schools for a specialist: the ones with the fewest of the given spells, in the order of the data. */
+export function defaultOpposition(school: string, spellIds: string[]): string[] {
+  const count = (x: string) => spellIds.filter((id) => allSpells.find((sp) => sp.id === id)?.school === x).length;
+  return arcaneSchools.filter((x) => x.specialist && x.id !== school).map((x) => x.id)
+    .map((id, i) => ({ id, i, n: count(id) })).sort((a, b) => a.n - b.n || a.i - b.i).slice(0, 2).map((x) => x.id);
+}
+
 /** Checks the shape of a build from outside (a code, a save) and fills the optional fields. */
 export function normalizeBuild(raw: unknown): CharacterBuild {
-  const o = (raw ?? {}) as Partial<CharacterBuild>;
+  const o = migrateBuild((raw ?? {}) as Partial<CharacterBuild>);
   if (typeof o.race !== 'string' || typeof o.classId !== 'string' || typeof o.level !== 'number' || typeof o.scores !== 'object' || !o.scores) {
     throw new Error('Not a hero build');
   }

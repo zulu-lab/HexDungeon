@@ -2,7 +2,7 @@
 import {
   ABILITIES, autoHeroAction, canMoveTo, cellEvent, characterClass, chooseLevelUp, condition, createCompanion, createHero, currentFloor, decodeBuild, partyContext,
   descend, dungeonRules, featOptions, fightAction, fightOf, heroActions, heroCondition, heroSheet, heroStats, hexToPixel, isOnStairs,
-  item, levelUpChoices, monster, monsters, moveTo, narratorFacts, normalizeBuild, playProblems, pregeneratedBuild, race,
+  item, levelUpChoices, monster, monsters, moveTo, migrateRun, narratorFacts, normalizeBuild, playProblems, pregeneratedBuild, race,
   revealedCells, rules, skills, spellSlots, spellsLeft, startPractice, startRun, usePotion,
   castSpellBetweenFights, describeRounds, fighterStats, spell, spellsBetweenFights,
   buyItem, enterLobby, itemInfo, isItem, leaveLobby, lobbyStock, newDungeonDepth, recruitCompanion, restCost, restInLobby, sellableItems,
@@ -46,8 +46,12 @@ const persist = () => { try { localStorage.setItem(key(), JSON.stringify(save));
 function validRun(v) {
   const st = v?.state;
   if (!st || st.version < 3 || st.version > 6) return null;
-  if (st.version === 6) return v;
-  return { ...v, state: { ...st, version: 6, dungeon: 0, floorWins: st.floorWins ?? [], companion: st.version === 3 ? null : st.companion } };
+  const v6 = st.version === 6 ? st : { ...st, version: 6, dungeon: 0, floorWins: st.floorWins ?? [], companion: st.version === 3 ? null : st.companion };
+  // the builds get the choices added since (a neutral cleric's energy, a specialist's opposition schools)
+  const fix = (h) => h && { ...h, build: normalizeBuild(h.build) };
+  try {
+    return { ...v, state: migrateRun(v6), ...(v.practice ? { practice: { ...v.practice, hero: fix(v.practice.hero), companion: fix(v.practice.companion) ?? null } } : {}) };
+  } catch { return null; }
 }
 const memberOf = (s, who) => (who === 'companion' ? s.companion : s.hero);
 

@@ -85,7 +85,8 @@ export const spellbookId = (ids: string[]): string => `spellbook:${ids.join('+')
 export function itemInfo(id: string): ItemInfo {
   const [head, choice] = id.split(':') as [string, string | undefined];
   if (head === 'potion' || head === 'scroll') return spellItem(head, id, choice ?? '');
-  if (head === 'spellbook') return spellbookItem(id, choice ?? '');
+  // spellbook alone is the wizard's own book of the kit (gear); spellbook:a+b a book found in a chest
+  if (head === 'spellbook' && choice !== undefined) return spellbookItem(id, choice);
   if (dungeonRules.lobby.magicItems.some((m) => m.id === head)) return magicItem(id, head, choice);
   const mat: Material | undefined = materials.find((x) => x.id === id);
   if (mat) return { id, kind: 'material', name: mat.name.en, priceCp: mat.saleValueCp, sellCp: mat.saleValueCp };

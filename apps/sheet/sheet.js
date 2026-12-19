@@ -3,7 +3,7 @@
 // mode (?dev=1, apps/shared/dev.js) brings back every class and level, the monster list and the hero codes.
 import {
   allowedAlignments, buildProblems, dungeonRules, featOptions, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
-  normalizeBuild, pendingChoices, playProblems, pregeneratedBuild, cantripOptions, spellSupport, knownCount, maxSpellLevel, spellbookCapacity, races, rules, skills, spells, tactics, unmetPrerequisites,
+  migrateBuild, normalizeBuild, pendingChoices, playProblems, pregeneratedBuild, cantripOptions, spellSupport, knownCount, maxSpellLevel, spellbookCapacity, races, rules, skills, spells, tactics, unmetPrerequisites,
   featSupport, featureWorks, skillWorks, choosesEnergy, hasOpposition,
 } from '../../dist/web/engine/index.js';
 import { sprite } from '../shared/sprites.js';
@@ -68,7 +68,7 @@ import { DEV } from '../shared/dev.js';
         if (!saved && WHO === 'hero') { const old = JSON.parse(localStorage.getItem(OLD_STORE) || 'null'); saved = old && fromV1(old); }
       } catch { saved = null; }
     }
-    try { S = saved ? normalizeBuild({ ...fresh(), ...saved }) : blank(); } catch { S = blank(); }
+    try { S = saved ? normalizeBuild({ ...fresh(), ...migrateBuild(saved) }) : blank(); } catch { S = blank(); }
   }
   function save() {
     try { localStorage.setItem(STORES[WHO], JSON.stringify(S)); localStorage.setItem(WHO_STORE, WHO); } catch { /* private mode */ }
@@ -230,7 +230,7 @@ import { DEV } from '../shared/dev.js';
 
   /** The other member's saved build (the hero while the companion is edited, and the other way round). */
   function savedBuild(who) {
-    try { const raw = JSON.parse(localStorage.getItem(STORES[who]) || 'null'); return raw ? normalizeBuild({ ...fresh(), ...raw }) : null; } catch { return null; }
+    try { const raw = JSON.parse(localStorage.getItem(STORES[who]) || 'null'); return raw ? normalizeBuild({ ...fresh(), ...migrateBuild(raw) }) : null; } catch { return null; }
   }
   const describe = (b) => `${b.name || 'Hero'}, ${D.racesById[b.race].name.en.toLowerCase()} ${D.classesById[b.classId].name.en.toLowerCase()} ${b.level}`;
 
@@ -526,8 +526,16 @@ import { DEV } from '../shared/dev.js';
       if (t.dataset.inc) S.increases[t.dataset.inc] = t.value;
       else if (t.dataset.feat !== undefined) { if (t.value) S.feats[t.dataset.feat] = t.value; else delete S.feats[t.dataset.feat]; }
       else if (t.dataset.dom !== undefined) S.domains[Number(t.dataset.dom)] = t.value;
-      else if (t.dataset.school) { S.school = t.value; S.opposition = (S.opposition ?? []).filter((x) => x !== t.value); }
-      else if (t.dataset.opp !== undefined) { const o = [...(S.opposition ?? [])]; o[Number(t.dataset.opp)] = t.value; S.opposition = o.filter(Boolean); }
+      else if (t.dataset.school) {
+        S.school = t.value;
+        // a universalist has no opposition schools; a specialist never opposes its own school
+        S.opposition = hasOpposition(S) ? (S.opposition ?? []).filter((x) => x !== t.value) : [];
+        S.cantrips = (S.cantrips ?? []).filter((id) => cantripOptions(S.classId, S.opposition).includes(id));
+      } else if (t.dataset.opp !== undefined) {
+        const o = [...(S.opposition ?? [])]; o[Number(t.dataset.opp)] = t.value; S.opposition = o.filter(Boolean);
+        // the cantrips of an opposition school leave the book
+        S.cantrips = (S.cantrips ?? []).filter((id) => cantripOptions(S.classId, S.opposition).includes(id));
+      }
       else if (t.dataset.energy) S.energy = t.value || null;
       else if (t.dataset.book) S.spellbook = t.checked ? [...(S.spellbook ?? []), t.dataset.book] : (S.spellbook ?? []).filter((x) => x !== t.dataset.book);
       else if (t.dataset.known) {

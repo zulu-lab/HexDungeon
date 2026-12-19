@@ -20,7 +20,8 @@ npm run map   # compila e apre http://localhost:8765/apps/map/
 - **Eroe:** quello costruito nella scheda; in «Quick run» anche un codice eroe incollato, oppure
   uno degli eroi pronti per le 4 classi dell'MVP. Ha il kit della classe (`data/kits.json`) e i numeri della scheda;
   un eroe con errori di regola o fuori dai limiti dell'MVP non parte. Le partite salvate prima della schermata di
-  scontro (versioni 1 e 2) non si riprendono.
+  scontro (versioni 1 e 2) non si riprendono; le altre ricevono i campi aggiunti dopo (`migrateRun`: energia del
+  chierico neutrale, scuole opposte del mago specialista), anche quelle dell'arena.
 - **Compagno AI:** al passo 2 della scheda (o in «Quick run») si sceglie il compagno (pronto, dalla scheda, da un codice o nessuno),
   il nome, il profilo in combattimento (difensore, guaritore, arciere) e il carattere per il narratore. Gioca i suoi
   turni da solo; nel riquadro «Party» ha i suoi PF, le sue pozioni, i suoi incantesimi e le sue scelte di livello.
