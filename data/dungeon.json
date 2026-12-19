@@ -61,31 +61,44 @@
     "minFill": 0.5,
     "excludedCreatures": ["bat-familiar", "cat-familiar", "hawk-familiar", "lizard-familiar", "monkey-familiar", "owl-familiar", "rat-familiar", "raven-familiar", "toad-familiar", "viper-familiar", "weasel-familiar"]
   },
+  "skillChecks": {
+    "note": "House rule. A check outside a fight is d20 + the skill total of the sheet (ranks, ability, class skill, armor check penalty, feats and spells that last) against a DC formula on depth. skills lists the skills (or abilities, for a plain ability check) that can do the job: the one with the best total is used. by: party means the member of the party with the best total tries (the companion can find a trap or open a lock for the hero); by: hero means the hero alone, for what happens to the hero's own body. A skill that needs training (trainedOnly in skills.json) cannot be tried without a rank. No taking 10 or 20: every check is rolled and shown"
+  },
   "treasure": {
     "coinsCp": "1d6 * 100 * depth",
     "items": [
       { "id": "potion-of-cure-light-wounds", "chance": 40 }
-    ]
+    ],
+    "lockedChest": {
+      "chance": 35,
+      "text": "A locked chest stands among the coins",
+      "check": { "skills": ["disable-device", "str"], "dc": "15 + depth", "by": "party" },
+      "coinsCp": "2d6 * 100 * depth",
+      "items": [{ "id": "potion-of-cure-light-wounds", "chance": 50 }]
+    }
   },
   "traps": [
     {
       "id": "pit-trap",
       "name": { "en": "pit trap", "it": "trappola a fossa" },
-      "perceptionDc": "15 + depth",
+      "spot": { "skills": ["perception"], "dc": "15 + depth", "by": "party" },
+      "disarm": { "check": { "skills": ["disable-device"], "dc": "18 + depth", "by": "party" }, "xp": "100 * depth", "springsOnFailureBy": 5 },
       "save": { "type": "reflex", "dc": "15 + depth", "outcome": "negates" },
       "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(5, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
     },
     {
       "id": "arrow-trap",
       "name": { "en": "arrow trap", "it": "trappola a frecce" },
-      "perceptionDc": "15 + depth",
+      "spot": { "skills": ["perception"], "dc": "15 + depth", "by": "party" },
+      "disarm": { "check": { "skills": ["disable-device"], "dc": "18 + depth", "by": "party" }, "xp": "100 * depth", "springsOnFailureBy": 5 },
       "save": { "type": "reflex", "dc": "14 + depth", "outcome": "negates" },
       "effects": [{ "type": "damage", "dice": "1d8", "bonus": "floor((depth - 1) / 2)", "damageType": "piercing" }]
     },
     {
       "id": "fire-rune",
       "name": { "en": "fire rune", "it": "runa di fuoco" },
-      "perceptionDc": "18 + depth",
+      "spot": { "skills": ["perception"], "dc": "18 + depth", "by": "party" },
+      "disarm": { "check": { "skills": ["disable-device", "spellcraft"], "dc": "22 + depth", "by": "party" }, "xp": "150 * depth", "springsOnFailureBy": 5 },
       "save": { "type": "reflex", "dc": "12 + depth", "outcome": "half" },
       "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(5, floor((depth + 1) / 2))", "damageType": "fire" }]
     }
@@ -94,8 +107,9 @@
     {
       "id": "loose-stones",
       "name": { "en": "loose stones", "it": "pietre instabili" },
-      "text": "The floor gives way under your feet and you fall hard",
-      "effects": [{ "type": "damage", "dice": "1d3", "damageType": "bludgeoning" }]
+      "text": "The floor gives way under your feet",
+      "check": { "skills": ["acrobatics"], "dc": "12 + depth", "by": "hero", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d3", "diceCount": "min(3, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
     },
     {
       "id": "falling-debris",
@@ -107,8 +121,23 @@
     {
       "id": "torn-pouch",
       "name": { "en": "torn pouch", "it": "borsa strappata" },
-      "text": "Your coin pouch snags on a jagged edge and spills into a crack",
+      "text": "Your coin pouch snags on a jagged edge and spills towards a crack",
+      "check": { "skills": ["sleight-of-hand", "dex"], "dc": "12 + depth", "by": "hero", "outcome": "half" },
       "effects": [{ "type": "rule", "id": "lose-coins", "value": "1d6 * 10 * depth" }]
+    },
+    {
+      "id": "crumbling-ledge",
+      "name": { "en": "crumbling ledge", "it": "cornicione che si sbriciola" },
+      "text": "The only way on is a narrow ledge along a rough wall",
+      "check": { "skills": ["climb"], "dc": "12 + depth", "by": "hero", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d6", "diceCount": "min(4, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
+    },
+    {
+      "id": "flooded-passage",
+      "name": { "en": "flooded passage", "it": "passaggio allagato" },
+      "text": "Dark water fills the passage and the current is strong",
+      "check": { "skills": ["swim"], "dc": "10 + depth", "by": "hero", "outcome": "negates" },
+      "effects": [{ "type": "damage", "dice": "1d4", "diceCount": "min(3, floor((depth + 1) / 2))", "damageType": "bludgeoning" }]
     }
   ],
   "chanceEncounters": {
@@ -119,9 +148,23 @@
       { "id": "frightened-prisoner", "name": { "en": "frightened prisoner", "it": "prigioniero spaventato" } }
     ],
     "attitudes": { "friendly": 3, "indifferent": 4, "unfriendly": 2 },
+    "attitudeNote": "A stranger who is not friendly can be won over by one step (unfriendly to indifferent, indifferent to friendly) with the check of its attitude, as with the Diplomacy rules of the Core Rulebook; one still unfriendly afterwards does what unfriendly says",
+    "improve": {
+      "indifferent": { "skills": ["diplomacy", "intimidate"], "dc": "15", "by": "party" },
+      "unfriendly": { "skills": ["diplomacy", "intimidate"], "dc": "20", "by": "party" }
+    },
     "friendly": {
       "text": "Shares food and bandages",
-      "effects": [{ "type": "heal", "dice": "1d8" }]
+      "effects": [{ "type": "heal", "dice": "1d8" }],
+      "bonus": {
+        "text": "Bandages tied by a skilled hand",
+        "check": { "skills": ["heal"], "dc": "15", "by": "party" },
+        "effects": [{ "type": "heal", "dice": "1d8" }]
+      }
+    },
+    "unfriendly": {
+      "text": "Takes what it can and slips away",
+      "effects": [{ "type": "rule", "id": "lose-coins", "value": "1d4 * 10 * depth" }]
     }
   },
   "cells": {

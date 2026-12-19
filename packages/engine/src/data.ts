@@ -311,6 +311,18 @@ export interface DungeonSave {
   outcome: 'negates' | 'half';
 }
 
+/**
+ * A skill check outside a fight (dungeon.json skillChecks): the best of `skills` (skill ids, or ability ids for a plain
+ * ability check) against a dc formula on depth, by the best member of the party or by the hero alone.
+ */
+export interface SkillCheck {
+  skills: string[];
+  dc: string | number;
+  by: 'party' | 'hero';
+  /** Mishaps: what a success does to the effects. */
+  outcome?: 'negates' | 'half';
+}
+
 /** The hex dungeon's house rules (data/dungeon.json). */
 export interface DungeonRules {
   floor: { cells: string | number; lastFloor: number; restOnDescent: string | number; roundsPerMove: number };
@@ -333,14 +345,28 @@ export interface DungeonRules {
     minFill: number;
     excludedCreatures: string[];
   };
-  treasure: { coinsCp: string | number; items: { id: string; chance: number }[] };
-  traps: { id: string; name: Name; perceptionDc: string | number; save: DungeonSave; effects: Effect[] }[];
-  mishaps: { id: string; name: Name; text: string; save?: DungeonSave; effects: Effect[] }[];
+  treasure: {
+    coinsCp: string | number;
+    items: { id: string; chance: number }[];
+    /** Sometimes a locked chest: opening it adds its own coins and items. */
+    lockedChest: { chance: number; text: string; check: SkillCheck; coinsCp: string | number; items: { id: string; chance: number }[] };
+  };
+  traps: {
+    id: string; name: Name; spot: SkillCheck;
+    /** A trap spotted can be disarmed for XP; a failure by springsOnFailureBy or more sets it off. */
+    disarm: { check: SkillCheck; xp: string | number; springsOnFailureBy: number };
+    save: DungeonSave; effects: Effect[];
+  }[];
+  mishaps: { id: string; name: Name; text: string; save?: DungeonSave; check?: SkillCheck; effects: Effect[] }[];
   chanceEncounters: {
     creatures: { id: string; name: Name }[];
     attitudes: Record<string, number>;
-    /** What a friendly stranger does for the hero. */
-    friendly: { text: string; effects: Effect[] };
+    /** The check that wins a stranger over by one step, by its attitude. */
+    improve: Record<'indifferent' | 'unfriendly', SkillCheck>;
+    /** What a friendly stranger does for the hero, and a little more with a skilled hand. */
+    friendly: { text: string; effects: Effect[]; bonus: { text: string; check: SkillCheck; effects: Effect[] } };
+    /** What a stranger still unfriendly does. */
+    unfriendly: { text: string; effects: Effect[] };
   };
   cells: { terrains: string[]; lights: { id: string; weight: string | number }[] };
   /** The AI companion (run.ts, combat.ts). */

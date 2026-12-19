@@ -5,11 +5,11 @@
  * the "fighting" status until the fight ends, one action of the hero at a time (fightAction).
  */
 import { createRng, roll, type Roll } from './dice.ts';
-import { applyLevelChoices, gainXp, heroCondition, heroStats, type Companion, type Hero, type LevelChoices } from './hero.ts';
+import { applyLevelChoices, gainXp, heroCondition, heroStats, skillBonus, type Companion, type Hero, type LevelChoices } from './hero.ts';
 import { autoHeroAction, beginFight, castBetweenFights, heroAct, type Combat, type Fight, type FoeGroup, type HeroAction } from './combat.ts';
 import { tickEffects } from './effects.ts';
 import type { LogEntry } from './log.ts';
-import { dungeonRules, item, monster, type DungeonSave, type Effect } from './data.ts';
+import { dungeonRules, item, monster, skills, type DungeonSave, type Effect, type SkillCheck } from './data.ts';
 import { cellEvent, generateFloor, seedFrom, type CellEvent, type Floor, type PartyContext } from './dungeon.ts';
 import { evaluateFormula } from './formula.ts';
 import { areAdjacent, neighbors, parseHexKey, hexKey } from './hex.ts';
@@ -29,8 +29,56 @@ export interface Outcome {
   xpGained: number;
   coinsCp: number;
   items: string[];
-  /** Traps: whether the hero spotted it. */
+  /** Traps: whether the party spotted it, and whether it was disarmed. */
   noticed?: boolean;
+  disarmed?: boolean;
+  /** Treasure: whether a locked chest was there, and whether it was opened. */
+  chest?: 'opened' | 'locked';
+  /** Chance encounters: the stranger's attitude after the party tried to win it over. */
+  attitude?: string;
+  /** The skill checks rolled, in order: who tried, which skill, and how it went. */
+  checks: CheckResult[];
+}
+
+export interface CheckResult {
+  /** The skill or ability id (null: nobody in the party could try). */
+  skill: string | null;
+  who: string | null;
+  total: number | null;
+  dc: number;
+  success: boolean;
+}
+
+const ABILITY_NAMES: Record<string, string> = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
+/** A skill or ability as the player reads it. */
+export const checkName = (id: string): string => ABILITY_NAMES[id] ?? skills.find((x) => x.id === id)?.name.en ?? id;
+
+/**
+ * A skill check outside a fight (dungeon.json skillChecks): the member allowed to try with the best total, on the
+ * best of the listed skills, rolls d20 against the dc. Nobody can try a skill that needs a rank nobody has.
+ */
+function skillCheck(check: SkillCheck, party: Hero[], depth: number, rng: () => number, out: Outcome): CheckResult & { margin: number } {
+  const dc = evaluateFormula(check.dc, { depth }).value;
+  let best: { who: Hero; skill: string; bonus: number } | null = null;
+  for (const who of check.by === 'hero' ? party.slice(0, 1) : party) {
+    for (const skill of check.skills) {
+      const bonus = skillBonus(who, skill);
+      if (bonus !== null && (!best || bonus > best.bonus)) best = { who, skill, bonus };
+    }
+  }
+  if (!best) {
+    out.log.push({ text: `Nobody can try ${check.skills.map(checkName).join(' or ')}: it needs training` });
+    const res = { skill: null, who: null, total: null, dc, success: false };
+    out.checks.push(res);
+    return { ...res, margin: -Infinity };
+  }
+  const r = d20(rng);
+  const total = r.total + best.bonus;
+  const success = total >= dc;
+  out.log.push({ text: `${best.who.name}: ${checkName(best.skill)} ${r.total}${signed(best.bonus)} = ${total} vs DC ${dc}: ${success ? 'success' : 'failure'}`, rolls: [r] });
+  const res = { skill: best.skill, who: best.who.name, total, dc, success };
+  out.checks.push(res);
+  return { ...res, margin: total - dc };
 }
 
 const d20 = (rng: () => number) => roll('1d20', rng);
@@ -54,7 +102,7 @@ function saveRoll(save: DungeonSave, bonus: number, depth: number, rng: () => nu
 }
 
 /** Effects of a trap or mishap on the hero. */
-function applyEffects(effects: Effect[], save: DungeonSave | undefined, saved: boolean, depth: number,
+function applyEffects(effects: Effect[], save: Pick<DungeonSave, 'outcome'> | undefined, saved: boolean, depth: number,
   rng: () => number, log: LogEntry[], out: Outcome, hero: Hero) {
   for (const e of effects) {
     if (e.type === 'damage') {
@@ -68,17 +116,33 @@ function applyEffects(effects: Effect[], save: DungeonSave | undefined, saved: b
       out.hpLost -= r.total;
       log.push({ text: `${r.total} hit points healed`, rolls: [r] });
     } else if (e.type === 'rule' && e.id === 'lose-coins') {
+      if (saved && save?.outcome === 'negates') continue;
       const r = evaluateFormula(e.value as string, { depth }, rng);
-      const lost = Math.min(hero.coinsCp, r.value * 100);
+      const full = Math.min(hero.coinsCp + out.coinsCp, r.value * 100);
+      const lost = saved && save?.outcome === 'half' ? Math.floor(full / 2) : full;
       out.coinsCp -= lost;
-      log.push({ text: `${lost / 100} gp lost`, rolls: r.rolls });
+      log.push({ text: `${lost / 100} gp lost${saved ? ' (half)' : ''}`, rolls: r.rolls });
     }
   }
 }
 
-/** Rolls the outcome of an event other than a fight for the hero. Pure: the generator decides every die. */
-export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: () => number): Outcome {
-  const out: Outcome = { event, result: '', notable: [], log: [], hpLost: 0, xpGained: 0, coinsCp: 0, items: [] };
+/** Rolls a chance on 1d100 for each item; the ones that come up are found. */
+function findItems(list: { id: string; chance: number }[], rng: () => number, out: Outcome) {
+  for (const it of list) {
+    const r = roll('1d100', rng);
+    if (r.total <= it.chance) { out.items.push(it.id); out.log.push({ text: `${item(it.id).name.en} (${r.total} ≤ ${it.chance})`, rolls: [r] }); }
+  }
+}
+
+const ATTITUDES = ['unfriendly', 'indifferent', 'friendly'];
+
+/**
+ * Rolls the outcome of an event other than a fight. Pure: the generator decides every die. Hit points, coins and
+ * items go to the hero; the companion, if there is one, can make the party's skill checks (dungeon.json skillChecks).
+ */
+export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: () => number, companion: Hero | null = null): Outcome {
+  const out: Outcome = { event, result: '', notable: [], log: [], hpLost: 0, xpGained: 0, coinsCp: 0, items: [], checks: [] };
+  const party = companion ? [hero, companion] : [hero];
   const s = heroStats(hero);
   switch (event.type) {
     case 'encounter':
@@ -88,21 +152,43 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
       const coins = evaluateFormula(t.coinsCp, { depth }, rng);
       out.coinsCp = coins.value;
       out.log.push({ text: `${coins.value / 100} gp`, rolls: coins.rolls });
-      for (const it of t.items) {
-        const r = roll('1d100', rng);
-        if (r.total <= it.chance) { out.items.push(it.id); out.log.push({ text: `${item(it.id).name.en} (${r.total} ≤ ${it.chance})`, rolls: [r] }); }
+      findItems(t.items, rng, out);
+      const chest = roll('1d100', rng);
+      if (chest.total <= t.lockedChest.chance) {
+        out.log.push({ text: t.lockedChest.text, rolls: [chest] });
+        const open = skillCheck(t.lockedChest.check, party, depth, rng, out);
+        out.chest = open.success ? 'opened' : 'locked';
+        if (open.success) {
+          const more = evaluateFormula(t.lockedChest.coinsCp, { depth }, rng);
+          out.coinsCp += more.value;
+          out.log.push({ text: `In the chest: ${more.value / 100} gp`, rolls: more.rolls });
+          findItems(t.lockedChest.items, rng, out);
+        } else out.log.push({ text: 'The chest stays shut' });
       }
       out.result = 'found';
       break;
     }
     case 'trap': {
       const trap = dungeonRules.traps.find((t) => t.id === event.trap)!;
-      const dc = evaluateFormula(trap.perceptionDc, { depth }).value;
-      const p = d20(rng);
-      const noticed = p.total + s.perception >= dc;
-      out.log.push({ text: `Perception ${p.total}${signed(s.perception)} = ${p.total + s.perception} vs DC ${dc}: ${noticed ? 'noticed' : 'not noticed'}`, rolls: [p] });
-      out.noticed = noticed;
-      if (noticed) { out.result = 'avoided'; break; }
+      const spot = skillCheck(trap.spot, party, depth, rng, out);
+      out.noticed = spot.success;
+      if (spot.success) {
+        const d = skillCheck(trap.disarm.check, party, depth, rng, out);
+        out.disarmed = d.success;
+        if (d.success) {
+          out.xpGained = evaluateFormula(trap.disarm.xp, { depth }).value;
+          out.log.push({ text: `The ${trap.name.en} is disarmed: ${out.xpGained} XP` });
+          out.result = 'disarmed';
+          break;
+        }
+        if (d.margin > -trap.disarm.springsOnFailureBy) {
+          out.log.push({ text: d.skill ? `The ${trap.name.en} holds: the party goes around it` : `The party goes around the ${trap.name.en}` });
+          out.result = 'avoided';
+          break;
+        }
+        out.log.push({ text: `The ${trap.name.en} goes off!` });
+        out.notable.push('a disarm attempt set the trap off');
+      }
       const saved = saveRoll(trap.save, s[trap.save.type], depth, rng, out.log);
       applyEffects(trap.effects, trap.save, saved, depth, rng, out.log, out, hero);
       out.result = out.hpLost ? 'hit' : 'avoided';
@@ -111,19 +197,38 @@ export function resolveEvent(event: CellEvent, hero: Hero, depth: number, rng: (
     case 'chance-encounter': {
       const c = dungeonRules.chanceEncounters;
       out.result = 'met';
-      out.log.push({ text: `The ${c.creatures.find((x) => x.id === event.creature)!.name.en} is ${event.attitude}` });
-      if (event.attitude === 'friendly') {
+      const name = c.creatures.find((x) => x.id === event.creature)!.name.en;
+      let attitude = event.attitude;
+      out.log.push({ text: `The ${name} is ${attitude}` });
+      if (attitude === 'indifferent' || attitude === 'unfriendly') {
+        if (skillCheck(c.improve[attitude], party, depth, rng, out).success) {
+          attitude = ATTITUDES[ATTITUDES.indexOf(attitude) + 1]!;
+          out.log.push({ text: `The ${name} is now ${attitude}` });
+        }
+      }
+      out.attitude = attitude;
+      if (attitude === 'friendly') {
         out.log.push({ text: c.friendly.text });
         applyEffects(c.friendly.effects, undefined, false, depth, rng, out.log, out, hero);
+        if (hero.hp - out.hpLost < hero.maxHp && skillCheck(c.friendly.bonus.check, party, depth, rng, out).success) {
+          out.log.push({ text: c.friendly.bonus.text });
+          applyEffects(c.friendly.bonus.effects, undefined, false, depth, rng, out.log, out, hero);
+        }
+      } else if (attitude === 'unfriendly') {
+        out.log.push({ text: c.unfriendly.text });
+        applyEffects(c.unfriendly.effects, undefined, false, depth, rng, out.log, out, hero);
       }
       break;
     }
     case 'mishap': {
       const m = dungeonRules.mishaps.find((x) => x.id === event.mishap)!;
       out.log.push({ text: m.text });
-      const saved = m.save ? saveRoll(m.save, s[m.save.type], depth, rng, out.log) : false;
-      applyEffects(m.effects, m.save, saved, depth, rng, out.log, out, hero);
-      out.result = 'suffered';
+      let saved = false;
+      if (m.check) saved = skillCheck(m.check, party, depth, rng, out).success;
+      else if (m.save) saved = saveRoll(m.save, s[m.save.type], depth, rng, out.log);
+      const how = m.check ? { outcome: m.check.outcome ?? 'negates' } : m.save;
+      applyEffects(m.effects, how, saved, depth, rng, out.log, out, hero);
+      out.result = saved && how?.outcome === 'negates' ? 'avoided' : 'suffered';
       break;
     }
   }
@@ -196,7 +301,7 @@ export function canMoveTo(s: RunState, key: string): boolean {
   return s.status === 'exploring' && !!currentFloor(s).cells[key] && areAdjacent(parseHexKey(s.position), parseHexKey(key));
 }
 
-const emptyOutcome = (event: CellEvent): Outcome => ({ event, result: '', notable: [], log: [], hpLost: 0, xpGained: 0, coinsCp: 0, items: [] });
+const emptyOutcome = (event: CellEvent): Outcome => ({ event, result: '', notable: [], log: [], hpLost: 0, xpGained: 0, coinsCp: 0, items: [], checks: [] });
 
 /** Time passes on the map: the spells that last run down, and end at 0 (the panels show the time left). */
 function passTime(s: RunState, rounds: number): RunState {
@@ -219,19 +324,33 @@ export function moveTo(s: RunState, key: string): RunState {
     return endIfOver({ ...moved, status: 'fighting', combat: fight.combat, hero: fight.hero, companion: fight.companion, last: { cell: key, outcome }, previous: s.last });
   }
   let hero = s.hero;
+  let companion = s.companion;
   let last: RunState['last'] = null;
   if (event) {
-    const outcome = resolveEvent(event, hero, s.depth, createRng(seedFrom(s.seed, 'turn', turn)));
+    const outcome = resolveEvent(event, hero, s.depth, createRng(seedFrom(s.seed, 'turn', turn)), s.companion);
     hero = {
       ...hero,
       hp: Math.min(hero.maxHp, Math.max(0, hero.hp - outcome.hpLost)),
       coinsCp: hero.coinsCp + outcome.coinsCp,
       items: [...hero.items, ...outcome.items],
     };
+    // XP outside a fight (a trap disarmed) is split like the XP of a fight
+    const share = Math.floor(outcome.xpGained / partySize(s));
+    outcome.xpGained = share;
+    if (share) {
+      const g = gainXp(hero, share);
+      hero = g.hero;
+      if (g.levelUp) outcome.log.push({ text: `${hero.name} reaches level ${hero.level}! Hit points restored; new choices on the level-up screen` });
+      if (companion) {
+        const k = gainXp(companion, share);
+        companion = k.hero;
+        if (k.levelUp) outcome.log.push({ text: `${companion.name} reaches level ${companion.level}! Hit points restored; new choices on the level-up screen` });
+      }
+    }
     last = { cell: key, outcome };
   }
   return {
-    ...moved, hero,
+    ...moved, hero, companion,
     status: hero.hp <= 0 ? 'dead' : 'exploring',
     last: last ?? s.last, previous: last ? s.last : s.previous,
   };
@@ -372,19 +491,33 @@ export function descend(s: RunState): RunState {
 
 /** Names of an event as the narrator may write them (it names only what is listed). */
 function eventFacts(e: CellEvent, outcome: Outcome): Record<string, unknown> {
+  // the checks the party rolled: who tried which skill, and whether it worked (the narrator tells it, never rolls it)
+  const checks = (outcome.checks ?? []).filter((c) => c.skill).map((c) => ({ skill: checkName(c.skill!).toLowerCase(), by: c.who, success: c.success }));
+  return { ...baseFacts(e, outcome), ...(checks.length ? { skill_checks: checks } : {}) };
+}
+function baseFacts(e: CellEvent, outcome: Outcome): Record<string, unknown> {
   switch (e.type) {
     case 'encounter':
       return { type: 'encounter', enemies: Array.from({ length: e.count }, () => monster(e.creature).name.en.toLowerCase()), ...(outcome.result === 'fighting' ? { in_progress: true } : {}) };
     case 'treasure':
-      return { type: 'treasure', items: [...(outcome.coinsCp > 0 ? [`${outcome.coinsCp / 100} gold pieces`] : []), ...outcome.items.map((i) => item(i).name.en.toLowerCase())] };
+      return {
+        type: 'treasure', items: [...(outcome.coinsCp > 0 ? [`${outcome.coinsCp / 100} gold pieces`] : []), ...outcome.items.map((i) => item(i).name.en.toLowerCase())],
+        ...(outcome.chest ? { locked_chest: outcome.chest } : {}),
+      };
     case 'trap':
-      return { type: 'trap', name: dungeonRules.traps.find((t) => t.id === e.trap)!.name.en, noticed: outcome.noticed === true };
+      return {
+        type: 'trap', name: dungeonRules.traps.find((t) => t.id === e.trap)!.name.en, noticed: outcome.noticed === true,
+        ...(outcome.noticed ? { disarmed: outcome.disarmed === true, set_off: outcome.result === 'hit' } : {}),
+      };
     case 'chance-encounter':
-      // prompt v1 spells the type chance_encounter
-      return { type: 'chance_encounter', creature: dungeonRules.chanceEncounters.creatures.find((c) => c.id === e.creature)!.name.en, attitude: e.attitude };
+      // prompt v1 spells the type chance_encounter; attitude is the one after the party tried to win the stranger over
+      return {
+        type: 'chance_encounter', creature: dungeonRules.chanceEncounters.creatures.find((c) => c.id === e.creature)!.name.en,
+        attitude: outcome.attitude ?? e.attitude, ...(outcome.attitude && outcome.attitude !== e.attitude ? { was: e.attitude } : {}),
+      };
     case 'mishap': {
       const m = dungeonRules.mishaps.find((x) => x.id === e.mishap)!;
-      return { type: 'mishap', name: m.name.en, description: m.text };
+      return { type: 'mishap', name: m.name.en, description: m.text, avoided: outcome.result === 'avoided' };
     }
   }
 }

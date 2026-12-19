@@ -58,6 +58,25 @@ fonte `nethrune`): un evento o una trappola nuovi sono dati, non codice.
   un registro in cui ogni riga porta i suoi tiri. Uno scontro non si risolve qui: `moveTo` apre la schermata di
   scontro (`beginFight`, vedi «Schermata di scontro») e la partita resta in stato `fighting` finché lo scontro finisce.
   Chi fugge torna nella casella da cui veniva, e la casella dello scontro torna inesplorata con i suoi nemici.
+- **Prove di abilità negli eventi** (`skillChecks` in `dungeon.json`, regola della casa): d20 + il totale dell'abilità
+  della scheda (gradi, caratteristica, abilità di classe, penalità dell'armatura, talenti, e incantesimi e oggetti che
+  durano, con `skillBonus`) contro una CD che è una formula su `depth`. Una prova elenca le abilità che servono
+  (`skills`; anche una caratteristica, per una prova di caratteristica) e usa la migliore; con `by: party` tira il
+  membro del gruppo con il totale più alto (il compagno può trovare una trappola o aprire una serratura per l'eroe),
+  con `by: hero` solo l'eroe, per ciò che succede al suo corpo. Un'abilità solo con addestramento non si tenta senza
+  gradi. Niente prendere 10 o 20: ogni prova si tira e si vede.
+  - Trappole: Percezione (`spot`) per notarla; una trappola notata si disattiva con Disattivare Congegni (`disarm`,
+    la runa anche con Sapienza Magica) e dà PE (`xp`, divisi nel gruppo come in uno scontro); fallire di 5 o più
+    (`springsOnFailureBy`) la fa scattare, e allora l'eroe tira il suo salvataggio; altrimenti il gruppo la aggira.
+  - Tesoro: a volte uno scrigno chiuso (`lockedChest`), che si apre con Disattivare Congegni o Forza e aggiunge monete e oggetti.
+  - Imprevisti: Acrobazia, Scalare, Nuotare o Rapidità di Mano dell'eroe evitano il danno o ne dimezzano la perdita
+    (`check.outcome`); i detriti restano un tiro salvezza.
+  - Incontri fortuiti: Diplomazia o Intimidire (CD 15 indifferente, 20 ostile, come nel manuale) migliorano
+    l'atteggiamento di un passo; un amico cura 1d8 e, con una prova di Guarire CD 15, un altro 1d8; chi resta ostile
+    porta via qualche moneta.
+  - L'esito porta le prove in `outcome.checks` (chi, quale abilità, totale, CD, riuscita): la mappa le mostra sotto il
+    titolo dell'evento, il narratore le riceve in `event.skill_checks` con `disarmed`, `set_off`, `locked_chest`,
+    l'atteggiamento dopo la prova (`attitude`, con `was` se è cambiato) e `avoided` per gli imprevisti.
 - **Partita e salvataggio:** `RunState` (versione 5, con gli scontri vinti sul piano in `floorWins`; con lo scontro in corso in `combat`) è il file di salvataggio (seme, piano, turno, posizione, caselle
   visitate, eroe con la sua build, ultimi due eventi); il piano non si salva, si rigenera dal seme. Le funzioni sono pure (`moveTo`, `descend`,
   `usePotion`): il server può rigiocare una mossa e confrontarla. Scendendo le scale l'eroe recupera `4 * level` punti
@@ -210,6 +229,8 @@ impostazioni stanno in `data/dungeon.json` (`companion`) e in `data/tactics.json
   casella. Il carattere si sceglie da `companion.personalities`.
 - **Predefiniti:** la classe del compagno segue quella dell'eroe (`defaultClass`: guerriero → chierico, ladro, chierico e
   mago → guerriero), il profilo segue la classe (`defaultTactic`).
+- **Fuori dagli scontri:** fa le prove di abilità del gruppo quando ha il totale migliore (trappole, serrature,
+  stranieri, cure: vedi «Prove di abilità negli eventi»).
 - **Lasciato per dopo:** le trappole e gli imprevisti colpiscono solo l'eroe; il compagno non incanala energia e
   non porge pozioni ad altri.
 
@@ -220,6 +241,19 @@ caratteristica, gradi di abilità non spesi); `chooseLevelUp(stato, scelte)` le 
 anche in parte, e rifiuta slot o livelli non raggiunti e build con errori di regola. Un aumento di Costituzione o
 Robustezza alza sia i PF massimi sia quelli attuali. I talenti per ogni slot vengono da `featOptions` (la stessa lista
 della scheda), con i prerequisiti mancanti spiegati.
+
+**Una scelta fatta è definitiva.** Le scelte non sono obbligatorie (si possono rimandare e la partita va avanti), ma
+`applyLevelChoices` rifiuta un talento per uno slot già riempito e un aumento per un livello già scelto, e i gradi si
+possono solo aggiungere, entro il budget del livello. La schermata mostra solo le scelte aperte. Allo stesso modo la
+build con cui comincia una partita non cambia: la scheda (`apps/sheet/`) lo dice quando c'è una partita in corso, e
+ciò che si costruisce lì vale per la partita successiva.
+
+### Scheda del compagno
+
+La scheda temporanea costruisce l'eroe o il compagno (pulsanti «Your hero» e «Your companion», due salvataggi:
+`nethrune-sheet-v2` e `nethrune-sheet-companion`; `?for=companion` apre il compagno), con le stesse regole e i modelli
+pronti delle quattro classi (`pregeneratedBuild`) da cui partire e cambiare. La mappa propone il compagno della scheda
+nella finestra della nuova partita e nella lobby, dove arriva al livello dell'eroe e fa poi le sue scelte di livello.
 
 ## Quest e progressione
 

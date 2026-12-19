@@ -3,7 +3,7 @@
 // mode (?dev=1, apps/shared/dev.js) brings back every class and level, the monster list and the hero codes.
 import {
   allowedAlignments, buildProblems, featOptions, classes, conditions, deriveCharacter, encodeBuild, equipment, evaluateFormula, feats, kits, monsters,
-  normalizeBuild, pendingChoices, playProblems, races, rules, skills, spells, tactics, unmetPrerequisites,
+  normalizeBuild, pendingChoices, playProblems, pregeneratedBuild, races, rules, skills, spells, tactics, unmetPrerequisites,
 } from '../../dist/web/engine/index.js';
 import { sprite } from '../shared/sprites.js';
 import { DEV } from '../shared/dev.js';
@@ -13,7 +13,12 @@ import { DEV } from '../shared/dev.js';
   const MAP_URL = '../map/';
   const MVP = ['fighter', 'rogue', 'cleric', 'wizard'];
   const ABS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-  const STORE = 'nethrune-sheet-v2'; // the map reads the hero from here
+  // the map reads the hero and the companion from here; the sheet edits one of them at a time
+  const STORES = { hero: 'nethrune-sheet-v2', companion: 'nethrune-sheet-companion' };
+  const WHO_STORE = 'nethrune-sheet-who';
+  const RUN_STORE = 'nethrune-map-run'; // the map's run: its party is fixed once it starts
+  const TEMPLATES = { hero: ['fighter', 'rogue', 'cleric', 'wizard'], companion: ['cleric', 'fighter', 'rogue', 'wizard'] };
+  let WHO = 'hero';
   const OLD_STORE = 'nethrune-sheet-v1';
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -50,20 +55,46 @@ import { DEV } from '../shared/dev.js';
     } catch { /* unknown race or class: start fresh below */ }
     return b;
   }
+  /** A new sheet: an empty hero, or a ready-made companion to change. */
+  const blank = () => (WHO === 'companion' ? { ...fresh(), ...pregeneratedBuild('cleric', 'Companion') } : fresh());
   function load() {
-    let saved = window.claude?.hot?.data;
+    let saved = WHO === 'hero' ? window.claude?.hot?.data : null;
     if (!saved || !saved.classId) {
       try {
-        saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-        if (!saved) { const old = JSON.parse(localStorage.getItem(OLD_STORE) || 'null'); saved = old && fromV1(old); }
+        saved = JSON.parse(localStorage.getItem(STORES[WHO]) || 'null');
+        if (!saved && WHO === 'hero') { const old = JSON.parse(localStorage.getItem(OLD_STORE) || 'null'); saved = old && fromV1(old); }
       } catch { saved = null; }
     }
-    try { S = saved ? normalizeBuild({ ...fresh(), ...saved }) : fresh(); } catch { S = fresh(); }
+    try { S = saved ? normalizeBuild({ ...fresh(), ...saved }) : blank(); } catch { S = blank(); }
   }
   function save() {
-    try { localStorage.setItem(STORE, JSON.stringify(S)); } catch { /* private mode */ }
+    try { localStorage.setItem(STORES[WHO], JSON.stringify(S)); localStorage.setItem(WHO_STORE, WHO); } catch { /* private mode */ }
   }
   window.claude?.hot?.snapshot?.(() => S);
+  /** The party of the run on the map, if one is going on: it keeps the builds it started with. */
+  function runParty() {
+    try {
+      const st = JSON.parse(localStorage.getItem(RUN_STORE) || 'null')?.state;
+      return st && st.status !== 'dead' && st.status !== 'won' ? st : null;
+    } catch { return null; }
+  }
+  /** The player's start: a level-1 build of an MVP class (developer mode keeps any class and level). */
+  function playerBuild() {
+    if (!D.racesById[S.race] || !D.classesById[S.classId]) S = blank();
+    if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null };
+    if (!DEV) S.level = 1;
+    // feats that need a choice and were saved without one leave their slot open
+    for (const [k, v] of Object.entries(S.feats)) if (v === 'weapon-focus' || v === 'skill-focus') delete S.feats[k];
+  }
+  function renderWho() {
+    for (const b of document.querySelectorAll('[data-who]')) b.setAttribute('aria-pressed', String(b.dataset.who === WHO));
+    options($('template'), TEMPLATES[WHO].map((c) => ({ v: c, t: `Ready-made ${D.classesById[c].name.en.toLowerCase()}` })), $('template').value || TEMPLATES[WHO][0]);
+    const run = runParty();
+    const member = run && (WHO === 'companion' ? run.companion : run.hero);
+    const lock = member ? `Your run in the dungeon goes on with ${member.name} (level ${member.level}): a party is fixed once the run starts, and only level-up choices are added. What you build here is for your next run.` : '';
+    $('whoNote').textContent = [WHO === 'companion' ? 'The companion follows you into the dungeon and fights on its own: choose it here, then pick it in the New run dialog or hire it in the lobby.' : '', lock].filter(Boolean).join(' ');
+    $('play').textContent = WHO === 'companion' ? 'To the dungeon with this companion' : 'Enter the dungeon';
+  }
 
   // ---------------------------------------------------------------- derived character (engine)
   function derive() {
@@ -86,7 +117,9 @@ import { DEV } from '../shared/dev.js';
   }
 
   function renderSheet() {
+    renderWho();
     const c = derive();
+    save();
     $('name').value = S.name;
     options($('race'), D.races.map((r) => ({ v: r.id, t: r.name.en })), S.race);
     options($('cls'), DEV ? [
@@ -365,6 +398,20 @@ import { DEV } from '../shared/dev.js';
     for (const id of ['fq', 'ftype']) $(id).addEventListener('input', renderFeatsList);
     $('cq').addEventListener('input', renderConditions);
     $('play').addEventListener('click', () => { save(); location.href = MAP_URL; });
+    for (const b of document.querySelectorAll('[data-who]')) b.addEventListener('click', () => {
+      if (b.dataset.who === WHO) return;
+      save();
+      WHO = b.dataset.who;
+      $('template').value = '';
+      load();
+      playerBuild();
+      renderSheet();
+    });
+    $('loadTemplate').addEventListener('click', () => {
+      const name = S.name || (WHO === 'companion' ? 'Companion' : 'Hero');
+      S = normalizeBuild({ ...fresh(), ...pregeneratedBuild($('template').value, name) });
+      renderSheet();
+    });
     $('copyCode').addEventListener('click', async () => {
       const code = encodeBuild(S);
       $('heroCode').value = code;
@@ -400,13 +447,10 @@ import { DEV } from '../shared/dev.js';
       racesById: byId(D.races), classesById: byId(D.classes), featsById: byId(D.feats), equipById: byId(D.equipment),
       spellsById: byId(D.spells.spells), tacticsById: byId(D.tactics),
     });
+    try { WHO = new URLSearchParams(location.search).get('for') ?? localStorage.getItem(WHO_STORE) ?? 'hero'; } catch { WHO = 'hero'; }
+    if (!STORES[WHO]) WHO = 'hero';
     load();
-    if (!D.racesById[S.race] || !D.classesById[S.classId]) S = fresh();
-    // the player builds a level-1 hero of an MVP class: the dungeon takes it from there
-    if (!DEV && !MVP.includes(S.classId)) S = { ...S, classId: 'fighter', feats: {}, domains: [], school: null, weapon: null };
-    if (!DEV) S.level = 1;
-    // feats that need a choice and were saved without one leave their slot open
-    for (const [k, v] of Object.entries(S.feats)) if (v === 'weapon-focus' || v === 'skill-focus') delete S.feats[k];
+    playerBuild();
     $('loading').hidden = true;
     $('app').hidden = false;
     fillFilters();

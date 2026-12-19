@@ -64,6 +64,12 @@ Si passa alla fase successiva solo se la verifica della fase è superata.
       dell'eroe, mercanti di pozioni, pergamene e oggetti magici adatti al livello (prezzi da `crafting.json`), vendita
       a metà prezzo, nuovo dungeon alla discesa successiva; pozioni e pergamene usabili tra gli scontri e in scontro,
       oggetti magici indossati che contano sulla mappa e in scontro. Gli oggetti magici sono provvisori
+- [x] Scheda del compagno con modelli pronti, modificabile come quella dell'eroe e usabile nella nuova partita e nella
+      lobby; scelte di livello facoltative ma definitive una volta fatte (`applyLevelChoices`)
+- [x] Prove di abilità negli eventi (`skillChecks` in `dungeon.json`, `skillBonus`): Percezione e Disattivare Congegni
+      per le trappole (PE se disattivata), scrigni chiusi, Acrobazia/Scalare/Nuotare/Rapidità di Mano negli
+      imprevisti, Diplomazia/Intimidire con gli stranieri, Guarire; il compagno tira quando è il migliore. Restano da
+      collegare Conoscenze (riconoscere i mostri) e Furtività (evitare o sorprendere)
 - [ ] Quest e progressione (decisioni del 18 dicembre 2026, `docs/motore-e-dati.md`): gruppi di piani per livello
       con il boss (la partita finisce battendolo), quest principale e secondaria con registro e canone,
       tesoro tarato sulla ricchezza per livello, materiali (`materials.json`). Serve `data/quest-schemas.json` dall'agent dei dati

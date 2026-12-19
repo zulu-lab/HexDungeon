@@ -6,7 +6,7 @@ import {
   revealedCells, rules, skills, spellSlots, spellsLeft, startPractice, startRun, usePotion,
   castSpellBetweenFights, describeRounds, fighterStats, spell, spellsBetweenFights,
   buyItem, enterLobby, itemInfo, isItem, leaveLobby, lobbyStock, newDungeonDepth, recruitCompanion, restCost, restInLobby, sellableItems,
-  sellItem, wornMagicItems, MVP_CLASSES,
+  sellItem, wornMagicItems, MVP_CLASSES, checkName,
 } from '../../dist/web/engine/index.js';
 import { monsterSprite, sprite } from '../shared/sprites.js';
 import { DEV, dropDevOptions } from '../shared/dev.js';
@@ -21,11 +21,12 @@ const POTION = 'potion-of-cure-light-wounds';
 const TEST_HP = 999;
 
 // The character sheet (apps/sheet) keeps its hero here; in the repository both pages share this browser storage.
-const SHEET_STORE = 'nethrune-sheet-v2';
+const SHEET_STORES = { hero: 'nethrune-sheet-v2', companion: 'nethrune-sheet-companion' };
 const SHEET_URL = '../sheet/';
-function sheetBuild() {
+/** The build saved in the sheet for the hero or for the companion. */
+function sheetBuild(who = 'hero') {
   try {
-    const raw = JSON.parse(localStorage.getItem(SHEET_STORE) || 'null');
+    const raw = JSON.parse(localStorage.getItem(SHEET_STORES[who]) || 'null');
     return raw ? normalizeBuild(raw) : null;
   } catch { return null; }
 }
@@ -159,6 +160,12 @@ function eventTitle(e) {
   }
 }
 
+/** The skill checks of an event, one chip each: who tried, which skill, how it went (the rolls are in the log). */
+function checksLine(outcome) {
+  const list = (outcome.checks ?? []).filter((c) => c.skill);
+  return list.length ? `<p class="checks">${list.map((c) => `<span class="${c.success ? 'ok' : 'bad'}">${esc(c.who)}: ${esc(checkName(c.skill))} ${c.total} vs ${c.dc} ${c.success ? '✓' : '✗'}</span>`).join(' ')}</p>` : '';
+}
+
 function render() {
   const s = save.state;
   const floor = currentFloor(s);
@@ -232,7 +239,7 @@ function render() {
   const c = floor.cells[s.position];
   const here = !s.revisit && s.last && s.last.cell === s.position ? s.last : null;
   $('cell').innerHTML = `<p>${DEV ? `<b>${esc(c.id)}</b> · ` : ''}<b>${esc(c.terrain)}</b> · ${esc(c.light)}${c.kind === 'stairs' ? ' · <span class="ev">stairs down</span>' : ''}${c.kind === 'entrance' ? ' · entrance' : ''}</p>
-    ${here ? `<p class="ev">${esc(eventTitle(here.outcome.event))}</p>` : `<p class="muted">${s.revisit ? 'You have been here before: nothing new happens.' : c.kind === 'entrance' ? 'You arrive on this floor.' : ''}</p>`}`;
+    ${here ? `<p class="ev">${esc(eventTitle(here.outcome.event))}</p>${checksLine(here.outcome)}` : `<p class="muted">${s.revisit ? 'You have been here before: nothing new happens.' : c.kind === 'entrance' ? 'You arrive on this floor.' : ''}</p>`}`;
   const log = here ? here.outcome.log : [];
   $('log').innerHTML = log.map((l) => (/^Round \d+$/.test(l.text) ? `<li class="round">${esc(l.text)}</li>` : `<li>${esc(l.text)}${dice(l.rolls)}</li>`)).join('');
   if (fighting) $('log').scrollTop = $('log').scrollHeight; // follow the fight
@@ -350,19 +357,26 @@ function renderLobby(s) {
   for (const b of $('lobby').querySelectorAll('[data-sell]')) b.addEventListener('click', () => attempt((x) => sellItem(x, b.dataset.sell, who)));
   $('hire')?.addEventListener('click', () => {
     const cls = $('hireClass').value;
-    const build = pregeneratedBuild(cls, $('hireName').value.trim() || 'Companion');
+    const build = cls === 'sheet' ? sheetBuild('companion') : pregeneratedBuild(cls, $('hireName').value.trim() || 'Companion');
     attempt((x) => recruitCompanion(x, build, $('hireTactic').value, $('hirePersonality').value));
   });
-  $('hireClass')?.addEventListener('input', () => { $('hireTactic').value = dungeonRules.companion.defaultTactic[$('hireClass').value] ?? 'defender'; });
+  $('hireClass')?.addEventListener('input', () => {
+    const cls = $('hireClass').value === 'sheet' ? sheetBuild('companion')?.classId : $('hireClass').value;
+    $('hireTactic').value = dungeonRules.companion.defaultTactic[cls] ?? 'defender';
+    $('hireName').disabled = $('hireClass').value === 'sheet';
+  });
 }
 
 /** A new companion, ready-made, at the hero's level: its level-up choices open afterwards. */
 function recruitPart(s) {
   const cfg = dungeonRules.companion;
   const cls = cfg.defaultClass[s.hero.classId] ?? 'fighter';
-  return `<div class="lobby-part"><p><b>A new companion</b> <span class="muted">joins at level ${s.hero.level}, like ${esc(s.hero.name)}.</span></p>
+  const own = sheetBuild('companion');
+  const ownOk = own && !playProblems(own).length;
+  return `<div class="lobby-part"><p><b>A new companion</b> <span class="muted">joins at level ${s.hero.level}, like ${esc(s.hero.name)}, and makes its level-up choices then.</span></p>
     <div class="row">
-      <label>Class <select id="hireClass">${MVP_CLASSES.map((c) => `<option value="${c}" ${c === cls ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+      <label>Who <select id="hireClass">${MVP_CLASSES.map((c) => `<option value="${c}" ${c === cls ? 'selected' : ''}>Ready-made ${c}</option>`).join('')}
+        ${ownOk ? `<option value="sheet">From the companion sheet: ${esc(describe(own))}</option>` : ''}</select></label>
       <label>Name <input id="hireName" value="Companion" maxlength="20"></label>
       <label>Profile <select id="hireTactic">${cfg.tactics.map((t) => `<option ${t === (cfg.defaultTactic[cls] ?? 'defender') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>Character <select id="hirePersonality">${cfg.personalities.map((p) => `<option>${esc(p)}</option>`).join('')}</select></label>
@@ -611,9 +625,10 @@ function newRun() {
   opt.disabled = !b;
   if (b) opt.textContent = `From the character sheet: ${describe(b)}`;
   f.source.value = b ? 'sheet' : 'fighter';
+  const cb = sheetBuild('companion');
   const cs = f.cSource.querySelector('option[value="sheet"]');
-  cs.hidden = cs.disabled = !b;
-  if (b) cs.textContent = `From the character sheet: ${describe(b)}`;
+  cs.hidden = cs.disabled = !cb;
+  if (cb) cs.textContent = `From the companion sheet: ${describe(cb)}`;
   f.cPersonality.innerHTML = dungeonRules.companion.personalities.map((p) => `<option>${esc(p)}</option>`).join('');
   f.cPersonality.selectedIndex = Math.floor(Math.random() * dungeonRules.companion.personalities.length);
   sourceChanged(true);
@@ -638,8 +653,8 @@ function chosenCompanion() {
   const v = f.cSource.value;
   if (v === 'none') return { companion: null, problems: [] };
   try {
-    const b = v === 'sheet' ? sheetBuild() : v === 'code' ? decodeBuild(f.cCode.value) : pregeneratedBuild(v, f.cName.value.trim() || 'Companion');
-    if (!b) return { problems: ['No hero saved in the character sheet'] };
+    const b = v === 'sheet' ? sheetBuild('companion') : v === 'code' ? decodeBuild(f.cCode.value) : pregeneratedBuild(v, f.cName.value.trim() || 'Companion');
+    if (!b) return { problems: ['No companion saved in the character sheet'] };
     const problems = playProblems(b);
     return problems.length ? { problems } : { companion: createCompanion(b, f.cTactic.value, f.cPersonality.value), problems };
   } catch (err) {
@@ -658,10 +673,10 @@ function sourceChanged(heroChanged = false) {
     ? `<span class="bad">${problems.map(esc).join('<br>')}</span>${v === 'sheet' ? `<br><a href="${SHEET_URL}">Open the sheet to fix it</a>` : ''}`
     : esc(describe(build));
   const cfg = dungeonRules.companion;
-  if (heroChanged && build) f.cSource.value = cfg.defaultClass[build.classId] ?? 'fighter';
+  if (heroChanged && build) f.cSource.value = sheetBuild('companion') ? 'sheet' : cfg.defaultClass[build.classId] ?? 'fighter';
   const cv = f.cSource.value;
   if (heroChanged || f.cSource.dataset.last !== cv) {
-    const cb = cv === 'sheet' ? sheetBuild() : ['fighter', 'rogue', 'cleric', 'wizard'].includes(cv) ? { classId: cv } : null;
+    const cb = cv === 'sheet' ? sheetBuild('companion') : ['fighter', 'rogue', 'cleric', 'wizard'].includes(cv) ? { classId: cv } : null;
     if (cb) f.cTactic.value = cfg.defaultTactic[cb.classId] ?? 'defender';
     f.cSource.dataset.last = cv;
   }
@@ -686,6 +701,7 @@ $('setupForm').addEventListener('submit', (e) => {
   apply(save.state);
 });
 $('newRun').addEventListener('click', newRun);
+$('companionSheetLink').href = `${SHEET_URL}?for=companion`;
 
 // an open practice fight comes back first, with the run kept behind it
 runSave = validRun(load(STORE));

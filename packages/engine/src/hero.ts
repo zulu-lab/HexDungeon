@@ -4,7 +4,7 @@
  * (character.ts), so the map, the combat screen and the sheet read the same rules.
  */
 import {
-  abilityModifier, buildProblems, deriveCharacter, pendingChoices, playProblems, type AbilityScores, type CharacterBuild, type CharacterSheet,
+  ABILITIES, abilityModifier, buildProblems, deriveCharacter, pendingChoices, playProblems, type AbilityScores, type CharacterBuild, type CharacterSheet,
 } from './character.ts';
 import { dungeonRules, MVP_MAX_LEVEL, rules, type AbilityId, type CompanionTactic } from './data.ts';
 import { acShift, describeModifier, describeRounds, stackModifiers, type ActiveEffect } from './effects.ts';
@@ -100,6 +100,19 @@ export function abilityShift(h: Hero, sheet: CharacterSheet, a: AbilityId): numb
   return delta ? abilityModifier(Math.max(1, sheet.abilities[a] + delta)) - abilityModifier(sheet.abilities[a]) : 0;
 }
 
+/**
+ * A skill total now (or an ability modifier, for an ability id): the sheet plus the spells that last and the items
+ * worn (an ability raised by a spell raises its skills). null for a skill that needs training and has no rank.
+ */
+export function skillBonus(h: Hero, id: string): number | null {
+  const c = heroSheet(h);
+  const list = effectList(h);
+  if ((ABILITIES as string[]).includes(id)) return c.modifiers[id as AbilityId] + abilityShift(h, c, id as AbilityId);
+  const line = c.skills[id];
+  if (!line || line.total === null) return null;
+  return line.total + abilityShift(h, c, line.ability as AbilityId) + stackModifiers(list, id);
+}
+
 /** Armor and shield worn, for the bonuses of spells that do not stack with them. */
 /** Bonus types a touch attack ignores: armor, shield and natural armor, and the enhancement of magic armor. */
 export const TOUCH_EXCLUDED = ['armor', 'shield', 'natural', 'natural-armor', 'enhancement'];
@@ -130,7 +143,7 @@ export function heroStats(h: Hero): HeroStats {
     bab: c.bab[0]!,
     attackBonus: attack.attack + (ranged ? dex : str) + stackModifiers(list, 'attack') + (ranged ? 0 : stackModifiers(list, 'melee-attack')),
     damage: damageBonus ? addBonus(attack.damage, damageBonus) : attack.damage,
-    perception: c.skills.perception!.total ?? c.modifiers.wis,
+    perception: skillBonus(h, 'perception') ?? c.modifiers.wis,
     fortitude: c.saves.fortitude + saves,
     reflex: c.saves.reflex + saves + dex,
     will: c.saves.will + saves,
@@ -188,6 +201,9 @@ export interface LevelChoices {
  * points follow the new sheet (a Constitution increase or Toughness adds to both the current and the maximum).
  */
 export function applyLevelChoices<H extends Hero>(h: H, choices: LevelChoices): H {
+  // a choice made is final: open slots and levels can be filled, filled ones are never changed
+  for (const id of Object.keys(choices.feats ?? {})) if (h.build.feats[id]) throw new Error(`The feat of slot ${id} is already chosen`);
+  for (const l of Object.keys(choices.increases ?? {})) if (h.build.increases[l]) throw new Error(`The ability increase of level ${l} is already chosen`);
   const build: CharacterBuild = {
     ...h.build,
     feats: { ...h.build.feats, ...(choices.feats ?? {}) },

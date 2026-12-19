@@ -77,6 +77,9 @@ textarea{width:100%;font-size:13px;word-break:break-all;margin-top:6px}
 .ranks{width:64px;min-height:36px;padding:2px 4px}
 footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.who{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:16px}
+.who p{flex:1 1 100%;margin:0}
+.seg{display:flex}.seg button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 [hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -94,6 +97,15 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
 <div id="loading">Loading game data…</div>
 <main id="app" hidden>
   <section class="view" id="v-sheet">
+    <div class="box who">
+      <div class="seg" role="group" aria-label="Whose sheet">
+        <button type="button" data-who="hero" aria-pressed="true">Your hero</button>
+        <button type="button" data-who="companion" aria-pressed="false">Your companion</button>
+      </div>
+      <label>Start from a template <select id="template"></select></label>
+      <button type="button" id="loadTemplate">Use template</button>
+      <p class="muted" id="whoNote"></p>
+    </div>
     <div class="hero">
       <div class="portrait" id="portrait"></div>
       <div class="box">

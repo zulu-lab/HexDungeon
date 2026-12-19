@@ -957,29 +957,64 @@ for mid in dungeon["encounter"]["excludedCreatures"]:
     check(mid in {m["id"] for m in monsters}, f"dungeon: excluded creature {mid} not in monsters.json")
 for t in dungeon["treasure"]["items"]:
     check(t["id"] in items and 0 < t["chance"] <= 100, f"dungeon: treasure item {t}")
+def check_skill_check(c, where, outcome=False):
+    """A skill check outside a fight (dungeon.json skillChecks): skills or abilities, a dc formula, who tries."""
+    keys = {"skills", "dc", "by"} | ({"outcome"} if outcome else set())
+    check(isinstance(c, dict) and set(c) <= keys and {"skills", "dc", "by"} <= set(c), f"{where}: check keys {sorted(c) if isinstance(c, dict) else c}")
+    check(bool(c.get("skills")) and all(x in skill_ids or x in ABILITIES for x in c.get("skills", [])), f"{where}: check skills {c.get('skills')}")
+    check(formula_ok(c.get("dc")), f"{where}: check dc {c.get('dc')!r}")
+    check(c.get("by") in {"party", "hero"}, f"{where}: check by {c.get('by')!r} (party or hero)")
+    if "outcome" in c:
+        check(c["outcome"] in {"negates", "half"}, f"{where}: check outcome {c['outcome']!r}")
+
+def check_dungeon_effects(effects, where):
+    for e in effects:
+        if e["type"] == "damage":
+            check(e["damageType"] in DAMAGE_TYPES and bool(DICE_ONLY.fullmatch(e["dice"]))
+                  and all(formula_ok(e[k]) for k in ("diceCount", "bonus") if k in e), f"{where}: damage {e}")
+        elif e["type"] == "heal":
+            check(bool(DICE_ONLY.fullmatch(e["dice"])), f"{where}: heal {e}")
+        elif e["type"] == "rule":
+            check(e.get("id") == "lose-coins" and formula_ok(e["value"]), f"{where}: rule {e} (the engine knows lose-coins)")
+        else:
+            check(False, f"{where}: effect {e['type']} is not handled by the dungeon engine")
+
+chest = dungeon["treasure"]["lockedChest"]
+check(0 < chest["chance"] <= 100 and isinstance(chest["text"], str) and formula_ok(chest["coinsCp"]), "dungeon: treasure.lockedChest")
+check_skill_check(chest["check"], "dungeon treasure.lockedChest")
+for t in chest["items"]:
+    check(t["id"] in items and 0 < t["chance"] <= 100, f"dungeon: locked chest item {t}")
 for kind in ("traps", "mishaps"):
     ids = [x["id"] for x in dungeon[kind]]
     check(len(ids) == len(set(ids)), f"dungeon: duplicate {kind} ids")
     for x in dungeon[kind]:
         where = f"dungeon {kind[:-1]} {x['id']}"
         check(bool(KEBAB.fullmatch(x["id"])) and set(x["name"]) == {"en", "it"}, f"{where}: id or name")
-        if "perceptionDc" in x:
-            check(formula_ok(x["perceptionDc"]), f"{where}: perceptionDc")
+        if kind == "traps":
+            check_skill_check(x["spot"], f"{where} spot")
+            d = x["disarm"]
+            check_skill_check(d["check"], f"{where} disarm")
+            check(formula_ok(d["xp"]) and isinstance(d["springsOnFailureBy"], int) and d["springsOnFailureBy"] > 0, f"{where}: disarm xp and springsOnFailureBy")
+            check("save" in x, f"{where}: a trap that goes off has a save")
+        else:
+            check(not ("save" in x and "check" in x), f"{where}: a mishap has a save or a check, not both")
+            if "check" in x:
+                check_skill_check(x["check"], where, outcome=True)
         if "save" in x:
             check(x["save"]["type"] in SAVES and formula_ok(x["save"]["dc"]) and x["save"]["outcome"] in {"negates", "half"},
                   f"{where}: save {x['save']}")
-        for e in x["effects"]:
-            if e["type"] == "damage":
-                check(e["damageType"] in DAMAGE_TYPES and bool(DICE_ONLY.fullmatch(e["dice"]))
-                      and all(formula_ok(e[k]) for k in ("diceCount", "bonus") if k in e), f"{where}: damage {e}")
-            elif e["type"] == "rule":
-                check(e.get("id") == "lose-coins" and formula_ok(e["value"]), f"{where}: rule {e} (the engine knows lose-coins)")
-            else:
-                check(False, f"{where}: effect {e['type']} is not handled by the dungeon engine")
+        check(not any(e["type"] == "heal" for e in x["effects"]), f"{where}: no heal in a trap or mishap")
+        check_dungeon_effects(x["effects"], where)
 ce = dungeon["chanceEncounters"]
 check(all(bool(KEBAB.fullmatch(c["id"])) and set(c["name"]) == {"en", "it"} for c in ce["creatures"]), "dungeon: chance encounter ids")
-check("friendly" in ce["attitudes"] and all(e["type"] in {"heal", "damage"} for e in ce["friendly"]["effects"]),
-      "dungeon: friendly strangers")
+check(set(ce["attitudes"]) == {"friendly", "indifferent", "unfriendly"}, "dungeon: chance encounter attitudes")
+check(set(ce["improve"]) == {"indifferent", "unfriendly"}, "dungeon: chanceEncounters.improve covers indifferent and unfriendly")
+for att, c in ce["improve"].items():
+    check_skill_check(c, f"dungeon chanceEncounters.improve.{att}")
+check_dungeon_effects(ce["friendly"]["effects"], "dungeon friendly strangers")
+check_skill_check(ce["friendly"]["bonus"]["check"], "dungeon friendly bonus")
+check_dungeon_effects(ce["friendly"]["bonus"]["effects"], "dungeon friendly bonus")
+check_dungeon_effects(ce["unfriendly"]["effects"], "dungeon unfriendly strangers")
 check(all(isinstance(t, str) and t for t in dungeon["cells"]["terrains"]), "dungeon: terrains")
 lobby = dungeon["lobby"]
 for key in ("newDungeonDepth", "maxSpellLevel", "casterLevel", "costCp"):

@@ -33,7 +33,10 @@ riprova una volta e poi usa un testo di riserva a modello: il gioco non si blocc
 - `previous_event`: esito dell'evento appena giocato nel browser; il riassunto di uno scontro arriva così, insieme allo
   spostamento successivo.
 - `event.noticed`: per le trappole lo decide il motore con la prova di Percezione; se è falso il narratore non deve
-  lasciar intuire nulla.
+  lasciar intuire nulla. Se è vera, `disarmed` dice se il gruppo l'ha disattivata e `set_off` se è scattata.
+- `event.skill_checks`: le prove di abilità dell'evento (abilità, chi l'ha tentata, riuscita), decise dal motore; il
+  narratore le racconta e non ne inventa altre. Per gli incontri fortuiti `attitude` è l'atteggiamento dopo la prova
+  (`was` quello di prima, se è cambiato); per i tesori `locked_chest` vale `opened` o `locked`.
 - `companion.speak`: il motore decide quando il compagno parla, così non commenta ogni casella.
 - `memory`: le righe `[MEMORY]` delle caselle vicine o già visitate, salvate nel database.
 - `quests`: le quest attive (al massimo una principale e una secondaria) con riassunto, canone e avanzamento; il

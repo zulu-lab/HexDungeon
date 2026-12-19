@@ -128,12 +128,16 @@ test('level-up screen: the new feat slot opens and the choice follows the rules'
   assert.throws(() => chooseLevelUp(s, { feats: { 'general-3': 'power-attack' } }), /No feat slot/);
   const next = chooseLevelUp(s, { feats: { 'class-2': 'power-attack' }, ranks: { climb: 1, intimidate: 1, perception: 1 } });
   assert.deepEqual(levelUpChoices(next.hero), { feats: [], increases: [], ranks: 0 });
+  // a choice made is final: the slot cannot take another feat, and no rank beyond the level's budget
+  assert.throws(() => chooseLevelUp(next, { feats: { 'class-2': 'weapon-focus:longsword' } }), /already chosen/);
+  assert.throws(() => chooseLevelUp(next, { ranks: { swim: 1 } }), /rank/i);
   // level 4: an ability increase; +1 Con on 13 is no new modifier, +1 Str on 18 is
   s = { ...next, hero: gainXp(next.hero, 7000).hero };
   assert.equal(s.hero.level, 4);
   assert.deepEqual(levelUpChoices(s.hero).increases, [4]);
   const up = chooseLevelUp(s, { increases: { 4: 'str' } });
   assert.equal(up.hero.build.increases['4'], 'str');
+  assert.throws(() => chooseLevelUp(up, { increases: { 4: 'con' } }), /already chosen/);
 });
 
 const companion = (cls: string, tactic?: 'defender' | 'healer' | 'archer') => createCompanion(pregeneratedBuild(cls, 'Pal'), tactic);

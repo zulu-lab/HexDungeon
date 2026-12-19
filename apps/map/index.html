@@ -27,6 +27,7 @@ button,a.btn{cursor:pointer;font-family:var(--px);font-size:11px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 textarea{width:100%;font-size:13px;word-break:break-all}
 .bad{color:var(--red)}
+.checks{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;margin:4px 0}.checks .ok{color:var(--gold)}
 button.go{border-color:var(--gold);color:var(--gold)}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:1px}
@@ -193,6 +194,7 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:14px}
           <label>Personality <select name="cPersonality"></select></label>
         </div>
         <p class="muted" id="companionInfo" aria-live="polite"></p>
+        <p class="muted"><a id="companionSheetLink">Build your own companion on the character sheet</a></p>
       </div>
     </fieldset>
     <label class="dev-only">Seed (same seed, same dungeon) <input name="seed" id="seed" inputmode="numeric" pattern="[0-9]+"></label>
